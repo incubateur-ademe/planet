@@ -3,6 +3,8 @@ import { quantity } from '../../domain/units.ts'
 import {
   calculateElectrifiedBusShare,
   calculateElectrifiedCarShare,
+} from './apply-transport-personnes-electrification.ts'
+import {
   calculateTransportPersonnesElectrificationReduction,
   type ElectrificationFractions,
   type TransportFlows,

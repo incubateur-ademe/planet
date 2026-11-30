@@ -1,3 +1,4 @@
+export { applyTransportPersonnesSobrieteDeplacements } from './apply-transport-personnes-sobriete-deplacements.ts'
 export { estimate } from './estimate.ts'
 export {
   transportPersonnesSobrieteDeplacementsRequestSchema,

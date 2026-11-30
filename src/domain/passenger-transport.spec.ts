@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest'
+import { toBig } from './big-number.ts'
+import {
+  calculatePassengerEmissions,
+  calculatePassengerEmissionsReduction,
+  createPassengerState,
+  type PassengerState,
+} from './passenger-transport.ts'
+import { quantity } from './units.ts'
+
+const FLOWS = {
+  carWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>('1000000'),
+  publicTransportWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>('500000'),
+  carEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.14'),
+  busEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.8'),
+}
+
+const STATE: PassengerState = createPassengerState({
+  flows: FLOWS,
+  railShare: quantity<'Fraction'>('0.25'),
+  railEmissionFactor: quantity<'KgCo2ePerPassengerKilometre'>('0.02'),
+})
+
+describe('createPassengerState', () => {
+  it('reprend les flux, la part ferroviaire et le facteur ferroviaire', () => {
+    expect([
+      STATE.carWeeklyPassengerKm.toFixed(),
+      STATE.publicTransportWeeklyPassengerKm.toFixed(),
+      STATE.railShare.toFixed(),
+      STATE.railEmissionFactor.toFixed(),
+    ]).toEqual(['1000000', '500000', '0.25', '0.02'])
+  })
+
+  it('convertit les facteurs par véhicule.km en facteurs par passager.km : 0,14 ÷ 1,4 = 0,1 pour la voiture et 0,8 ÷ 10 = 0,08 pour le bus', () => {
+    expect([STATE.carEmissionFactor.toFixed(), STATE.busEmissionFactor.toFixed()]).toEqual(['0.1', '0.08'])
+  })
+
+  it('suppose sans détail du parc un parc entièrement thermique au facteur moyen', () => {
+    expect([
+      STATE.carThermalEmissionFactor.toFixed(),
+      STATE.busThermalEmissionFactor.toFixed(),
+      STATE.carThermalFleetShare.toFixed(),
+      STATE.busThermalFleetShare.toFixed(),
+    ]).toEqual(['0.1', '0.08', '1', '1'])
+  })
+
+  it('donne aux véhicules électriques leur facteur par passager.km : 0,095 ÷ 10 = 0,0095 pour le bus', () => {
+    expect(STATE.busElectricEmissionFactor.toFixed()).toBe('0.0095')
+  })
+
+  it('suppose sans facteur ferroviaire un facteur nul', () => {
+    const withoutRail = createPassengerState({ flows: FLOWS, railShare: STATE.railShare })
+    expect(withoutRail.railEmissionFactor.toFixed()).toBe('0')
+  })
+
+  it('prend le détail du parc quand il est donné', () => {
+    const detailed = createPassengerState({
+      flows: FLOWS,
+      railShare: STATE.railShare,
+      thermalFleet: {
+        carThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.15'),
+        busThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.85'),
+        carThermalFleetShare: quantity<'Fraction'>('0.9'),
+        busThermalFleetShare: quantity<'Fraction'>('0.8'),
+      },
+    })
+    expect([
+      detailed.busThermalEmissionFactor.toFixed(),
+      detailed.busThermalFleetShare.toFixed(),
+    ]).toEqual(['0.085', '0.8'])
+  })
+})
+
+describe('calculatePassengerEmissions', () => {
+  it('donne 6 908,55 tCO2e : (1 000 000 × 0,14 ÷ 1,4 + 500 000 × 0,065) × 52,14 ÷ 1 000', () => {
+    expect(calculatePassengerEmissions(STATE).toFixed()).toBe('6908.55')
+  })
+
+  it('compte tout le transport collectif au facteur ferroviaire si la part est 1 : (100 000 + 500 000 × 0,02) × 52,14 ÷ 1 000 = 5 735,4', () => {
+    const allRail = { ...STATE, railShare: quantity<'Fraction'>('1') }
+    expect(calculatePassengerEmissions(allRail).toFixed()).toBe('5735.4')
+  })
+})
+
+describe('calculatePassengerEmissionsReduction', () => {
+  it('donne la différence des émissions : 6 908,55 − 6 217,695 = 690,855', () => {
+    const after: PassengerState = {
+      ...STATE,
+      carWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>(
+        STATE.carWeeklyPassengerKm.times(toBig('0.9')).toFixed(),
+      ),
+      publicTransportWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>(
+        STATE.publicTransportWeeklyPassengerKm.times(toBig('0.9')).toFixed(),
+      ),
+    }
+    expect(calculatePassengerEmissionsReduction({ before: STATE, after }).toFixed()).toBe('690.855')
+  })
+
+  it('est nulle entre deux états identiques', () => {
+    expect(calculatePassengerEmissionsReduction({ before: STATE, after: STATE }).toFixed()).toBe('0')
+  })
+})

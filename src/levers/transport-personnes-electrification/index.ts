@@ -1,3 +1,8 @@
+export {
+  applyTransportPersonnesElectrification,
+  calculateElectrifiedBusShare,
+  calculateElectrifiedCarShare,
+} from './apply-transport-personnes-electrification.ts'
 export { estimate } from './estimate.ts'
 export {
   transportPersonnesElectrificationRequestSchema,
