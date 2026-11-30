@@ -1,0 +1,42 @@
+{
+  "datasets": [
+    {
+      "file": "trajectories.csv",
+      "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Transports (périmètre Hexagone) : parts du parc roulant des poids lourds par motorisation (lignes 94 à 97), consommation moyenne réelle du parc roulant (lignes 163 à 166) et taux d'incorporation de biocarburants dans le diesel (ligne 234), aux années 2023, 2030, 2035, 2040, 2045 et 2050. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-poids-lourds",
+      "link": "https://www.ecologie.gouv.fr/",
+      "vintage": "SNBC3, scénario AMS, run 3",
+      "retrievedOn": "2026-11-30",
+      "checksum": "6fe24fe6079816b2f854cb4ff58065091c6b322f0d4b7d0251bb62e83f429310",
+      "keyColumn": "trajectory_id",
+      "columns": [
+        {
+          "name": "trajectory_id",
+          "unit": "série:année"
+        },
+        {
+          "name": "series",
+          "unit": "code de la série"
+        },
+        {
+          "name": "year",
+          "unit": "année"
+        },
+        {
+          "name": "value",
+          "unit": "part entre 0 et 1 (parts du parc, incorporation de biocarburant), L/100 km (diesel), kg/100 km (gaz, hydrogène) ou kWh/100 km (électrique) selon la série"
+        }
+      ],
+      "sources": [
+        {
+          "file": "sources/snbc3-hypotheses-run3-poids-lourds.csv",
+          "source": "Extraction des lignes utiles de la feuille Transports du fichier SNBC3_Hypotheses_AMS_Run3.xlsx (empreinte sha256 du fichier d'origine : 6c1955cb5e7e44813e410608b7a59a718244dba59e5c5755cbd0a801048dffed), valeurs sans modification, avec la ligne de la feuille",
+          "retrievedOn": "2026-11-30",
+          "checksum": "0b41c94b4e43a73956ba0356718285614b2c078ab0686ed2140d123d97f2b93c"
+        }
+      ],
+      "controlTotals": {
+        "value": "926.196825404251"
+      }
+    }
+  ]
+}

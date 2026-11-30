@@ -29,6 +29,7 @@
     "build:data:elevage-durable": "node src/dataset-builders/elevage-durable/cli.ts",
     "build:data:fertilisation-azotee": "node src/dataset-builders/fertilisation-azotee/cli.ts",
     "build:data:transport-marchandises": "node src/dataset-builders/transport-marchandises/cli.ts",
+    "build:data:snbc3-poids-lourds": "node src/dataset-builders/snbc3-poids-lourds/cli.ts",
     "build:data:occupation-des-sols": "node src/dataset-builders/occupation-des-sols/cli.ts",
     "build:data:produits-bois": "node src/dataset-builders/produits-bois/cli.ts",
     "build:data:reseaux-chaleur": "node src/dataset-builders/reseaux-chaleur/cli.ts",
