@@ -75,6 +75,7 @@ function codeOf({ issue, path }: LocatedIssue, input: unknown): InvalidRequestIs
     .with({ code: 'unrecognized_keys' }, () => 'unknown_parameter' as const)
     .with({ code: 'invalid_format' }, () => 'not_a_decimal' as const)
     .with({ code: 'custom', params: { code: 'out_of_range' } }, () => 'out_of_range' as const)
+    .with({ code: 'custom', params: { code: 'required' } }, () => 'required' as const)
     .with({ code: 'custom' }, () => 'invalid_combination' as const)
     .with({ code: 'invalid_value' }, () => 'invalid_value' as const)
     .with(
