@@ -42,11 +42,11 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   dechets_mode_de_traitement: fixture(
     'dechets_mode_de_traitement',
     {
-      storageToIncinerationFraction: FRACTION,
-      storageToMaterialRecoveryFraction: FRACTION,
-      incinerationToMaterialRecoveryFraction: FRACTION,
+      fractionStockageVersIncineration: FRACTION,
+      fractionStockageVersValorisationMatiere: FRACTION,
+      fractionIncinerationVersValorisationMatiere: FRACTION,
     },
-    'storageToIncinerationFraction',
+    'fractionStockageVersIncineration',
   ),
   dechets_sobriete: fixture(
     'dechets_sobriete',

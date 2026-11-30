@@ -16,9 +16,9 @@ import {
 } from './dechets-mode-de-traitement-request.ts'
 
 type Parameters = {
-  readonly storageToIncinerationFraction: string
-  readonly storageToMaterialRecoveryFraction: string
-  readonly incinerationToMaterialRecoveryFraction: string
+  readonly fractionStockageVersIncineration: string
+  readonly fractionStockageVersValorisationMatiere: string
+  readonly fractionIncinerationVersValorisationMatiere: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -76,9 +76,9 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const SHIFTS: Parameters = {
-  storageToIncinerationFraction: '0.5',
-  storageToMaterialRecoveryFraction: '0.25',
-  incinerationToMaterialRecoveryFraction: '0.1',
+  fractionStockageVersIncineration: '0.5',
+  fractionStockageVersValorisationMatiere: '0.25',
+  fractionIncinerationVersValorisationMatiere: '0.1',
 }
 
 function request(

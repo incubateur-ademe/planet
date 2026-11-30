@@ -21,9 +21,9 @@ function estimate(
       toEstimateResult(
         calculateDechetsModeDeTraitementReduction({
           shifts: {
-            storageToIncineration: parameters.storageToIncinerationFraction,
-            storageToMaterialRecovery: parameters.storageToMaterialRecoveryFraction,
-            incinerationToMaterialRecovery: parameters.incinerationToMaterialRecoveryFraction,
+            storageToIncineration: parameters.fractionStockageVersIncineration,
+            storageToMaterialRecovery: parameters.fractionStockageVersValorisationMatiere,
+            incinerationToMaterialRecovery: parameters.fractionIncinerationVersValorisationMatiere,
           },
           wasteTypes,
         }),

@@ -23,13 +23,13 @@ function fakeEstimate(reductionOf: (value: number) => string) {
 const wasteRequest = {
   id: 'dechets_mode_de_traitement',
   territory: { level: 'region', code: '84' },
-  parameters: { storageToMaterialRecoveryFraction: '0.4', incinerationToMaterialRecoveryFraction: '0.1' },
+  parameters: { fractionStockageVersValorisationMatiere: '0.4', fractionIncinerationVersValorisationMatiere: '0.1' },
 }
 
-function wasteWith(storageToIncinerationFraction: string) {
+function wasteWith(fractionStockageVersIncineration: string) {
   return {
     ...wasteRequest,
-    parameters: { ...wasteRequest.parameters, storageToIncinerationFraction },
+    parameters: { ...wasteRequest.parameters, fractionStockageVersIncineration },
   }
 }
 
@@ -99,7 +99,7 @@ describe('solve', () => {
     it('cherche dans la place que laissent les autres paramètres', () => {
       const known = estimate(wasteWith('0.3'))._unsafeUnwrap().reduction
 
-      const solution = solve({ request: wasteRequest, solveFor: 'storageToIncinerationFraction', targetReductionTco2e: known })._unsafeUnwrap()
+      const solution = solve({ request: wasteRequest, solveFor: 'fractionStockageVersIncineration', targetReductionTco2e: known })._unsafeUnwrap()
 
       expect(solution.value).toBe('0.3')
       expect(solution.estimate.reduction).toBe(known)
@@ -108,7 +108,7 @@ describe('solve', () => {
     it('renvoie la réduction au maximum admis quand la cible est plus haute', () => {
       const atMaximum = estimate(wasteWith('0.6'))._unsafeUnwrap().reduction
 
-      const failure = solve({ request: wasteRequest, solveFor: 'storageToIncinerationFraction', targetReductionTco2e: '99999999' })._unsafeUnwrapErr()
+      const failure = solve({ request: wasteRequest, solveFor: 'fractionStockageVersIncineration', targetReductionTco2e: '99999999' })._unsafeUnwrapErr()
 
       expect(failure).toMatchObject({ kind: 'unreachable_target', maxReduction: atMaximum })
     })
@@ -116,7 +116,7 @@ describe('solve', () => {
     it('atteint la réduction du maximum admis', () => {
       const atMaximum = estimate(wasteWith('0.6'))._unsafeUnwrap().reduction
 
-      const solution = solve({ request: wasteRequest, solveFor: 'storageToIncinerationFraction', targetReductionTco2e: atMaximum })._unsafeUnwrap()
+      const solution = solve({ request: wasteRequest, solveFor: 'fractionStockageVersIncineration', targetReductionTco2e: atMaximum })._unsafeUnwrap()
 
       expect(solution.value).toBe('0.6')
     })

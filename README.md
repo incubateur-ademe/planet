@@ -268,9 +268,9 @@ const result = estimate({
 
 | `id` | Paramètre | Type | Sens |
 |---|---|---|---|
-| `dechets_mode_de_traitement` | `storageToIncinerationFraction` | fraction | tonnes stockées envoyées vers l'incinération |
-| | `storageToMaterialRecoveryFraction` | fraction | tonnes stockées envoyées vers la valorisation ; la somme des deux ne dépasse pas 1 |
-| | `incinerationToMaterialRecoveryFraction` | fraction | tonnes incinérées avec récupération envoyées vers la valorisation |
+| `dechets_mode_de_traitement` | `fractionStockageVersIncineration` | fraction | tonnes stockées envoyées vers l'incinération |
+| | `fractionStockageVersValorisationMatiere` | fraction | tonnes stockées envoyées vers la valorisation ; la somme des deux ne dépasse pas 1 |
+| | `fractionIncinerationVersValorisationMatiere` | fraction | tonnes incinérées avec récupération envoyées vers la valorisation |
 | `dechets_sobriete` | `fractionReduction` | fraction | baisse commune des tonnes stockées et incinérées avec récupération ; exclusive des deux suivantes |
 | | `fractionReductionStockage` | fraction | baisse des tonnes stockées, avec la suivante |
 | | `fractionReductionIncineration` | fraction | baisse des tonnes incinérées avec récupération, avec la précédente |

@@ -16,9 +16,9 @@ const context = createEstimationContext(
 )
 
 const SHIFTS = {
-  storageToIncinerationFraction: '0.3',
-  storageToMaterialRecoveryFraction: '0.1',
-  incinerationToMaterialRecoveryFraction: '0.05',
+  fractionStockageVersIncineration: '0.3',
+  fractionStockageVersValorisationMatiere: '0.1',
+  fractionIncinerationVersValorisationMatiere: '0.05',
 }
 
 function toRequest({ level, code }: { level: Level; code: string }): DechetsModeDeTraitementRequest {
