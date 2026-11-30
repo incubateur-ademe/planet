@@ -28,10 +28,10 @@ function estimate(
       toEstimateResult(
         calculateBatimentsMachinesAgricolesReduction({
           reductionFractions: {
-            electricity: parameters.electricityReductionFraction,
-            naturalGas: parameters.naturalGasReductionFraction,
-            petroleumProducts: parameters.petroleumProductsReductionFraction,
-            heat: parameters.heatReductionFraction,
+            electricity: parameters.fractionReductionElectricite,
+            naturalGas: parameters.fractionReductionGazNaturel,
+            petroleumProducts: parameters.fractionReductionProduitsPetroliers,
+            heat: parameters.fractionReductionChaleur,
           },
           consumption,
           heatEmissionFactor,

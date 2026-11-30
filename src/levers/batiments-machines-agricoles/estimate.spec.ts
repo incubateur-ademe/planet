@@ -126,17 +126,17 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const FULL: Reductions = {
-  electricityReductionFraction: '1',
-  naturalGasReductionFraction: '1',
-  petroleumProductsReductionFraction: '1',
-  heatReductionFraction: '1',
+  fractionReductionElectricite: '1',
+  fractionReductionGazNaturel: '1',
+  fractionReductionProduitsPetroliers: '1',
+  fractionReductionChaleur: '1',
 }
 
 const NONE: Reductions = {
-  electricityReductionFraction: '0',
-  naturalGasReductionFraction: '0',
-  petroleumProductsReductionFraction: '0',
-  heatReductionFraction: '0',
+  fractionReductionElectricite: '0',
+  fractionReductionGazNaturel: '0',
+  fractionReductionProduitsPetroliers: '0',
+  fractionReductionChaleur: '0',
 }
 
 function request(
@@ -256,10 +256,10 @@ describe('estimate, batiments_machines_agricoles', () => {
   })
 
   it.each([
-    ['l’électricité', { ...NONE, electricityReductionFraction: '0.5' }, '174.9'],
-    ['le gaz naturel', { ...NONE, naturalGasReductionFraction: '0.5' }, '402.34'],
-    ['les produits pétroliers', { ...NONE, petroleumProductsReductionFraction: '0.5' }, '13413.6'],
-    ['la chaleur', { ...NONE, heatReductionFraction: '0.5' }, '1333.33'],
+    ['l’électricité', { ...NONE, fractionReductionElectricite: '0.5' }, '174.9'],
+    ['le gaz naturel', { ...NONE, fractionReductionGazNaturel: '0.5' }, '402.34'],
+    ['les produits pétroliers', { ...NONE, fractionReductionProduitsPetroliers: '0.5' }, '13413.6'],
+    ['la chaleur', { ...NONE, fractionReductionChaleur: '0.5' }, '1333.33'],
     ['aucun vecteur', NONE, '0'],
   ])('dans la région 84, réduire seulement %s de moitié évite %s tCO2e', (_label, parameters, expected) => {
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
@@ -268,19 +268,19 @@ describe('estimate, batiments_machines_agricoles', () => {
   })
 
   it('un territoire sans réseau de chaleur garde les trois autres vecteurs et une chaleur nulle', () => {
-    const heatOnly: Reductions = { ...NONE, heatReductionFraction: '1' }
+    const heatOnly: Reductions = { ...NONE, fractionReductionChaleur: '1' }
     expect(estimate(request('departement', '75', heatOnly))._unsafeUnwrap().reduction.toFixed()).toBe('0')
   })
 
   it('un EPCI à cheval sur deux régions reçoit la part de SAU de chacune : 25 % de 80 GWh et 25 % de 40 GWh', () => {
-    const petroleumOnly: Reductions = { ...NONE, petroleumProductsReductionFraction: '1' }
+    const petroleumOnly: Reductions = { ...NONE, fractionReductionProduitsPetroliers: '1' }
     expect(estimateStraddling(request('epci', 'E3', petroleumOnly))._unsafeUnwrap().reduction.toFixed()).toBe(
       '8048.16',
     )
   })
 
   it('une commune sans région dans la géographie ne compte pas dans la SAU régionale', () => {
-    const petroleumOnly: Reductions = { ...NONE, petroleumProductsReductionFraction: '1' }
+    const petroleumOnly: Reductions = { ...NONE, fractionReductionProduitsPetroliers: '1' }
     expect(estimate(request('region', '84', petroleumOnly))._unsafeUnwrap().reduction.toFixed()).toBe('26827.2')
   })
 
@@ -293,19 +293,19 @@ describe('estimate, batiments_machines_agricoles', () => {
   })
 
   it('accepte une réduction d’électricité négative : un passage à l’électrique ajoute des émissions', () => {
-    const electrification = { ...NONE, electricityReductionFraction: '-0.5', petroleumProductsReductionFraction: '1' }
+    const electrification = { ...NONE, fractionReductionElectricite: '-0.5', fractionReductionProduitsPetroliers: '1' }
     const withIncrease = estimate(request('region', '84', electrification))._unsafeUnwrap().reduction
     const withoutIncrease = estimate(
-      request('region', '84', { ...electrification, electricityReductionFraction: '0' }),
+      request('region', '84', { ...electrification, fractionReductionElectricite: '0' }),
     )._unsafeUnwrap().reduction
     expect(withIncrease.isLessThan(withoutIncrease)).toBe(true)
   })
 
   it.each([
-    ['electricityReductionFraction', '1.5'],
-    ['naturalGasReductionFraction', '-0.5'],
-    ['petroleumProductsReductionFraction', '-0.5'],
-    ['heatReductionFraction', '-0.5'],
+    ['fractionReductionElectricite', '1.5'],
+    ['fractionReductionGazNaturel', '-0.5'],
+    ['fractionReductionProduitsPetroliers', '-0.5'],
+    ['fractionReductionChaleur', '-0.5'],
   ])('refuse %s à %s', (parameter, value) => {
     const parsed = batimentsMachinesAgricolesRequestSchema.safeParse({
       id: 'batiments_machines_agricoles',

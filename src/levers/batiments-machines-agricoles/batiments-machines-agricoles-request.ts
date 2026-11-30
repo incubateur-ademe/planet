@@ -9,10 +9,10 @@ const batimentsMachinesAgricolesRequestSchema = z.strictObject({
   id: z.literal('batiments_machines_agricoles'),
   territory: territorySchema,
   parameters: z.strictObject({
-    electricityReductionFraction: reductionFractionSchema,
-    naturalGasReductionFraction: fractionSchema,
-    petroleumProductsReductionFraction: fractionSchema,
-    heatReductionFraction: fractionSchema,
+    fractionReductionElectricite: reductionFractionSchema,
+    fractionReductionGazNaturel: fractionSchema,
+    fractionReductionProduitsPetroliers: fractionSchema,
+    fractionReductionChaleur: fractionSchema,
   }),
 })
 

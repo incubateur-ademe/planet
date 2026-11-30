@@ -24,10 +24,10 @@ FE_produits pétroliers = FE du gazole non routier
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `electricityReductionFraction` | fraction | au plus 1, négative admise |
-| `naturalGasReductionFraction` | fraction | 0 à 1 |
-| `petroleumProductsReductionFraction` | fraction | 0 à 1 |
-| `heatReductionFraction` | fraction | 0 à 1 |
+| `fractionReductionElectricite` | fraction | au plus 1, négative admise |
+| `fractionReductionGazNaturel` | fraction | 0 à 1 |
+| `fractionReductionProduitsPetroliers` | fraction | 0 à 1 |
+| `fractionReductionChaleur` | fraction | 0 à 1 |
 
 Les quatre sont obligatoires : un vecteur qu'on ne réduit pas se saisit à 0. La réduction d'électricité peut être négative : la documentation (7.1.3.2, p. 49) l'admet pour le remplacement d'équipements carbonés par des équipements électriques, une hausse de consommation qui ajoute des émissions. Elle n'a pas de borne basse (choix de conception, non validé). Le tableur n'a ni valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H12:I15` vides).
 

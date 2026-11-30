@@ -46,12 +46,12 @@ function toEstimator(dataSource: DataSource): Estimator {
 function request(
   level: ComputedLevels<'fertilisation_azotee'>,
   code: string,
-  nitrogenReductionFraction = '0.1',
+  fractionReductionAzote = '0.1',
 ): FertilisationAzoteeRequest {
   const parsed = fertilisationAzoteeRequestSchema.parse({
     id: 'fertilisation_azotee',
     territory: { level, code },
-    parameters: { nitrogenReductionFraction },
+    parameters: { fractionReductionAzote },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }

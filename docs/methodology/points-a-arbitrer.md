@@ -314,7 +314,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Émissions de départ | absentes | les émissions du périmètre de chaque levier | le résultat ne se rapporte pas à un total |
 | Projection | absente : estimation à date | mix électrique, mix gazier, réseau de chaleur et sélection génétique du scénario global | séries nationales du CITEPA non publiées pour l'électricité et le gaz |
-| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
+| Paramètres | français, sauf `elevage_durable` | une migration de l'élevage durable | aucun sur le calcul |
 
 ### UTCATF dans la combinaison (`scenario_utcatf`)
 
