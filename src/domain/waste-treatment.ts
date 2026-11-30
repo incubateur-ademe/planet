@@ -60,5 +60,24 @@ function calculateWasteEmissionsReduction({
   return quantity<'TonnesCo2ePerYear'>(reduction.toFixed())
 }
 
-export { calculateWasteEmissions, calculateWasteEmissionsReduction, NO_EMISSIONS_KG }
+function scaleWasteTreatment({
+  wasteTypes,
+  factor,
+}: {
+  wasteTypes: readonly WasteTypeTreatment[]
+  factor: BigNumber
+}): readonly WasteTypeTreatment[] {
+  return wasteTypes.map((wasteType) => ({
+    ...wasteType,
+    storageTonnes: quantity<'Tonnes'>(wasteType.storageTonnes.times(factor).toFixed()),
+    incinerationTonnes: quantity<'Tonnes'>(wasteType.incinerationTonnes.times(factor).toFixed()),
+  }))
+}
+
+export {
+  calculateWasteEmissions,
+  calculateWasteEmissionsReduction,
+  NO_EMISSIONS_KG,
+  scaleWasteTreatment,
+}
 export type { WasteTypeTreatment }

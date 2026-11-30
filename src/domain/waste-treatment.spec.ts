@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { toBig } from './big-number.ts'
 import { quantity } from './units.ts'
 import {
   calculateWasteEmissions,
   calculateWasteEmissionsReduction,
+  scaleWasteTreatment,
   type WasteTypeTreatment,
 } from './waste-treatment.ts'
 
@@ -62,5 +64,28 @@ describe('calculateWasteEmissionsReduction', () => {
     expect(
       calculateWasteEmissionsReduction({ before: [RESIDUAL_WASTE], after: [after] }).isNegative(),
     ).toBe(true)
+  })
+})
+
+describe('scaleWasteTreatment', () => {
+  it('multiplie les tonnes de chaque mode : 1 000 t et 500 t deviennent 1 050 t et 525 t à ×1,05', () => {
+    const [scaled] = scaleWasteTreatment({ wasteTypes: [RESIDUAL_WASTE], factor: toBig('1.05') })
+    expect([scaled?.storageTonnes.toFixed(), scaled?.incinerationTonnes.toFixed()]).toEqual(['1050', '525'])
+  })
+
+  it('garde le code et les facteurs, y compris un facteur absent', () => {
+    const withoutFactor = { ...RESIDUAL_WASTE, storageEmissionFactor: undefined }
+    const [scaled] = scaleWasteTreatment({ wasteTypes: [withoutFactor], factor: toBig('0.9') })
+    expect(scaled).toMatchObject({ wasteCode: '20 03 01', storageEmissionFactor: undefined })
+    expect(scaled?.incinerationEmissionFactor?.toFixed()).toBe('374')
+  })
+
+  it('ne change pas l’état reçu', () => {
+    scaleWasteTreatment({ wasteTypes: [RESIDUAL_WASTE], factor: toBig('2') })
+    expect(RESIDUAL_WASTE.storageTonnes.toFixed()).toBe('1000')
+  })
+
+  it('renvoie un état vide sans aucun déchet', () => {
+    expect(scaleWasteTreatment({ wasteTypes: [], factor: toBig('2') })).toEqual([])
   })
 })

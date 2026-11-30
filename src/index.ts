@@ -2,7 +2,12 @@ export { createDefaultCombiner } from './create-default-combiner.ts'
 export { createDefaultEstimator } from './create-default-estimator.ts'
 export type { EstimateUntrustedRequest } from './create-default-estimator.ts'
 export { createCombiner } from './estimator/combine.ts'
-export type { CombinationEstimate, CombinationStep, Combiner } from './estimator/combine.ts'
+export type {
+  CombinationEstimate,
+  CombinationStep,
+  Combiner,
+  PopulationProjection,
+} from './estimator/combine.ts'
 export { createEstimator } from './estimator/estimate.ts'
 export { createSolver } from './estimator/solve.ts'
 export type { SolveInput, Solution, Solver } from './estimator/solve.ts'

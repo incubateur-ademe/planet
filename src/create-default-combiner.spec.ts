@@ -56,4 +56,22 @@ describe('createDefaultCombiner', () => {
   it('refuse une requête invalide sans calculer', () => {
     expect(combine({ id: 'scenario_dechets' })._unsafeUnwrapErr()).toMatchObject({ kind: 'invalid_request' })
   })
+
+  it('projette la population sur les données livrées : +4 % donnent 643 215,46 tCO2e en région 84', () => {
+    const result = combine({
+      id: 'scenario_dechets',
+      territory: TERRITORY,
+      parameters: {
+        modeDeTraitement: MODE_DE_TRAITEMENT,
+        sobriete: SOBRIETE,
+        projection: { evolutionPopulation: '0.04' },
+      },
+    })._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '1.04',
+      projectedEmissions: '643215.46',
+      netReduction: '171434.64',
+    })
+  })
 })
+

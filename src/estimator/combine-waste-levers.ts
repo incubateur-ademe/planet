@@ -1,9 +1,10 @@
 import type BigNumber from 'bignumber.js'
-import { roundOutput } from '../domain/big-number.ts'
+import { roundOutput, toBig } from '../domain/big-number.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import {
   calculateWasteEmissions,
   calculateWasteEmissionsReduction,
+  scaleWasteTreatment,
   type WasteTypeTreatment,
 } from '../domain/waste-treatment.ts'
 import { applyDechetsModeDeTraitement } from '../levers/dechets-mode-de-traitement/index.ts'
@@ -16,10 +17,17 @@ type CombinationStep = {
   readonly cumulativeReduction: string
 }
 
+type PopulationProjection = {
+  readonly populationFactor: string
+  readonly projectedEmissions: string
+  readonly netReduction: string
+}
+
 type WasteCombination = {
   readonly baselineEmissions: string
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
+  readonly projection?: PopulationProjection
 }
 
 type WasteStage = {
@@ -31,6 +39,9 @@ type Progress = {
   readonly wasteTypes: readonly WasteTypeTreatment[]
   readonly steps: readonly CombinationStep[]
 }
+
+// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » de la population
+const ONE: BigNumber = toBig('1')
 
 function toOutput(value: BigNumber): string {
   return roundOutput(value).toFixed()
@@ -90,12 +101,25 @@ function combineWasteLevers({
     { wasteTypes, steps: [] },
   )
   const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: final.wasteTypes })
-  return {
+  const combination: WasteCombination = {
     baselineEmissions: toOutput(calculateWasteEmissions(wasteTypes)),
     reduction: toOutput(totalReduction),
     steps: final.steps,
   }
+  const { projection } = parameters
+  if (projection === undefined) return combination
+  const populationFactor = ONE.plus(projection.evolutionPopulation)
+  const projected = scaleWasteTreatment({ wasteTypes: final.wasteTypes, factor: populationFactor })
+  const netReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: projected })
+  return {
+    ...combination,
+    projection: {
+      populationFactor: populationFactor.toFixed(),
+      projectedEmissions: toOutput(calculateWasteEmissions(projected)),
+      netReduction: toOutput(netReduction),
+    },
+  }
 }
 
 export { combineWasteLevers }
-export type { CombinationStep, WasteCombination }
+export type { CombinationStep, PopulationProjection, WasteCombination }

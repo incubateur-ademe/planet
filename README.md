@@ -120,6 +120,7 @@ const result = combine({
       fractionIncinerationVersValorisationMatiere: 0.05,
     },
     sobriete: { fractionReduction: 0.1 },
+    projection: { evolutionPopulation: 0.05 },
   },
 })
 ```
@@ -128,7 +129,8 @@ const result = combine({
 - Chaque bloc de `parameters` est facultatif ; un bloc absent laisse son levier inactif. Les champs d'un bloc sont ceux du levier du même nom, en français.
 - `result.value.reduction` est la baisse en tCO2e par an après tous les leviers ; `result.value.steps` donne la contribution de chaque levier (`reduction`) et le cumul (`cumulativeReduction`) ; `result.value.baselineEmissions` est le point de départ, en tCO2e par an.
 - Le premier levier de la chaîne donne le résultat du levier seul ; les suivants retirent moins, parce qu'ils s'appliquent sur ce qui reste.
-- Le résultat est une estimation à date : il annonce, dans `limits`, qu'il ne projette ni la population ni les hypothèses nationales.
+- `projection` est facultatif. `evolutionPopulation` est une variation relative de la population des sites de traitement : `0.05` pour une hausse de 5 %, `-0.05` pour une baisse de 5 %, au moins `-1`. Le résultat ajoute alors `projection` : `populationFactor` (`1.05`), `projectedEmissions` (les émissions du périmètre après les leviers et l'évolution) et `netReduction` (la baisse par rapport au départ, négative si les émissions augmentent). `reduction` et `steps` ne changent pas.
+- Sans `projection`, le résultat est une estimation à date : `limits` annonce qu'il ne projette ni la population ni les hypothèses nationales.
 - Une requête invalide est une `invalid_request` dont les messages donnent un exemple de chaque forme valide.
 
 ## Règles de la requête
