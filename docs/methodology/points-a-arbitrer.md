@@ -325,6 +325,17 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Territoire | seul `occupation_des_sols` et `produits_bois` lisent des données du territoire | aucune : `haies` et `pratiques_stockantes` sont des quantités absolues | nul |
 | Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
 
+### Résidentiel dans la combinaison (`scenario_residentiel`)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Parts cibles non précisées | résolues sur l'état après la rénovation | le tableur ne dit pas sur quel état | nul si aucune part n'est laissée libre |
+| Facteurs d'émission | ceux du départ | l'évolution du mix électrique, du mix gazier et des réseaux de chaleur du scénario global | séries nationales non publiées (électricité, gaz) |
+| Évolution de la surface habitée | absente | population et m² par habitant | données Insee absentes du paquet |
+| Effet rebond | absent | le coefficient du scénario global | non documenté dans le tableur |
+| Bois | consommation de départ nulle (absent des données) | une consommation de bois du territoire | limite reconnue par la documentation (pp. 52-53) |
+| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
+
 ---
 
 ## 3. Points qui affinent tous les leviers

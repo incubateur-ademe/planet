@@ -12,10 +12,9 @@ import {
   calculateCurrentUsefulShares,
   calculateResidentielChangementSystemeChauffageReduction,
 } from './calculate-residentiel-changement-systeme-chauffage-reduction.ts'
-import { NATIONAL_HEATING_SHARES_ASSUMPTION } from './national-heating-shares-assumption.ts'
 import type { ResidentielChangementSystemeChauffageRequest } from './residentiel-changement-systeme-chauffage-request.ts'
 import { resolveTargetShares } from './resolve-target-shares.ts'
-import { UNSPECIFIED_TARGET_SHARES_ASSUMPTION } from './unspecified-target-shares-assumption.ts'
+import { toAppliedAssumptions } from './to-applied-assumptions.ts'
 
 function estimate(
   { territory, parameters }: ResidentielChangementSystemeChauffageRequest,
@@ -40,10 +39,7 @@ function estimate(
               consumption,
               heatEmissionFactor,
             }),
-            {
-              nationalHeatingShares: NATIONAL_HEATING_SHARES_ASSUMPTION,
-              ...(hasUnspecifiedShare ? { unspecifiedTargetShares: UNSPECIFIED_TARGET_SHARES_ASSUMPTION } : {}),
-            },
+            toAppliedAssumptions({ hasUnspecifiedShare }),
           ),
       ),
     )
