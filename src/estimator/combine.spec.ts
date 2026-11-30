@@ -449,6 +449,8 @@ const TRAJECTORY_ROWS = [
   ['consumption_diesel', '2030', '27'],
   ['consumption_electric', '2023', '100'],
   ['consumption_electric', '2030', '90'],
+  ['biofuel_incorporation_diesel', '2023', '0.1'],
+  ['biofuel_incorporation_diesel', '2030', '0.15'],
 ].map(([series = '', year = '', value = '']) => ({
   trajectory_id: `${series}:${year}`,
   series,
@@ -785,21 +787,22 @@ describe('createCombiner, scenario_marchandises, projection de la population', (
 })
 
 describe('createCombiner, scenario_marchandises, baisse de consommation à l’horizon', () => {
-  const CONSUMPTION_LIMIT = 'Projection limitée à la population et à la consommation des poids lourds'
+  const CONSUMPTION_LIMIT =
+    'Projection limitée à la population, à la consommation des poids lourds et aux biocarburants'
 
   function projectionOf(parameters: object) {
     return combineFreight(freightScenario(parameters))._unsafeUnwrap()
   }
 
-  it('applique le ratio de consommation 0,9 après la population : 45,27 tCO2e projetées et 26,4 évitées', () => {
+  it('applique les ratios de consommation 0,9 et de biocarburant 0,95 après la population : 43,79 tCO2e projetées et 27,88 évitées', () => {
     const result = projectionOf({
       ...ALL_FREIGHT_LEVERS,
       projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
     })
     expect(result.projection).toEqual({
       populationFactor: '1.05',
-      projectedEmissions: '45.27',
-      netReduction: '26.4',
+      projectedEmissions: '43.79',
+      netReduction: '27.88',
     })
   })
 
@@ -812,9 +815,9 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
     expect([withHorizon.reduction, withHorizon.steps]).toEqual([without.reduction, without.steps])
   })
 
-  it('projette sans levier : 71,675 × 1,05 devient 67,73 avec la consommation, soit 3,94 évitées', () => {
+  it('projette sans levier : 71,675 × 1,05 devient 64,9 avec la consommation et les biocarburants, soit 6,78 évitées', () => {
     const result = projectionOf({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } })
-    expect(result.projection).toMatchObject({ projectedEmissions: '67.73', netReduction: '3.94' })
+    expect(result.projection).toMatchObject({ projectedEmissions: '64.9', netReduction: '6.78' })
   })
 
   it('annonce les consommations et le ratio parmi les hypothèses appliquées', () => {
@@ -823,6 +826,14 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
       result.appliedAssumptions['thermalConsumptionRatio']?.value,
       result.appliedAssumptions['electricConsumptionRatio']?.value,
     ]).toEqual(['0.9', '0.9'])
+  })
+
+  it('annonce le ratio du facteur thermique dû aux biocarburants : 1 − (0,15 − 0,1) = 0,95', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2030 } })
+    const assumption = result.appliedAssumptions['biofuelEmissionFactorRatio']
+    expect(assumption?.value).toBe('0.95')
+    expect(assumption?.source).toContain('10 %')
+    expect(assumption?.source).toContain('15 %')
   })
 
   it('remplace la limite de la population seule par celle de la population et de la consommation', () => {
@@ -860,7 +871,7 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
 
   it('accepte l’année d’horizon en texte : "2030"', () => {
     const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: '2030' } })
-    expect(result.projection?.projectedEmissions).toBe('64.51')
+    expect(result.projection?.projectedEmissions).toBe('61.81')
   })
 
   it('interpole une année intermédiaire : 2026 donne un ratio de 0,957143 : 30 − 3 × 3 ÷ 7', () => {

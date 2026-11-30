@@ -124,7 +124,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
     })
   })
 
-  it('projette aussi la consommation en 2030 : 1 971 620,56 tCO2e projetées, ratios 0,843048 et 0,980253', () => {
+  it('projette aussi la consommation et les biocarburants en 2030 : 1 897 033,92 tCO2e projetées, ratios 0,843048, 0,980253 et 0,956', () => {
     const result = combine({
       id: 'scenario_marchandises',
       territory: TERRITORY,
@@ -135,11 +135,12 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       ratios: [
         result.appliedAssumptions['thermalConsumptionRatio']?.value,
         result.appliedAssumptions['electricConsumptionRatio']?.value,
+        result.appliedAssumptions['biofuelEmissionFactorRatio']?.value,
       ],
       datasets: result.datasets.map(({ dataset }) => dataset),
     }).toEqual({
-      projection: { populationFactor: '1.04', projectedEmissions: '1971620.56', netReduction: '1893259.98' },
-      ratios: ['0.843048', '0.980253'],
+      projection: { populationFactor: '1.04', projectedEmissions: '1897033.92', netReduction: '1967846.62' },
+      ratios: ['0.843048', '0.980253', '0.956'],
       datasets: ['transport-marchandises/regions', 'snbc3-poids-lourds/trajectories'],
     })
   })

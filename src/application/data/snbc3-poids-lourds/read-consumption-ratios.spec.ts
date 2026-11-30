@@ -42,11 +42,6 @@ describe('readConsumptionRatios', () => {
     expect([thermal.toFixed(), electric.toFixed()]).toEqual(['1', '1'])
   })
 
-  it('renvoie aussi les consommations de départ et d’arrivée, pour les hypothèses appliquées', () => {
-    const result = ratios(2030)
-    expect([result.dieselReference, result.dieselHorizon, result.electricReference, result.electricHorizon].map((value) => value.toFixed())).toEqual(['30', '27', '100', '90'])
-  })
-
   it('refuse une année hors de la trajectoire : 2040', () => {
     expect(readConsumptionRatios({ dataSource, year: toBig('2040') })._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',

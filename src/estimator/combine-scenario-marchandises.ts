@@ -1,6 +1,4 @@
-import { Result, ok } from 'neverthrow'
-import type BigNumber from 'bignumber.js'
-import { readConsumptionRatios, type ConsumptionRatios } from '../application/data/snbc3-poids-lourds/read-consumption-ratios.ts'
+import { Result } from 'neverthrow'
 import { getGoodsTransport, type GoodsTransport } from '../application/data/transport-marchandises/get-goods-transport.ts'
 import { toFreightState } from '../application/data/transport-marchandises/to-freight-state.ts'
 import { toGoodsTransportAssumptions } from '../application/data/transport-marchandises/to-goods-transport-assumptions.ts'
@@ -8,13 +6,18 @@ import { computedStatusOf, ensureLevelComputed } from '../application/estimate/e
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
-import type { DataSourceError } from '../domain/data-source.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
 import { combineFreightLevers } from './combine-freight-levers.ts'
 import type { ScenarioOutcome } from './combination.ts'
+import {
+  CONSUMPTION_PROJECTION_LIMIT,
+  readHorizonProjection,
+  toHorizonAssumptions,
+  type HorizonProjection,
+} from './marchandises-horizon-projection.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 
@@ -36,41 +39,6 @@ const POPULATION_PROJECTION_LIMIT: LeverLimit = {
     'Le résultat projeté suit la seule évolution de la population : la baisse de consommation des poids lourds, le mix électrique, les biocarburants et le hors périmètre, notamment le transport non routier, ne sont pas projetés',
 }
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : la consommation des poids lourds suit les hypothèses nationales de la SNBC3 ; le ratio du tableur s'applique à chaque motorisation, ici seulement au facteur thermique (consommation du diesel) et au facteur électrique (consommation de l'électrique), choix de conception, non validé
-const CONSUMPTION_PROJECTION_LIMIT: LeverLimit = {
-  limit: 'Projection limitée à la population et à la consommation des poids lourds',
-  effect:
-    'Le résultat projeté suit l’évolution de la population et la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation ; le mix électrique, les biocarburants et le hors périmètre, notamment le transport non routier, ne sont pas projetés',
-}
-
-// Source : choix de conception, non validé : les ratios sont annoncés à six décimales
-const RATIO_DECIMAL_PLACES = 6
-
-function toConsumptionAssumption({
-  year,
-  ratios,
-}: {
-  year: BigNumber | undefined
-  ratios: ConsumptionRatios | undefined
-}): AppliedAssumptions {
-  if (year === undefined || ratios === undefined) return {}
-  const source = `Hypothèses de la SNBC3 (run 3), feuille Transports : consommation moyenne réelle du parc roulant des poids lourds en ${year.toFixed()}, rapportée à 2023, interpolée linéairement entre deux années données`
-  const limit =
-    'Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l’électrique au facteur électrique'
-  return {
-    thermalConsumptionRatio: {
-      value: ratios.thermal.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-      source,
-      limit,
-    },
-    electricConsumptionRatio: {
-      value: ratios.electric.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-      source,
-      limit,
-    },
-  }
-}
-
 function toPopulationAssumption(
   projection: ScenarioMarchandisesRequest['parameters']['projection'],
 ): AppliedAssumptions {
@@ -89,11 +57,11 @@ function toPopulationAssumption(
 function toMarchandisesAssumptions({
   goodsTransport,
   parameters,
-  consumptionRatios,
+  horizonProjection,
 }: {
   goodsTransport: GoodsTransport
   parameters: ScenarioMarchandisesRequest['parameters']
-  consumptionRatios: ConsumptionRatios | undefined
+  horizonProjection: HorizonProjection | undefined
 }): AppliedAssumptions {
   const { reportModal, electrification } = parameters
   const reportModalAssumptions =
@@ -119,29 +87,19 @@ function toMarchandisesAssumptions({
     ...reportModalAssumptions,
     ...electrificationAssumptions,
     ...toPopulationAssumption(parameters.projection),
-    ...toConsumptionAssumption({ year: parameters.projection?.anneeHorizon, ratios: consumptionRatios }),
+    ...toHorizonAssumptions({ year: parameters.projection?.anneeHorizon, horizonProjection }),
   }
-}
-
-function readConsumptionRatiosOf({
-  dataSource,
-  year,
-}: {
-  dataSource: EstimationContext['dataSource']
-  year: BigNumber | undefined
-}): Result<ConsumptionRatios | undefined, DataSourceError> {
-  return year === undefined ? ok(undefined) : readConsumptionRatios({ dataSource, year })
 }
 
 function scopeLimitOf({
   hasProjection,
-  consumptionRatios,
+  horizonProjection,
 }: {
   hasProjection: boolean
-  consumptionRatios: ConsumptionRatios | undefined
+  horizonProjection: HorizonProjection | undefined
 }): LeverLimit {
   if (!hasProjection) return WITHOUT_PROJECTION_LIMIT
-  return consumptionRatios === undefined ? POPULATION_PROJECTION_LIMIT : CONSUMPTION_PROJECTION_LIMIT
+  return horizonProjection === undefined ? POPULATION_PROJECTION_LIMIT : CONSUMPTION_PROJECTION_LIMIT
 }
 
 function combineScenarioMarchandises({
@@ -160,18 +118,18 @@ function combineScenarioMarchandises({
         getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
       )
       .andThen((goodsTransport) =>
-        readConsumptionRatiosOf({ dataSource: context.dataSource, year: parameters.projection?.anneeHorizon }).map(
-          (consumptionRatios) => {
+        readHorizonProjection({ dataSource: context.dataSource, year: parameters.projection?.anneeHorizon }).map(
+          (horizonProjection) => {
             const combination = combineFreightLevers({
               state: toFreightState(goodsTransport),
               parameters,
-              ...(consumptionRatios === undefined ? {} : { consumptionRatios }),
+              ...(horizonProjection === undefined ? {} : { emissionFactorRatios: horizonProjection.emissionFactorRatios }),
             })
             return {
               combination,
               statuses,
-              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, consumptionRatios }),
-              scopeLimit: scopeLimitOf({ hasProjection: combination.projection !== undefined, consumptionRatios }),
+              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, horizonProjection }),
+              scopeLimit: scopeLimitOf({ hasProjection: combination.projection !== undefined, horizonProjection }),
               liftedLimits: [DATA_LIMITS_REFERENCE],
               sharedLimits: LEVER_LIMITS.transport_marchandises_sobriete_logistique,
             }
