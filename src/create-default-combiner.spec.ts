@@ -75,3 +75,46 @@ describe('createDefaultCombiner', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_marchandises', () => {
+  const PARAMETERS = {
+    sobrieteLogistique: { fractionReductionTransportRoutier: '0.1' },
+    reportModal: { fractionRouteVersFerroviaire: '0.1', fractionRouteVersFluvial: '0.05' },
+    efficacite: { fractionApplicationEcoconduite: '0.5', augmentationTauxChargement: '0.2' },
+    electrification: { fractionParcElectrifieSupplementaire: '0.2' },
+  }
+
+  it('enchaîne les quatre leviers sur les données livrées, région 84', () => {
+    const result = combine({ id: 'scenario_marchandises', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    expect({
+      reduction: result.reduction,
+      baselineEmissions: result.baselineEmissions,
+      steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
+    }).toEqual({
+      reduction: '1661377.27',
+      baselineEmissions: '3864880.54',
+      steps: [
+        ['386488.05', '386488.05'],
+        ['368482.63', '754970.69'],
+        ['636603.8', '1391574.48'],
+        ['269802.79', '1661377.27'],
+      ],
+    })
+  })
+
+  it('donne pour premier levier celui du levier seul, et moins que la somme des quatre leviers seuls', () => {
+    const alone = [
+      estimate({ id: 'transport_marchandises_sobriete_logistique', territory: TERRITORY, parameters: PARAMETERS.sobrieteLogistique }),
+      estimate({ id: 'transport_marchandises_report_modal', territory: TERRITORY, parameters: PARAMETERS.reportModal }),
+      estimate({ id: 'transport_marchandises_efficacite', territory: TERRITORY, parameters: PARAMETERS.efficacite }),
+      estimate({ id: 'transport_marchandises_electrification', territory: TERRITORY, parameters: PARAMETERS.electrification }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+    expect(alone).toEqual(['386488.05', '409425.15', '805183.45', '431052.02'])
+  })
+
+  it('refuse un département : seul le niveau région est calculé', () => {
+    expect(
+      combine({ id: 'scenario_marchandises', territory: { level: 'departement', code: '69' }, parameters: {} })._unsafeUnwrapErr(),
+    ).toMatchObject({ kind: 'level_not_computed' })
+  })
+})
+

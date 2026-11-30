@@ -10,6 +10,7 @@ import type { DataSource, DatasetProvenance } from '../domain/data-source.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import { weakestStatus } from '../domain/lever-registry.ts'
 import { combineScenarioDechets } from './combine-scenario-dechets.ts'
+import { combineScenarioMarchandises } from './combine-scenario-marchandises.ts'
 import type {
   CombinationEstimate,
   CombinationStep,
@@ -19,16 +20,25 @@ import type {
 import { parseWithSchema } from './parse-request.ts'
 import { readDatasetProvenances } from './read-dataset-provenances.ts'
 import { scenarioDechetsRequestSchema } from './scenario-dechets-request.ts'
+import { scenarioMarchandisesRequestSchema } from './scenario-marchandises-request.ts'
 
 type Combiner = (request: unknown) => Result<CombinationEstimate, EstimationError>
 
-const combinationRequestSchema = z.discriminatedUnion('id', [scenarioDechetsRequestSchema])
+const combinationRequestSchema = z.discriminatedUnion('id', [
+  scenarioDechetsRequestSchema,
+  scenarioMarchandisesRequestSchema,
+])
 
-function limitsOf({ combination, liftedLimits, scopeLimit }: ScenarioOutcome): readonly LeverLimit[] {
+function limitsOf({
+  combination,
+  liftedLimits,
+  scopeLimit,
+  sharedLimits,
+}: ScenarioOutcome): readonly LeverLimit[] {
   const leverLimits = combination.steps
     .flatMap(({ lever }) => LEVER_LIMITS[lever])
     .filter(({ limit }) => !liftedLimits.includes(limit))
-  return uniqBy([...leverLimits, scopeLimit], ({ limit }) => limit)
+  return uniqBy([...sharedLimits, ...leverLimits, scopeLimit], ({ limit }) => limit)
 }
 
 function freezeCombinationEstimate(estimate: CombinationEstimate): CombinationEstimate {
@@ -75,6 +85,9 @@ function createCombiner(dataSource: DataSource): Combiner {
         recorder.takeReadDatasets()
         return match(parsed)
           .with({ id: 'scenario_dechets' }, (scenario) => combineScenarioDechets({ request: scenario, context }))
+          .with({ id: 'scenario_marchandises' }, (scenario) =>
+            combineScenarioMarchandises({ request: scenario, context }),
+          )
           .exhaustive()
       })
       .andThen((outcome) =>

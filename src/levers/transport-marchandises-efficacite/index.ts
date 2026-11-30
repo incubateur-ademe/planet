@@ -1,3 +1,4 @@
+export { applyTransportMarchandisesEfficacite } from './apply-transport-marchandises-efficacite.ts'
 export { estimate } from './estimate.ts'
 export {
   transportMarchandisesEfficaciteRequestSchema,

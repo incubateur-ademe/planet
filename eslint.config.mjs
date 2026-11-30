@@ -11,7 +11,7 @@ const testFiles = ['**/*.spec.ts', 'src/testing/**/*.ts']
 
 const leverBarrelPattern = {
   group: ['**/levers/*/*', '!**/levers/*/index.ts'],
-  message: 'a lever is imported through its index, which exposes estimate, its schema, its input type and its state transition only.',
+  message: 'a lever is imported through its index, which exposes estimate, its schema, its input type, its state transition and its applied assumptions only.',
 }
 
 const aboveApplicationPattern = {
