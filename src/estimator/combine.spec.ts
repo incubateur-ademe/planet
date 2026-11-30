@@ -169,6 +169,19 @@ describe('createCombiner, scenario_dechets', () => {
     expect(result.limits.length).toBeGreaterThan(1)
   })
 
+  it('ne reprend pas la limite « Deux leviers cumulés », que la combinaison lève', () => {
+    const alone = estimate({
+      id: 'dechets_sobriete',
+      territory: EPCI,
+      parameters: { fractionReduction: '0.1' },
+    })._unsafeUnwrap()
+    const combined = combine(
+      scenario({ modeDeTraitement: MODE_DE_TRAITEMENT, sobriete: { fractionReduction: '0.1' } }),
+    )._unsafeUnwrap()
+    expect(alone.limits.map(({ limit }) => limit)).toContain('Deux leviers cumulés')
+    expect(combined.limits.map(({ limit }) => limit)).not.toContain('Deux leviers cumulés')
+  })
+
   it('annonce l’absence de projection même sans aucun levier', () => {
     const result = combine(scenario({}))._unsafeUnwrap()
     expect(result.limits.map(({ limit }) => limit)).toEqual([
@@ -303,3 +316,116 @@ describe('createCombiner, requête invalide', () => {
     ])
   })
 })
+
+describe('createCombiner, projection de la population', () => {
+  const WITH_LEVERS = {
+    modeDeTraitement: MODE_DE_TRAITEMENT,
+    sobriete: { fractionReduction: '0.1' },
+  }
+
+  it('applique l’évolution de la population après les leviers : +5 % donnent 502,27 tCO2e projetées', () => {
+    const result = combine(
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    expect({ reduction: result.reduction, projection: result.projection }).toEqual({
+      reduction: '120.65',
+      projection: { populationFactor: '1.05', projectedEmissions: '502.27', netReduction: '96.73' },
+    })
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combine(scenario(WITH_LEVERS))._unsafeUnwrap()
+    const withProjection = combine(
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('projette l’état de départ quand aucun levier n’est demandé : 599 × 1,05 = 628,95 tCO2e', () => {
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect([result.reduction, result.projection]).toEqual([
+      '0',
+      { populationFactor: '1.05', projectedEmissions: '628.95', netReduction: '-29.95' },
+    ])
+  })
+
+  it('projette une baisse de la population : −10 % donnent un facteur de 0,9', () => {
+    const result = combine(scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '-0.1' } }))._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '0.9',
+      projectedEmissions: '430.52',
+      netReduction: '168.49',
+    })
+  })
+
+  it('garde le facteur exact, sans l’arrondir à deux décimales', () => {
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.0123' } }))._unsafeUnwrap()
+    expect(result.projection?.populationFactor).toBe('1.0123')
+  })
+
+  it('ne renvoie aucune projection quand le bloc est absent, et annonce l’absence de projection', () => {
+    const result = combine(scenario(WITH_LEVERS))._unsafeUnwrap()
+    expect('projection' in result).toBe(false)
+    expect(result.limits.map(({ limit }) => limit)).toContain(
+      'Estimation sur la base des données du territoire à date, sans projection dans le temps',
+    )
+  })
+
+  it('annonce la limite de la projection à la place de l’absence de projection', () => {
+    const result = combine(
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(limits).toContain('Projection limitée à la population des sites de traitement')
+    expect(limits).not.toContain(
+      'Estimation sur la base des données du territoire à date, sans projection dans le temps',
+    )
+  })
+
+  it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect(result.appliedAssumptions['populationEvolution']).toMatchObject({ value: '0.05' })
+    expect(result.appliedAssumptions['populationEvolution']?.source).toContain('saisie')
+  })
+
+  it('renvoie une projection gelée', () => {
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect(Object.isFrozen(result.projection)).toBe(true)
+  })
+
+  function issuesOf(input: unknown) {
+    return combine(input).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  it('demande l’évolution quand le bloc de projection est vide', () => {
+    expect(issuesOf(scenario({ projection: {} }))).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.evolutionPopulation' },
+    ])
+  })
+
+  it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
+    const [issue] = issuesOf(scenario({ projection: { evolutionPopulation: '-1.5' } }))
+    expect(issue).toMatchObject({
+      code: 'out_of_range',
+      parameter: 'parameters.projection.evolutionPopulation',
+    })
+    expect(issue?.message).toContain('par exemple 0.05 pour une hausse de 5 %')
+    expect(issue?.message).toContain('-0.05 pour une baisse de 5 %')
+  })
+
+  it('refuse une évolution qui n’est pas décimale', () => {
+    expect(issuesOf(scenario({ projection: { evolutionPopulation: 'abc' } }))).toMatchObject([
+      { code: 'not_a_decimal', parameter: 'parameters.projection.evolutionPopulation' },
+    ])
+  })
+
+  it('refuse un champ inconnu du bloc de projection', () => {
+    expect(issuesOf(scenario({ projection: { evolutionPopulation: '0.05', horizon: 2030 } }))).toMatchObject([
+      { code: 'unknown_parameter', parameter: 'parameters.projection.horizon' },
+    ])
+  })
+})
+

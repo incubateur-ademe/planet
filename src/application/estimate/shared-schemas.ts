@@ -12,6 +12,20 @@ const kilometresSchema = decimalInputSchema.transform((text) => quantity<'Kilome
 
 const relativeChangeSchema = decimalInputSchema.transform((text) => quantity<'RelativeChange'>(text))
 
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.6 et feuille `Scénario global Déchets` : la population future ne peut être négative, soit une évolution d'au moins −1 (−100 %)
+const MINIMUM_POPULATION_EVOLUTION = quantity<'RelativeChange'>('-1')
+
+const populationEvolutionSchema = relativeChangeSchema
+  .refine((evolution) => evolution.isGreaterThanOrEqualTo(MINIMUM_POPULATION_EVOLUTION), {
+    message:
+      'doit être au moins égale à -1, par exemple 0.05 pour une hausse de 5 %, -0.05 pour une baisse de 5 %',
+    params: { code: 'out_of_range' },
+  })
+  .meta({
+    description:
+      'Évolution relative de la population : 0.05 pour une hausse de 5 %, -0.05 pour une baisse de 5 %, au moins -1',
+  })
+
 const fractionSchema =decimalInputSchema.transform((text, context) =>
   parseFraction(text).match(
     (fraction) => fraction,
@@ -102,6 +116,7 @@ export {
   nonNegativeHectaresPerYearSchema,
   nonNegativeHectaresSchema,
   nonNegativeTonneKilometresSchema,
+  populationEvolutionSchema,
   positiveYearsSchema,
   reductionFractionSchema,
   relativeChangeSchema,
