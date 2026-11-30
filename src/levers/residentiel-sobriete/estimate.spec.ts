@@ -18,8 +18,8 @@ import {
 type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
-  readonly householdsApplyingSobrietyFraction: string
-  readonly consumptionReductionFraction: string
+  readonly fractionMenagesSobres: string
+  readonly fractionReductionConsommation: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -195,8 +195,8 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const FULL: Parameters = {
-  householdsApplyingSobrietyFraction: '1',
-  consumptionReductionFraction: '1',
+  fractionMenagesSobres: '1',
+  fractionReductionConsommation: '1',
 }
 
 function request(
@@ -227,8 +227,8 @@ describe('estimate, residentiel_sobriete', () => {
 
   it('applique la part des foyers puis la baisse : 50 % × 10 % de la région 84', () => {
     const parameters = {
-      householdsApplyingSobrietyFraction: '0.5',
-      consumptionReductionFraction: '0.1',
+      fractionMenagesSobres: '0.5',
+      fractionReductionConsommation: '0.1',
     }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '409.45',
@@ -245,8 +245,8 @@ describe('estimate, residentiel_sobriete', () => {
 
   it('ne réduit rien à 0 % des foyers', () => {
     const parameters = {
-      householdsApplyingSobrietyFraction: '0',
-      consumptionReductionFraction: '1',
+      fractionMenagesSobres: '0',
+      fractionReductionConsommation: '1',
     }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe('0')
   })

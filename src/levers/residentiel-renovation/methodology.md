@@ -33,7 +33,7 @@ La cellule « Formule » du tableur est vide (« Réduction GES = »). La formul
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `renovatedParcFraction` | fraction du parc | 0 à 1 |
+| `fractionParcRenove` | fraction du parc | 0 à 1 |
 
 Obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`F19` et `E19` valent 0). La documentation (p. 54) permet aussi une part par typologie de logement : non reprise (choix 5).
 

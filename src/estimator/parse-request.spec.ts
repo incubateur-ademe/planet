@@ -51,7 +51,7 @@ describe('code stable de chaque issue de requête invalide', () => {
       {
         id: 'residentiel_changement_systeme_chauffage',
         territory: { level: 'region', code: '84' },
-        parameters: { targetElectricityShareFraction: '0.8', targetNaturalGasShareFraction: '0.8' },
+        parameters: { fractionCibleElectricite: '0.8', fractionCibleGazNaturel: '0.8' },
       },
       ['invalid_combination'],
     ],

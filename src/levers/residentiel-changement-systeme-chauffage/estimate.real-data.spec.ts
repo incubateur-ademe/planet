@@ -20,11 +20,11 @@ const departements = dataSource.rows('residentiel-sobriete/departements')._unsaf
 const epcis = dataSource.rows('residentiel-sobriete/epcis')._unsafeUnwrap()
 
 const TARGET = {
-  targetElectricityShareFraction: '0.5',
-  targetNaturalGasShareFraction: '0.1',
-  targetFuelOilShareFraction: '0',
-  targetWoodShareFraction: '0.1',
-  targetHeatNetworkShareFraction: '0.3',
+  fractionCibleElectricite: '0.5',
+  fractionCibleGazNaturel: '0.1',
+  fractionCibleFioul: '0',
+  fractionCibleBois: '0.1',
+  fractionCibleReseauChaleur: '0.3',
 }
 
 function toRequest({ level, code }: { level: Level; code: string }): ResidentielChangementSystemeChauffageRequest {
@@ -61,8 +61,8 @@ describe('estimate residentiel_changement_systeme_chauffage, parts nationales SD
 
   it.each([
     ['sans part précisée, le mix actuel', {}, '67236.55'],
-    ['le fioul à 0', { targetFuelOilShareFraction: '0' }, '112606.37'],
-    ['le fioul à 0 et le bois à 10 %', { targetFuelOilShareFraction: '0', targetWoodShareFraction: '0.1' }, '148503.72'],
+    ['le fioul à 0', { fractionCibleFioul: '0' }, '112606.37'],
+    ['le fioul à 0 et le bois à 10 %', { fractionCibleFioul: '0', fractionCibleBois: '0.1' }, '148503.72'],
   ])('Ille-et-Vilaine, %s : %s tCO2e', (_label, parameters, expected) => {
     const parsed = residentielChangementSystemeChauffageRequestSchema.parse({
       id: 'residentiel_changement_systeme_chauffage',

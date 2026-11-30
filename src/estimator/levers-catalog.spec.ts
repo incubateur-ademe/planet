@@ -87,8 +87,8 @@ describe('LEVERS_CATALOG', () => {
 
     it('liste les paramètres décimaux de la sobriété résidentielle', () => {
       expect(entryOf('residentiel_sobriete').solvableParameters).toEqual([
-        'householdsApplyingSobrietyFraction',
-        'consumptionReductionFraction',
+        'fractionMenagesSobres',
+        'fractionReductionConsommation',
       ])
     })
 
@@ -121,9 +121,9 @@ describe('LEVERS_CATALOG', () => {
         'fractionRouteVersFluvial',
       ])
       expect(entryOf('residentiel_changement_systeme_chauffage').solvableParameters).toEqual([
-        'targetElectricityShareFraction',
-        'targetWoodShareFraction',
-        'targetHeatNetworkShareFraction',
+        'fractionCibleElectricite',
+        'fractionCibleBois',
+        'fractionCibleReseauChaleur',
       ])
     })
 

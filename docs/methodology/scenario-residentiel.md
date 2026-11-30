@@ -44,5 +44,4 @@ Les trois leviers seuls donneraient 508,23 tCO2e. Valeurs recalculées de façon
 
 - Pas de projection : le tableur prévoit l'évolution de la surface habitée (population et m² par habitant), le mix électrique, le mix gazier, la décarbonation des réseaux de chaleur et l'effet rebond.
 - Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas renvoyé.
-- Paramètres des trois leviers encore en anglais.
 - Les limites de chaque levier s'appliquent aussi.

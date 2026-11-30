@@ -13,8 +13,8 @@ import {
 type Level = ComputedLevels<'residentiel_sobriete'>
 
 type Parameters = {
-  readonly householdsApplyingSobrietyFraction: string
-  readonly consumptionReductionFraction: string
+  readonly fractionMenagesSobres: string
+  readonly fractionReductionConsommation: string
 }
 
 const dataSource = createCsvDataSource(join(import.meta.dirname, '..', '..', '..', 'data'))
@@ -25,13 +25,13 @@ const departements = dataSource.rows('residentiel-sobriete/departements')._unsaf
 const epcis = dataSource.rows('residentiel-sobriete/epcis')._unsafeUnwrap()
 
 const FULL: Parameters = {
-  householdsApplyingSobrietyFraction: '1',
-  consumptionReductionFraction: '1',
+  fractionMenagesSobres: '1',
+  fractionReductionConsommation: '1',
 }
 
 const HALF_OF_HOUSEHOLDS_TEN_PERCENT_LESS: Parameters = {
-  householdsApplyingSobrietyFraction: '0.5',
-  consumptionReductionFraction: '0.1',
+  fractionMenagesSobres: '0.5',
+  fractionReductionConsommation: '0.1',
 }
 
 function toRequest({

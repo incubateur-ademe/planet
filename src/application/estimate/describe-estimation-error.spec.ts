@@ -31,8 +31,8 @@ describe('describeEstimationError', () => {
     ],
     [
       'unreachable_target',
-      { kind: 'unreachable_target', solveFor: 'renovatedParcFraction', minReduction: '0', maxReduction: '5972' },
-      'Objectif inatteignable avec renovatedParcFraction : la réduction possible va de 0 à 5972 tCO2e par an.',
+      { kind: 'unreachable_target', solveFor: 'fractionParcRenove', minReduction: '0', maxReduction: '5972' },
+      'Objectif inatteignable avec fractionParcRenove : la réduction possible va de 0 à 5972 tCO2e par an.',
     ],
     [
       'non_monotonic_parameter',

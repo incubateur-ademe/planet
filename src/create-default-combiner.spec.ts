@@ -389,15 +389,15 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
 
 describe('createDefaultCombiner, scenario_residentiel', () => {
   const PARAMETERS = {
-    renovation: { renovatedParcFraction: '0.5' },
+    renovation: { fractionParcRenove: '0.5' },
     changementSystemeChauffage: {
-      targetElectricityShareFraction: '0.5',
-      targetNaturalGasShareFraction: '0.2',
-      targetFuelOilShareFraction: '0.1',
-      targetWoodShareFraction: '0.1',
-      targetHeatNetworkShareFraction: '0.1',
+      fractionCibleElectricite: '0.5',
+      fractionCibleGazNaturel: '0.2',
+      fractionCibleFioul: '0.1',
+      fractionCibleBois: '0.1',
+      fractionCibleReseauChaleur: '0.1',
     },
-    sobriete: { householdsApplyingSobrietyFraction: '0.5', consumptionReductionFraction: '0.2' },
+    sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' },
   }
 
   it('enchaîne les trois leviers sur les données livrées, région 84', () => {
@@ -463,7 +463,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       id: 'scenario_residentiel',
       territory: TERRITORY,
       parameters: {
-        changementSystemeChauffage: { targetElectricityShareFraction: '0.5', targetNaturalGasShareFraction: '0.5' },
+        changementSystemeChauffage: { fractionCibleElectricite: '0.5', fractionCibleGazNaturel: '0.5' },
       },
     })._unsafeUnwrap()
     expect(Object.keys(result.appliedAssumptions)).toContain('unspecifiedTargetShares')

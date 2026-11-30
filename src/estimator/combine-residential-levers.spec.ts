@@ -29,19 +29,19 @@ const SURFACES: Readonly<Record<ResidentialEnergyVector, HousingSurface>> = {
   heat: SURFACE,
 }
 
-const RENOVATION = { renovatedParcFraction: quantity<'Fraction'>('0.5') }
+const RENOVATION = { fractionParcRenove: quantity<'Fraction'>('0.5') }
 
 const CHANGEMENT = {
-  targetElectricityShareFraction: quantity<'Fraction'>('0.5'),
-  targetNaturalGasShareFraction: quantity<'Fraction'>('0.2'),
-  targetFuelOilShareFraction: quantity<'Fraction'>('0'),
-  targetWoodShareFraction: quantity<'Fraction'>('0.1'),
-  targetHeatNetworkShareFraction: quantity<'Fraction'>('0.2'),
+  fractionCibleElectricite: quantity<'Fraction'>('0.5'),
+  fractionCibleGazNaturel: quantity<'Fraction'>('0.2'),
+  fractionCibleFioul: quantity<'Fraction'>('0'),
+  fractionCibleBois: quantity<'Fraction'>('0.1'),
+  fractionCibleReseauChaleur: quantity<'Fraction'>('0.2'),
 }
 
 const SOBRIETE = {
-  householdsApplyingSobrietyFraction: quantity<'Fraction'>('0.5'),
-  consumptionReductionFraction: quantity<'Fraction'>('0.2'),
+  fractionMenagesSobres: quantity<'Fraction'>('0.5'),
+  fractionReductionConsommation: quantity<'Fraction'>('0.2'),
 }
 
 describe('combineResidentialLevers', () => {
@@ -109,7 +109,7 @@ describe('combineResidentialLevers', () => {
       state: STATE,
       housingSurfaces: undefined,
       parameters: {
-        changementSystemeChauffage: { ...CHANGEMENT, targetHeatNetworkShareFraction: undefined },
+        changementSystemeChauffage: { ...CHANGEMENT, fractionCibleReseauChaleur: undefined },
       },
     })._unsafeUnwrap()
     expect(result.reduction).toBe('346.91')
@@ -129,7 +129,7 @@ describe('combineResidentialLevers', () => {
     const result = combineResidentialLevers({
       state: empty,
       housingSurfaces: undefined,
-      parameters: { changementSystemeChauffage: { targetElectricityShareFraction: quantity<'Fraction'>('0.3') } },
+      parameters: { changementSystemeChauffage: { fractionCibleElectricite: quantity<'Fraction'>('0.3') } },
     })._unsafeUnwrap()
     expect(result.reduction).toBe('0')
   })
@@ -148,7 +148,7 @@ describe('combineResidentialLevers', () => {
     const error = combineResidentialLevers({
       state: gasOnly,
       housingSurfaces: undefined,
-      parameters: { changementSystemeChauffage: { targetNaturalGasShareFraction: quantity<'Fraction'>('0.3') } },
+      parameters: { changementSystemeChauffage: { fractionCibleGazNaturel: quantity<'Fraction'>('0.3') } },
     })._unsafeUnwrapErr()
     expect(error).toMatchObject({ kind: 'invalid_request', issues: [{ code: 'invalid_combination' }] })
   })

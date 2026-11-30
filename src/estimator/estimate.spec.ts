@@ -487,7 +487,7 @@ describe('estimate', () => {
       const result = withHousing({
         id: 'residentiel_renovation',
         territory: { level: 'departement', code: '01' },
-        parameters: { renovatedParcFraction: '1' },
+        parameters: { fractionParcRenove: '1' },
       })
       expect(result._unsafeUnwrap().reduction).toBe('65.2')
     })
@@ -496,7 +496,7 @@ describe('estimate', () => {
       const renovation = withHousing({
         id: 'residentiel_renovation',
         territory: { level: 'departement', code: '01' },
-        parameters: { renovatedParcFraction: '1' },
+        parameters: { fractionParcRenove: '1' },
       })
       expect(renovation._unsafeUnwrap().status).toBe('workaround')
     })
@@ -542,11 +542,11 @@ describe('estimate', () => {
         id: 'residentiel_changement_systeme_chauffage',
         territory: { level: 'region', code: '84' },
         parameters: {
-          targetElectricityShareFraction: '0',
-          targetNaturalGasShareFraction: '1',
-          targetFuelOilShareFraction: '0',
-          targetWoodShareFraction: '0',
-          targetHeatNetworkShareFraction: '0',
+          fractionCibleElectricite: '0',
+          fractionCibleGazNaturel: '1',
+          fractionCibleFioul: '0',
+          fractionCibleBois: '0',
+          fractionCibleReseauChaleur: '0',
         },
       })
       expect(result._unsafeUnwrap().reduction).toBe('100.63')
@@ -599,8 +599,8 @@ describe('estimate', () => {
         id: 'residentiel_sobriete',
         territory: { level, code: '84' },
         parameters: {
-          householdsApplyingSobrietyFraction: '1',
-          consumptionReductionFraction: consumptionReduction,
+          fractionMenagesSobres: '1',
+          fractionReductionConsommation: consumptionReduction,
         },
       } as RequestInput
     }
@@ -627,7 +627,7 @@ describe('estimate', () => {
       ).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'parameters.consumptionReductionFraction', code: 'out_of_range', message: 'must be between 0 and 1' },
+          { parameter: 'parameters.fractionReductionConsommation', code: 'out_of_range', message: 'must be between 0 and 1' },
         ],
       })
     })

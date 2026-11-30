@@ -23,7 +23,7 @@ function estimate(
           (housingSurfaces) =>
             toEstimateResult(
               calculateResidentielRenovationReduction({
-                renovatedParcFraction: parameters.renovatedParcFraction,
+                renovatedParcFraction: parameters.fractionParcRenove,
                 consumption,
                 housingSurfaces,
                 heatEmissionFactor,
