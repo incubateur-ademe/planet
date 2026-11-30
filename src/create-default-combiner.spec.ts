@@ -181,3 +181,73 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_personnes', () => {
+  const PARAMETERS = {
+    fractionFerroviaireTransportsCollectifs: '0.25',
+    sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: '0.1' },
+    reportModal: {
+      fractionVoitureVersTransportsCollectifs: '0.1',
+      fractionVoitureVersModesActifs: '0.05',
+      fractionTransportsCollectifsVersModesActifs: '0.2',
+    },
+    efficacite: {
+      fractionApplicationEcoconduiteVoiture: '1',
+      fractionApplicationEcoconduiteBus: '0',
+      augmentationOccupationVoiture: '0',
+      augmentationOccupationBus: '0.25',
+    },
+    electrification: { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0.4' },
+  }
+
+  it('enchaîne les quatre leviers sur les données livrées, région 84', () => {
+    const result = combine({ id: 'scenario_personnes', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    expect({
+      reduction: result.reduction,
+      baselineEmissions: result.baselineEmissions,
+      steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
+      datasets: result.datasets.map(({ dataset }) => dataset),
+    }).toEqual({
+      reduction: '1078045.68',
+      baselineEmissions: '1763750.31',
+      steps: [
+        ['176375.03', '176375.03'],
+        ['163352.19', '339727.22'],
+        ['155813.22', '495540.44'],
+        ['582505.24', '1078045.68'],
+      ],
+      datasets: ['transport-personnes/regions'],
+    })
+  })
+
+  it('donne pour premier levier celui du levier seul, et moins que la somme des quatre leviers seuls', () => {
+    const levers: readonly { id: string; parameters: object }[] = [
+      { id: 'transport_personnes_sobriete_deplacements', parameters: PARAMETERS.sobrieteDeplacements },
+      { id: 'transport_personnes_report_modal', parameters: PARAMETERS.reportModal },
+      { id: 'transport_personnes_efficacite', parameters: PARAMETERS.efficacite },
+      { id: 'transport_personnes_electrification', parameters: PARAMETERS.electrification },
+    ]
+    const alone = levers.map(
+      ({ id, parameters }) =>
+        estimate({
+          id,
+          territory: TERRITORY,
+          parameters: { ...parameters, fractionFerroviaireTransportsCollectifs: '0.25' },
+        })._unsafeUnwrap().reduction,
+    )
+    expect(alone).toEqual(['176375.03', '181502.43', '185351.12', '820497.19'])
+  })
+
+  it('calcule aussi un département : Rhône, 372 537,3 tCO2e au départ', () => {
+    const result = combine({
+      id: 'scenario_personnes',
+      territory: { level: 'departement', code: '69' },
+      parameters: PARAMETERS,
+    })._unsafeUnwrap()
+    expect([result.baselineEmissions, result.reduction, result.datasets.map(({ dataset }) => dataset)]).toEqual([
+      '372537.3',
+      '228559.94',
+      ['transport-personnes/departements'],
+    ])
+  })
+})
+
