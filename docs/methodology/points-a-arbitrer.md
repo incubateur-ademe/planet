@@ -293,7 +293,8 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Cyclo-logistique dans la chaîne | retranchée de la route au moment du report modal, sans crédit, comme le levier seul | l'ordre du tableur, dont le tableau de combinaison ne liste pas la cyclo-logistique | nul sans cyclo-logistique saisie |
-| Projection | la seule population, saisie ; le reste est annoncé comme non projeté | la baisse de consommation des poids lourds, le mix électrique et les biocarburants du Scénario global, avec l'Insee pour la population | consommation et biocarburants dans le fichier du ministère, pas encore dans le paquet ; mix électrique sans série publique |
+| Projection | la population, saisie, et la consommation des poids lourds avec `anneeHorizon` ; le reste est annoncé comme non projeté | le mix électrique et les biocarburants du Scénario global, avec l'Insee pour la population | biocarburants dans le fichier du ministère, pas encore lus ; mix électrique sans série publique |
+| Consommation par motorisation | ratio du diesel sur le facteur thermique, ratio de l'électrique sur le facteur électrique, sans pondération | le ratio de chaque motorisation (gaz, hydrogène) et la part de chacune à l'horizon | faible : le gaz et l'hydrogène pèsent moins de 3 % du parc en 2030 |
 | Niveau | région seulement | département et EPCI, que la documentation (7.3.6) ne couvre pas | données régionales seulement |
 
 ---

@@ -5,6 +5,7 @@ import {
   calculateFreightEmissionsReduction,
   calculateRoadEmissionFactor,
   createFreightState,
+  scaleFreightEmissionFactors,
   scaleFreightTransport,
   type FreightState,
 } from './freight-transport.ts'
@@ -130,6 +131,28 @@ describe('scaleFreightTransport', () => {
   it('ne change pas l’état reçu', () => {
     scaleFreightTransport({ state: STATE, factor: toBig('2') })
     expect(STATE.roadTonneKilometres.toFixed()).toBe('1000000')
+  })
+})
+
+describe('scaleFreightEmissionFactors', () => {
+  const ratios = { thermal: toBig('0.9'), electric: toBig('0.8') }
+
+  it('multiplie le facteur thermique par 0,9 et l’électrique par 0,8 : 0,08 devient 0,072 et 0,0467 devient 0,03736', () => {
+    const scaled = scaleFreightEmissionFactors({ state: STATE, ratios })
+    expect([scaled.thermalEmissionFactor.toFixed(), scaled.electricEmissionFactor.toFixed()]).toEqual([
+      '0.072',
+      '0.03736',
+    ])
+  })
+
+  it('donne 63,34 tCO2e au lieu de 71,675 : 0,75 × 0,072 + 0,25 × 0,03736 = 0,06334 kgCO2e par t.km', () => {
+    const scaled = scaleFreightEmissionFactors({ state: STATE, ratios })
+    expect(calculateFreightEmissions(scaled).toFixed()).toBe('63.34')
+  })
+
+  it('garde les t.km, la part du parc et les facteurs des autres modes', () => {
+    const scaled = scaleFreightEmissionFactors({ state: STATE, ratios })
+    expect({ ...scaled, thermalEmissionFactor: STATE.thermalEmissionFactor, electricEmissionFactor: STATE.electricEmissionFactor }).toEqual(STATE)
   })
 })
 

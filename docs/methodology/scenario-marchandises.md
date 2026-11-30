@@ -29,7 +29,19 @@ réduction nette = E0 − émissions(S5)
 
 `evolutionPopulation` est une variation relative : `0.05` pour une hausse de 5 %, `-0.05` pour une baisse de 5 %, au moins `-1`. Elle est saisie ; la documentation (8.1.3 et 8.2.3) propose par défaut la projection de l'Insee, absente du paquet. Le facteur est renvoyé sans arrondi. `reduction` et `steps` ne changent pas.
 
-La baisse de consommation des poids lourds, le mix électrique et l'incorporation de biocarburants, que la documentation (8.2.3) projette aussi, ne le sont pas encore : `limits` l'annonce.
+### Baisse de consommation des poids lourds (`anneeHorizon`)
+
+Avec `anneeHorizon` (2023 à 2050, par exemple `2030`), les facteurs d'émission du parc suivent la consommation moyenne réelle des hypothèses de la SNBC3 (run 3, feuille Transports, jeu `snbc3-poids-lourds`) :
+
+```
+ratio thermique  = consommation diesel (L/100 km) à l'horizon ÷ en 2023
+ratio électrique = consommation électrique (kWh/100 km) à l'horizon ÷ en 2023
+S5 = population(S4), puis facteur thermique × ratio thermique, facteur électrique × ratio électrique
+```
+
+Entre deux années données (2023, 2030, 2035, 2040, 2045, 2050), la consommation est interpolée linéairement. Les ratios sont annoncés dans `appliedAssumptions` (`thermalConsumptionRatio`, `electricConsumptionRatio`) ; `reduction` et `steps` ne changent pas. Région 84, horizon 2030 : ratios 0,843048 et 0,980253.
+
+Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). Le mix électrique et l'incorporation de biocarburants, que la documentation (8.2.3) projette aussi, ne le sont pas encore : `limits` l'annonce.
 
 ## Cas de test chiffré
 
@@ -47,6 +59,8 @@ Total : 23,93 tCO2e évitées, contre 28,06 en additionnant les quatre leviers s
 
 Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 tCO2e, réduction nette 21,55 tCO2e.
 
+Avec en plus `anneeHorizon` à 2030 et des ratios de 0,9 (diesel et électrique) : émissions projetées 45,27 tCO2e, réduction nette 26,4 tCO2e.
+
 ## Choix faits
 
 | # | Choix | Source ou statut |
@@ -59,9 +73,10 @@ Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 t
 | 6 | Les limites de données de `transport_marchandises_sobriete_logistique` sont toujours annoncées, car les trois autres leviers les citent | choix de conception, non validé |
 | 7 | L'électrification est plafonnée à la part thermique du parc de la région, et l'hypothèse est annoncée | levier `transport_marchandises_electrification` |
 | 8 | L'évolution de la population multiplie les t.km des trois modes, saisie par la collectivité | feuille `Scénario global transport` ; valeur par défaut de l'Insee absente du paquet |
+| 9 | Le ratio de consommation du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique ; gaz et hydrogène suivent le thermique et le zéro émission, sans pondération par motorisation | choix de conception, non validé ; hypothèses SNBC3 run 3, feuille Transports |
 
 ## Limites
 
-- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seule la population est projetée : la baisse de consommation des poids lourds, le mix électrique, les biocarburants et le hors périmètre (transport non routier) restent constants.
+- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seules la population et, avec `anneeHorizon`, la consommation des poids lourds sont projetées : le mix électrique, les biocarburants et le hors périmètre (transport non routier) restent constants.
 - Niveau région seulement.
 - Les limites de chaque levier demandé s'appliquent aussi.

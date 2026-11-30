@@ -101,11 +101,28 @@ function scaleFreightTransport({
   }
 }
 
+function scaleFreightEmissionFactors({
+  state,
+  ratios,
+}: {
+  state: FreightState
+  ratios: { thermal: BigNumber; electric: BigNumber }
+}): FreightState {
+  const thermalEmissionFactor = state.thermalEmissionFactor.times(ratios.thermal)
+  const electricEmissionFactor = state.electricEmissionFactor.times(ratios.electric)
+  return {
+    ...state,
+    thermalEmissionFactor: quantity<'KgCo2ePerTonneKilometre'>(thermalEmissionFactor.toFixed()),
+    electricEmissionFactor: quantity<'KgCo2ePerTonneKilometre'>(electricEmissionFactor.toFixed()),
+  }
+}
+
 export {
   calculateFreightEmissions,
   calculateFreightEmissionsReduction,
   calculateRoadEmissionFactor,
   createFreightState,
+  scaleFreightEmissionFactors,
   scaleFreightTransport,
 }
 export type { FreightState }

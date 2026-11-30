@@ -1,6 +1,8 @@
+import type BigNumber from 'bignumber.js'
 import {
   calculateFreightEmissions,
   calculateFreightEmissionsReduction,
+  scaleFreightEmissionFactors,
   scaleFreightTransport,
   type FreightState,
 } from '../domain/freight-transport.ts'
@@ -89,12 +91,16 @@ function toStages(parameters: FreightParameters): readonly FreightStage[] {
   ]
 }
 
+type ConsumptionRatios = { readonly thermal: BigNumber; readonly electric: BigNumber }
+
 function combineFreightLevers({
   state,
   parameters,
+  consumptionRatios,
 }: {
   state: FreightState
   parameters: FreightParameters
+  consumptionRatios?: ConsumptionRatios
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -115,7 +121,12 @@ function combineFreightLevers({
       initial: state,
       final: chain.final,
       evolution: projection.evolutionPopulation,
-      scale: scaleFreightTransport,
+      scale: ({ state: toScale, factor }) => {
+        const withPopulation = scaleFreightTransport({ state: toScale, factor })
+        return consumptionRatios === undefined
+          ? withPopulation
+          : scaleFreightEmissionFactors({ state: withPopulation, ratios: consumptionRatios })
+      },
       calculateEmissions: calculateFreightEmissions,
       calculateReduction: calculateFreightEmissionsReduction,
     }),
