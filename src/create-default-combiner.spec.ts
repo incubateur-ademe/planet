@@ -111,6 +111,19 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
     expect(alone).toEqual(['386488.05', '409425.15', '805183.45', '431052.02'])
   })
 
+  it('projette la population sur les données livrées : +4 % donnent 2 291 643,4 tCO2e en région 84', () => {
+    const result = combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
+    })._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '1.04',
+      projectedEmissions: '2291643.4',
+      netReduction: '1573237.14',
+    })
+  })
+
   it('refuse un département : seul le niveau région est calculé', () => {
     expect(
       combine({ id: 'scenario_marchandises', territory: { level: 'departement', code: '69' }, parameters: {} })._unsafeUnwrapErr(),

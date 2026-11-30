@@ -83,10 +83,29 @@ function calculateFreightEmissionsReduction({
   return quantity<'TonnesCo2ePerYear'>(reductionKg.dividedBy(KILOGRAMS_PER_TONNE).toFixed())
 }
 
+function scaleFreightTransport({
+  state,
+  factor,
+}: {
+  state: FreightState
+  factor: BigNumber
+}): FreightState {
+  const roadTonneKilometres = state.roadTonneKilometres.times(factor)
+  const railTonneKilometres = state.railTonneKilometres.times(factor)
+  const waterwayTonneKilometres = state.waterwayTonneKilometres.times(factor)
+  return {
+    ...state,
+    roadTonneKilometres: quantity<'TonneKilometres'>(roadTonneKilometres.toFixed()),
+    railTonneKilometres: quantity<'TonneKilometres'>(railTonneKilometres.toFixed()),
+    waterwayTonneKilometres: quantity<'TonneKilometres'>(waterwayTonneKilometres.toFixed()),
+  }
+}
+
 export {
   calculateFreightEmissions,
   calculateFreightEmissionsReduction,
   calculateRoadEmissionFactor,
   createFreightState,
+  scaleFreightTransport,
 }
 export type { FreightState }

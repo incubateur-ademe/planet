@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { toBig } from './big-number.ts'
 import {
   calculateFreightEmissions,
   calculateFreightEmissionsReduction,
   calculateRoadEmissionFactor,
   createFreightState,
+  scaleFreightTransport,
   type FreightState,
 } from './freight-transport.ts'
 import { quantity } from './units.ts'
@@ -93,3 +95,41 @@ describe('calculateFreightEmissionsReduction', () => {
     expect(calculateFreightEmissionsReduction({ before: STATE, after }).isNegative()).toBe(true)
   })
 })
+
+describe('scaleFreightTransport', () => {
+  const withOtherModes: FreightState = {
+    ...STATE,
+    railTonneKilometres: quantity<'TonneKilometres'>('100000'),
+    waterwayTonneKilometres: quantity<'TonneKilometres'>('50000'),
+  }
+
+  it('multiplie les t.km des trois modes : ×1,05 donne 1 050 000, 105 000 et 52 500 t.km', () => {
+    const scaled = scaleFreightTransport({ state: withOtherModes, factor: toBig('1.05') })
+    expect([
+      scaled.roadTonneKilometres.toFixed(),
+      scaled.railTonneKilometres.toFixed(),
+      scaled.waterwayTonneKilometres.toFixed(),
+    ]).toEqual(['1050000', '105000', '52500'])
+  })
+
+  it('garde les facteurs d’émission et la part du parc', () => {
+    const scaled = scaleFreightTransport({ state: withOtherModes, factor: toBig('0.9') })
+    expect({
+      ...scaled,
+      roadTonneKilometres: withOtherModes.roadTonneKilometres,
+      railTonneKilometres: withOtherModes.railTonneKilometres,
+      waterwayTonneKilometres: withOtherModes.waterwayTonneKilometres,
+    }).toEqual(withOtherModes)
+  })
+
+  it('multiplie les émissions par le même facteur : 71,675 tCO2e deviennent 75,25875 à ×1,05', () => {
+    const scaled = scaleFreightTransport({ state: STATE, factor: toBig('1.05') })
+    expect(calculateFreightEmissions(scaled).toFixed()).toBe('75.25875')
+  })
+
+  it('ne change pas l’état reçu', () => {
+    scaleFreightTransport({ state: STATE, factor: toBig('2') })
+    expect(STATE.roadTonneKilometres.toFixed()).toBe('1000000')
+  })
+})
+

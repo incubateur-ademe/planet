@@ -1,6 +1,7 @@
 import {
   calculateFreightEmissions,
   calculateFreightEmissionsReduction,
+  scaleFreightTransport,
   type FreightState,
 } from '../domain/freight-transport.ts'
 import { applyTransportMarchandisesEfficacite } from '../levers/transport-marchandises-efficacite/index.ts'
@@ -12,6 +13,7 @@ import {
 import { applyTransportMarchandisesSobrieteLogistique } from '../levers/transport-marchandises-sobriete-logistique/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { projectPopulation } from './project-population.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
 
 type FreightStage = Stage<FreightState>
@@ -100,10 +102,23 @@ function combineFreightLevers({
     calculateReduction: calculateFreightEmissionsReduction,
   })
   const totalReduction = calculateFreightEmissionsReduction({ before: state, after: chain.final })
-  return {
+  const combination: LeverCombination = {
     baselineEmissions: toOutput(calculateFreightEmissions(state)),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
+  }
+  const { projection } = parameters
+  if (projection === undefined) return combination
+  return {
+    ...combination,
+    projection: projectPopulation({
+      initial: state,
+      final: chain.final,
+      evolution: projection.evolutionPopulation,
+      scale: scaleFreightTransport,
+      calculateEmissions: calculateFreightEmissions,
+      calculateReduction: calculateFreightEmissionsReduction,
+    }),
   }
 }
 

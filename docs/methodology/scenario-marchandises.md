@@ -1,6 +1,6 @@
 # Scénario Marchandises : combinaison des leviers
 
-Identifiant : `scenario_marchandises`. Niveau : région seulement (les données du transport de marchandises ne sont disponibles qu'à cette maille, doc 7.3.6). Fonction : `createCombiner` (`createDefaultCombiner`). Estimation à date, sans projection dans le temps.
+Identifiant : `scenario_marchandises`. Niveau : région seulement (les données du transport de marchandises ne sont disponibles qu'à cette maille, doc 7.3.6). Fonction : `createCombiner` (`createDefaultCombiner`). Estimation à date, avec une projection de la population en option.
 
 ## Principe
 
@@ -17,6 +17,20 @@ S4 = électrification(S3)         part à zéro émission + part électrifiée (
 réduction = émissions(S0) − émissions(S4)
 ```
 
+## Projection de la population (en option)
+
+Le bloc `projection` applique, après les leviers, l'évolution de la population à toutes les t.km (routières, ferroviaires et fluviales), comme la feuille `Scénario global transport` (« tonne.km PL après évolution population = tonne.km PL leviers × (nouveaux habitants + population actuelle) ÷ population actuelle ») :
+
+```
+S5 = S4 × (1 + évolutionPopulation)         t.km des trois modes
+émissions projetées = émissions(S5)
+réduction nette = E0 − émissions(S5)
+```
+
+`evolutionPopulation` est une variation relative : `0.05` pour une hausse de 5 %, `-0.05` pour une baisse de 5 %, au moins `-1`. Elle est saisie ; la documentation (8.1.3 et 8.2.3) propose par défaut la projection de l'Insee, absente du paquet. Le facteur est renvoyé sans arrondi. `reduction` et `steps` ne changent pas.
+
+La baisse de consommation des poids lourds, le mix électrique et l'incorporation de biocarburants, que la documentation (8.2.3) projette aussi, ne le sont pas encore : `limits` l'annonce.
+
 ## Cas de test chiffré
 
 Une région à 1 000 000 t.km routières, un parc à 25 % de véhicules à zéro émission, un facteur thermique de 0,08 et un facteur électrique de 0,0467 kgCO2e/t.km, soit un facteur moyen de 0,071675. Sobriété 10 %, report 10 % vers le ferroviaire et 5 % vers le fluvial, écoconduite à 100 % sans hausse du chargement (baisse de 10 %), électrification de 20 points.
@@ -31,6 +45,8 @@ Une région à 1 000 000 t.km routières, un parc à 25 % de véhicules à zéro
 
 Total : 23,93 tCO2e évitées, contre 28,06 en additionnant les quatre leviers seuls (7,17 + 7,07 + 7,17 + 6,66). Les 4,13 tCO2e d'écart sont les t.km et les facteurs que les premiers leviers ont déjà réduits.
 
+Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 tCO2e, réduction nette 21,55 tCO2e.
+
 ## Choix faits
 
 | # | Choix | Source ou statut |
@@ -42,9 +58,10 @@ Total : 23,93 tCO2e évitées, contre 28,06 en additionnant les quatre leviers s
 | 5 | Les formes « % × valeur » du Scénario global (report modal, efficacité) sont lues « (1 − %) × valeur » | correction 4 de `docs/methodology/formula-corrections.md` |
 | 6 | Les limites de données de `transport_marchandises_sobriete_logistique` sont toujours annoncées, car les trois autres leviers les citent | choix de conception, non validé |
 | 7 | L'électrification est plafonnée à la part thermique du parc de la région, et l'hypothèse est annoncée | levier `transport_marchandises_electrification` |
+| 8 | L'évolution de la population multiplie les t.km des trois modes, saisie par la collectivité | feuille `Scénario global transport` ; valeur par défaut de l'Insee absente du paquet |
 
 ## Limites
 
-- Estimation à date : ni la population ni les hypothèses nationales ne sont projetées.
+- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seule la population est projetée : la baisse de consommation des poids lourds, le mix électrique, les biocarburants et le hors périmètre (transport non routier) restent constants.
 - Niveau région seulement.
 - Les limites de chaque levier demandé s'appliquent aussi.
