@@ -1,3 +1,4 @@
+import type { PassengerThermalFleet } from '../../domain/passenger-transport.ts'
 import type { RailShare } from '../../application/data/transport-personnes/resolve-rail-share.ts'
 import { toRailShareAssumption } from '../../application/data/transport-personnes/to-rail-share-assumption.ts'
 import { FLEET_SOURCE } from '../../application/data/transport-personnes/fleet-source.ts'
@@ -12,7 +13,6 @@ import {
   calculateElectrifiedCarShare,
   type ElectrificationFractions,
 } from './apply-transport-personnes-electrification.ts'
-import type { ThermalFleet } from './data/thermal-fleet.ts'
 
 function toElectricCarEmissionFactorAssumption(): AppliedAssumptions {
   return {
@@ -49,7 +49,7 @@ function toCarElectrificationCapAssumption({
   thermalFleet,
 }: {
   fractions: ElectrificationFractions
-  thermalFleet: ThermalFleet
+  thermalFleet: PassengerThermalFleet
 }): AppliedAssumptions {
   const electrifiedShare = calculateElectrifiedCarShare({ fractions, thermalFleet })
   if (electrifiedShare.isEqualTo(fractions.carElectrification)) return {}
@@ -67,7 +67,7 @@ function toBusElectrificationCapAssumption({
   thermalFleet,
 }: {
   fractions: ElectrificationFractions
-  thermalFleet: ThermalFleet
+  thermalFleet: PassengerThermalFleet
 }): AppliedAssumptions {
   const electrifiedShare = calculateElectrifiedBusShare({ fractions, thermalFleet })
   if (electrifiedShare.isEqualTo(fractions.busElectrification)) return {}
@@ -89,7 +89,7 @@ function toAppliedAssumptions({
   railShare,
 }: {
   fractions: ElectrificationFractions
-  thermalFleet: ThermalFleet
+  thermalFleet: PassengerThermalFleet
   railShare: RailShare
 }): AppliedAssumptions {
   return {

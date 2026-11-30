@@ -1,3 +1,4 @@
+import type { PassengerThermalFleet } from '../../domain/passenger-transport.ts'
 import { describe, expect, it } from 'vitest'
 import { quantity } from '../../domain/units.ts'
 import {
@@ -9,7 +10,6 @@ import {
   type ElectrificationFractions,
   type TransportFlows,
 } from './calculate-transport-personnes-electrification-reduction.ts'
-import type { ThermalFleet } from './data/thermal-fleet.ts'
 
 const NO_ACTION: ElectrificationFractions = {
   carElectrification: quantity<'Fraction'>('0'),
@@ -30,7 +30,7 @@ function transportFlows(overrides: Partial<Record<keyof TransportFlows, string>>
   }
 }
 
-function thermalFleet(overrides: Partial<Record<keyof ThermalFleet, string>> = {}): ThermalFleet {
+function thermalFleet(overrides: Partial<Record<keyof PassengerThermalFleet, string>> = {}): PassengerThermalFleet {
   const values = {
     carThermalEmissionFactor: '0.1165',
     busThermalEmissionFactor: '0.8',
@@ -55,7 +55,7 @@ function reduction({
   fractions?: Partial<ElectrificationFractions>
   railShare?: string
   flows: TransportFlows
-  fleet?: ThermalFleet
+  fleet?: PassengerThermalFleet
 }): string {
   return calculateTransportPersonnesElectrificationReduction({
     fractions: { ...NO_ACTION, ...fractions },
