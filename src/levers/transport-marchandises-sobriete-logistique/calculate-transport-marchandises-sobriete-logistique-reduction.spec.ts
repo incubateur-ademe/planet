@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { quantity } from '../../domain/units.ts'
+import { freightStateOf } from '../../testing/freight-state.ts'
 import { calculateTransportMarchandisesSobrieteLogistiqueReduction } from './calculate-transport-marchandises-sobriete-logistique-reduction.ts'
 
 function reductionOf({
@@ -12,9 +13,8 @@ function reductionOf({
   emissionFactor: string
 }): string {
   return calculateTransportMarchandisesSobrieteLogistiqueReduction({
+    state: freightStateOf({ tonneKilometres, thermal: emissionFactor }),
     roadFreightReduction: quantity<'Fraction'>(reduction),
-    tonneKilometres: quantity<'TonneKilometres'>(tonneKilometres),
-    emissionFactor: quantity<'KgCo2ePerTonneKilometre'>(emissionFactor),
   }).toFixed()
 }
 

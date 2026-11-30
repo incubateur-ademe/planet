@@ -1,42 +1,16 @@
-import { calculateThermalShare } from '../../domain/heavy-vehicle-emission-factor.ts'
-import { KILOGRAMS_PER_TONNE } from '../../domain/mass-conversions.ts'
-import {
-  quantity,
-  type Fraction,
-  type KgCo2ePerTonneKilometre,
-  type TonneKilometres,
-  type TonnesCo2ePerYear,
-} from '../../domain/units.ts'
-
-function calculateElectrifiedShare({
-  requested,
-  zeroEmissionShare,
-}: {
-  requested: Fraction
-  zeroEmissionShare: Fraction
-}): Fraction {
-  const thermalShare = calculateThermalShare(zeroEmissionShare)
-  return requested.isGreaterThan(thermalShare) ? thermalShare : requested
-}
+import { calculateFreightEmissionsReduction, type FreightState } from '../../domain/freight-transport.ts'
+import type { Fraction, TonnesCo2ePerYear } from '../../domain/units.ts'
+import { applyTransportMarchandisesElectrification } from './apply-transport-marchandises-electrification.ts'
 
 function calculateTransportMarchandisesElectrificationReduction({
-  electrifiedShare,
-  tonneKilometres,
-  thermalEmissionFactor,
-  electricEmissionFactor,
+  state,
+  requestedElectrifiedShare,
 }: {
-  electrifiedShare: Fraction
-  tonneKilometres: TonneKilometres
-  thermalEmissionFactor: KgCo2ePerTonneKilometre
-  electricEmissionFactor: KgCo2ePerTonneKilometre
+  state: FreightState
+  requestedElectrifiedShare: Fraction
 }): TonnesCo2ePerYear {
-  const electrifiedTonneKilometres = tonneKilometres.times(electrifiedShare)
-  const emissionFactorGap = thermalEmissionFactor.minus(electricEmissionFactor)
-  const avoidedEmissionsKg = electrifiedTonneKilometres.times(emissionFactorGap)
-  return quantity<'TonnesCo2ePerYear'>(avoidedEmissionsKg.dividedBy(KILOGRAMS_PER_TONNE).toFixed())
+  const after = applyTransportMarchandisesElectrification({ state, requestedElectrifiedShare })
+  return calculateFreightEmissionsReduction({ before: state, after })
 }
 
-export {
-  calculateElectrifiedShare,
-  calculateTransportMarchandisesElectrificationReduction,
-}
+export { calculateTransportMarchandisesElectrificationReduction }

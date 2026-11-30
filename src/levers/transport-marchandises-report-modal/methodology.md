@@ -52,6 +52,7 @@ La somme des deux reports ne dépasse pas 100 % : le tableur n'en pose pas, la r
 | 4 | Somme des reports ≤ 100 % | choix de conception, non validé |
 | 5 | `FE_TRM` mixte (sobriété logistique), pas le thermique seul | forme dessinée « FE TRM » |
 | 6 | La correction 4 de `formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier | il calcule sa réduction seule, sur les t.km initiales |
+| 7 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyTransportMarchandisesReportModal` retire des t.km routières `(t.km − cyclologistique) × (% ferroviaire × 0,8064 + % fluvial × 0,8176)` et ajoute aux t.km ferroviaires `× 1,0164` et fluviales `× 0,9576`, `calculateFreightEmissionsReduction` mesure l'écart. Les facteurs ferroviaire et fluvial sont dans `src/domain/freight-mode-emission-factors.ts` | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec les autres leviers ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 

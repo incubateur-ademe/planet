@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { quantity } from '../../domain/units.ts'
-import {
-  calculateElectrifiedShare,
-  calculateTransportMarchandisesElectrificationReduction,
-} from './calculate-transport-marchandises-electrification-reduction.ts'
+import { freightStateOf } from '../../testing/freight-state.ts'
+import { calculateTransportMarchandisesElectrificationReduction } from './calculate-transport-marchandises-electrification-reduction.ts'
 
 function reductionOf({
   share = '0.2',
@@ -17,10 +15,8 @@ function reductionOf({
   electric?: string
 }): string {
   return calculateTransportMarchandisesElectrificationReduction({
-    electrifiedShare: quantity<'Fraction'>(share),
-    tonneKilometres: quantity<'TonneKilometres'>(tonneKilometres),
-    thermalEmissionFactor: quantity<'KgCo2ePerTonneKilometre'>(thermal),
-    electricEmissionFactor: quantity<'KgCo2ePerTonneKilometre'>(electric),
+    state: freightStateOf({ tonneKilometres, thermal, electric }),
+    requestedElectrifiedShare: quantity<'Fraction'>(share),
   }).toFixed()
 }
 
@@ -39,21 +35,5 @@ describe('calculateTransportMarchandisesElectrificationReduction', () => {
 
   it('donne un résultat négatif quand le facteur électrique dépasse le thermique : −6,66 tCO2e', () => {
     expect(reductionOf({ thermal: '0.0467', electric: '0.08' })).toBe('-6.66')
-  })
-})
-
-describe('calculateElectrifiedShare', () => {
-  it.each([
-    ['garde la part demandée quand elle tient dans le parc thermique', '0.5', '0.25', '0.5'],
-    ['plafonne la part demandée à la part thermique', '0.9', '0.25', '0.75'],
-    ['accepte exactement la part thermique', '0.75', '0.25', '0.75'],
-    ['ne laisse rien à électrifier dans un parc tout zéro émission', '0.1', '1', '0'],
-  ])('%s', (_label, requested, zeroEmission, expected) => {
-    expect(
-      calculateElectrifiedShare({
-        requested: quantity<'Fraction'>(requested),
-        zeroEmissionShare: quantity<'Fraction'>(zeroEmission),
-      }).toFixed(),
-    ).toBe(expected)
   })
 })

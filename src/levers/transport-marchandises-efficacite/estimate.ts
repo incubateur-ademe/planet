@@ -1,5 +1,6 @@
 import type { Result } from 'neverthrow'
 import { getGoodsTransport } from '../../application/data/transport-marchandises/get-goods-transport.ts'
+import { toFreightState } from '../../application/data/transport-marchandises/to-freight-state.ts'
 import type { EstimationContext } from '../../application/estimate/estimation-context.ts'
 import {
   toEstimateResult,
@@ -19,8 +20,7 @@ function estimate(
       calculateTransportMarchandisesEfficaciteReduction({
         ecodrivingApplication: parameters.ecodrivingApplicationFraction,
         loadFactorIncrease: parameters.loadFactorIncrease,
-        tonneKilometres: goodsTransport.inputs.tonneKilometres,
-        emissionFactor: goodsTransport.emissionFactors.mixed,
+        state: toFreightState(goodsTransport),
       }),
       toAppliedAssumptions(goodsTransport),
     ),

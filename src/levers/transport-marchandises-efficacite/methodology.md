@@ -47,6 +47,7 @@ Aucune valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H26:I27
 | 3 | Les deux effets se combinent par produit | correction 2 de `formula-corrections.md` |
 | 4 | `FE_TRM` mixte, pas le thermique seul | forme dessinée « FE TRM » |
 | 5 | La correction 4 de `formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier | il calcule sa réduction seule, sur les t.km initiales |
+| 6 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyTransportMarchandisesEfficacite` multiplie les facteurs thermique et électrique du parc par la part restante `1 − baisse`, `calculateFreightEmissionsReduction` mesure l'écart. La baisse porte donc aussi sur la part électrique du parc, comme dans le Scénario global (« FE PL après efficacité et électrification ») | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec les autres leviers ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 
