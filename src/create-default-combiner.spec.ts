@@ -139,7 +139,12 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       ],
       datasets: result.datasets.map(({ dataset }) => dataset),
     }).toEqual({
-      projection: { populationFactor: '1.04', projectedEmissions: '1897033.92', netReduction: '1967846.62' },
+      projection: {
+        horizonYear: '2030',
+        populationFactor: '1.04',
+        projectedEmissions: '1897033.92',
+        netReduction: '1967846.62',
+      },
       ratios: ['0.843048', '0.980253', '0.956'],
       datasets: ['transport-marchandises/regions', 'snbc3-poids-lourds/trajectories'],
     })
@@ -159,7 +164,12 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       },
     })._unsafeUnwrap()
     expect([result.projection, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
-      { populationFactor: '1.04', projectedEmissions: '1853016.01', netReduction: '2011864.53' },
+      {
+        horizonYear: '2030',
+        populationFactor: '1.04',
+        projectedEmissions: '1853016.01',
+        netReduction: '2011864.53',
+      },
       '0.2',
     ])
   })
