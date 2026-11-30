@@ -1,6 +1,5 @@
 import type BigNumber from 'bignumber.js'
-import { roundOutput, toBig } from '../domain/big-number.ts'
-import type { LeverId } from '../domain/lever-registry.ts'
+import { toBig } from '../domain/big-number.ts'
 import {
   calculateWasteEmissions,
   calculateWasteEmissionsReduction,
@@ -9,25 +8,14 @@ import {
 } from '../domain/waste-treatment.ts'
 import { applyDechetsModeDeTraitement } from '../levers/dechets-mode-de-traitement/index.ts'
 import { applyDechetsSobriete } from '../levers/dechets-sobriete/index.ts'
-import type { CombinationStep, LeverCombination } from './combination.ts'
+import { chainStages, toOutput, type Stage } from './chain-stages.ts'
+import type { LeverCombination } from './combination.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 
-type WasteStage = {
-  readonly lever: LeverId
-  readonly apply: (wasteTypes: readonly WasteTypeTreatment[]) => readonly WasteTypeTreatment[]
-}
-
-type Progress = {
-  readonly wasteTypes: readonly WasteTypeTreatment[]
-  readonly steps: readonly CombinationStep[]
-}
+type WasteStage = Stage<readonly WasteTypeTreatment[]>
 
 // Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » de la population
 const ONE: BigNumber = toBig('1')
-
-function toOutput(value: BigNumber): string {
-  return roundOutput(value).toFixed()
-}
 
 function toStages(parameters: ScenarioDechetsRequest['parameters']): readonly WasteStage[] {
   const { modeDeTraitement, sobriete } = parameters
@@ -68,30 +56,21 @@ function combineWasteLevers({
   wasteTypes: readonly WasteTypeTreatment[]
   parameters: ScenarioDechetsRequest['parameters']
 }): LeverCombination {
-  const final = toStages(parameters).reduce<Progress>(
-    (progress, stage) => {
-      const next = stage.apply(progress.wasteTypes)
-      const stepReduction = calculateWasteEmissionsReduction({ before: progress.wasteTypes, after: next })
-      const cumulativeReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: next })
-      const step: CombinationStep = {
-        lever: stage.lever,
-        reduction: toOutput(stepReduction),
-        cumulativeReduction: toOutput(cumulativeReduction),
-      }
-      return { wasteTypes: next, steps: [...progress.steps, step] }
-    },
-    { wasteTypes, steps: [] },
-  )
-  const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: final.wasteTypes })
+  const chain = chainStages({
+    initial: wasteTypes,
+    stages: toStages(parameters),
+    calculateReduction: calculateWasteEmissionsReduction,
+  })
+  const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: chain.final })
   const combination: LeverCombination = {
     baselineEmissions: toOutput(calculateWasteEmissions(wasteTypes)),
     reduction: toOutput(totalReduction),
-    steps: final.steps,
+    steps: chain.steps,
   }
   const { projection } = parameters
   if (projection === undefined) return combination
   const populationFactor = ONE.plus(projection.evolutionPopulation)
-  const projected = scaleWasteTreatment({ wasteTypes: final.wasteTypes, factor: populationFactor })
+  const projected = scaleWasteTreatment({ wasteTypes: chain.final, factor: populationFactor })
   const netReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: projected })
   return {
     ...combination,
