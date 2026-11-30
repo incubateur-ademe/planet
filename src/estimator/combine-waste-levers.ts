@@ -9,26 +9,8 @@ import {
 } from '../domain/waste-treatment.ts'
 import { applyDechetsModeDeTraitement } from '../levers/dechets-mode-de-traitement/index.ts'
 import { applyDechetsSobriete } from '../levers/dechets-sobriete/index.ts'
+import type { CombinationStep, LeverCombination } from './combination.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
-
-type CombinationStep = {
-  readonly lever: LeverId
-  readonly reduction: string
-  readonly cumulativeReduction: string
-}
-
-type PopulationProjection = {
-  readonly populationFactor: string
-  readonly projectedEmissions: string
-  readonly netReduction: string
-}
-
-type WasteCombination = {
-  readonly baselineEmissions: string
-  readonly reduction: string
-  readonly steps: readonly CombinationStep[]
-  readonly projection?: PopulationProjection
-}
 
 type WasteStage = {
   readonly lever: LeverId
@@ -85,7 +67,7 @@ function combineWasteLevers({
 }: {
   wasteTypes: readonly WasteTypeTreatment[]
   parameters: ScenarioDechetsRequest['parameters']
-}): WasteCombination {
+}): LeverCombination {
   const final = toStages(parameters).reduce<Progress>(
     (progress, stage) => {
       const next = stage.apply(progress.wasteTypes)
@@ -101,7 +83,7 @@ function combineWasteLevers({
     { wasteTypes, steps: [] },
   )
   const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: final.wasteTypes })
-  const combination: WasteCombination = {
+  const combination: LeverCombination = {
     baselineEmissions: toOutput(calculateWasteEmissions(wasteTypes)),
     reduction: toOutput(totalReduction),
     steps: final.steps,
@@ -122,4 +104,3 @@ function combineWasteLevers({
 }
 
 export { combineWasteLevers }
-export type { CombinationStep, PopulationProjection, WasteCombination }
