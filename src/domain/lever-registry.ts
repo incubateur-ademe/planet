@@ -110,5 +110,9 @@ function isComputedLevel<L extends LeverId>(lever: L, level: Level): level is Co
   return isComputed(getStatus({ lever, level }))
 }
 
-export { ESTIMATE_STATUSES, getStatus, isComputed, isComputedLevel, LEVERS }
+function weakestStatus(statuses: readonly ComputedStatus[]): ComputedStatus {
+  return statuses.includes('workaround') ? 'workaround' : 'no_open_question'
+}
+
+export { ESTIMATE_STATUSES, getStatus, isComputed, isComputedLevel, LEVERS, weakestStatus }
 export type { ComputedLevels, ComputedStatus, LeverId, Status }

@@ -1,5 +1,12 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { getStatus, isComputed, LEVERS, type ComputedLevels, type Status } from './lever-registry.ts'
+import {
+  getStatus,
+  isComputed,
+  LEVERS,
+  weakestStatus,
+  type ComputedLevels,
+  type Status,
+} from './lever-registry.ts'
 import type { Level } from './territory.ts'
 
 const levers = Object.entries(LEVERS)
@@ -58,5 +65,16 @@ describe('lever-registry', () => {
     expectTypeOf<ComputedLevels<'elevage_durable'>>().toEqualTypeOf<'region' | 'departement'>()
     expectTypeOf<ComputedLevels<'transport_marchandises_report_modal'>>().toEqualTypeOf<'region'>()
     expectTypeOf<ComputedLevels<'occupation_des_sols'>>().toEqualTypeOf<Level>()
+  })
+})
+
+describe('weakestStatus', () => {
+  it.each([
+    ['un contournement parmi des niveaux sans question ouverte', ['no_open_question', 'workaround'], 'workaround'],
+    ['uniquement des contournements', ['workaround', 'workaround'], 'workaround'],
+    ['uniquement des niveaux sans question ouverte', ['no_open_question', 'no_open_question'], 'no_open_question'],
+    ['aucun niveau', [], 'no_open_question'],
+  ] as const)('pour %s, le plus faible est %s', (_label, statuses, expected) => {
+    expect(weakestStatus(statuses)).toBe(expected)
   })
 })

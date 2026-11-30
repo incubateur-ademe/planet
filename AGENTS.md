@@ -31,7 +31,7 @@ Une PR passe les quatre premières.
 | Dossier | Contenu |
 |---|---|
 | `src/levers/<levier>/` | tout un levier : requête, calcul pur, lecture des données, `estimate`, tests, `methodology.md` |
-| `src/estimator/` | `createEstimator(dataSource)` : valide la requête (seul endroit où l'inconnu entre), vérifie que le niveau est calculé, choisit le levier par son `id` |
+| `src/estimator/` | `createEstimator(dataSource)` : valide la requête (seul endroit où l'inconnu entre), vérifie que le niveau est calculé, choisit le levier par son `id` ; `createCombiner(dataSource)` : enchaîne les leviers d'un scénario dans l'ordre de la méthode, chacun sur l'état laissé par le précédent |
 | `src/application/` | aides partagées : contexte d'estimation (`getCommunesOf`, `getRegionByCommune`, `getDepartementByCommune`), erreurs, index des territoires, lecture de la consommation résidentielle (`residential-consumption/`, partagée par `residentiel_sobriete` et `residentiel_changement_systeme_chauffage`) |
 | `src/domain/` | noyau : `BigNumber`, unités brandées, territoires, registre `LEVERS` (21 leviers × 3 niveaux), port `DataSource` |
 | `src/infrastructure/csv/` | adaptateur CSV : manifeste, empreintes sha256, contrôles au chargement |
@@ -76,7 +76,7 @@ Les fiches d'analyse (une par levier, figées) vivent hors de ce dépôt. Une qu
 
 - Aucune valeur en `number` dans une formule : `BigNumber`, construit depuis un texte (`quantity`, `toBig`). Une opération `BigNumber` par expression, chaque composante nommée.
 - Zéro commentaire, sauf `// Source :` au-dessus de chaque constante en majuscules, qui cite le document, la page ou la cellule. Un choix sans source le dit : « choix de conception, non validé ».
-- Un levier ne s'importe que par son `index.ts`, qui n'expose que `estimate`, le schéma de sa requête et le type de son entrée. Un levier n'importe pas un autre levier.
+- Un levier ne s'importe que par son `index.ts`, qui expose `estimate`, le schéma de sa requête, le type de son entrée et, quand le levier se combine avec d'autres, sa transition d'état (`apply…`) avec le type de cet état. Un levier n'importe pas un autre levier : la combinaison vit dans `src/estimator/`.
 - L'inconnu s'arrête à `src/estimator/` : la requête y est validée une seule fois (`parse-request.ts`). `estimate` d'un levier reçoit une requête déjà typée et ne valide rien.
 - `calculate-*.ts` est pur : il reçoit des valeurs, jamais une source de données.
 - Imports relatifs en `.ts`. Scripts en TypeScript, pas de Python.

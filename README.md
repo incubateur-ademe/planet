@@ -101,6 +101,36 @@ const result = solve({
 - Une cible négative, qui n'est pas un décimal ou qui n'est ni un texte ni un nombre est une `invalid_request` dont l'issue porte `targetReductionTco2e`.
 - `solve` rappelle `estimate` jusqu'à 300 fois : à réserver à un affichage ou à une recherche ponctuelle, pas à une boucle sur tous les territoires.
 
+### Combiner plusieurs leviers d'un même scénario
+
+`createDefaultCombiner` enchaîne plusieurs leviers dans l'ordre de la méthode : chaque levier s'applique sur ce qu'a laissé le précédent, pas sur l'état initial. Additionner les leviers un à un compterait deux fois les mêmes tonnes.
+
+```ts
+import { createDefaultCombiner } from 'ademe-planet'
+
+const combine = createDefaultCombiner()
+
+const result = combine({
+  id: 'scenario_dechets',
+  territory: { level: 'region', code: '84' },
+  parameters: {
+    modeDeTraitement: {
+      fractionStockageVersIncineration: 0.3,
+      fractionStockageVersValorisationMatiere: 0.1,
+      fractionIncinerationVersValorisationMatiere: 0.05,
+    },
+    sobriete: { fractionReduction: 0.1 },
+  },
+})
+```
+
+- `id` : le scénario. Aujourd'hui `scenario_dechets`, qui enchaîne `dechets_mode_de_traitement` puis `dechets_sobriete`.
+- Chaque bloc de `parameters` est facultatif ; un bloc absent laisse son levier inactif. Les champs d'un bloc sont ceux du levier du même nom, en français.
+- `result.value.reduction` est la baisse en tCO2e par an après tous les leviers ; `result.value.steps` donne la contribution de chaque levier (`reduction`) et le cumul (`cumulativeReduction`) ; `result.value.baselineEmissions` est le point de départ, en tCO2e par an.
+- Le premier levier de la chaîne donne le résultat du levier seul ; les suivants retirent moins, parce qu'ils s'appliquent sur ce qui reste.
+- Le résultat est une estimation à date : il annonce, dans `limits`, qu'il ne projette ni la population ni les hypothèses nationales.
+- Une requête invalide est une `invalid_request` dont les messages donnent un exemple de chaque forme valide.
+
 ## Règles de la requête
 
 - `id` : l'identifiant du levier. `territory` : `{ level: 'region' | 'departement' | 'epci', code }`, absent pour `haies` et `pratiques_stockantes`.
