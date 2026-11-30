@@ -1,18 +1,17 @@
+import type { PassengerThermalFleet } from '../../../domain/passenger-transport.ts'
 import { Result } from 'neverthrow'
-import { readTransportRow } from '../../../application/data/transport-personnes/read-transport-row.ts'
-import { requireQuantityColumn } from '../../../application/require-column.ts'
+import { requireQuantityColumn } from '../../require-column.ts'
 import type { DataSource, DataSourceError } from '../../../domain/data-source.ts'
-import type { Territory } from '../../../domain/territory.ts'
-import type { ComputedLevels } from '../../../domain/lever-registry.ts'
-import type { ThermalFleet } from './thermal-fleet.ts'
+import type { Level, Territory } from '../../../domain/territory.ts'
+import { readTransportRow } from './read-transport-row.ts'
 
 function readThermalFleet({
   dataSource,
   territory,
 }: {
   dataSource: DataSource
-  territory: Territory<ComputedLevels<'transport_personnes_electrification'>>
-}): Result<ThermalFleet, DataSourceError> {
+  territory: Territory<Level>
+}): Result<PassengerThermalFleet, DataSourceError> {
   return readTransportRow({ dataSource, territory }).andThen(({ dataset, row }) =>
     Result.combine([
       requireQuantityColumn<'KgCo2ePerVehicleKilometre'>({

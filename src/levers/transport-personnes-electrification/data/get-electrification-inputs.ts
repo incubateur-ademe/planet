@@ -1,3 +1,4 @@
+import type { PassengerThermalFleet } from '../../../domain/passenger-transport.ts'
 import { Result } from 'neverthrow'
 import { readTransportInputs } from '../../../application/data/transport-personnes/read-transport-inputs.ts'
 import {
@@ -10,12 +11,11 @@ import type { DataSource, DataSourceError } from '../../../domain/data-source.ts
 import type { ComputedLevels } from '../../../domain/lever-registry.ts'
 import type { Territory } from '../../../domain/territory.ts'
 import type { Fraction } from '../../../domain/units.ts'
-import type { ThermalFleet } from './thermal-fleet.ts'
-import { readThermalFleet } from './read-thermal-fleet.ts'
+import { readThermalFleet } from '../../../application/data/transport-personnes/read-thermal-fleet.ts'
 
 type ElectrificationInputs = {
   readonly transportInputs: TransportInputs
-  readonly thermalFleet: ThermalFleet
+  readonly thermalFleet: PassengerThermalFleet
   readonly railShare: RailShare
 }
 

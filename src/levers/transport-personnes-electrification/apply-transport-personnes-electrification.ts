@@ -1,10 +1,9 @@
-import type { PassengerState } from '../../domain/passenger-transport.ts'
+import type { PassengerState, PassengerThermalFleet } from '../../domain/passenger-transport.ts'
 import {
   quantity,
   type Fraction,
   type KgCo2ePerPassengerKilometre,
 } from '../../domain/units.ts'
-import type { ThermalFleet } from './data/thermal-fleet.ts'
 
 type ElectrificationFractions = {
   readonly carElectrification: Fraction
@@ -26,7 +25,7 @@ function calculateElectrifiedCarShare({
   thermalFleet,
 }: {
   fractions: ElectrificationFractions
-  thermalFleet: Pick<ThermalFleet, 'carThermalFleetShare'>
+  thermalFleet: Pick<PassengerThermalFleet, 'carThermalFleetShare'>
 }): Fraction {
   return calculateElectrifiedShare({
     requested: fractions.carElectrification,
@@ -39,7 +38,7 @@ function calculateElectrifiedBusShare({
   thermalFleet,
 }: {
   fractions: ElectrificationFractions
-  thermalFleet: Pick<ThermalFleet, 'busThermalFleetShare'>
+  thermalFleet: Pick<PassengerThermalFleet, 'busThermalFleetShare'>
 }): Fraction {
   return calculateElectrifiedShare({
     requested: fractions.busElectrification,

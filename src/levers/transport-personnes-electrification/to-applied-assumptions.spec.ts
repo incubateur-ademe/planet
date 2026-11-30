@@ -1,13 +1,13 @@
+import type { PassengerThermalFleet } from '../../domain/passenger-transport.ts'
 import { describe, expect, it } from 'vitest'
 import type { RailShare } from '../../application/data/transport-personnes/resolve-rail-share.ts'
 import { quantity } from '../../domain/units.ts'
 import type {
   ElectrificationFractions,
 } from './calculate-transport-personnes-electrification-reduction.ts'
-import type { ThermalFleet } from './data/thermal-fleet.ts'
 import { toAppliedAssumptions } from './to-applied-assumptions.ts'
 
-const THERMAL_FLEET: ThermalFleet = {
+const THERMAL_FLEET: PassengerThermalFleet = {
   carThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.17'),
   busThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.8'),
   carThermalFleetShare: quantity<'Fraction'>('0.9'),
@@ -79,7 +79,7 @@ describe('toAppliedAssumptions, électrification', () => {
   })
 
   it('distingue un territoire sans véhicule thermique d’un plafond atteint', () => {
-    const noThermalFleet: ThermalFleet = {
+    const noThermalFleet: PassengerThermalFleet = {
       ...THERMAL_FLEET,
       carThermalFleetShare: quantity<'Fraction'>('0'),
       busThermalFleetShare: quantity<'Fraction'>('0'),

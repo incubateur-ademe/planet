@@ -2,13 +2,13 @@ import {
   calculatePassengerEmissionsReduction,
   createPassengerState,
   type PassengerFlows,
+  type PassengerThermalFleet,
 } from '../../domain/passenger-transport.ts'
 import type { Fraction, TonnesCo2ePerYear } from '../../domain/units.ts'
 import {
   applyTransportPersonnesElectrification,
   type ElectrificationFractions,
 } from './apply-transport-personnes-electrification.ts'
-import type { ThermalFleet } from './data/thermal-fleet.ts'
 
 type TransportFlows = Pick<PassengerFlows, 'carWeeklyPassengerKm' | 'publicTransportWeeklyPassengerKm'>
 
@@ -21,7 +21,7 @@ function calculateTransportPersonnesElectrificationReduction({
   fractions: ElectrificationFractions
   railShare: Fraction
   transportFlows: TransportFlows
-  thermalFleet: ThermalFleet
+  thermalFleet: PassengerThermalFleet
 }): TonnesCo2ePerYear {
   const flows = {
     ...transportFlows,
