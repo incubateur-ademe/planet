@@ -78,10 +78,10 @@ function request(code: string): OccupationDesSolsRequest {
     id: 'occupation_des_sols',
     territory: { level: 'epci', code },
     parameters: {
-      afforestationHectaresPerYear: '2',
-      wetlandDevelopmentHectaresPerYear: '3',
-      desealingHectaresPerYear: '1',
-      horizonYears: '10',
+      hectaresBoisementParAn: '2',
+      hectaresZonesHumidesParAn: '3',
+      hectaresDesimpermeabilisationParAn: '1',
+      anneesHorizon: '10',
     },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'epci' } }

@@ -5,7 +5,7 @@ describe('createDefaultEstimator', () => {
   const estimate = createDefaultEstimator()
 
   it('calcule sur les données livrées avec le paquet', () => {
-    const result = estimate({ id: 'haies', parameters: { hedgeKmCreatedPerYear: '100' } })
+    const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: '100' } })
 
     expect(result._unsafeUnwrap().reduction).toBe('117')
   })
@@ -17,7 +17,7 @@ describe('createDefaultEstimator', () => {
     ['0.001', '0'],
     ['1234567.891', '1444444.43'],
   ])('renvoie la réduction de %s km de haies en texte décimal arrondi à deux décimales : %s', (km, expected) => {
-    const result = estimate({ id: 'haies', parameters: { hedgeKmCreatedPerYear: km } })
+    const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: km } })
 
     expect(result._unsafeUnwrap().reduction).toBe(expected)
   })

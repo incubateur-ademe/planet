@@ -103,7 +103,7 @@ function request(
   const parsed = produitsBoisRequestSchema.parse({
     id: 'produits_bois',
     territory: { level, code },
-    parameters: { woodProductionIncrease: increase },
+    parameters: { augmentationProductionBois: increase },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }

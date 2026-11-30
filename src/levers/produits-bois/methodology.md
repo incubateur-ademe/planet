@@ -25,7 +25,7 @@ La part de la récolte en m³ tient lieu de part de la production de produits bo
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `woodProductionIncrease` | variation relative | aucune, comme dans le tableur : une valeur négative (baisse de production) donne un stockage négatif, une valeur supérieure à 1 (plus de 100 %) est admise |
+| `augmentationProductionBois` | variation relative | aucune, comme dans le tableur : une valeur négative (baisse de production) donne un stockage négatif, une valeur supérieure à 1 (plus de 100 %) est admise |
 
 Pas de valeur par défaut dans `ParametreDeterminants` (`I21` absente) : `ProduitsBois!F19` affiche 0 par une recherche sur cette cellule vide ; colonne « valeur de référence de la SNBC 3 » vide (`ParametreDeterminants!H21`). Une seule entrée s'applique au bois d'œuvre et au bois d'industrie ensemble.
 

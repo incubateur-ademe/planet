@@ -8,11 +8,11 @@ import type { PratiquesStockantesRequest } from './pratiques-stockantes-request.
 function estimate({ parameters }: PratiquesStockantesRequest): EstimateResult {
   return toEstimateResult(
     calculatePratiquesStockantesReduction({
-      intermediateCrops: parameters.intermediateCropsHectares,
-      permanentVineyardGrassing: parameters.permanentVineyardGrassingHectares,
-      winterIntercropVineyard: parameters.winterIntercropVineyardHectares,
-      agroforestry: parameters.agroforestryHectares,
-      temporaryGrasslandExtension: parameters.temporaryGrasslandExtensionHectares,
+      intermediateCrops: parameters.hectaresCulturesIntermediaires,
+      permanentVineyardGrassing: parameters.hectaresEnherbementPermanentVigne,
+      winterIntercropVineyard: parameters.hectaresInterculturesHivernalesVigne,
+      agroforestry: parameters.hectaresAgroforesterie,
+      temporaryGrasslandExtension: parameters.hectaresAllongementPrairiesTemporaires,
     }),
     {
       applicationSurfaceBounds: {

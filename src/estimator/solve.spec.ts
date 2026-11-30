@@ -89,7 +89,7 @@ describe('solve', () => {
     })
 
     it('remplace un chemin qui traverse une valeur qui n’est pas un objet', () => {
-      const failure = solve({ request: { id: 'haies', parameters: { hedgeKmCreatedPerYear: '5' } }, solveFor: 'hedgeKmCreatedPerYear.x', targetReductionTco2e: '1' })._unsafeUnwrapErr()
+      const failure = solve({ request: { id: 'haies', parameters: { kilometresHaiesCreesParAn: '5' } }, solveFor: 'kilometresHaiesCreesParAn.x', targetReductionTco2e: '1' })._unsafeUnwrapErr()
 
       expect(failure.kind).toBe('invalid_request')
     })
@@ -123,15 +123,15 @@ describe('solve', () => {
   })
 
   it('trouve le nombre de kilomètres de haies qui évite une réduction donnée', () => {
-    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: '117' })._unsafeUnwrap()
+    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '117' })._unsafeUnwrap()
 
-    expect(solution.solveFor).toBe('hedgeKmCreatedPerYear')
+    expect(solution.solveFor).toBe('kilometresHaiesCreesParAn')
     expect(solution.value).toBe('100')
     expect(solution.estimate.reduction).toBe('117')
   })
 
   it('accepte une cible numérique', () => {
-    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: 11.7 })._unsafeUnwrap()
+    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: 11.7 })._unsafeUnwrap()
 
     expect(solution.value).toBe('10')
   })
@@ -145,13 +145,13 @@ describe('solve', () => {
   })
 
   it('ignore la valeur déjà saisie pour le paramètre cherché', () => {
-    const request = { id: 'haies', parameters: { hedgeKmCreatedPerYear: '999' } }
+    const request = { id: 'haies', parameters: { kilometresHaiesCreesParAn: '999' } }
 
-    expect(solve({ request: request, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: '117' })._unsafeUnwrap().value).toBe('100')
+    expect(solve({ request: request, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '117' })._unsafeUnwrap().value).toBe('100')
   })
 
   it('renvoie zéro quand la cible est la réduction de base', () => {
-    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: '0' })._unsafeUnwrap()
+    const solution = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '0' })._unsafeUnwrap()
 
     expect(solution.value).toBe('0')
   })
@@ -185,7 +185,7 @@ describe('solve', () => {
   })
 
   it('refuse une cible négative', () => {
-    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: '-1' })._unsafeUnwrapErr()
+    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '-1' })._unsafeUnwrapErr()
 
     expect(failure).toMatchObject({
       kind: 'invalid_request',
@@ -194,7 +194,7 @@ describe('solve', () => {
   })
 
   it('refuse une cible qui n’est ni un texte ni un nombre', () => {
-    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: {} })._unsafeUnwrapErr()
+    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: {} })._unsafeUnwrapErr()
 
     expect(failure).toMatchObject({
       kind: 'invalid_request',
@@ -203,7 +203,7 @@ describe('solve', () => {
   })
 
   it('refuse une cible qui n’est pas un décimal', () => {
-    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: 'beaucoup' })._unsafeUnwrapErr()
+    const failure = solve({ request: { id: 'haies', parameters: {} }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: 'beaucoup' })._unsafeUnwrapErr()
 
     expect(failure).toMatchObject({
       kind: 'invalid_request',
@@ -233,7 +233,7 @@ describe('solve', () => {
   })
 
   it('refuse une requête dont les paramètres ne sont pas un objet', () => {
-    const failure = solve({ request: { id: 'haies', parameters: 'x' }, solveFor: 'hedgeKmCreatedPerYear', targetReductionTco2e: '1' })._unsafeUnwrapErr()
+    const failure = solve({ request: { id: 'haies', parameters: 'x' }, solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '1' })._unsafeUnwrapErr()
 
     expect(failure.kind).toBe('invalid_request')
   })

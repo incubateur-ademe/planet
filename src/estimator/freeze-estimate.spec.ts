@@ -38,7 +38,7 @@ describe('Estimate renvoyé par l’estimateur', () => {
   })
 
   it('gèle aussi le résultat d’un levier sans territoire', () => {
-    const result = estimate({ id: 'haies', parameters: { hedgeKmCreatedPerYear: '10' } })._unsafeUnwrap()
+    const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: '10' } })._unsafeUnwrap()
     expect(Object.isFrozen(result)).toBe(true)
     expect(Object.isFrozen(result.appliedAssumptions)).toBe(true)
   })

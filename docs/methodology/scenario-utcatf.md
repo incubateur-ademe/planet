@@ -16,5 +16,4 @@ La feuille `SG UTCATF` du tableur dit : « Les leviers du secteur UTCATF n'ont a
 
 - Pas d'évolution structurelle : le tableur prévoit à l'échelle du territoire l'arrachage des haies, l'artificialisation et sa limitation, la destruction des zones humides, la mise en culture et la préservation des prairies (rythmes en ha/an ou km/an saisis par la collectivité, multipliés par un facteur d'émission de conversion du stock de carbone et par l'écart d'années), et à l'échelle nationale la chute du puits forestier, dont il faut déduire la hausse des prélèvements du levier `produits_bois` et les nouvelles forêts du levier `occupation_des_sols` pour éviter un double compte.
 - Le tableur linéarise le bilan sur 20 ans (part du stock atteint par le réservoir) ; le levier `occupation_des_sols` porte déjà son horizon.
-- Paramètres des quatre leviers encore en anglais.
 - Les limites de chaque levier demandé s'appliquent aussi.

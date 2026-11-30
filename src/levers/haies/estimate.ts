@@ -7,7 +7,7 @@ import type { HaiesRequest } from './haies-request.ts'
 
 function estimate({ parameters }: HaiesRequest): EstimateResult {
   return toEstimateResult(
-    calculateHaiesReduction(parameters.hedgeKmCreatedPerYear, HEDGE_STORAGE_FACTOR),
+    calculateHaiesReduction(parameters.kilometresHaiesCreesParAn, HEDGE_STORAGE_FACTOR),
   )
 }
 

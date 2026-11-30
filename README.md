@@ -35,7 +35,7 @@ const estimate = createEstimator(createCsvDataSource('./data'))
 ```ts
 const result = estimate({
   id: 'haies',
-  parameters: { hedgeKmCreatedPerYear: '100' },
+  parameters: { kilometresHaiesCreesParAn: '100' },
 })
 ```
 
@@ -68,10 +68,10 @@ const result = estimate({
 ### Une requête invalide
 
 ```ts
-const result = estimate({ id: 'haies', parameters: { hedgeKmCreatedPerYear: 'abc' } })
+const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: 'abc' } })
 ```
 
-`result.error` vaut `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.hedgeKmCreatedPerYear', message: 'must be a decimal number' }] }`.
+`result.error` vaut `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.kilometresHaiesCreesParAn', message: 'must be a decimal number' }] }`.
 
 ### Combien faut-il de km de haies pour éviter 117 tCO2e ?
 
@@ -84,7 +84,7 @@ const solve = createSolver(createDefaultEstimator())
 
 const result = solve({
   request: { id: 'haies', parameters: {} },
-  solveFor: 'hedgeKmCreatedPerYear',
+  solveFor: 'kilometresHaiesCreesParAn',
   targetReductionTco2e: '117',
 })
 ```
@@ -204,10 +204,10 @@ Toute valeur numérique se passe en texte décimal (`'0.1'`, `'-2'`) ou en nombr
 |---|---|---|---|
 | `batiments_machines_agricoles` | `electricityReductionFraction`, `naturalGasReductionFraction`, `petroleumProductsReductionFraction`, `heatReductionFraction` | fraction | baisse de chaque vecteur d'énergie. Les quatre sont obligatoires : un vecteur qu'on ne réduit pas se saisit à `'0'` |
 | `fertilisation_azotee` | `nitrogenReductionFraction` | fraction | baisse de la masse d'azote livrée |
-| `haies` | `hedgeKmCreatedPerYear` | kilomètres | haies créées par an ; négatif = arrachage net, réduction négative |
-| `pratiques_stockantes` | `intermediateCropsHectares`, `permanentVineyardGrassingHectares`, `winterIntercropVineyardHectares`, `agroforestryHectares`, `temporaryGrasslandExtensionHectares` | hectares, à partir de 0 | surface d'application de chaque pratique stockante. Les cinq sont obligatoires : une pratique non appliquée se saisit à `'0'` |
-| `occupation_des_sols` | `afforestationHectaresPerYear`, `wetlandDevelopmentHectaresPerYear`, `desealingHectaresPerYear`, `horizonYears` | hectares par an, années | rythmes d'afforestation (prairies), de développement de zones humides (prairies et cultures) et de désimperméabilisation (sols artificiels), non négatifs ; horizon de temps en années, strictement positif |
-| `produits_bois` | `woodProductionIncrease` | variation relative | variation de la production de produits bois, une seule valeur pour le bois d'œuvre et le bois d'industrie ; une valeur supérieure à 1 est admise |
+| `haies` | `kilometresHaiesCreesParAn` | kilomètres | haies créées par an ; négatif = arrachage net, réduction négative |
+| `pratiques_stockantes` | `hectaresCulturesIntermediaires`, `hectaresEnherbementPermanentVigne`, `hectaresInterculturesHivernalesVigne`, `hectaresAgroforesterie`, `hectaresAllongementPrairiesTemporaires` | hectares, à partir de 0 | surface d'application de chaque pratique stockante. Les cinq sont obligatoires : une pratique non appliquée se saisit à `'0'` |
+| `occupation_des_sols` | `hectaresBoisementParAn`, `hectaresZonesHumidesParAn`, `hectaresDesimpermeabilisationParAn`, `anneesHorizon` | hectares par an, années | rythmes d'afforestation (prairies), de développement de zones humides (prairies et cultures) et de désimperméabilisation (sols artificiels), non négatifs ; horizon de temps en années, strictement positif |
+| `produits_bois` | `augmentationProductionBois` | variation relative | variation de la production de produits bois, une seule valeur pour le bois d'œuvre et le bois d'industrie ; une valeur supérieure à 1 est admise |
 
 ### Élevage durable
 

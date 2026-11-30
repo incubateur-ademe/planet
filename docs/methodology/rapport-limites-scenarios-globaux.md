@@ -49,7 +49,7 @@
 
 ## 4. Contrat d'API
 
-- **Paramètres encore en anglais** : agriculture (`nitrogenReductionFraction`, `animals.dairyCows`, `electricityReductionFraction`…), UTCATF (`hedgeKmCreatedPerYear`, `afforestationHectaresPerYear`…). Déchets, marchandises, personnes et résidentiel sont en français.
+- **Paramètres encore en anglais** : agriculture (`nitrogenReductionFraction`, `animals.dairyCows`, `electricityReductionFraction`…), UTCATF (`kilometresHaiesCreesParAn`, `hectaresBoisementParAn`…). Déchets, marchandises, personnes et résidentiel sont en français.
 - **`reduction` et `projection` ne sont pas comparables** : l'un est à date, l'autre à l'horizon. `projection.horizonYear` n'existe que pour les marchandises ; le scénario Déchets ne nomme pas son horizon.
 - **`baselineEmissions` est facultatif** : absent pour l'agriculture et l'UTCATF.
 - **Écart d'arrondi de 0,01** possible entre la somme des `steps` et `reduction`.
