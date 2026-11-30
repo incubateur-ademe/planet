@@ -76,7 +76,7 @@ Les fiches d'analyse (une par levier, figées) vivent hors de ce dépôt. Une qu
 
 - Aucune valeur en `number` dans une formule : `BigNumber`, construit depuis un texte (`quantity`, `toBig`). Une opération `BigNumber` par expression, chaque composante nommée.
 - Zéro commentaire, sauf `// Source :` au-dessus de chaque constante en majuscules, qui cite le document, la page ou la cellule. Un choix sans source le dit : « choix de conception, non validé ».
-- Un levier ne s'importe que par son `index.ts`, qui expose `estimate`, le schéma de sa requête, le type de son entrée et, quand le levier se combine avec d'autres, sa transition d'état (`apply…`) avec le type de cet état. Un levier n'importe pas un autre levier : la combinaison vit dans `src/estimator/`.
+- Un levier ne s'importe que par son `index.ts`, qui expose `estimate`, le schéma de sa requête, le type de son entrée et, quand le levier se combine avec d'autres, sa transition d'état (`apply…`) avec le type de cet état, et ses hypothèses appliquées quand le scénario les reprend. Un levier n'importe pas un autre levier : la combinaison vit dans `src/estimator/`.
 - L'inconnu s'arrête à `src/estimator/` : la requête y est validée une seule fois (`parse-request.ts`). `estimate` d'un levier reçoit une requête déjà typée et ne valide rien.
 - `calculate-*.ts` est pur : il reçoit des valeurs, jamais une source de données.
 - Imports relatifs en `.ts`. Scripts en TypeScript, pas de Python.

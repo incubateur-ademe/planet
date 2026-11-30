@@ -288,6 +288,14 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Catalogue, schémas JSON et `solve` de la combinaison | combinaison | absents : `createCombiner` n'est ni dans `LEVERS_CATALOG` ni dans les schémas JSON, et `solve` ne la prend pas encore | les trois, pour documenter la combinaison sans copie et chercher un paramètre | non chiffré |
 | Réduction de la sobriété : commune ou par mode | sobriété | les deux formes, exclusives : une valeur commune (feuille `Scénario global Déchets`) ou une valeur par mode (feuille `SobriétéDéchets`) | une seule forme, si le CGDD en désigne une | aucun écart de chiffre : la valeur commune est la même réduction pour les deux modes |
 
+### Transport de marchandises dans la combinaison (`scenario_marchandises`)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Cyclo-logistique dans la chaîne | retranchée de la route au moment du report modal, sans crédit, comme le levier seul | l'ordre du tableur, dont le tableau de combinaison ne liste pas la cyclo-logistique | nul sans cyclo-logistique saisie |
+| Projection | absente : estimation à date | population, consommation des poids lourds, mix électrique et biocarburants du Scénario global | mix électrique et biocarburants sans série publique |
+| Niveau | région seulement | département et EPCI, que la documentation (7.3.6) ne couvre pas | données régionales seulement |
+
 ---
 
 ## 3. Points qui affinent tous les leviers

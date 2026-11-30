@@ -28,6 +28,7 @@ type ScenarioOutcome = {
   readonly appliedAssumptions: AppliedAssumptions
   readonly scopeLimit: LeverLimit
   readonly liftedLimits: readonly string[]
+  readonly sharedLimits: readonly LeverLimit[]
 }
 
 type CombinationEstimate = {

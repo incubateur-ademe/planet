@@ -125,7 +125,7 @@ const result = combine({
 })
 ```
 
-- `id` : le scénario. Aujourd'hui `scenario_dechets`, qui enchaîne `dechets_mode_de_traitement` puis `dechets_sobriete`.
+- `id` : le scénario. `scenario_dechets` enchaîne `dechets_mode_de_traitement` puis `dechets_sobriete` ; `scenario_marchandises` enchaîne `sobrieteLogistique`, `reportModal`, `efficacite` puis `electrification` (région seulement, sans projection), avec les paramètres des quatre leviers de transport de marchandises.
 - Chaque bloc de `parameters` est facultatif ; un bloc absent laisse son levier inactif. Les champs d'un bloc sont ceux du levier du même nom, en français.
 - `result.value.reduction` est la baisse en tCO2e par an après tous les leviers ; `result.value.steps` donne la contribution de chaque levier (`reduction`) et le cumul (`cumulativeReduction`) ; `result.value.baselineEmissions` est le point de départ, en tCO2e par an.
 - Le premier levier de la chaîne donne le résultat du levier seul ; les suivants retirent moins, parce qu'ils s'appliquent sur ce qui reste.

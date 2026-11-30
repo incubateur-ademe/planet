@@ -66,6 +66,7 @@ function combineScenarioDechets({
           scopeLimit:
             combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
           liftedLimits: LIMITS_LIFTED_BY_COMBINATION,
+          sharedLimits: [],
         }
       }),
   )

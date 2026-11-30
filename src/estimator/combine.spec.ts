@@ -429,3 +429,253 @@ describe('createCombiner, projection de la population', () => {
   })
 })
 
+const FREIGHT_REGIONS: DatasetFixture = {
+  keyColumn: 'code_region',
+  level: 'region',
+  rows: [
+    {
+      code_region: '84',
+      billion_tonne_kilometres: '0.001',
+      heavy_vehicle_fleet: '100',
+      zero_emission_heavy_vehicle_fleet: '25',
+      diesel_emission_factor_g_per_vehicle_km: '648',
+      diesel_unclassified_share: '0',
+    },
+  ],
+}
+
+const freightDataSource = createTemporaryCsvDataSource({ 'transport-marchandises/regions': FREIGHT_REGIONS })
+const combineFreight = createCombiner(freightDataSource)
+const estimateFreight = createEstimator(freightDataSource)
+
+const REGION = { level: 'region', code: '84' } as const
+
+const SOBRIETE_LOGISTIQUE = { fractionReductionTransportRoutier: '0.1' }
+const REPORT_MODAL = { fractionRouteVersFerroviaire: '0.1', fractionRouteVersFluvial: '0.05' }
+const EFFICACITE = { fractionApplicationEcoconduite: '1', augmentationTauxChargement: '0' }
+const ELECTRIFICATION = { fractionParcElectrifieSupplementaire: '0.2' }
+
+const ALL_FREIGHT_LEVERS = {
+  sobrieteLogistique: SOBRIETE_LOGISTIQUE,
+  reportModal: REPORT_MODAL,
+  efficacite: EFFICACITE,
+  electrification: ELECTRIFICATION,
+}
+
+function freightScenario(parameters: object, territory: { level: string; code: string } = REGION) {
+  return { id: 'scenario_marchandises', territory, parameters }
+}
+
+describe('createCombiner, scenario_marchandises', () => {
+  it('enchaîne les quatre leviers : 71,675 − 47,74 = 23,93 tCO2e', () => {
+    const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    expect({
+      reduction: result.reduction,
+      baselineEmissions: result.baselineEmissions,
+      steps: result.steps,
+    }).toEqual({
+      reduction: '23.93',
+      baselineEmissions: '71.68',
+      steps: [
+        { lever: 'transport_marchandises_sobriete_logistique', reduction: '7.17', cumulativeReduction: '7.17' },
+        { lever: 'transport_marchandises_report_modal', reduction: '6.36', cumulativeReduction: '13.53' },
+        { lever: 'transport_marchandises_efficacite', reduction: '5.67', cumulativeReduction: '19.2' },
+        { lever: 'transport_marchandises_electrification', reduction: '4.74', cumulativeReduction: '23.93' },
+      ],
+    })
+  })
+
+  it('applique l’ordre de la figure 8-5 quelle que soit la place des blocs dans la requête', () => {
+    const result = combineFreight(
+      freightScenario({
+        electrification: ELECTRIFICATION,
+        efficacite: EFFICACITE,
+        reportModal: REPORT_MODAL,
+        sobrieteLogistique: SOBRIETE_LOGISTIQUE,
+      }),
+    )._unsafeUnwrap()
+    expect(result.steps.map(({ lever }) => lever)).toEqual([
+      'transport_marchandises_sobriete_logistique',
+      'transport_marchandises_report_modal',
+      'transport_marchandises_efficacite',
+      'transport_marchandises_electrification',
+    ])
+  })
+
+  it('retire moins que la somme des quatre leviers seuls : 23,93 tCO2e contre 28,06', () => {
+    const alone = [
+      estimateFreight({
+        id: 'transport_marchandises_sobriete_logistique',
+        territory: REGION,
+        parameters: SOBRIETE_LOGISTIQUE,
+      }),
+      estimateFreight({ id: 'transport_marchandises_report_modal', territory: REGION, parameters: REPORT_MODAL }),
+      estimateFreight({ id: 'transport_marchandises_efficacite', territory: REGION, parameters: EFFICACITE }),
+      estimateFreight({
+        id: 'transport_marchandises_electrification',
+        territory: REGION,
+        parameters: ELECTRIFICATION,
+      }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+    expect(alone).toEqual(['7.17', '7.07', '7.17', '6.66'])
+  })
+
+  it('donne le résultat du levier seul pour le premier levier de la chaîne', () => {
+    const alone = estimateFreight({
+      id: 'transport_marchandises_sobriete_logistique',
+      territory: REGION,
+      parameters: SOBRIETE_LOGISTIQUE,
+    })._unsafeUnwrap()
+    const combined = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    expect(combined.steps[0]?.reduction).toBe(alone.reduction)
+  })
+
+  it('donne le résultat du levier seul quand un seul levier est demandé', () => {
+    const result = combineFreight(freightScenario({ reportModal: REPORT_MODAL }))._unsafeUnwrap()
+    expect([result.reduction, result.steps.map(({ lever }) => lever)]).toEqual([
+      '7.07',
+      ['transport_marchandises_report_modal'],
+    ])
+  })
+
+  it('ne retire rien et ne renvoie aucune étape sans aucun levier', () => {
+    const result = combineFreight(freightScenario({}))._unsafeUnwrap()
+    expect([result.reduction, result.baselineEmissions, result.steps]).toEqual(['0', '71.68', []])
+  })
+
+  it('retire les t.km de cyclo-logistique de la route courante : 30,75 tCO2e pour 400 000 t.km', () => {
+    const result = combineFreight(
+      freightScenario({
+        reportModal: {
+          fractionRouteVersFerroviaire: '1',
+          fractionRouteVersFluvial: '0',
+          tonnesKilometresCyclologistique: '400000',
+        },
+      }),
+    )._unsafeUnwrap()
+    expect(result.reduction).toBe('30.75')
+  })
+
+  it('plafonne l’électrification à la part thermique du parc : 90 % demandés dans un parc à 25 % de zéro émission', () => {
+    const result = combineFreight(
+      freightScenario({ electrification: { fractionParcElectrifieSupplementaire: '0.9' } }),
+    )._unsafeUnwrap()
+    expect(result.reduction).toBe('24.98')
+    expect(result.appliedAssumptions['additionalElectrifiedFleetFraction']?.value).toBe('0.75')
+  })
+
+  it('annonce les hypothèses des données, des modes reportés et de la cyclo-logistique par défaut', () => {
+    const result = combineFreight(freightScenario({ reportModal: REPORT_MODAL }))._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).toEqual(
+      expect.arrayContaining([
+        'includeInternationalFlows',
+        'heavyVehicleThermalEmissionFactor',
+        'railFreightEmissionFactor',
+        'waterwayFreightEmissionFactor',
+        'cyclologisticTonneKilometres',
+      ]),
+    )
+  })
+
+  it('n’annonce pas la cyclo-logistique par défaut quand elle est saisie', () => {
+    const result = combineFreight(
+      freightScenario({ reportModal: { ...REPORT_MODAL, tonnesKilometresCyclologistique: '1' } }),
+    )._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).not.toContain('cyclologisticTonneKilometres')
+  })
+
+  it('annonce le contournement et les limites de données, même sans le levier de sobriété', () => {
+    const result = combineFreight(freightScenario({ electrification: ELECTRIFICATION }))._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(result.status).toBe('workaround')
+    expect(limits).toContain('Parc immatriculé, pas circulant')
+    expect(limits).toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
+    expect(limits).not.toContain('Limites des données')
+  })
+
+  it('annonce les limites propres à chaque levier demandé', () => {
+    const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(limits).toEqual(
+      expect.arrayContaining(["Coefficients d'une analyse non publiée", 'Potentiel moyen', 'Facteur électrique ancien']),
+    )
+  })
+
+  it('annonce le jeu de données lu', () => {
+    const result = combineFreight(freightScenario({}))._unsafeUnwrap()
+    expect(result.datasets.map(({ dataset }) => dataset)).toEqual(['transport-marchandises/regions'])
+  })
+
+  it('renvoie un résultat gelé', () => {
+    const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    expect([Object.isFrozen(result), Object.isFrozen(result.steps), Object.isFrozen(result.limits)]).toEqual([
+      true,
+      true,
+      true,
+    ])
+  })
+
+  it.each([
+    ['un département', { level: 'departement', code: '01' }],
+    ['un EPCI', { level: 'epci', code: '200000001' }],
+  ])('refuse %s : seul le niveau région est calculé', (_label, territory) => {
+    expect(combineFreight(freightScenario({}, territory))._unsafeUnwrapErr()).toMatchObject({
+      kind: 'level_not_computed',
+    })
+  })
+
+  it('refuse une région absente des données', () => {
+    expect(combineFreight(freightScenario({}, { level: 'region', code: '99' }))._unsafeUnwrapErr()).toMatchObject({
+      kind: 'missing_data',
+    })
+  })
+})
+
+describe('createCombiner, scenario_marchandises, requête invalide', () => {
+  function issuesOf(input: unknown) {
+    return combineFreight(input).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  it('désigne le champ en cause pour une fraction hors bornes', () => {
+    expect(
+      issuesOf(freightScenario({ reportModal: { ...REPORT_MODAL, fractionRouteVersFerroviaire: '1.5' } })),
+    ).toMatchObject([
+      { code: 'out_of_range', parameter: 'parameters.reportModal.fractionRouteVersFerroviaire' },
+    ])
+  })
+
+  it('refuse de reporter plus de 100 % des t.km routières', () => {
+    expect(
+      issuesOf(
+        freightScenario({
+          reportModal: { fractionRouteVersFerroviaire: '0.7', fractionRouteVersFluvial: '0.4' },
+        }),
+      ),
+    ).toMatchObject([{ code: 'invalid_combination', parameter: 'parameters.reportModal.fractionRouteVersFluvial' }])
+  })
+
+  it('refuse les anciens noms anglais et demande les nouveaux', () => {
+    const issues = issuesOf(
+      freightScenario({ reportModal: { roadToRailFraction: '0.1', roadToWaterwayFraction: '0' } }),
+    )
+    expect(issues.map(({ code }) => code).toSorted()).toEqual(['required', 'required', 'unknown_parameter'])
+    expect(issues.map(({ parameter }) => parameter)).toContain('parameters.reportModal.fractionRouteVersFerroviaire')
+  })
+
+  it('demande les champs obligatoires d’un bloc', () => {
+    expect(issuesOf(freightScenario({ efficacite: {} }))).toMatchObject([
+      { code: 'required', parameter: 'parameters.efficacite.fractionApplicationEcoconduite' },
+      { code: 'required', parameter: 'parameters.efficacite.augmentationTauxChargement' },
+    ])
+  })
+
+  it('refuse un bloc de levier inconnu', () => {
+    expect(issuesOf(freightScenario({ transport: {} }))).toMatchObject([
+      { code: 'unknown_parameter', parameter: 'parameters.transport' },
+    ])
+  })
+})
+
