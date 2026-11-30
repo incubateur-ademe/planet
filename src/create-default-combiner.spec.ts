@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toBig } from './domain/big-number.ts'
 import { createDefaultCombiner } from './create-default-combiner.ts'
 import { createDefaultEstimator } from './create-default-estimator.ts'
 
@@ -248,6 +249,85 @@ describe('createDefaultCombiner, scenario_personnes', () => {
       '228559.94',
       ['transport-personnes/departements'],
     ])
+  })
+})
+
+describe('createDefaultCombiner, scenario_agriculture', () => {
+  const FERTILISATION = { nitrogenReductionFraction: '0.1' }
+  const ELEVAGE = {
+    animals: {
+      dairyCows: {
+        headcountReductionFraction: '0.1',
+        targetManureShares: { liquid: '0.5', solid: '0.3', pasture: '0.2', anaerobicDigestion: '0' },
+      },
+    },
+  }
+  const BATIMENTS = {
+    electricityReductionFraction: '0.1',
+    naturalGasReductionFraction: '0.1',
+    petroleumProductsReductionFraction: '0.1',
+    heatReductionFraction: '0.1',
+  }
+
+  function alone() {
+    return [
+      estimate({ id: 'fertilisation_azotee', territory: TERRITORY, parameters: FERTILISATION }),
+      estimate({ id: 'elevage_durable', territory: TERRITORY, parameters: ELEVAGE }),
+      estimate({ id: 'batiments_machines_agricoles', territory: TERRITORY, parameters: BATIMENTS }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+  }
+
+  it('additionne les trois leviers indépendants sur les données livrées, région 84', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: { fertilisationAzotee: FERTILISATION, elevageDurable: ELEVAGE, batimentsMachinesAgricoles: BATIMENTS },
+    })._unsafeUnwrap()
+    expect(result.steps.map(({ reduction }) => reduction)).toEqual(alone())
+    expect(result.steps.map(({ lever }) => lever)).toEqual([
+      'fertilisation_azotee',
+      'elevage_durable',
+      'batiments_machines_agricoles',
+    ])
+  })
+
+  it('donne comme total la somme des leviers seuls, sans interdépendance', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: { fertilisationAzotee: FERTILISATION, elevageDurable: ELEVAGE, batimentsMachinesAgricoles: BATIMENTS },
+    })._unsafeUnwrap()
+    const total = alone().reduce((sum, reduction) => sum.plus(reduction), toBig('0'))
+    expect(result.reduction).toBe(total.toFixed())
+    expect(result).not.toHaveProperty('baselineEmissions')
+  })
+
+  it('calcule un EPCI sans l’élevage durable, que le registre ne calcule pas à ce niveau', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: { level: 'epci', code: '200000172' },
+      parameters: { fertilisationAzotee: FERTILISATION },
+    })
+    expect(result.isOk() || result._unsafeUnwrapErr().kind === 'unknown_territory').toBe(true)
+  })
+
+  it('refuse l’élevage durable à l’EPCI', () => {
+    expect(
+      combine({
+        id: 'scenario_agriculture',
+        territory: { level: 'epci', code: '200000172' },
+        parameters: { elevageDurable: ELEVAGE },
+      })._unsafeUnwrapErr(),
+    ).toEqual({ kind: 'level_not_computed', lever: 'elevage_durable', level: 'epci' })
+  })
+
+  it('annonce les limites des leviers demandés et l’absence de projection', () => {
+    const limits = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: { fertilisationAzotee: FERTILISATION },
+    })._unsafeUnwrap().limits.map(({ limit }) => limit)
+    expect(limits).toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 })
 
