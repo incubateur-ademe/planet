@@ -18,6 +18,7 @@ Node ≥ 24, pnpm, TypeScript strict, `bignumber.js` pour tout calcul, aucune ba
 | `pnpm build:data:fertilisation-azotee` | reconstruit `data/fertilisation-azotee/` (azote livré par région et par département) depuis ses sources |
 | `pnpm build:data:elevage-durable` | reconstruit `data/elevage-durable/` (effectifs d'animaux par région et département) depuis ses sources |
 | `pnpm build:data:transport-marchandises` | reconstruit `data/transport-marchandises/` (tonnes.kilomètres et parc de poids lourds par région) depuis ses sources |
+| `pnpm build:data:snbc3-poids-lourds` | reconstruit `data/snbc3-poids-lourds/` (parts du parc, consommations et incorporation de biocarburant des poids lourds, 2023 à 2050) depuis l'extraction versionnée des hypothèses SNBC3 |
 | `pnpm build:data:occupation-des-sols` | reconstruit `data/occupation-des-sols/` (surfaces des types de sol et facteurs de conversion par EPCI, département et région) depuis ses sources |
 | `pnpm build:data:batiments-machines-agricoles` | reconstruit `data/batiments-machines-agricoles/` (consommations d'énergie de l'agriculture par région, département et EPCI) depuis ses sources |
 | `pnpm build:data:produits-bois` | reconstruit `data/produits-bois/` (récolte de bois par région et département, surfaces de forêt par EPCI-département) depuis ses sources |
