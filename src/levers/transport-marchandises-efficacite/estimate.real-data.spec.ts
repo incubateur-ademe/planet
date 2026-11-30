@@ -16,7 +16,7 @@ function toRequest(code: string): TransportMarchandisesEfficaciteRequest {
   const parsed = transportMarchandisesEfficaciteRequestSchema.parse({
     id: 'transport_marchandises_efficacite',
     territory: { level: 'region', code },
-    parameters: { ecodrivingApplicationFraction: '0.5', loadFactorIncrease: '0.2' },
+    parameters: { fractionApplicationEcoconduite: '0.5', augmentationTauxChargement: '0.2' },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
 }

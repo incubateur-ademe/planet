@@ -26,7 +26,7 @@ La formule est lue dans les formes de la feuille `TrsptMarch_SobriétéLogistiqu
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `roadFreightReductionFraction` | fraction des t.km | 0 à 1, obligatoire |
+| `fractionReductionTransportRoutier` | fraction des t.km | 0 à 1, obligatoire |
 
 Aucune valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H29:I29` sont vides).
 

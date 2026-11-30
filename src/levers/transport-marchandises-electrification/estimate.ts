@@ -17,7 +17,7 @@ function estimate(
   { dataSource }: EstimationContext,
 ): Result<EstimateResult, DataSourceError> {
   return getGoodsTransport({ dataSource, territory }).map((goodsTransport) => {
-    const requestedElectrifiedShare = parameters.additionalElectrifiedFleetFraction
+    const requestedElectrifiedShare = parameters.fractionParcElectrifieSupplementaire
     const electrifiedShare = calculateElectrifiedShare({
       requested: requestedElectrifiedShare,
       zeroEmissionShare: goodsTransport.emissionFactors.zeroEmissionShare,

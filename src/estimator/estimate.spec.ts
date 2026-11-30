@@ -1303,13 +1303,13 @@ describe('estimate', () => {
     )
 
     function transportMarchandisesSobrieteLogistiqueRequest(
-      roadFreightReductionFraction: string,
+      fractionReductionTransportRoutier: string,
       level = 'region',
     ): RequestInput {
       return {
         id: 'transport_marchandises_sobriete_logistique',
         territory: { level, code: '84' },
-        parameters: { roadFreightReductionFraction },
+        parameters: { fractionReductionTransportRoutier },
       } as RequestInput
     }
 
@@ -1329,7 +1329,7 @@ describe('estimate', () => {
         withGoods(transportMarchandisesSobrieteLogistiqueRequest(reduction))._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.roadFreightReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionTransportRoutier' }],
       })
     })
   })
@@ -1355,24 +1355,24 @@ describe('estimate', () => {
     )
 
     function transportMarchandisesReportModalRequest({
-      roadToRailFraction,
-      roadToWaterwayFraction,
+      fractionRouteVersFerroviaire,
+      fractionRouteVersFluvial,
       level = 'region',
     }: {
-      roadToRailFraction: string
-      roadToWaterwayFraction: string
+      fractionRouteVersFerroviaire: string
+      fractionRouteVersFluvial: string
       level?: string
     }): RequestInput {
       return {
         id: 'transport_marchandises_report_modal',
         territory: { level, code: '84' },
-        parameters: { roadToRailFraction, roadToWaterwayFraction },
+        parameters: { fractionRouteVersFerroviaire, fractionRouteVersFluvial },
       } as RequestInput
     }
 
     it('aiguille la région vers son levier : 1 000 000 t.km, tout ferroviaire, évitent 57,96 tCO2e', () => {
       const result = withGoods(
-        transportMarchandisesReportModalRequest({ roadToRailFraction: '1', roadToWaterwayFraction: '0' }),
+        transportMarchandisesReportModalRequest({ fractionRouteVersFerroviaire: '1', fractionRouteVersFluvial: '0' }),
       )
       expect(result._unsafeUnwrap().reduction).toBe('57.96')
     })
@@ -1381,8 +1381,8 @@ describe('estimate', () => {
       expect(
         withGoods(
           transportMarchandisesReportModalRequest({
-            roadToRailFraction: '1',
-            roadToWaterwayFraction: '0',
+            fractionRouteVersFerroviaire: '1',
+            fractionRouteVersFluvial: '0',
             level,
           }),
         )._unsafeUnwrapErr(),
@@ -1393,24 +1393,24 @@ describe('estimate', () => {
       expect(
         withGoods(
           transportMarchandisesReportModalRequest({
-            roadToRailFraction: '0.7',
-            roadToWaterwayFraction: '0.4',
+            fractionRouteVersFerroviaire: '0.7',
+            fractionRouteVersFluvial: '0.4',
           }),
         )._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.roadToWaterwayFraction' }],
+        issues: [{ parameter: 'parameters.fractionRouteVersFluvial' }],
       })
     })
 
-    it.each(['abc', '1.5'])('refuse le report %j', (roadToRailFraction) => {
+    it.each(['abc', '1.5'])('refuse le report %j', (fractionRouteVersFerroviaire) => {
       expect(
         withGoods(
-          transportMarchandisesReportModalRequest({ roadToRailFraction, roadToWaterwayFraction: '0' }),
+          transportMarchandisesReportModalRequest({ fractionRouteVersFerroviaire, fractionRouteVersFluvial: '0' }),
         )._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.roadToRailFraction' }],
+        issues: [{ parameter: 'parameters.fractionRouteVersFerroviaire' }],
       })
     })
   })
@@ -1436,26 +1436,26 @@ describe('estimate', () => {
     )
 
     function transportMarchandisesEfficaciteRequest({
-      ecodrivingApplicationFraction,
-      loadFactorIncrease,
+      fractionApplicationEcoconduite,
+      augmentationTauxChargement,
       level = 'region',
     }: {
-      ecodrivingApplicationFraction: string
-      loadFactorIncrease: string
+      fractionApplicationEcoconduite: string
+      augmentationTauxChargement: string
       level?: string
     }): RequestInput {
       return {
         id: 'transport_marchandises_efficacite',
         territory: { level, code: '84' },
-        parameters: { ecodrivingApplicationFraction, loadFactorIncrease },
+        parameters: { fractionApplicationEcoconduite, augmentationTauxChargement },
       } as RequestInput
     }
 
     it('aiguille la région vers son levier : 100 % d’écoconduite évitent 8 tCO2e pour 1 000 000 t.km à 0,08', () => {
       const result = withGoods(
         transportMarchandisesEfficaciteRequest({
-          ecodrivingApplicationFraction: '1',
-          loadFactorIncrease: '0',
+          fractionApplicationEcoconduite: '1',
+          augmentationTauxChargement: '0',
         }),
       )
       expect(result._unsafeUnwrap().reduction).toBe('8')
@@ -1465,8 +1465,8 @@ describe('estimate', () => {
       expect(
         withGoods(
           transportMarchandisesEfficaciteRequest({
-            ecodrivingApplicationFraction: '1',
-            loadFactorIncrease: '0',
+            fractionApplicationEcoconduite: '1',
+            augmentationTauxChargement: '0',
             level,
           }),
         )._unsafeUnwrapErr(),
@@ -1474,8 +1474,8 @@ describe('estimate', () => {
     })
 
     it.each([
-      ['ecodrivingApplicationFraction', { ecodrivingApplicationFraction: '1.5', loadFactorIncrease: '0' }],
-      ['loadFactorIncrease', { ecodrivingApplicationFraction: '0', loadFactorIncrease: '-1' }],
+      ['fractionApplicationEcoconduite', { fractionApplicationEcoconduite: '1.5', augmentationTauxChargement: '0' }],
+      ['augmentationTauxChargement', { fractionApplicationEcoconduite: '0', augmentationTauxChargement: '-1' }],
     ])('refuse le paramètre %s hors bornes', (parameter, parameters) => {
       expect(withGoods(transportMarchandisesEfficaciteRequest(parameters))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
@@ -1505,22 +1505,22 @@ describe('estimate', () => {
     )
 
     function transportMarchandisesElectrificationRequest({
-      additionalElectrifiedFleetFraction,
+      fractionParcElectrifieSupplementaire,
       level = 'region',
     }: {
-      additionalElectrifiedFleetFraction: string
+      fractionParcElectrifieSupplementaire: string
       level?: string
     }): RequestInput {
       return {
         id: 'transport_marchandises_electrification',
         territory: { level, code: '84' },
-        parameters: { additionalElectrifiedFleetFraction },
+        parameters: { fractionParcElectrifieSupplementaire },
       } as RequestInput
     }
 
     it('aiguille la région vers son levier : tout le parc électrifié évite 33,3 tCO2e pour 1 000 000 t.km', () => {
       const result = withGoods(
-        transportMarchandisesElectrificationRequest({ additionalElectrifiedFleetFraction: '1' }),
+        transportMarchandisesElectrificationRequest({ fractionParcElectrifieSupplementaire: '1' }),
       )
       expect(result._unsafeUnwrap().reduction).toBe('33.3')
     })
@@ -1529,21 +1529,21 @@ describe('estimate', () => {
       expect(
         withGoods(
           transportMarchandisesElectrificationRequest({
-            additionalElectrifiedFleetFraction: '1',
+            fractionParcElectrifieSupplementaire: '1',
             level,
           }),
         )._unsafeUnwrapErr(),
       ).toMatchObject({ kind: 'level_not_computed' })
     })
 
-    it.each(['abc', '1.5'])('refuse la part %j', (additionalElectrifiedFleetFraction) => {
+    it.each(['abc', '1.5'])('refuse la part %j', (fractionParcElectrifieSupplementaire) => {
       expect(
         withGoods(
-          transportMarchandisesElectrificationRequest({ additionalElectrifiedFleetFraction }),
+          transportMarchandisesElectrificationRequest({ fractionParcElectrifieSupplementaire }),
         )._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.additionalElectrifiedFleetFraction' }],
+        issues: [{ parameter: 'parameters.fractionParcElectrifieSupplementaire' }],
       })
     })
   })

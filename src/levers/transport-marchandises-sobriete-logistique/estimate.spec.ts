@@ -49,12 +49,12 @@ function toEstimator(dataSource: DataSource): Estimator {
 
 function request(
   code: string,
-  roadFreightReductionFraction = '0.1',
+  fractionReductionTransportRoutier = '0.1',
 ): TransportMarchandisesSobrieteLogistiqueRequest {
   const parsed = transportMarchandisesSobrieteLogistiqueRequestSchema.parse({
     id: 'transport_marchandises_sobriete_logistique',
     territory: { level: 'region', code },
-    parameters: { roadFreightReductionFraction },
+    parameters: { fractionReductionTransportRoutier },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
 }

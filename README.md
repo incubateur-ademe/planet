@@ -47,7 +47,7 @@ const result = estimate({
 const result = estimate({
   id: 'transport_marchandises_report_modal',
   territory: { level: 'region', code: '84' },
-  parameters: { roadToRailFraction: '0.1', roadToWaterwayFraction: '0.05' },
+  parameters: { fractionRouteVersFerroviaire: '0.1', fractionRouteVersFluvial: '0.05' },
 })
 ```
 
@@ -59,7 +59,7 @@ const result = estimate({
 const result = estimate({
   id: 'transport_marchandises_efficacite',
   territory: { level: 'epci', code: '200046977' },
-  parameters: { ecodrivingApplicationFraction: '0.1', loadFactorIncrease: '0.1' },
+  parameters: { fractionApplicationEcoconduite: '0.1', augmentationTauxChargement: '0.1' },
 })
 ```
 
@@ -289,12 +289,12 @@ const result = estimate({
 
 | `id` | Paramètre | Type | Sens |
 |---|---|---|---|
-| `transport_marchandises_sobriete_logistique` | `roadFreightReductionFraction` | fraction | baisse des tonnes.kilomètres routières |
-| `transport_marchandises_report_modal` | `roadToRailFraction`, `roadToWaterwayFraction` | fraction | t.km routières reportées vers le ferroviaire et le fluvial ; la somme ne dépasse pas 1 |
-| | `cyclologisticTonneKilometres` | tonnes.kilomètres, facultatif | t.km reportées vers la cyclologistique (`'0'` par défaut) |
-| `transport_marchandises_efficacite` | `ecodrivingApplicationFraction` | fraction | part d'application de l'écoconduite |
-| | `loadFactorIncrease` | variation relative positive | hausse du chargement |
-| `transport_marchandises_electrification` | `additionalElectrifiedFleetFraction` | fraction | points de parc de poids lourds électrifiés en plus ; plafonnée à la part thermique du parc de la région |
+| `transport_marchandises_sobriete_logistique` | `fractionReductionTransportRoutier` | fraction | baisse des tonnes.kilomètres routières |
+| `transport_marchandises_report_modal` | `fractionRouteVersFerroviaire`, `fractionRouteVersFluvial` | fraction | t.km routières reportées vers le ferroviaire et le fluvial ; la somme ne dépasse pas 1 |
+| | `tonnesKilometresCyclologistique` | tonnes.kilomètres, facultatif | t.km reportées vers la cyclologistique (`'0'` par défaut) |
+| `transport_marchandises_efficacite` | `fractionApplicationEcoconduite` | fraction | part d'application de l'écoconduite |
+| | `augmentationTauxChargement` | variation relative positive | hausse du chargement |
+| `transport_marchandises_electrification` | `fractionParcElectrifieSupplementaire` | fraction | points de parc de poids lourds électrifiés en plus ; plafonnée à la part thermique du parc de la région |
 
 ### Déchets
 

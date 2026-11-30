@@ -42,11 +42,11 @@ function toEstimator(dataSource: DataSource): Estimator {
   return (request) => estimateTransportMarchandisesElectrification(request, context)
 }
 
-function request(code: string, additionalElectrifiedFleetFraction = '0.2'): TransportMarchandisesElectrificationRequest {
+function request(code: string, fractionParcElectrifieSupplementaire = '0.2'): TransportMarchandisesElectrificationRequest {
   const parsed = transportMarchandisesElectrificationRequestSchema.parse({
     id: 'transport_marchandises_electrification',
     territory: { level: 'region', code },
-    parameters: { additionalElectrifiedFleetFraction },
+    parameters: { fractionParcElectrifieSupplementaire },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
 }

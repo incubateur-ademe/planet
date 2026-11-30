@@ -12,20 +12,20 @@ function issuesOf(parameters: unknown): readonly string[] {
 }
 
 describe('transportMarchandisesElectrificationRequestSchema', () => {
-  it.each(['0', '0.2', '1'])('accepte la part %s', (additionalElectrifiedFleetFraction) => {
-    expect(issuesOf({ additionalElectrifiedFleetFraction })).toEqual([])
+  it.each(['0', '0.2', '1'])('accepte la part %s', (fractionParcElectrifieSupplementaire) => {
+    expect(issuesOf({ fractionParcElectrifieSupplementaire })).toEqual([])
   })
 
   it.each(['1.5', '-0.1', 'abc'])('refuse la part %j sans lever d’exception', (value) => {
-    expect(issuesOf({ additionalElectrifiedFleetFraction: value })).toEqual([
-      'parameters.additionalElectrifiedFleetFraction',
+    expect(issuesOf({ fractionParcElectrifieSupplementaire: value })).toEqual([
+      'parameters.fractionParcElectrifieSupplementaire',
     ])
   })
 
   it('refuse un paramètre manquant et un paramètre en trop', () => {
     expect(issuesOf({}).length).toBeGreaterThan(0)
     expect(
-      issuesOf({ additionalElectrifiedFleetFraction: '0.1', extra: '1' }).length,
+      issuesOf({ fractionParcElectrifieSupplementaire: '0.1', extra: '1' }).length,
     ).toBeGreaterThan(0)
   })
 })

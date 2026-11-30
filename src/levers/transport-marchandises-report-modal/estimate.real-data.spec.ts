@@ -14,18 +14,18 @@ const context = createEstimationContext(
 
 function toRequest({
   code,
-  cyclologisticTonneKilometres,
+  tonnesKilometresCyclologistique,
 }: {
   code: string
-  cyclologisticTonneKilometres?: string
+  tonnesKilometresCyclologistique?: string
 }): TransportMarchandisesReportModalRequest {
   const parsed = transportMarchandisesReportModalRequestSchema.parse({
     id: 'transport_marchandises_report_modal',
     territory: { level: 'region', code },
     parameters: {
-      roadToRailFraction: '0.1',
-      roadToWaterwayFraction: '0.05',
-      cyclologisticTonneKilometres,
+      fractionRouteVersFerroviaire: '0.1',
+      fractionRouteVersFluvial: '0.05',
+      tonnesKilometresCyclologistique,
     },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
@@ -51,7 +51,7 @@ describe('estimate transport_marchandises_report_modal, SDES 2024 et OMINEA 2024
   ])(
     'avec un milliard de t.km de cyclologistique, la région %s évite %s tCO2e',
     (code, expected) => {
-      const request = toRequest({ code, cyclologisticTonneKilometres: '1000000000' })
+      const request = toRequest({ code, tonnesKilometresCyclologistique: '1000000000' })
       expect(estimate(request, context)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
     },
   )

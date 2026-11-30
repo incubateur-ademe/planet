@@ -137,7 +137,7 @@ describe('solve', () => {
   })
 
   it('trouve une fraction sur un levier territorial et renvoie la valeur la plus courte', () => {
-    const solution = solve({ request: freightRequest, solveFor: 'roadFreightReductionFraction', targetReductionTco2e: '386488.05' })._unsafeUnwrap()
+    const solution = solve({ request: freightRequest, solveFor: 'fractionReductionTransportRoutier', targetReductionTco2e: '386488.05' })._unsafeUnwrap()
 
     expect(solution.value).toBe('0.1')
     expect(solution.estimate.reduction).toBe('386488.05')
@@ -157,11 +157,11 @@ describe('solve', () => {
   })
 
   it('refuse une cible au-delà du maximum d’un paramètre borné, et renvoie ce maximum', () => {
-    const failure = solve({ request: freightRequest, solveFor: 'roadFreightReductionFraction', targetReductionTco2e: '99999999' })._unsafeUnwrapErr()
+    const failure = solve({ request: freightRequest, solveFor: 'fractionReductionTransportRoutier', targetReductionTco2e: '99999999' })._unsafeUnwrapErr()
 
     expect(failure).toEqual({
       kind: 'unreachable_target',
-      solveFor: 'roadFreightReductionFraction',
+      solveFor: 'fractionReductionTransportRoutier',
       minReduction: '0',
       maxReduction: '3864880.54',
     })
@@ -176,7 +176,7 @@ describe('solve', () => {
 
     const failure = counting({
       request: freightRequest,
-      solveFor: 'roadFreightReductionFraction',
+      solveFor: 'fractionReductionTransportRoutier',
       targetReductionTco2e: '99999999',
     })._unsafeUnwrapErr()
 

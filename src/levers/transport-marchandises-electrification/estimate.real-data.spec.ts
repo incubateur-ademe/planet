@@ -22,7 +22,7 @@ function toRequest({
   const parsed = transportMarchandisesElectrificationRequestSchema.parse({
     id: 'transport_marchandises_electrification',
     territory: { level: 'region', code },
-    parameters: { additionalElectrifiedFleetFraction: share },
+    parameters: { fractionParcElectrifieSupplementaire: share },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
 }

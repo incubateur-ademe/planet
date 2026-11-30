@@ -13,26 +13,26 @@ function issuesOf(parameters: unknown): readonly string[] {
 
 describe('transportMarchandisesEfficaciteRequestSchema', () => {
   it('accepte une application de l’écoconduite et une hausse du chargement', () => {
-    expect(issuesOf({ ecodrivingApplicationFraction: '0.5', loadFactorIncrease: '0.2' })).toEqual([])
+    expect(issuesOf({ fractionApplicationEcoconduite: '0.5', augmentationTauxChargement: '0.2' })).toEqual([])
   })
 
   it('accepte une hausse du chargement supérieure à 100 %', () => {
-    expect(issuesOf({ ecodrivingApplicationFraction: '0', loadFactorIncrease: '2' })).toEqual([])
+    expect(issuesOf({ fractionApplicationEcoconduite: '0', augmentationTauxChargement: '2' })).toEqual([])
   })
 
   it.each([
-    ['une application hors de 0 à 1', { ecodrivingApplicationFraction: '1.5', loadFactorIncrease: '0' }, 'ecodrivingApplicationFraction'],
-    ['une application textuelle', { ecodrivingApplicationFraction: 'abc', loadFactorIncrease: '0' }, 'ecodrivingApplicationFraction'],
-    ['une hausse négative', { ecodrivingApplicationFraction: '0', loadFactorIncrease: '-0.1' }, 'loadFactorIncrease'],
-    ['une hausse textuelle', { ecodrivingApplicationFraction: '0', loadFactorIncrease: 'abc' }, 'loadFactorIncrease'],
+    ['une application hors de 0 à 1', { fractionApplicationEcoconduite: '1.5', augmentationTauxChargement: '0' }, 'fractionApplicationEcoconduite'],
+    ['une application textuelle', { fractionApplicationEcoconduite: 'abc', augmentationTauxChargement: '0' }, 'fractionApplicationEcoconduite'],
+    ['une hausse négative', { fractionApplicationEcoconduite: '0', augmentationTauxChargement: '-0.1' }, 'augmentationTauxChargement'],
+    ['une hausse textuelle', { fractionApplicationEcoconduite: '0', augmentationTauxChargement: 'abc' }, 'augmentationTauxChargement'],
   ])('refuse %s sans lever d’exception', (_label, parameters, field) => {
     expect(issuesOf(parameters)).toEqual([`parameters.${field}`])
   })
 
   it('refuse un paramètre manquant et un paramètre en trop', () => {
-    expect(issuesOf({ ecodrivingApplicationFraction: '0.5' }).length).toBeGreaterThan(0)
+    expect(issuesOf({ fractionApplicationEcoconduite: '0.5' }).length).toBeGreaterThan(0)
     expect(
-      issuesOf({ ecodrivingApplicationFraction: '0', loadFactorIncrease: '0', extra: '1' }).length,
+      issuesOf({ fractionApplicationEcoconduite: '0', augmentationTauxChargement: '0', extra: '1' }).length,
     ).toBeGreaterThan(0)
   })
 })

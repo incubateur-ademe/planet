@@ -19,15 +19,15 @@ function estimate(
   return getGoodsTransport({ dataSource, territory }).map((goodsTransport) =>
     toEstimateResult(
       calculateTransportMarchandisesReportModalReduction({
-        roadToRail: parameters.roadToRailFraction,
-        roadToWaterway: parameters.roadToWaterwayFraction,
+        roadToRail: parameters.fractionRouteVersFerroviaire,
+        roadToWaterway: parameters.fractionRouteVersFluvial,
         state: toFreightState(goodsTransport),
         cyclologisticTonneKilometres:
-          parameters.cyclologisticTonneKilometres ?? DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES,
+          parameters.tonnesKilometresCyclologistique ?? DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES,
       }),
       toAppliedAssumptions({
         goodsTransport,
-        cyclologisticTonneKilometres: parameters.cyclologisticTonneKilometres?.toFixed(),
+        cyclologisticTonneKilometres: parameters.tonnesKilometresCyclologistique?.toFixed(),
       }),
     ),
   )

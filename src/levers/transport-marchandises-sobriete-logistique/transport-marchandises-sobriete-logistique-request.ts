@@ -5,7 +5,7 @@ import type { ComputedLevels } from '../../domain/lever-registry.ts'
 const transportMarchandisesSobrieteLogistiqueRequestSchema = z.strictObject({
   id: z.literal('transport_marchandises_sobriete_logistique'),
   territory: territorySchema,
-  parameters: z.strictObject({ roadFreightReductionFraction: fractionSchema }),
+  parameters: z.strictObject({ fractionReductionTransportRoutier: fractionSchema }),
 })
 
 type TransportMarchandisesSobrieteLogistiqueRequestInput = z.input<

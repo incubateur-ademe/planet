@@ -15,18 +15,18 @@ const transportMarchandisesReportModalRequestSchema = z.strictObject({
   territory: territorySchema,
   parameters: z
     .strictObject({
-      roadToRailFraction: fractionSchema,
-      roadToWaterwayFraction: fractionSchema,
-      cyclologisticTonneKilometres: nonNegativeTonneKilometresSchema.optional(),
+      fractionRouteVersFerroviaire: fractionSchema,
+      fractionRouteVersFluvial: fractionSchema,
+      tonnesKilometresCyclologistique: nonNegativeTonneKilometresSchema.optional(),
     })
     .refine(
-      ({ roadToRailFraction, roadToWaterwayFraction }) => {
-        const totalShift = roadToRailFraction.plus(roadToWaterwayFraction)
+      ({ fractionRouteVersFerroviaire, fractionRouteVersFluvial }) => {
+        const totalShift = fractionRouteVersFerroviaire.plus(fractionRouteVersFluvial)
         return totalShift.isLessThanOrEqualTo(TOTAL_FREIGHT_SHIFT_CEILING)
       },
       {
-        path: ['roadToWaterwayFraction'],
-        message: 'must be at most 100% together with roadToRailFraction',
+        path: ['fractionRouteVersFluvial'],
+        message: 'must be at most 100% together with fractionRouteVersFerroviaire',
         when: ({ issues }) => issues.length === 0,
       },
     ),
