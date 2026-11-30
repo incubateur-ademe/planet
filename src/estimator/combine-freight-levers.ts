@@ -91,16 +91,16 @@ function toStages(parameters: FreightParameters): readonly FreightStage[] {
   ]
 }
 
-type ConsumptionRatios = { readonly thermal: BigNumber; readonly electric: BigNumber }
+type EmissionFactorRatios = { readonly thermal: BigNumber; readonly electric: BigNumber }
 
 function combineFreightLevers({
   state,
   parameters,
-  consumptionRatios,
+  emissionFactorRatios,
 }: {
   state: FreightState
   parameters: FreightParameters
-  consumptionRatios?: ConsumptionRatios
+  emissionFactorRatios?: EmissionFactorRatios
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -123,9 +123,9 @@ function combineFreightLevers({
       evolution: projection.evolutionPopulation,
       scale: ({ state: toScale, factor }) => {
         const withPopulation = scaleFreightTransport({ state: toScale, factor })
-        return consumptionRatios === undefined
+        return emissionFactorRatios === undefined
           ? withPopulation
-          : scaleFreightEmissionFactors({ state: withPopulation, ratios: consumptionRatios })
+          : scaleFreightEmissionFactors({ state: withPopulation, ratios: emissionFactorRatios })
       },
       calculateEmissions: calculateFreightEmissions,
       calculateReduction: calculateFreightEmissionsReduction,
