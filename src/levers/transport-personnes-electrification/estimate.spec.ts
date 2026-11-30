@@ -18,9 +18,9 @@ import {
 type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
-  readonly carElectrificationFraction: string
-  readonly busElectrificationFraction: string
-  readonly railShareFraction?: string
+  readonly fractionElectrificationVoiture: string
+  readonly fractionElectrificationBus: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -79,8 +79,8 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const HALF_OF_FLEET: Parameters = {
-  carElectrificationFraction: '0.5',
-  busElectrificationFraction: '0.5',
+  fractionElectrificationVoiture: '0.5',
+  fractionElectrificationBus: '0.5',
 }
 
 function request(
@@ -111,14 +111,14 @@ describe('estimate, transport_personnes_electrification', () => {
   })
 
   it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 3 652,31 tCO2e', () => {
-    const parameters = { ...HALF_OF_FLEET, railShareFraction: '0.6' }
+    const parameters = { ...HALF_OF_FLEET, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '3652.31',
     )
   })
 
   it('plafonne chaque mode à sa part thermique : tout le parc demandé évite 7 485,78 tCO2e', () => {
-    const parameters = { carElectrificationFraction: '1', busElectrificationFraction: '1' }
+    const parameters = { fractionElectrificationVoiture: '1', fractionElectrificationBus: '1' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '7485.78',
     )
@@ -126,19 +126,19 @@ describe('estimate, transport_personnes_electrification', () => {
 
   it('renvoie les parts plafonnées, mais pas celles qui tiennent dans le parc', () => {
     const capped = estimate(
-      request('region', '84', { carElectrificationFraction: '1', busElectrificationFraction: '0.5' }),
+      request('region', '84', { fractionElectrificationVoiture: '1', fractionElectrificationBus: '0.5' }),
     )._unsafeUnwrap().appliedAssumptions
     expect({
-      car: capped['carElectrificationFraction']?.value,
-      bus: capped['busElectrificationFraction'],
+      car: capped['fractionElectrificationVoiture']?.value,
+      bus: capped['fractionElectrificationBus'],
     }).toEqual({ car: '0.9', bus: undefined })
-    expect(capped['carElectrificationFraction']?.limit).toContain('plafonnée')
+    expect(capped['fractionElectrificationVoiture']?.limit).toContain('plafonnée')
   })
 
   it('renvoie la part ferrée par défaut avec sa limite, mais pas celle de la requête', () => {
     const defaulted = estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions
     const requested = estimate(
-      request('region', '84', { ...HALF_OF_FLEET, railShareFraction: '0.6' }),
+      request('region', '84', { ...HALF_OF_FLEET, fractionFerroviaireTransportsCollectifs: '0.6' }),
     )._unsafeUnwrap().appliedAssumptions
     expect({
       defaulted: defaulted['railShare']?.value,

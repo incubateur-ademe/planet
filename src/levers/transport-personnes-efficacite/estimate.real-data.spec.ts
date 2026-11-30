@@ -12,10 +12,10 @@ import {
 type Level = ComputedLevels<'transport_personnes_efficacite'>
 
 type Parameters = {
-  readonly carEcodrivingApplicationFraction: string
-  readonly busEcodrivingApplicationFraction: string
-  readonly carPassengerIncrease: string
-  readonly busPassengerIncrease: string
+  readonly fractionApplicationEcoconduiteVoiture: string
+  readonly fractionApplicationEcoconduiteBus: string
+  readonly augmentationOccupationVoiture: string
+  readonly augmentationOccupationBus: string
 }
 
 const context = createEstimationContext(
@@ -23,10 +23,10 @@ const context = createEstimationContext(
 )
 
 const FULL_ECODRIVING: Parameters = {
-  carEcodrivingApplicationFraction: '1',
-  busEcodrivingApplicationFraction: '1',
-  carPassengerIncrease: '0',
-  busPassengerIncrease: '0',
+  fractionApplicationEcoconduiteVoiture: '1',
+  fractionApplicationEcoconduiteBus: '1',
+  augmentationOccupationVoiture: '0',
+  augmentationOccupationBus: '0',
 }
 
 function toRequest({
@@ -69,10 +69,10 @@ describe('estimate transport_personnes_efficacite, Insee-SDES 2022 et parc SDES 
 
   it('à 50 % d’écoconduite et 10 % de passagers en plus, la région 84 évite 239 815,36 tCO2e', () => {
     const parameters = {
-      carEcodrivingApplicationFraction: '0.5',
-      busEcodrivingApplicationFraction: '0.5',
-      carPassengerIncrease: '0.1',
-      busPassengerIncrease: '0.1',
+      fractionApplicationEcoconduiteVoiture: '0.5',
+      fractionApplicationEcoconduiteBus: '0.5',
+      augmentationOccupationVoiture: '0.1',
+      augmentationOccupationBus: '0.1',
     }
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
       '239815.36',

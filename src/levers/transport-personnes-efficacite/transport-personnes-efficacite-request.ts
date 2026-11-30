@@ -15,11 +15,11 @@ const transportPersonnesEfficaciteRequestSchema = z.strictObject({
   id: z.literal('transport_personnes_efficacite'),
   territory: territorySchema,
   parameters: z.strictObject({
-    carEcodrivingApplicationFraction: fractionSchema,
-    busEcodrivingApplicationFraction: fractionSchema,
-    carPassengerIncrease: passengerIncreaseSchema,
-    busPassengerIncrease: passengerIncreaseSchema,
-    railShareFraction: fractionSchema.optional(),
+    fractionApplicationEcoconduiteVoiture: fractionSchema,
+    fractionApplicationEcoconduiteBus: fractionSchema,
+    augmentationOccupationVoiture: passengerIncreaseSchema,
+    augmentationOccupationBus: passengerIncreaseSchema,
+    fractionFerroviaireTransportsCollectifs: fractionSchema.optional(),
   }),
 })
 

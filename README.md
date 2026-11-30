@@ -271,22 +271,22 @@ const result = estimate({
 
 ### Transport de personnes
 
-`railShareFraction` (fraction, facultatif) est la part du ferré dans le transport en commun. Sans lui, 82 % en Île-de-France et 24 % ailleurs, valeur renvoyée dans `appliedAssumptions.railShare`.
+`fractionFerroviaireTransportsCollectifs` (fraction, facultatif) est la part du ferré dans le transport en commun. Sans lui, 82 % en Île-de-France et 24 % ailleurs, valeur renvoyée dans `appliedAssumptions.railShare`.
 
 | `id` | Paramètre | Type | Sens |
 |---|---|---|---|
-| `transport_personnes_sobriete_deplacements` | `commutingDistanceReductionFraction` | fraction | baisse des distances domicile-travail (voiture et transport en commun) |
-| | `railShareFraction` | fraction, facultatif | |
-| `transport_personnes_report_modal` | `carToPublicTransportFraction` | fraction | passagers.km en voiture reportés vers le transport en commun |
-| | `carToActiveModesFraction` | fraction | passagers.km en voiture reportés vers les modes actifs ; la somme des deux reports depuis la voiture ne dépasse pas 1 |
-| | `publicTransportToActiveModesFraction` | fraction | passagers.km en transport en commun reportés vers les modes actifs |
-| | `railShareFraction` | fraction, facultatif | |
-| `transport_personnes_efficacite` | `carEcodrivingApplicationFraction`, `busEcodrivingApplicationFraction` | fraction | part d'application de l'écoconduite (voitures, bus et cars) |
-| | `carPassengerIncrease`, `busPassengerIncrease` | variation relative positive | hausse du nombre de passagers par véhicule |
-| | `railShareFraction` | fraction, facultatif | |
-| `transport_personnes_electrification` | `carElectrificationFraction` | fraction | parc de voitures à électrifier ; plafonnée à la part thermique du parc, valeur renvoyée dans `appliedAssumptions` quand le plafond joue |
-| | `busElectrificationFraction` | fraction | idem pour le parc de bus et cars |
-| | `railShareFraction` | fraction, facultatif | |
+| `transport_personnes_sobriete_deplacements` | `fractionReductionDistanceDomicileTravail` | fraction | baisse des distances domicile-travail (voiture et transport en commun) |
+| | `fractionFerroviaireTransportsCollectifs` | fraction, facultatif | |
+| `transport_personnes_report_modal` | `fractionVoitureVersTransportsCollectifs` | fraction | passagers.km en voiture reportés vers le transport en commun |
+| | `fractionVoitureVersModesActifs` | fraction | passagers.km en voiture reportés vers les modes actifs ; la somme des deux reports depuis la voiture ne dépasse pas 1 |
+| | `fractionTransportsCollectifsVersModesActifs` | fraction | passagers.km en transport en commun reportés vers les modes actifs |
+| | `fractionFerroviaireTransportsCollectifs` | fraction, facultatif | |
+| `transport_personnes_efficacite` | `fractionApplicationEcoconduiteVoiture`, `fractionApplicationEcoconduiteBus` | fraction | part d'application de l'écoconduite (voitures, bus et cars) |
+| | `augmentationOccupationVoiture`, `augmentationOccupationBus` | variation relative positive | hausse du nombre de passagers par véhicule |
+| | `fractionFerroviaireTransportsCollectifs` | fraction, facultatif | |
+| `transport_personnes_electrification` | `fractionElectrificationVoiture` | fraction | parc de voitures à électrifier ; plafonnée à la part thermique du parc, valeur renvoyée dans `appliedAssumptions` quand le plafond joue |
+| | `fractionElectrificationBus` | fraction | idem pour le parc de bus et cars |
+| | `fractionFerroviaireTransportsCollectifs` | fraction, facultatif | |
 
 ### Transport de marchandises
 

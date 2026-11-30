@@ -28,8 +28,8 @@ La formule est lue dans les formes de la feuille `TrsptPers_SobriétéDéplaceme
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `commutingDistanceReductionFraction` | fraction des distances domicile-travail | 0 à 1 |
-| `railShareFraction` | fraction | 0 à 1, facultative |
+| `fractionReductionDistanceDomicileTravail` | fraction des distances domicile-travail | 0 à 1 |
+| `fractionFerroviaireTransportsCollectifs` | fraction | 0 à 1, facultative |
 
 ## Constantes
 
@@ -89,6 +89,6 @@ Les lignes « données réelles » sont calculées à 10 % de distance en moins 
 | Combustion du ferré continental | nulle dans la Base Empreinte (TER 2022, élément 43255) alors que le TER moyen compte des TER diesel ; la documentation fonctionnelle reconnaît cette limite (p. 58) : si leur combustion comptait, le facteur continental monterait et le résultat aussi |
 | Un seul facteur pour tout le ferré | un territoire avec métro ou tram a son propre facteur, souvent plus bas |
 | Part du ferré par défaut | une valeur par groupe de régions, voir le levier d'efficacité |
-| EPCI sans bus ni car immatriculé | 273 EPCI ont des passagers.km de transport en commun et aucun bus classé : leur part routière est chiffrée au facteur national du parc de bus, signalé dans `appliedAssumptions` ; saisir `railShareFraction` si le réseau est surtout ferré |
+| EPCI sans bus ni car immatriculé | 273 EPCI ont des passagers.km de transport en commun et aucun bus classé : leur part routière est chiffrée au facteur national du parc de bus, signalé dans `appliedAssumptions` ; saisir `fractionFerroviaireTransportsCollectifs` si le réseau est surtout ferré |
 | Facteur des voitures | facteur du parc, pas celui du trajet |
 | Deux-roues motorisés | sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58) |

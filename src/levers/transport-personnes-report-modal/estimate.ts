@@ -21,7 +21,7 @@ function estimate(
         dataSource,
         territory,
         communes,
-        requestedRailShare: parameters.railShareFraction,
+        requestedRailShare: parameters.fractionFerroviaireTransportsCollectifs,
         getRegionByCommune,
       }),
     )
@@ -29,9 +29,9 @@ function estimate(
       toEstimateResult(
         calculateTransportPersonnesReportModalReduction({
           fractions: {
-            carToPublicTransport: parameters.carToPublicTransportFraction,
-            carToActiveModes: parameters.carToActiveModesFraction,
-            publicTransportToActiveModes: parameters.publicTransportToActiveModesFraction,
+            carToPublicTransport: parameters.fractionVoitureVersTransportsCollectifs,
+            carToActiveModes: parameters.fractionVoitureVersModesActifs,
+            publicTransportToActiveModes: parameters.fractionTransportsCollectifsVersModesActifs,
           },
           railShare: railShare.fraction,
           railEmissionFactor: railEmissionFactor.emissionFactor,

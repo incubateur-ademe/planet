@@ -12,8 +12,8 @@ import {
 type Level = ComputedLevels<'transport_personnes_electrification'>
 
 type Parameters = {
-  readonly carElectrificationFraction: string
-  readonly busElectrificationFraction: string
+  readonly fractionElectrificationVoiture: string
+  readonly fractionElectrificationBus: string
 }
 
 const context = createEstimationContext(
@@ -21,13 +21,13 @@ const context = createEstimationContext(
 )
 
 const HALF_OF_FLEET: Parameters = {
-  carElectrificationFraction: '0.5',
-  busElectrificationFraction: '0.5',
+  fractionElectrificationVoiture: '0.5',
+  fractionElectrificationBus: '0.5',
 }
 
 const WHOLE_FLEET: Parameters = {
-  carElectrificationFraction: '1',
-  busElectrificationFraction: '1',
+  fractionElectrificationVoiture: '1',
+  fractionElectrificationBus: '1',
 }
 
 function toRequest({
@@ -72,8 +72,8 @@ describe('estimate transport_personnes_electrification, Insee-SDES 2022 et parc 
     const result = estimation({ level: 'region', code: '84', parameters: WHOLE_FLEET })
     expect({
       reduction: result.reduction.toFixed(),
-      cars: result.appliedAssumptions['carElectrificationFraction']?.value,
-      buses: result.appliedAssumptions['busElectrificationFraction']?.value,
+      cars: result.appliedAssumptions['fractionElectrificationVoiture']?.value,
+      buses: result.appliedAssumptions['fractionElectrificationBus']?.value,
     }).toEqual({ reduction: '1610272.35', cars: '0.970626173013', buses: '0.965038140211' })
   })
 

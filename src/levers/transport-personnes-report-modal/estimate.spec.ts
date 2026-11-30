@@ -18,10 +18,10 @@ import {
 type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
-  readonly carToPublicTransportFraction: string
-  readonly carToActiveModesFraction: string
-  readonly publicTransportToActiveModesFraction: string
-  readonly railShareFraction?: string
+  readonly fractionVoitureVersTransportsCollectifs: string
+  readonly fractionVoitureVersModesActifs: string
+  readonly fractionTransportsCollectifsVersModesActifs: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -85,9 +85,9 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const MIXED_SHIFT: Parameters = {
-  carToPublicTransportFraction: '0.1',
-  carToActiveModesFraction: '0.05',
-  publicTransportToActiveModesFraction: '0',
+  fractionVoitureVersTransportsCollectifs: '0.1',
+  fractionVoitureVersModesActifs: '0.05',
+  fractionTransportsCollectifsVersModesActifs: '0',
 }
 
 function request(
@@ -118,7 +118,7 @@ describe('estimate, transport_personnes_report_modal', () => {
   })
 
   it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 435,69 tCO2e', () => {
-    const parameters = { ...MIXED_SHIFT, railShareFraction: '0.6' }
+    const parameters = { ...MIXED_SHIFT, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '435.69',
     )
@@ -134,9 +134,9 @@ describe('estimate, transport_personnes_report_modal', () => {
 
   it('ne compte que les modes actifs quand rien ne va vers les transports en commun : 216,94 tCO2e', () => {
     const parameters = {
-      carToPublicTransportFraction: '0',
-      carToActiveModesFraction: '0.05',
-      publicTransportToActiveModesFraction: '0',
+      fractionVoitureVersTransportsCollectifs: '0',
+      fractionVoitureVersModesActifs: '0.05',
+      fractionTransportsCollectifsVersModesActifs: '0',
     }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '216.94',
@@ -146,7 +146,7 @@ describe('estimate, transport_personnes_report_modal', () => {
   it('renvoie la part ferrée par défaut, mais pas celle de la requête', () => {
     const defaulted = estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions
     const requested = estimate(
-      request('region', '84', { ...MIXED_SHIFT, railShareFraction: '0.6' }),
+      request('region', '84', { ...MIXED_SHIFT, fractionFerroviaireTransportsCollectifs: '0.6' }),
     )._unsafeUnwrap().appliedAssumptions
     expect({
       defaulted: defaulted['railShare']?.value,
@@ -196,9 +196,9 @@ describe('estimate, transport_personnes_report_modal', () => {
       id: 'transport_personnes_report_modal',
       territory: { level: 'region', code: '84' },
       parameters: {
-        carToPublicTransportFraction: '0.7',
-        carToActiveModesFraction: '0.4',
-        publicTransportToActiveModesFraction: '0',
+        fractionVoitureVersTransportsCollectifs: '0.7',
+        fractionVoitureVersModesActifs: '0.4',
+        fractionTransportsCollectifsVersModesActifs: '0',
       },
     })
     expect(parsed.success).toBe(false)

@@ -137,31 +137,31 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   transport_personnes_efficacite: fixture(
     'transport_personnes_efficacite',
     {
-      carEcodrivingApplicationFraction: FRACTION,
-      busEcodrivingApplicationFraction: FRACTION,
-      carPassengerIncrease: FRACTION,
-      busPassengerIncrease: FRACTION,
+      fractionApplicationEcoconduiteVoiture: FRACTION,
+      fractionApplicationEcoconduiteBus: FRACTION,
+      augmentationOccupationVoiture: FRACTION,
+      augmentationOccupationBus: FRACTION,
     },
-    'carEcodrivingApplicationFraction',
+    'fractionApplicationEcoconduiteVoiture',
   ),
   transport_personnes_electrification: fixture(
     'transport_personnes_electrification',
-    { carElectrificationFraction: FRACTION, busElectrificationFraction: FRACTION },
-    'carElectrificationFraction',
+    { fractionElectrificationVoiture: FRACTION, fractionElectrificationBus: FRACTION },
+    'fractionElectrificationVoiture',
   ),
   transport_personnes_report_modal: fixture(
     'transport_personnes_report_modal',
     {
-      carToPublicTransportFraction: FRACTION,
-      carToActiveModesFraction: FRACTION,
-      publicTransportToActiveModesFraction: FRACTION,
+      fractionVoitureVersTransportsCollectifs: FRACTION,
+      fractionVoitureVersModesActifs: FRACTION,
+      fractionTransportsCollectifsVersModesActifs: FRACTION,
     },
-    'carToPublicTransportFraction',
+    'fractionVoitureVersTransportsCollectifs',
   ),
   transport_personnes_sobriete_deplacements: fixture(
     'transport_personnes_sobriete_deplacements',
-    { commutingDistanceReductionFraction: FRACTION },
-    'commutingDistanceReductionFraction',
+    { fractionReductionDistanceDomicileTravail: FRACTION },
+    'fractionReductionDistanceDomicileTravail',
   ),
 }
 

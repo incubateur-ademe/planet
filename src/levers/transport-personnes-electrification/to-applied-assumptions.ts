@@ -54,7 +54,7 @@ function toCarElectrificationCapAssumption({
   const electrifiedShare = calculateElectrifiedCarShare({ fractions, thermalFleet })
   if (electrifiedShare.isEqualTo(fractions.carElectrification)) return {}
   return {
-    carElectrificationFraction: {
+    fractionElectrificationVoiture: {
       value: electrifiedShare.toFixed(),
       source: `${FLEET_SOURCE}, part des voitures roulant à l’essence, au diesel ou au gaz`,
       limit: toCapLimit({ thermalShare: thermalFleet.carThermalFleetShare, mode: 'voitures' }),
@@ -72,7 +72,7 @@ function toBusElectrificationCapAssumption({
   const electrifiedShare = calculateElectrifiedBusShare({ fractions, thermalFleet })
   if (electrifiedShare.isEqualTo(fractions.busElectrification)) return {}
   return {
-    busElectrificationFraction: {
+    fractionElectrificationBus: {
       value: electrifiedShare.toFixed(),
       source: `${FLEET_SOURCE}, part des bus et cars roulant au diesel ou au gaz`,
       limit: toCapLimit({

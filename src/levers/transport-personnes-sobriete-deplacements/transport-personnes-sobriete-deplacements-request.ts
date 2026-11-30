@@ -6,8 +6,8 @@ const transportPersonnesSobrieteDeplacementsRequestSchema = z.strictObject({
   id: z.literal('transport_personnes_sobriete_deplacements'),
   territory: territorySchema,
   parameters: z.strictObject({
-    commutingDistanceReductionFraction: fractionSchema,
-    railShareFraction: fractionSchema.optional(),
+    fractionReductionDistanceDomicileTravail: fractionSchema,
+    fractionFerroviaireTransportsCollectifs: fractionSchema.optional(),
   }),
 })
 
