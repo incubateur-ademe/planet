@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { quantity } from '../../domain/units.ts'
+import { freightStateOf } from '../../testing/freight-state.ts'
 import { calculateTransportMarchandisesReportModalReduction } from './calculate-transport-marchandises-report-modal-reduction.ts'
 
 function reductionOf({
@@ -16,11 +17,10 @@ function reductionOf({
   roadEmissionFactor?: string
 }): string {
   return calculateTransportMarchandisesReportModalReduction({
+    state: freightStateOf({ tonneKilometres, thermal: roadEmissionFactor }),
     roadToRail: quantity<'Fraction'>(rail),
     roadToWaterway: quantity<'Fraction'>(waterway),
-    tonneKilometres: quantity<'TonneKilometres'>(tonneKilometres),
     cyclologisticTonneKilometres: quantity<'TonneKilometres'>(cyclologistic),
-    roadEmissionFactor: quantity<'KgCo2ePerTonneKilometre'>(roadEmissionFactor),
   }).toFixed()
 }
 

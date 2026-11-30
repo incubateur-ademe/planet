@@ -1,7 +1,7 @@
 import type { GoodsTransport } from '../../application/data/transport-marchandises/get-goods-transport.ts'
 import { toGoodsTransportAssumptions } from '../../application/data/transport-marchandises/to-goods-transport-assumptions.ts'
 import type { AppliedAssumptions } from '../../application/estimate/estimate-result.ts'
-import { ECODRIVING_POTENTIAL } from './calculate-transport-marchandises-efficacite-reduction.ts'
+import { ECODRIVING_POTENTIAL } from './apply-transport-marchandises-efficacite.ts'
 
 function toEcodrivingAssumption(): AppliedAssumptions {
   return {

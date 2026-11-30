@@ -1,5 +1,6 @@
 import type { Result } from 'neverthrow'
 import { getGoodsTransport } from '../../application/data/transport-marchandises/get-goods-transport.ts'
+import { toFreightState } from '../../application/data/transport-marchandises/to-freight-state.ts'
 import type { EstimationContext } from '../../application/estimate/estimation-context.ts'
 import {
   toEstimateResult,
@@ -20,10 +21,9 @@ function estimate(
       calculateTransportMarchandisesReportModalReduction({
         roadToRail: parameters.roadToRailFraction,
         roadToWaterway: parameters.roadToWaterwayFraction,
-        tonneKilometres: goodsTransport.inputs.tonneKilometres,
+        state: toFreightState(goodsTransport),
         cyclologisticTonneKilometres:
           parameters.cyclologisticTonneKilometres ?? DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES,
-        roadEmissionFactor: goodsTransport.emissionFactors.mixed,
       }),
       toAppliedAssumptions({
         goodsTransport,

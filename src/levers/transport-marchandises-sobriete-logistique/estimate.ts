@@ -1,5 +1,6 @@
 import type { Result } from 'neverthrow'
 import { getGoodsTransport } from '../../application/data/transport-marchandises/get-goods-transport.ts'
+import { toFreightState } from '../../application/data/transport-marchandises/to-freight-state.ts'
 import { toGoodsTransportAssumptions } from '../../application/data/transport-marchandises/to-goods-transport-assumptions.ts'
 import type { EstimationContext } from '../../application/estimate/estimation-context.ts'
 import {
@@ -18,8 +19,7 @@ function estimate(
     toEstimateResult(
       calculateTransportMarchandisesSobrieteLogistiqueReduction({
         roadFreightReduction: parameters.roadFreightReductionFraction,
-        tonneKilometres: goodsTransport.inputs.tonneKilometres,
-        emissionFactor: goodsTransport.emissionFactors.mixed,
+        state: toFreightState(goodsTransport),
       }),
       toGoodsTransportAssumptions(goodsTransport),
     ),

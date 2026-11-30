@@ -2,10 +2,10 @@ import { toGoodsTransportAssumptions } from '../../application/data/transport-ma
 import type { GoodsTransport } from '../../application/data/transport-marchandises/get-goods-transport.ts'
 import type { AppliedAssumptions } from '../../application/estimate/estimate-result.ts'
 import {
-  DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES,
   RAIL_FREIGHT_EMISSION_FACTOR,
   WATERWAY_FREIGHT_EMISSION_FACTOR,
-} from './report-modal-constants.ts'
+} from '../../domain/freight-mode-emission-factors.ts'
+import { DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES } from './report-modal-constants.ts'
 
 function toModalShiftAssumptions(): AppliedAssumptions {
   return {

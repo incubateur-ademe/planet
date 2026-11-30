@@ -46,6 +46,7 @@ Taux de chargement (8,1 t), facteur électrique (0,0467 kgCO2e/t.km), facteur di
 | 4 | L'hydrogène est traité comme l'électrique | `FE_transports!A19` |
 | 5 | Les t.km sont réparties uniformément entre les poids lourds | le tableur applique la part de parc aux t.km |
 | 6 | La correction 4 de `formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier | il calcule sa réduction seule ; le tableur enchaîne l'électrification après l'efficacité |
+| 7 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyTransportMarchandisesElectrification` ajoute la part électrifiée (plafonnée à la part thermique) à la part de véhicules à zéro émission, `calculateFreightEmissionsReduction` mesure l'écart entre le facteur moyen du parc avant et après | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec les autres leviers ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 

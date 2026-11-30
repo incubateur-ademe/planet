@@ -54,6 +54,7 @@ Jeu `transport-marchandises/regions`, construit par `pnpm build:data:transport-m
 | 5 | Les poids lourds électriques, hydrogène et autres zéro émission prennent le facteur électrique | `FE_transports!A19` ; 907 poids lourds en métropole ; choix de conception, non validé |
 | 6 | La moyenne du facteur diesel ne compte que les vignettes Crit'Air 1 à 5 | `FE_transports!G36:K75` ; la part sans vignette est renvoyée dans `appliedAssumptions.dieselUnclassifiedShare` |
 | 7 | La correction 4 de `formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier | il calcule sa réduction seule, sur les t.km initiales |
+| 8 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyTransportMarchandisesSobrieteLogistique` retire la part réduite des t.km routières, `calculateFreightEmissionsReduction` mesure l'écart (t.km × facteur moyen du parc). La même transition sert à la combinaison des leviers | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec les autres leviers ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 

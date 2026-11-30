@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { quantity } from '../../domain/units.ts'
-import {
-  calculateTransportMarchandisesEfficaciteReduction,
-  ECODRIVING_POTENTIAL,
-} from './calculate-transport-marchandises-efficacite-reduction.ts'
+import { freightStateOf } from '../../testing/freight-state.ts'
+import { calculateTransportMarchandisesEfficaciteReduction } from './calculate-transport-marchandises-efficacite-reduction.ts'
 
 function reductionOf({
   ecodriving = '0',
@@ -17,10 +15,9 @@ function reductionOf({
   emissionFactor?: string
 }): string {
   return calculateTransportMarchandisesEfficaciteReduction({
+    state: freightStateOf({ tonneKilometres, thermal: emissionFactor }),
     ecodrivingApplication: quantity<'Fraction'>(ecodriving),
     loadFactorIncrease: quantity<'RelativeChange'>(loadFactorIncrease),
-    tonneKilometres: quantity<'TonneKilometres'>(tonneKilometres),
-    emissionFactor: quantity<'KgCo2ePerTonneKilometre'>(emissionFactor),
   })
     .decimalPlaces(6)
     .toFixed()
@@ -45,9 +42,5 @@ describe('calculateTransportMarchandisesEfficaciteReduction', () => {
 
   it('évite zéro sans écoconduite ni chargement en plus', () => {
     expect(reductionOf({})).toBe('0')
-  })
-
-  it('utilise un potentiel d’écoconduite de 10 %', () => {
-    expect(ECODRIVING_POTENTIAL.toFixed()).toBe('0.1')
   })
 })
