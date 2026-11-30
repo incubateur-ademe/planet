@@ -1,5 +1,3 @@
-import type BigNumber from 'bignumber.js'
-import { toBig } from '../domain/big-number.ts'
 import {
   calculateWasteEmissions,
   calculateWasteEmissionsReduction,
@@ -10,12 +8,10 @@ import { applyDechetsModeDeTraitement } from '../levers/dechets-mode-de-traiteme
 import { applyDechetsSobriete } from '../levers/dechets-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { projectPopulation } from './project-population.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 
 type WasteStage = Stage<readonly WasteTypeTreatment[]>
-
-// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » de la population
-const ONE: BigNumber = toBig('1')
 
 function toStages(parameters: ScenarioDechetsRequest['parameters']): readonly WasteStage[] {
   const { modeDeTraitement, sobriete } = parameters
@@ -69,16 +65,16 @@ function combineWasteLevers({
   }
   const { projection } = parameters
   if (projection === undefined) return combination
-  const populationFactor = ONE.plus(projection.evolutionPopulation)
-  const projected = scaleWasteTreatment({ wasteTypes: chain.final, factor: populationFactor })
-  const netReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: projected })
   return {
     ...combination,
-    projection: {
-      populationFactor: populationFactor.toFixed(),
-      projectedEmissions: toOutput(calculateWasteEmissions(projected)),
-      netReduction: toOutput(netReduction),
-    },
+    projection: projectPopulation({
+      initial: wasteTypes,
+      final: chain.final,
+      evolution: projection.evolutionPopulation,
+      scale: ({ state, factor }) => scaleWasteTreatment({ wasteTypes: state, factor }),
+      calculateEmissions: calculateWasteEmissions,
+      calculateReduction: calculateWasteEmissionsReduction,
+    }),
   }
 }
 

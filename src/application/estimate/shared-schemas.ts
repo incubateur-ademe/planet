@@ -26,6 +26,8 @@ const populationEvolutionSchema = relativeChangeSchema
       'Évolution relative de la population : 0.05 pour une hausse de 5 %, -0.05 pour une baisse de 5 %, au moins -1',
   })
 
+const populationProjectionSchema = z.strictObject({ evolutionPopulation: populationEvolutionSchema })
+
 const fractionSchema =decimalInputSchema.transform((text, context) =>
   parseFraction(text).match(
     (fraction) => fraction,
@@ -117,6 +119,7 @@ export {
   nonNegativeHectaresSchema,
   nonNegativeTonneKilometresSchema,
   populationEvolutionSchema,
+  populationProjectionSchema,
   positiveYearsSchema,
   reductionFractionSchema,
   relativeChangeSchema,
