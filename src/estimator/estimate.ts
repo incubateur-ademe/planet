@@ -1,4 +1,4 @@
-import { Result, ok } from 'neverthrow'
+import { ok, type Result } from 'neverthrow'
 import { match } from 'ts-pattern'
 import { computedStatusOf } from '../application/estimate/ensure-level-computed.ts'
 import { recordDatasetReads } from '../application/estimate/record-dataset-reads.ts'
@@ -93,6 +93,7 @@ import {
 import { estimateOnComputedLevel } from './estimate-on-computed-level.ts'
 import { freezeEstimate } from './freeze-estimate.ts'
 import { parseRequest, type ParsedRequest } from './parse-request.ts'
+import { readDatasetProvenances } from './read-dataset-provenances.ts'
 
 type RequestInput =
   | BatimentsMachinesAgricolesRequestInput
@@ -135,9 +136,6 @@ type Estimator = <E extends RequestInput>(input: E) => Result<Estimate<E['id']>,
 // Source : choix de conception, non validé : haies et pratiques_stockantes n'ont pas de territoire, leurs trois niveaux ont le même statut dans le registre (src/domain/lever-registry.ts)
 const LEVEL_OF_TERRITORY_LESS_LEVERS: Level = 'region'
 
-// Source : choix de conception, non validé : le référentiel des communes sert à tous les leviers et n'entre pas dans la provenance des données d'un résultat
-const TERRITORY_DATASET_PREFIX = 'territoires/'
-
 function levelOf(request: ParsedRequest): Level {
   return 'territory' in request ? request.territory.level : LEVEL_OF_TERRITORY_LESS_LEVERS
 }
@@ -152,12 +150,7 @@ function createEstimator(dataSource: DataSource): Estimator {
       recorder.takeReadDatasets()
       return estimateLever(request).andThen((leverEstimate) =>
         computedStatusOf({ lever: request.id, level: levelOf(request) }).andThen((status) =>
-          Result.combine(
-            recorder
-              .takeReadDatasets()
-              .filter((dataset) => !dataset.startsWith(TERRITORY_DATASET_PREFIX))
-              .map((dataset) => dataSource.provenance(dataset)),
-          ).map((datasets) =>
+          readDatasetProvenances({ recorder, dataSource }).map((datasets) =>
             freezeEstimate({
               ...leverEstimate,
               reduction: leverEstimate.reduction.toFixed(),

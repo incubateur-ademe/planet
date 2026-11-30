@@ -4,7 +4,8 @@ import {
   type InvalidRequest,
   type InvalidRequestIssueCode,
 } from '../application/estimate/estimation-error.ts'
-import { parseRequest } from './parse-request.ts'
+import { z } from 'zod'
+import { parseRequest, parseWithSchema } from './parse-request.ts'
 
 const haies = (hedgeKmCreatedPerYear: unknown) => ({
   id: 'haies',
@@ -123,6 +124,26 @@ describe('sobriété des déchets : une réduction commune ou une réduction par
   it('demande le bloc de paramètres quand il manque', () => {
     expect(issuesOf({ id: 'dechets_sobriete', territory: { level: 'region', code: '84' } })).toMatchObject([
       { code: 'required', parameter: 'parameters' },
+    ])
+  })
+})
+
+describe('parseWithSchema', () => {
+  const schema = z.strictObject({ id: z.literal('exemple'), valeur: z.number() })
+
+  it('renvoie la saisie analysée par le schéma donné', () => {
+    expect(parseWithSchema(schema, { id: 'exemple', valeur: 2 })._unsafeUnwrap()).toEqual({
+      id: 'exemple',
+      valeur: 2,
+    })
+  })
+
+  it('renvoie les mêmes issues qu’une requête de levier invalide', () => {
+    expect(
+      parseWithSchema(schema, { id: 'exemple', valeur: 'deux', extra: 1 })._unsafeUnwrapErr().issues,
+    ).toMatchObject([
+      { parameter: 'valeur', code: 'invalid_type' },
+      { parameter: 'extra', code: 'unknown_parameter' },
     ])
   })
 })

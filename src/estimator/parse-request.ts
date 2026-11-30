@@ -93,8 +93,11 @@ function messageOf({ issue, path }: LocatedIssue): string {
   return issue.message
 }
 
-function parseRequest(input: unknown): Result<ParsedRequest, InvalidRequest> {
-  const parsed = requestSchema.safeParse(input)
+function parseWithSchema<S extends z.ZodType>(
+  schema: S,
+  input: unknown,
+): Result<z.output<S>, InvalidRequest> {
+  const parsed = schema.safeParse(input)
   if (parsed.success) return ok(parsed.data)
   return err(
     invalidRequest(
@@ -109,5 +112,9 @@ function parseRequest(input: unknown): Result<ParsedRequest, InvalidRequest> {
   )
 }
 
-export { parseRequest, requestSchema }
+function parseRequest(input: unknown): Result<ParsedRequest, InvalidRequest> {
+  return parseWithSchema(requestSchema, input)
+}
+
+export { parseRequest, parseWithSchema, requestSchema }
 export type { ParsedRequest }
