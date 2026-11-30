@@ -75,6 +75,7 @@ Modes : stockage = opérations D1 et D5 (dépôt sur ou dans le sol, mise en dé
 | 6 | Le résultat peut être négatif quand l'incinération émet plus que le stockage (plastique : 41 contre 2 769) | aucune borne dans le tableur ; aucune alerte renvoyée |
 | 7 | La somme des deux parts du stockage ne dépasse pas 100 % : la requête est refusée au-delà | déduction du Scénario global (« 1 − … − … »), absente de `ParametreDeterminants` ; choix de conception, non validé |
 | 8 | La correction 4 de `docs/methodology/formula-corrections.md` (« 1 − % » dans le Scénario global) ne concerne pas ce levier : il calcule son propre changement, pas l'enchaînement avec la sobriété | `Scénario global Déchets` hors périmètre |
+| 9 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyDechetsModeDeTraitement` déplace les tonnes de chaque type (stockées : `× (1 − p_si − p_sv)` ; incinérées : `× (1 − p_iv) + stockées × p_si`), `calculateWasteEmissionsReduction` mesure l'écart. Le déplacement du stockage vers l'incinération n'a lieu que si les deux facteurs sont connus (choix 4) | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec la sobriété ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 

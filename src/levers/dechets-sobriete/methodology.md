@@ -43,6 +43,7 @@ Exemples : `{ "fractionReduction": 0.1 }`, ou `{ "fractionReductionStockage": 0.
 | 4 | La correction 4 de `docs/methodology/formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier : il calcule la réduction seule, pas le reste des déchets après sobriété | `Scénario global Déchets` hors périmètre |
 | 5 | Les deux réductions sont indépendantes, sans plafond | aucune borne dans le tableur ; 0 à 100 % par construction |
 | 6 | Le levier accepte une réduction commune ou une réduction par mode | la feuille `SobriétéDéchets` donne un pourcentage par mode (`A19`, `A20`), la feuille `Scénario global Déchets` un seul « % de réduction des déchets » ; les deux lectures sont fidèles au tableur |
+| 7 | Le calcul est la différence des émissions de l'état avant et après le levier : `applyDechetsSobriete` retire la fraction des tonnes de chaque mode, `calculateWasteEmissionsReduction` mesure l'écart | équivalent à la formule ci-dessus, vérifiée par les cas de test chiffrés ; la même transition sert à la combinaison avec le changement de mode ; choix de conception, non validé |
 
 ## Cas de test chiffrés
 
