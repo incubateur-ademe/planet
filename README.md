@@ -95,7 +95,7 @@ const result = solve({
 
 `result.value.value` vaut `'100'` (km par an) et `result.value.estimate` est l'`Estimate` à cette valeur : sa `reduction` est la cible, arrondie à deux décimales. La valeur renvoyée est la plus courte (jusqu'à douze décimales) qui redonne la cible.
 
-- Les paramètres cherchables d'un levier sont `solvableParameters` dans `LEVERS_CATALOG`. Un paramètre imbriqué s'écrit en chemin pointé : `solveFor: 'animals.dairyCows.headcountReductionFraction'` pour `elevage_durable`, dont la requête doit déjà contenir l'espèce et ses `targetManureShares`. Les parts de lisier, la baisse entérique des volailles et les paramètres dont la réduction baisse quand ils augmentent n'y sont pas.
+- Les paramètres cherchables d'un levier sont `solvableParameters` dans `LEVERS_CATALOG`. Un paramètre imbriqué s'écrit en chemin pointé : `solveFor: 'animaux.vachesLaitieres.fractionReductionEffectif'` pour `elevage_durable`, dont la requête doit déjà contenir l'espèce et ses `partsCiblesEffluents`. Les parts de lisier, la baisse entérique des volailles et les paramètres dont la réduction baisse quand ils augmentent n'y sont pas.
 - Une cible hors d'atteinte donne `{ kind: 'unreachable_target', solveFor, minReduction, maxReduction }` : `minReduction` est la réduction à 0, `maxReduction` celle de la plus grande valeur que l'estimateur accepte (1 pour une fraction, moins quand les autres paramètres laissent moins de place : fractions liées d'un report modal ou des déchets).
 - Une réduction qui baisse avec le paramètre, ou qui saute la cible, donne `{ kind: 'non_monotonic_parameter', solveFor }`. La croissance n'est vérifiée qu'entre 0 et 1.
 - Une cible négative, qui n'est pas un décimal ou qui n'est ni un texte ni un nombre est une `invalid_request` dont l'issue porte `targetReductionTco2e`.
@@ -211,29 +211,29 @@ Toute valeur numérique se passe en texte décimal (`'0.1'`, `'-2'`) ou en nombr
 
 ### Élevage durable
 
-`parameters.animals` associe à chaque type d'animal que la requête change un objet de trois champs. Au moins un type est obligatoire ; un type absent ne change pas et n'apporte rien.
+`parameters.animaux` associe à chaque type d'animal que la requête change un objet de trois champs. Au moins un type est obligatoire ; un type absent ne change pas et n'apporte rien.
 
 | Champ | Type | Sens |
 |---|---|---|
-| `headcountReductionFraction` | fraction | cheptel en moins (obligatoire) |
-| `entericEmissionReductionFraction` | fraction | baisse du facteur de fermentation entérique (facultatif, `'0'` par défaut) |
-| `targetManureShares` | répartition | répartition visée des déjections : `liquid` (lisier), `solid` (fumier), `pasture` (pâture), `anaerobicDigestion` (méthanisation), chacune une fraction, somme exactement égale à 1 (obligatoire) |
+| `fractionReductionEffectif` | fraction | cheptel en moins (obligatoire) |
+| `fractionReductionEmissionsEnteriques` | fraction | baisse du facteur de fermentation entérique (facultatif, `'0'` par défaut) |
+| `partsCiblesEffluents` | répartition | répartition visée des déjections : `liquide` (lisier), `solide` (fumier), `paturage` (pâture), `methanisation` (méthanisation), chacune une fraction, somme exactement égale à 1 (obligatoire) |
 
 Les onze types, avec la répartition actuelle supposée par le tableur (lisier / fumier / pâture, méthanisation à 0) :
 
 | Type | Animal | Lisier | Fumier | Pâture | Lisier admis | Méthanisation admise |
 |---|---|---|---|---|---|---|
-| `dairyCows` | vaches laitières | 41 % | 20 % | 39 % | oui | oui |
-| `otherCattle` | autres bovins | 27 % | 30 % | 43 % | oui | oui |
-| `sows` | truies | 88 % | 10 % | 2 % | oui | oui |
-| `otherPigs` | autres porcins | 93 % | 6 % | 1 % | oui | oui |
-| `goats` | caprins | 0 % | 88 % | 12 % | non | non |
-| `sheep` | ovins | 0 % | 26 % | 74 % | non | non |
-| `horses` | chevaux | 0 % | 42 % | 58 % | non | non |
-| `mulesAndDonkeys` | mules et ânes | 0 % | 42 % | 58 % | non | non |
-| `layingHens` | poules pondeuses | 3 % | 90 % | 7 % | oui | non |
-| `broilers` | poulets | 3 % | 90 % | 7 % | oui | non |
-| `otherPoultry` | autres volailles | 3 % | 90 % | 7 % | oui | non |
+| `vachesLaitieres` | vaches laitières | 41 % | 20 % | 39 % | oui | oui |
+| `autresBovins` | autres bovins | 27 % | 30 % | 43 % | oui | oui |
+| `truies` | truies | 88 % | 10 % | 2 % | oui | oui |
+| `autresPorcins` | autres porcins | 93 % | 6 % | 1 % | oui | oui |
+| `chevres` | caprins | 0 % | 88 % | 12 % | non | non |
+| `ovins` | ovins | 0 % | 26 % | 74 % | non | non |
+| `chevaux` | chevaux | 0 % | 42 % | 58 % | non | non |
+| `mulesEtAnes` | mules et ânes | 0 % | 42 % | 58 % | non | non |
+| `poulesPondeuses` | poules pondeuses | 3 % | 90 % | 7 % | oui | non |
+| `pouletsDeChair` | poulets | 3 % | 90 % | 7 % | oui | non |
+| `autresVolailles` | autres volailles | 3 % | 90 % | 7 % | oui | non |
 
 Une répartition qui met du lisier sur un type « non », ou de la méthanisation hors bovins et porcins, est refusée.
 
@@ -242,22 +242,22 @@ const result = estimate({
   id: 'elevage_durable',
   territory: { level: 'region', code: '53' },
   parameters: {
-    animals: {
-      dairyCows: {
-        headcountReductionFraction: '0.1',
-        entericEmissionReductionFraction: '0.05',
-        targetManureShares: { liquid: '0.2', solid: '0.3', pasture: '0.4', anaerobicDigestion: '0.1' },
+    animaux: {
+      vachesLaitieres: {
+        fractionReductionEffectif: '0.1',
+        fractionReductionEmissionsEnteriques: '0.05',
+        partsCiblesEffluents: { liquide: '0.2', solide: '0.3', paturage: '0.4', methanisation: '0.1' },
       },
-      sheep: {
-        headcountReductionFraction: '0.2',
-        targetManureShares: { liquid: '0', solid: '0.26', pasture: '0.74', anaerobicDigestion: '0' },
+      ovins: {
+        fractionReductionEffectif: '0.2',
+        partsCiblesEffluents: { liquide: '0', solide: '0.26', paturage: '0.74', methanisation: '0' },
       },
     },
   },
 })
 ```
 
-`result.value.reduction` vaut `'747377.9'`. Un lisier sur des caprins donne `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.animals.goats.targetManureShares.liquid', message: 'liquid manure is not an available management mode for goats' }] }`.
+`result.value.reduction` vaut `'747377.9'`. Un lisier sur des caprins donne `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.animaux.chevres.partsCiblesEffluents.liquide', message: 'liquid manure is not an available management mode for goats' }] }`.
 
 ### Résidentiel et réseaux de chaleur
 

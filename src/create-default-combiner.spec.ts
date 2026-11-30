@@ -255,10 +255,10 @@ describe('createDefaultCombiner, scenario_personnes', () => {
 describe('createDefaultCombiner, scenario_agriculture', () => {
   const FERTILISATION = { fractionReductionAzote: '0.1' }
   const ELEVAGE = {
-    animals: {
-      dairyCows: {
-        headcountReductionFraction: '0.1',
-        targetManureShares: { liquid: '0.5', solid: '0.3', pasture: '0.2', anaerobicDigestion: '0' },
+    animaux: {
+      vachesLaitieres: {
+        fractionReductionEffectif: '0.1',
+        partsCiblesEffluents: { liquide: '0.5', solide: '0.3', paturage: '0.2', methanisation: '0' },
       },
     },
   }

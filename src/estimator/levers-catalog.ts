@@ -17,17 +17,17 @@ type LeverCatalogEntry = {
 // Source : choix de conception, non validé : séparateur du chemin d'un paramètre imbriqué, le même que solve
 const PATH_SEPARATOR = '.'
 
-// Source : choix de conception, non validé : paramètres que solve ne peut pas chercher, mesurés sur la région 84 ; targetManureShares réunit quatre parts qui font 100 % ensemble, aucune ne varie seule ; les volailles ont un facteur entérique nul (src/levers/elevage-durable/animal-parameters.ts), leur baisse entérique n'a aucun effet ; anneesHorizon est une durée (0 refusé), fractionFerroviaireTransportsCollectifs est un réglage du territoire, et la réduction baisse quand tonnesKilometresCyclologistique (méthodologie du report modal de marchandises, choix 3), fractionCibleGazNaturel ou fractionCibleFioul augmentent ; fractionReductionStockage et fractionReductionIncineration sont la forme par mode de la sobriété des déchets, qui exclut la valeur commune fractionReduction : seule la valeur commune est cherchée, et un mélange des deux formes est refusé
+// Source : choix de conception, non validé : paramètres que solve ne peut pas chercher, mesurés sur la région 84 ; partsCiblesEffluents réunit quatre parts qui font 100 % ensemble, aucune ne varie seule ; les volailles ont un facteur entérique nul (src/levers/elevage-durable/animal-parameters.ts), leur baisse entérique n'a aucun effet ; anneesHorizon est une durée (0 refusé), fractionFerroviaireTransportsCollectifs est un réglage du territoire, et la réduction baisse quand tonnesKilometresCyclologistique (méthodologie du report modal de marchandises, choix 3), fractionCibleGazNaturel ou fractionCibleFioul augmentent ; fractionReductionStockage et fractionReductionIncineration sont la forme par mode de la sobriété des déchets, qui exclut la valeur commune fractionReduction : seule la valeur commune est cherchée, et un mélange des deux formes est refusé
 const UNSOLVABLE_PARAMETERS: ReadonlySet<string> = new Set([
   'anneesHorizon',
   'fractionFerroviaireTransportsCollectifs',
   'tonnesKilometresCyclologistique',
   'fractionCibleGazNaturel',
   'fractionCibleFioul',
-  'targetManureShares',
-  'animals.layingHens.entericEmissionReductionFraction',
-  'animals.broilers.entericEmissionReductionFraction',
-  'animals.otherPoultry.entericEmissionReductionFraction',
+  'partsCiblesEffluents',
+  'animaux.poulesPondeuses.fractionReductionEmissionsEnteriques',
+  'animaux.pouletsDeChair.fractionReductionEmissionsEnteriques',
+  'animaux.autresVolailles.fractionReductionEmissionsEnteriques',
   'fractionReductionStockage',
   'fractionReductionIncineration',
 ])

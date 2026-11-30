@@ -96,21 +96,21 @@ describe('LEVERS_CATALOG', () => {
       const { solvableParameters } = entryOf('elevage_durable')
 
       expect(solvableParameters).toHaveLength(19)
-      expect(solvableParameters).toContain('animals.dairyCows.headcountReductionFraction')
-      expect(solvableParameters).toContain('animals.sheep.entericEmissionReductionFraction')
+      expect(solvableParameters).toContain('animaux.vachesLaitieres.fractionReductionEffectif')
+      expect(solvableParameters).toContain('animaux.ovins.fractionReductionEmissionsEnteriques')
     })
 
     it('écarte la baisse entérique des volailles, dont le facteur entérique est nul', () => {
       const { solvableParameters } = entryOf('elevage_durable')
 
-      expect(solvableParameters).toContain('animals.layingHens.headcountReductionFraction')
-      expect(solvableParameters).not.toContain('animals.layingHens.entericEmissionReductionFraction')
-      expect(solvableParameters).not.toContain('animals.broilers.entericEmissionReductionFraction')
-      expect(solvableParameters).not.toContain('animals.otherPoultry.entericEmissionReductionFraction')
+      expect(solvableParameters).toContain('animaux.poulesPondeuses.fractionReductionEffectif')
+      expect(solvableParameters).not.toContain('animaux.poulesPondeuses.fractionReductionEmissionsEnteriques')
+      expect(solvableParameters).not.toContain('animaux.pouletsDeChair.fractionReductionEmissionsEnteriques')
+      expect(solvableParameters).not.toContain('animaux.autresVolailles.fractionReductionEmissionsEnteriques')
     })
 
     it('écarte les parts de lisier, qui font 100 % ensemble', () => {
-      expect(entryOf('elevage_durable').solvableParameters.some((path) => path.includes('targetManureShares'))).toBe(false)
+      expect(entryOf('elevage_durable').solvableParameters.some((path) => path.includes('partsCiblesEffluents'))).toBe(false)
     })
 
     it('écarte la durée, la part de ferroviaire, la cyclologistique et les parts cibles dont la réduction baisse', () => {

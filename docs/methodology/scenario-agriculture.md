@@ -18,5 +18,4 @@ Contrairement à Déchets, Marchandises et Personnes, aucun état n'est enchaîn
 ## Limites
 
 - Pas de projection : le tableur prévoit l'évolution structurelle du mix électrique, du mix gazier, du réseau de chaleur et de la sélection génétique (facteur d'émission du méthane de fermentation), sur les consommations et les facteurs des leviers.
-- Paramètres de `elevage_durable` encore en anglais (types d'animaux imbriqués).
 - Les limites de chaque levier demandé s'appliquent aussi.

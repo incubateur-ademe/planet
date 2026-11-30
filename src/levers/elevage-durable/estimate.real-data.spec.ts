@@ -16,19 +16,19 @@ const context = createEstimationContext(
 )
 
 const ANIMALS = {
-  dairyCows: {
-    headcountReductionFraction: '0.1',
-    entericEmissionReductionFraction: '0.05',
-    targetManureShares: { liquid: '0.3', solid: '0.1', pasture: '0.5', anaerobicDigestion: '0.1' },
+  vachesLaitieres: {
+    fractionReductionEffectif: '0.1',
+    fractionReductionEmissionsEnteriques: '0.05',
+    partsCiblesEffluents: { liquide: '0.3', solide: '0.1', paturage: '0.5', methanisation: '0.1' },
   },
-  otherCattle: {
-    headcountReductionFraction: '0.1',
-    targetManureShares: { liquid: '0.2', solid: '0.3', pasture: '0.5', anaerobicDigestion: '0' },
+  autresBovins: {
+    fractionReductionEffectif: '0.1',
+    partsCiblesEffluents: { liquide: '0.2', solide: '0.3', paturage: '0.5', methanisation: '0' },
   },
-  sheep: {
-    headcountReductionFraction: '0',
-    entericEmissionReductionFraction: '0.1',
-    targetManureShares: { liquid: '0', solid: '0.2', pasture: '0.8', anaerobicDigestion: '0' },
+  ovins: {
+    fractionReductionEffectif: '0',
+    fractionReductionEmissionsEnteriques: '0.1',
+    partsCiblesEffluents: { liquide: '0', solide: '0.2', paturage: '0.8', methanisation: '0' },
   },
 }
 
@@ -36,7 +36,7 @@ function toRequest({ level, code }: { level: Level; code: string }): ElevageDura
   const parsed = elevageDurableRequestSchema.parse({
     id: 'elevage_durable',
     territory: { level, code },
-    parameters: { animals: ANIMALS },
+    parameters: { animaux: ANIMALS },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }

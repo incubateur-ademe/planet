@@ -7,7 +7,7 @@ import {
 import type { ElevageDurableRequest } from './elevage-durable-request.ts'
 import { DEFAULT_ENTERIC_EMISSION_REDUCTION } from './to-animal-changes.ts'
 
-type RequestedAnimals = ElevageDurableRequest['parameters']['animals']
+type RequestedAnimals = ElevageDurableRequest['parameters']['animaux']
 
 function toUnchangedAnimalsAssumption(animals: RequestedAnimals): AppliedAssumptions {
   const unchanged = ANIMAL_TYPES.filter((animalType) => animals[animalType] === undefined)

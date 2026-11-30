@@ -4,7 +4,7 @@ import { ANIMAL_TYPES } from './data/animal-types.ts'
 import type { LivestockHeadcount } from './data/read-livestock-headcount.ts'
 import type { ElevageDurableRequest } from './elevage-durable-request.ts'
 
-type RequestedAnimals = ElevageDurableRequest['parameters']['animals']
+type RequestedAnimals = ElevageDurableRequest['parameters']['animaux']
 
 // Source : ParametreDeterminants!I9 : valeur par défaut de la baisse du facteur d'émission de fermentation entérique, « 0 »
 const DEFAULT_ENTERIC_EMISSION_REDUCTION: Fraction = quantity<'Fraction'>('0')

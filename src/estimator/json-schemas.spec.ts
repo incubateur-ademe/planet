@@ -56,14 +56,14 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   elevage_durable: fixture(
     'elevage_durable',
     {
-      animals: {
-        dairyCows: {
-          headcountReductionFraction: FRACTION,
-          targetManureShares: { liquid: '0.4', solid: '0.2', pasture: '0.4', anaerobicDigestion: '0' },
+      animaux: {
+        vachesLaitieres: {
+          fractionReductionEffectif: FRACTION,
+          partsCiblesEffluents: { liquide: '0.4', solide: '0.2', paturage: '0.4', methanisation: '0' },
         },
       },
     },
-    'animals.dairyCows.headcountReductionFraction',
+    'animaux.vachesLaitieres.fractionReductionEffectif',
   ),
   fertilisation_azotee: fixture(
     'fertilisation_azotee',
