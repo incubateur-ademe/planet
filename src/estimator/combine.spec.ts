@@ -1022,3 +1022,219 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
     expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0.5')
   })
 })
+
+const PASSENGER_REGIONS: DatasetFixture = {
+  keyColumn: 'code_region',
+  level: 'region',
+  rows: [
+    {
+      code_region: '84',
+      car_weekly_passenger_km: '1000000',
+      public_transport_weekly_passenger_km: '500000',
+      car_emission_factor_kg_per_km: '0.14',
+      bus_emission_factor_kg_per_km: '0.8',
+      car_fleet_unclassified_share: '0',
+      bus_fleet_unclassified_share: '0',
+      car_fleet_classified: '100',
+      bus_fleet_classified: '100',
+      car_thermal_emission_factor_kg_per_km: '0.15',
+      bus_thermal_emission_factor_kg_per_km: '0.85',
+      car_thermal_fleet_share: '0.9',
+      bus_thermal_fleet_share: '0.9',
+    },
+  ],
+}
+
+const passengerDataSource = createTemporaryCsvDataSource({
+  'territoires/communes': {
+    keyColumn: 'code_commune',
+    rows: [{ code_commune: '01001', code_epci: '', code_departement: '01', code_region: '84' }],
+  },
+  'transport-personnes/regions': PASSENGER_REGIONS,
+})
+const combinePassengers = createCombiner(passengerDataSource)
+const estimatePassengers = createEstimator(passengerDataSource)
+
+const SOBRIETE_DEPLACEMENTS = { fractionReductionDistanceDomicileTravail: '0.1' }
+const PASSENGER_REPORT_MODAL = {
+  fractionVoitureVersTransportsCollectifs: '0.1',
+  fractionVoitureVersModesActifs: '0.05',
+  fractionTransportsCollectifsVersModesActifs: '0.2',
+}
+const PASSENGER_EFFICACITE = {
+  fractionApplicationEcoconduiteVoiture: '1',
+  fractionApplicationEcoconduiteBus: '0',
+  augmentationOccupationVoiture: '0',
+  augmentationOccupationBus: '0.25',
+}
+const PASSENGER_ELECTRIFICATION = { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0.4' }
+
+const ALL_PASSENGER_LEVERS = {
+  fractionFerroviaireTransportsCollectifs: '0.25',
+  sobrieteDeplacements: SOBRIETE_DEPLACEMENTS,
+  reportModal: PASSENGER_REPORT_MODAL,
+  efficacite: PASSENGER_EFFICACITE,
+  electrification: PASSENGER_ELECTRIFICATION,
+}
+
+function passengerScenario(parameters: object, territory: { level: string; code: string } = REGION) {
+  return { id: 'scenario_personnes', territory, parameters }
+}
+
+describe('createCombiner, scenario_personnes', () => {
+  it('enchaîne les quatre leviers : 6 878,8 − 2 629,42 = 4 249,38 tCO2e évitées', () => {
+    const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
+    expect({
+      baselineEmissions: result.baselineEmissions,
+      reduction: result.reduction,
+      steps: result.steps,
+    }).toEqual({
+      baselineEmissions: '6878.8',
+      reduction: '4249.38',
+      steps: [
+        { lever: 'transport_personnes_sobriete_deplacements', reduction: '687.88', cumulativeReduction: '687.88' },
+        { lever: 'transport_personnes_report_modal', reduction: '703.89', cumulativeReduction: '1391.77' },
+        { lever: 'transport_personnes_efficacite', reduction: '680.43', cumulativeReduction: '2072.2' },
+        { lever: 'transport_personnes_electrification', reduction: '2177.18', cumulativeReduction: '4249.38' },
+      ],
+    })
+  })
+
+  it('donne pour premier levier celui du levier seul, et moins que la somme des quatre leviers seuls', () => {
+    const alone = [
+      estimatePassengers({
+        id: 'transport_personnes_sobriete_deplacements',
+        territory: REGION,
+        parameters: { ...SOBRIETE_DEPLACEMENTS, fractionFerroviaireTransportsCollectifs: '0.25' },
+      }),
+      estimatePassengers({
+        id: 'transport_personnes_report_modal',
+        territory: REGION,
+        parameters: { ...PASSENGER_REPORT_MODAL, fractionFerroviaireTransportsCollectifs: '0.25' },
+      }),
+      estimatePassengers({
+        id: 'transport_personnes_efficacite',
+        territory: REGION,
+        parameters: { ...PASSENGER_EFFICACITE, fractionFerroviaireTransportsCollectifs: '0.25' },
+      }),
+      estimatePassengers({
+        id: 'transport_personnes_electrification',
+        territory: REGION,
+        parameters: { ...PASSENGER_ELECTRIFICATION, fractionFerroviaireTransportsCollectifs: '0.25' },
+      }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+    expect(alone).toEqual(['687.88', '782.1', '834.24', '3135.2'])
+  })
+
+  it('laisse inactif un levier dont le bloc est absent', () => {
+    const result = combinePassengers(
+      passengerScenario({ fractionFerroviaireTransportsCollectifs: '0.25', sobrieteDeplacements: SOBRIETE_DEPLACEMENTS }),
+    )._unsafeUnwrap()
+    expect([result.reduction, result.steps.map(({ lever }) => lever)]).toEqual([
+      '687.88',
+      ['transport_personnes_sobriete_deplacements'],
+    ])
+  })
+
+  it('renvoie une réduction nulle sans aucun bloc, avec la part ferroviaire par défaut de 24 % : 6 895,63 tCO2e au départ', () => {
+    expect(combinePassengers(passengerScenario({}))._unsafeUnwrap()).toMatchObject({
+      baselineEmissions: '6895.63',
+      reduction: '0',
+      steps: [],
+    })
+  })
+
+  it('prend la part ferroviaire par défaut hors Île-de-France : 24 %', () => {
+    const result = combinePassengers(passengerScenario({ sobrieteDeplacements: SOBRIETE_DEPLACEMENTS }))._unsafeUnwrap()
+    expect(result.appliedAssumptions['railShare']?.value).toBe('0.24')
+  })
+
+  it('n’annonce pas de part ferroviaire quand elle est saisie', () => {
+    const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).not.toContain('railShare')
+  })
+
+  it('annonce le potentiel d’écoconduite avec l’efficacité et le plafond avec l’électrification', () => {
+    const efficacite = combinePassengers(
+      passengerScenario({ efficacite: PASSENGER_EFFICACITE }),
+    )._unsafeUnwrap()
+    const capped = combinePassengers(
+      passengerScenario({ electrification: { fractionElectrificationVoiture: '1', fractionElectrificationBus: '0.4' } }),
+    )._unsafeUnwrap()
+    expect(efficacite.appliedAssumptions['ecodrivingPotential']?.value).toBe('0.1')
+    expect(capped.appliedAssumptions['fractionElectrificationVoiture']?.value).toBe('0.9')
+  })
+
+  it('n’annonce ni potentiel d’écoconduite ni plafond sans ces blocs', () => {
+    const result = combinePassengers(passengerScenario({ sobrieteDeplacements: SOBRIETE_DEPLACEMENTS }))._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).not.toContain('ecodrivingPotential')
+  })
+
+  it('annonce le statut le plus faible et le jeu de données du territoire', () => {
+    const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
+    expect(result.status).toBe('workaround')
+    expect(result.datasets.map(({ dataset }) => dataset)).toEqual(['transport-personnes/regions'])
+  })
+
+  it('annonce les limites communes une seule fois et l’absence de projection', () => {
+    const limits = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap().limits
+    const labels = limits.map(({ limit }) => limit)
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(labels).toContain('Hexagone et moins de 100 km')
+    expect(labels).toContain('Deux-roues motorisés')
+    expect(labels).toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
+  })
+
+  it('donne la définition complète des limites communes, pas celle qui renvoie à l’efficacité', () => {
+    const limits = combinePassengers(
+      passengerScenario({ sobrieteDeplacements: SOBRIETE_DEPLACEMENTS }),
+    )._unsafeUnwrap().limits
+    const hexagone = limits.find(({ limit }) => limit === 'Hexagone et moins de 100 km')
+    expect(hexagone?.effect).not.toContain('mêmes limites que le levier d')
+  })
+
+  it('refuse un territoire inconnu', () => {
+    expect(
+      combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS, { level: 'region', code: '99' })),
+    ).toSatisfy((result: { isErr: () => boolean }) => result.isErr())
+  })
+
+  it('refuse un report modal de plus de 100 % avec un message qui donne un exemple', () => {
+    const [issue] = combinePassengers(
+      passengerScenario({
+        reportModal: {
+          ...PASSENGER_REPORT_MODAL,
+          fractionVoitureVersTransportsCollectifs: '0.7',
+          fractionVoitureVersModesActifs: '0.5',
+        },
+      }),
+    ).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+    expect(issue).toMatchObject({
+      parameter: 'parameters.reportModal.fractionVoitureVersModesActifs',
+    })
+  })
+
+  it('refuse la part ferroviaire dans un bloc : elle se saisit une fois pour le scénario', () => {
+    const [issue] = combinePassengers(
+      passengerScenario({
+        sobrieteDeplacements: { ...SOBRIETE_DEPLACEMENTS, fractionFerroviaireTransportsCollectifs: '0.3' },
+      }),
+    ).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+    expect(issue).toMatchObject({
+      code: 'unknown_parameter',
+      parameter: 'parameters.sobrieteDeplacements.fractionFerroviaireTransportsCollectifs',
+    })
+  })
+
+  it('renvoie un résultat gelé', () => {
+    const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
+    expect([Object.isFrozen(result), Object.isFrozen(result.steps)]).toEqual([true, true])
+  })
+})
+

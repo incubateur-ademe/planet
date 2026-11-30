@@ -41,4 +41,4 @@ function toAppliedAssumptions({
   }
 }
 
-export { toAppliedAssumptions }
+export { toAppliedAssumptions, toEcodrivingPotentialAssumption }

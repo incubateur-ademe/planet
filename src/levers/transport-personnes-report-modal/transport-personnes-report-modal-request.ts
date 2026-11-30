@@ -6,27 +6,36 @@ import { quantity, type Fraction } from '../../domain/units.ts'
 // Source : ParametreDeterminants, lignes « % VP vers TC » et « % VP vers actif » : « Le report modal total doit être inférieur à 100% »
 const TOTAL_MODAL_SHIFT_CEILING: Fraction = quantity<'Fraction'>('1')
 
+type ModalShiftParameters = {
+  readonly fractionVoitureVersTransportsCollectifs: Fraction
+  readonly fractionVoitureVersModesActifs: Fraction
+}
+
+function withModalShiftCeiling<S extends z.ZodType<ModalShiftParameters>>(schema: S): S {
+  return schema.refine(
+    ({ fractionVoitureVersTransportsCollectifs, fractionVoitureVersModesActifs }) => {
+      const totalModalShift = fractionVoitureVersTransportsCollectifs.plus(fractionVoitureVersModesActifs)
+      return totalModalShift.isLessThanOrEqualTo(TOTAL_MODAL_SHIFT_CEILING)
+    },
+    {
+      path: ['fractionVoitureVersModesActifs'],
+      message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
+      when: ({ issues }) => issues.length === 0,
+    },
+  )
+}
+
 const transportPersonnesReportModalRequestSchema = z.strictObject({
   id: z.literal('transport_personnes_report_modal'),
   territory: territorySchema,
-  parameters: z
-    .strictObject({
+  parameters: withModalShiftCeiling(
+    z.strictObject({
       fractionVoitureVersTransportsCollectifs: fractionSchema,
       fractionVoitureVersModesActifs: fractionSchema,
       fractionTransportsCollectifsVersModesActifs: fractionSchema,
       fractionFerroviaireTransportsCollectifs: fractionSchema.optional(),
-    })
-    .refine(
-      ({ fractionVoitureVersTransportsCollectifs, fractionVoitureVersModesActifs }) => {
-        const totalModalShift = fractionVoitureVersTransportsCollectifs.plus(fractionVoitureVersModesActifs)
-        return totalModalShift.isLessThanOrEqualTo(TOTAL_MODAL_SHIFT_CEILING)
-      },
-      {
-        path: ['fractionVoitureVersModesActifs'],
-        message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
-        when: ({ issues }) => issues.length === 0,
-      },
-    ),
+    }),
+  ),
 })
 
 type TransportPersonnesReportModalRequestInput = z.input<
@@ -39,5 +48,5 @@ type TransportPersonnesReportModalRequest = z.output<
   readonly territory: { readonly level: ComputedLevels<'transport_personnes_report_modal'> }
 }
 
-export { transportPersonnesReportModalRequestSchema }
+export { transportPersonnesReportModalRequestSchema, withModalShiftCeiling }
 export type { TransportPersonnesReportModalRequest, TransportPersonnesReportModalRequestInput }

@@ -2,5 +2,6 @@ export { applyTransportPersonnesReportModal } from './apply-transport-personnes-
 export { estimate } from './estimate.ts'
 export {
   transportPersonnesReportModalRequestSchema,
+  withModalShiftCeiling,
   type TransportPersonnesReportModalRequestInput,
 } from './transport-personnes-report-modal-request.ts'

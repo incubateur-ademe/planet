@@ -83,6 +83,21 @@ function toBusElectrificationCapAssumption({
   }
 }
 
+function toElectrificationAssumptions({
+  fractions,
+  thermalFleet,
+}: {
+  fractions: ElectrificationFractions
+  thermalFleet: PassengerThermalFleet
+}): AppliedAssumptions {
+  return {
+    ...toElectricCarEmissionFactorAssumption(),
+    ...toElectricBusEmissionFactorAssumption(),
+    ...toCarElectrificationCapAssumption({ fractions, thermalFleet }),
+    ...toBusElectrificationCapAssumption({ fractions, thermalFleet }),
+  }
+}
+
 function toAppliedAssumptions({
   fractions,
   thermalFleet,
@@ -93,12 +108,9 @@ function toAppliedAssumptions({
   railShare: RailShare
 }): AppliedAssumptions {
   return {
-    ...toElectricCarEmissionFactorAssumption(),
-    ...toElectricBusEmissionFactorAssumption(),
+    ...toElectrificationAssumptions({ fractions, thermalFleet }),
     ...toRailShareAssumption(railShare),
-    ...toCarElectrificationCapAssumption({ fractions, thermalFleet }),
-    ...toBusElectrificationCapAssumption({ fractions, thermalFleet }),
   }
 }
 
-export { toAppliedAssumptions }
+export { toAppliedAssumptions, toElectrificationAssumptions }
