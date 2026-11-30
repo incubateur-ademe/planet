@@ -1,4 +1,4 @@
-import type { Fraction, SquareMetres } from '../../../domain/units.ts'
+import type { Fraction, SquareMetres } from './units.ts'
 
 type HousingSurface = {
   readonly total: SquareMetres

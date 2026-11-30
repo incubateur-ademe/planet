@@ -1,18 +1,18 @@
 import { Result, err, ok } from 'neverthrow'
 import { match } from 'ts-pattern'
-import { requireQuantityColumn } from '../../../application/require-column.ts'
-import type { DepartementLookup } from '../../../application/estimate/estimation-context.ts'
-import { sum } from '../../../domain/big-number.ts'
+import { requireQuantityColumn } from '../require-column.ts'
+import type { DepartementLookup } from '../estimate/estimation-context.ts'
+import { sum } from '../../domain/big-number.ts'
 import {
   missingData,
   type DataRow,
   type DataSource,
   type DataSourceError,
-} from '../../../domain/data-source.ts'
-import type { ResidentialEnergyVector } from '../../../domain/residential-heating-shares.ts'
-import type { Level, Territory } from '../../../domain/territory.ts'
-import { quantity, type Fraction, type SquareMetres } from '../../../domain/units.ts'
-import type { HousingSurface } from './housing-surface.ts'
+} from '../../domain/data-source.ts'
+import type { ResidentialEnergyVector } from '../../domain/residential-heating-shares.ts'
+import type { Level, Territory } from '../../domain/territory.ts'
+import { quantity, type Fraction, type SquareMetres } from '../../domain/units.ts'
+import type { HousingSurface } from '../../domain/housing-surface.ts'
 
 type SurfaceCell = { readonly type: string; readonly period: string }
 
