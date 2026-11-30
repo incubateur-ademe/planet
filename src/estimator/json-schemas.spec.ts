@@ -50,8 +50,8 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   ),
   dechets_sobriete: fixture(
     'dechets_sobriete',
-    { storageReductionFraction: FRACTION, incinerationReductionFraction: FRACTION },
-    'storageReductionFraction',
+    { fractionReduction: FRACTION },
+    'fractionReduction',
   ),
   elevage_durable: fixture(
     'elevage_durable',

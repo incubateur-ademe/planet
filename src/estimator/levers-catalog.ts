@@ -1,3 +1,4 @@
+import { uniqBy } from 'es-toolkit'
 import { z } from 'zod'
 import { getStatus, type LeverId, type Status } from '../domain/lever-registry.ts'
 import type { Level } from '../domain/territory.ts'
@@ -16,7 +17,7 @@ type LeverCatalogEntry = {
 // Source : choix de conception, non validé : séparateur du chemin d'un paramètre imbriqué, le même que solve
 const PATH_SEPARATOR = '.'
 
-// Source : choix de conception, non validé : paramètres que solve ne peut pas chercher, mesurés sur la région 84 ; targetManureShares réunit quatre parts qui font 100 % ensemble, aucune ne varie seule ; les volailles ont un facteur entérique nul (src/levers/elevage-durable/animal-parameters.ts), leur baisse entérique n'a aucun effet ; horizonYears est une durée (0 refusé), railShareFraction est un réglage du territoire, et la réduction baisse quand cyclologisticTonneKilometres (méthodologie du report modal de marchandises, choix 3), targetNaturalGasShareFraction ou targetFuelOilShareFraction augmentent
+// Source : choix de conception, non validé : paramètres que solve ne peut pas chercher, mesurés sur la région 84 ; targetManureShares réunit quatre parts qui font 100 % ensemble, aucune ne varie seule ; les volailles ont un facteur entérique nul (src/levers/elevage-durable/animal-parameters.ts), leur baisse entérique n'a aucun effet ; horizonYears est une durée (0 refusé), railShareFraction est un réglage du territoire, et la réduction baisse quand cyclologisticTonneKilometres (méthodologie du report modal de marchandises, choix 3), targetNaturalGasShareFraction ou targetFuelOilShareFraction augmentent ; fractionReductionStockage et fractionReductionIncineration sont la forme par mode de la sobriété des déchets, qui exclut la valeur commune fractionReduction : seule la valeur commune est cherchée, et un mélange des deux formes est refusé
 const UNSOLVABLE_PARAMETERS: ReadonlySet<string> = new Set([
   'horizonYears',
   'railShareFraction',
@@ -27,6 +28,8 @@ const UNSOLVABLE_PARAMETERS: ReadonlySet<string> = new Set([
   'animals.layingHens.entericEmissionReductionFraction',
   'animals.broilers.entericEmissionReductionFraction',
   'animals.otherPoultry.entericEmissionReductionFraction',
+  'fractionReductionStockage',
+  'fractionReductionIncineration',
 ])
 
 function toLevelStatuses(lever: LeverId): Readonly<Record<Level, Status>> {
@@ -38,15 +41,26 @@ function toLevelStatuses(lever: LeverId): Readonly<Record<Level, Status>> {
 }
 
 const jsonSchemaNodeSchema = z
-  .looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.unknown()).optional() })
+  .looseObject({
+    type: z.string().optional(),
+    properties: z.record(z.string(), z.unknown()).optional(),
+    anyOf: z.array(z.unknown()).optional(),
+  })
   .catch({})
 
+function isObjectNode(node: unknown): boolean {
+  const { type, anyOf } = jsonSchemaNodeSchema.parse(node)
+  return type === 'object' || (anyOf ?? []).some(isObjectNode)
+}
+
 function leafPathsOf(node: unknown, ancestors: readonly string[]): readonly (readonly string[])[] {
-  const { properties } = jsonSchemaNodeSchema.parse(node)
-  return Object.entries({ ...properties }).flatMap(([name, child]) => {
+  const { properties, anyOf } = jsonSchemaNodeSchema.parse(node)
+  const ownPaths = Object.entries({ ...properties }).flatMap(([name, child]) => {
     const path = [...ancestors, name]
-    return jsonSchemaNodeSchema.parse(child).type === 'object' ? leafPathsOf(child, path) : [path]
+    return isObjectNode(child) ? leafPathsOf(child, path) : [path]
   })
+  const branchPaths = (anyOf ?? []).flatMap((branch) => leafPathsOf(branch, ancestors))
+  return uniqBy([...ownPaths, ...branchPaths], (path) => path.join(PATH_SEPARATOR))
 }
 
 function solvableParametersOf(parametersJsonSchema: JsonSchema): readonly string[] {

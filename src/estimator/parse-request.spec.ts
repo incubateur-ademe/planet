@@ -67,3 +67,62 @@ describe('code stable de chaque issue de requête invalide', () => {
     expectTypeOf<(typeof ISSUE_CODES)[number]>().toEqualTypeOf<InvalidRequestIssueCode>()
   })
 })
+
+const dechetsSobriete = (parameters: unknown) => ({
+  id: 'dechets_sobriete',
+  territory: { level: 'region', code: '84' },
+  parameters,
+})
+
+function issuesOf(input: unknown) {
+  return parseRequest(input).match(
+    () => [],
+    ({ issues }) => issues,
+  )
+}
+
+describe('sobriété des déchets : une réduction commune ou une réduction par mode', () => {
+  it.each([
+    ['la réduction commune', { fractionReduction: '0.1' }, { storage: '0.1', incineration: '0.1' }],
+    [
+      'la réduction par mode',
+      { fractionReductionStockage: '0.1', fractionReductionIncineration: 0.2 },
+      { storage: '0.1', incineration: '0.2' },
+    ],
+  ])('accepte %s et la ramène à un stockage et une incinération', (_label, parameters, expected) => {
+    const parsed = parseRequest(dechetsSobriete(parameters))._unsafeUnwrap()
+    expect(JSON.parse(JSON.stringify(parsed))).toMatchObject({ parameters: expected })
+  })
+
+  it.each([
+    ['un mélange de la valeur commune et d’un champ par mode', { fractionReduction: '0.1', fractionReductionStockage: '0.1' }, 'unknown_parameter', 'parameters.fractionReductionStockage'],
+    ['un mélange des trois champs', { fractionReduction: '0.1', fractionReductionStockage: '0.1', fractionReductionIncineration: '0.2' }, 'invalid_combination', 'parameters'],
+    ['un seul champ par mode', { fractionReductionStockage: '0.1' }, 'invalid_combination', 'parameters'],
+    ['un bloc vide', {}, 'invalid_combination', 'parameters'],
+    ['les anciens noms anglais', { storageReductionFraction: '0.1', incinerationReductionFraction: '0.1' }, 'invalid_combination', 'parameters'],
+    ['une clé inconnue', { fractionReduction: '0.1', truc: 1 }, 'unknown_parameter', 'parameters.truc'],
+    ['une chaîne à la place du bloc', 'x', 'invalid_type', 'parameters'],
+  ])('refuse %s avec un message qui donne un exemple de chaque forme', (_label, parameters, code, parameter) => {
+    const [issue] = issuesOf(dechetsSobriete(parameters))
+    expect(issue).toMatchObject({ code, parameter })
+    expect(issue?.message).toContain('par exemple { "fractionReduction": 0.1 }')
+    expect(issue?.message).toContain(
+      'par exemple { "fractionReductionStockage": 0.1, "fractionReductionIncineration": 0.2 }',
+    )
+  })
+
+  it.each([
+    ['une valeur commune au-dessus de 1', { fractionReduction: '1.5' }, 'out_of_range', 'parameters.fractionReduction'],
+    ['une valeur commune qui n’est pas décimale', { fractionReduction: 'abc' }, 'not_a_decimal', 'parameters.fractionReduction'],
+    ['une valeur commune booléenne', { fractionReduction: true }, 'invalid_type', 'parameters.fractionReduction'],
+    ['un stockage au-dessus de 1, les deux champs étant donnés', { fractionReductionStockage: '9', fractionReductionIncineration: '0.1' }, 'out_of_range', 'parameters.fractionReductionStockage'],
+  ])('désigne le champ en cause pour %s', (_label, parameters, code, parameter) => {
+    expect(issuesOf(dechetsSobriete(parameters))).toMatchObject([{ code, parameter }])
+  })
+
+  it('demande le bloc de paramètres quand il manque', () => {
+    expect(issuesOf({ id: 'dechets_sobriete', territory: { level: 'region', code: '84' } })).toMatchObject([
+      { code: 'required', parameter: 'parameters' },
+    ])
+  })
+})

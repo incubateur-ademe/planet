@@ -282,6 +282,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Exhaustivité d'IREP et collecte | les deux | non signalées | la limite de la documentation (7.8.5, 7.6.2.4) : sites qui ne déclarent pas ; facteurs de la Base Empreinte qui incluent la collecte (7.6.1.2) | qualitatif ; déjà dit pour les réseaux de chaleur |
 | Arrondissements de Paris, Lyon, Marseille | les deux | rapportés à leur commune | l'arrondissement | non chiffré |
 | Cumul avec le changement de mode | sobriété | chaque levier seul | l'enchaînement du tableur, que le CGDD demande de reproduire | la somme des deux diffère du cumul |
+| Réduction de la sobriété : commune ou par mode | sobriété | les deux formes, exclusives : une valeur commune (feuille `Scénario global Déchets`) ou une valeur par mode (feuille `SobriétéDéchets`) | une seule forme, si le CGDD en désigne une | aucun écart de chiffre : la valeur commune est la même réduction pour les deux modes |
 
 ---
 

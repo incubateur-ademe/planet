@@ -14,7 +14,18 @@ function propertyAt(schema: unknown, path: readonly string[]): unknown {
   if (name === undefined) return schema
   const properties: unknown = Reflect.get(Object(schema), 'properties')
   const child: unknown = Reflect.get(Object(properties), name)
-  return child === undefined ? undefined : propertyAt(child, rest)
+  if (child !== undefined) return propertyAt(child, rest)
+  const branches: unknown = Reflect.get(Object(schema), 'anyOf')
+  if (!Array.isArray(branches)) return undefined
+  return branches
+    .map((branch: unknown) => propertyAt(branch, path))
+    .find((found: unknown) => found !== undefined)
+}
+
+function refusesUnknownParameters(schema: unknown): boolean {
+  const branches: unknown = Reflect.get(Object(schema), 'anyOf')
+  if (Array.isArray(branches)) return branches.every((branch: unknown) => refusesUnknownParameters(branch))
+  return Reflect.get(Object(schema), 'additionalProperties') === false
 }
 
 describe('LEVERS_CATALOG', () => {
@@ -66,7 +77,7 @@ describe('LEVERS_CATALOG', () => {
 
   it('refuse tout paramètre inconnu pour chaque levier, comme l’estimateur', () => {
     for (const { id, parametersJsonSchema } of LEVERS_CATALOG)
-      expect(parametersJsonSchema['additionalProperties'], id).toBe(false)
+      expect(refusesUnknownParameters(parametersJsonSchema), id).toBe(true)
   })
 
   describe('solvableParameters', () => {
@@ -120,6 +131,23 @@ describe('LEVERS_CATALOG', () => {
       for (const { id, solvableParameters, parametersJsonSchema } of LEVERS_CATALOG)
         for (const parameter of solvableParameters)
           expect(propertyAt(parametersJsonSchema, parameter.split('.')), `${id} ${parameter}`).toBeDefined()
+    })
+  })
+
+  it('cherche la réduction commune de la sobriété des déchets, et pas les deux champs par mode', () => {
+    expect(entryOf('dechets_sobriete').solvableParameters).toEqual(['fractionReduction'])
+  })
+
+  it('décrit la sobriété des déchets par deux formes exclusives', () => {
+    expect(entryOf('dechets_sobriete').parametersJsonSchema).toMatchObject({
+      anyOf: [
+        { type: 'object', required: ['fractionReduction'], additionalProperties: false },
+        {
+          type: 'object',
+          required: ['fractionReductionStockage', 'fractionReductionIncineration'],
+          additionalProperties: false,
+        },
+      ],
     })
   })
 })

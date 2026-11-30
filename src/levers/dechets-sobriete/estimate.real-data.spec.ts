@@ -16,8 +16,8 @@ const context = createEstimationContext(
 )
 
 const REDUCTIONS = {
-  storageReductionFraction: '0.1',
-  incinerationReductionFraction: '0.2',
+  fractionReductionStockage: '0.1',
+  fractionReductionIncineration: '0.2',
 }
 
 function toRequest({ level, code }: { level: Level; code: string }): DechetsSobrieteRequest {

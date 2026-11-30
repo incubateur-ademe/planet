@@ -106,7 +106,7 @@ const result = solve({
 - `id` : l'identifiant du levier. `territory` : `{ level: 'region' | 'departement' | 'epci', code }`, absent pour `haies` et `pratiques_stockantes`.
 - `territory.code` : texte (`'84'`, `'69'`, `'2A'`, SIREN de l'EPCI `'200046977'`).
 - Types et bornes des valeurs : voir « Types et bornes » plus bas.
-- Un schéma refuse toute clé inconnue : `wasteReductionFraction` n'existe pas, `dechets_sobriete` prend `storageReductionFraction` et `incinerationReductionFraction`.
+- Un schéma refuse toute clé inconnue : `wasteReductionFraction` n'existe pas, `dechets_sobriete` prend `fractionReduction`, ou `fractionReductionStockage` et `fractionReductionIncineration` ensemble.
 - `reduction` est un texte décimal en tCO2e par an, arrondi à deux décimales (demi supérieur), sans notation scientifique ni zéro final : `'11.7'`, `'0'`. Aucun type de `bignumber.js` n'est exposé.
 - `level_not_computed`, `missing_data` (territoire sans donnée, par exemple l'outre-mer) et `invalid_request` sont les erreurs de l'estimation. Les types sont exportés (`EstimationError`, `DataSourceError`).
 
@@ -271,8 +271,9 @@ const result = estimate({
 | `dechets_mode_de_traitement` | `storageToIncinerationFraction` | fraction | tonnes stockées envoyées vers l'incinération |
 | | `storageToMaterialRecoveryFraction` | fraction | tonnes stockées envoyées vers la valorisation ; la somme des deux ne dépasse pas 1 |
 | | `incinerationToMaterialRecoveryFraction` | fraction | tonnes incinérées avec récupération envoyées vers la valorisation |
-| `dechets_sobriete` | `storageReductionFraction` | fraction | baisse des tonnes stockées |
-| | `incinerationReductionFraction` | fraction | baisse des tonnes incinérées avec récupération |
+| `dechets_sobriete` | `fractionReduction` | fraction | baisse commune des tonnes stockées et incinérées avec récupération ; exclusive des deux suivantes |
+| | `fractionReductionStockage` | fraction | baisse des tonnes stockées, avec la suivante |
+| | `fractionReductionIncineration` | fraction | baisse des tonnes incinérées avec récupération, avec la précédente |
 
 ## Commandes
 
