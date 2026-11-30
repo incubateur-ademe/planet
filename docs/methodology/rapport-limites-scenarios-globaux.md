@@ -28,18 +28,18 @@
 | Série du mix gazier (part de biogaz) | PPE/SNBC, non intégrée | agriculture et résidentiel sans évolution du facteur du gaz |
 | Projection de population de l'Insee | absente du paquet | population saisie partout |
 | Flux domicile-travail par catégorie | absents | pas de projection du transport de personnes |
-| Licence des hypothèses SNBC3 (fichier du ministère) | aucune mention | le jeu `snbc3-poids-lourds` est livré sans licence confirmée |
+| Licence des hypothèses SNBC3 | le jeu publié sur data.gouv.fr (« Scénarios prospectifs énergie-climat-air », Ministère de la Transition écologique) est sous Licence Ouverte 2.0, mais ses fichiers sont l'AMS 2024 à l'horizon 2030 et l'AME 2024 ; le fichier `SNBC3_Hypotheses_AMS_Run3.xlsx` utilisé (jusqu'en 2050) a des valeurs différentes et aucune licence affichée | le jeu `snbc3-poids-lourds` est livré sans licence confirmée |
 | Hypothèses SNBC3 des voitures et des bus | présentes dans le fichier, non intégrées | projection des personnes impossible aujourd'hui |
 
 ## 3. Choix de conception à valider
 
 | # | Choix | Où |
 |---|---|---|
-| 1 | Marchandises : la cyclo-logistique est retranchée de la route au report modal, sans crédit ; le tableau de combinaison du tableur ne la liste pas | `scenario-marchandises.md`, choix 4 |
-| 2 | Marchandises : le ratio du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique, sans pondération par motorisation (le gaz et l'hydrogène pèsent moins de 3 % du parc en 2030) | choix 9 |
+| 1 | Marchandises : la cyclo-logistique est retranchée de la base des reports, sans crédit, comme l'Équation 17 de la documentation (p. 64) ; les formes dessinées du scénario global ne la listent pas. Risque faible : le paquet suit la documentation | `scenario-marchandises.md`, choix 4 |
+| 2 | Marchandises : le ratio du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique. Le scénario global pondère le ratio de chaque motorisation (diesel, gaz, électrique) par les parts du parc **après les leviers** (« Part TRM diesel future »), pas par les parts SNBC3 : l'écart se limite au gaz et à l'hydrogène (moins de 3 % du parc en 2030), traités avec le thermique et l'électrique | choix 9 |
 | 3 | Marchandises : la « part actuelle » de biocarburant est la part de 2023 de la SNBC3 (8,6 %), appliquée au facteur thermique des données de 2024 | choix 9 |
 | 4 | Marchandises : décarbonation de l'électricité interpolée linéairement et nulle en 2023 | choix 10 |
-| 5 | Personnes : un seul pourcentage de réduction des déplacements pour la voiture et le transport collectif ; le tableur en a un par mode, deux-roues compris | `scenario-personnes.md`, choix 4 |
+| 5 | Personnes : un seul pourcentage de réduction des déplacements pour tous les modes. La documentation (7.3.2.1) dit « réduire au global la distance domicile-travail parcourue tous modes de transports confondus » : un seul paramètre, que les formes du scénario global appliquent à chaque mode. Seuls les deux-roues manquent (hors périmètre) | `scenario-personnes.md`, choix 4 |
 | 6 | Personnes : la part ferroviaire est saisie une fois pour le scénario | choix 3 |
 | 7 | Résidentiel : les parts cibles du changement de système laissées libres sont résolues après la rénovation | `scenario-residentiel.md`, choix 3 |
 | 8 | Un bloc de levier absent laisse le levier inactif ; sans bloc, la réduction est nulle | tous |
@@ -68,8 +68,13 @@
 ## 6. Questions à poser
 
 1. Peut-on obtenir la série CITEPA (contenu carbone de l'électricité par année, mix SNBC) pour proposer un défaut ?
-2. Le tableur applique-t-il vraiment le ratio de consommation de chaque motorisation pondéré par le parc ? Si oui, faut-il intégrer les parts du parc SNBC3 ?
-3. La cyclo-logistique doit-elle figurer dans la chaîne des marchandises ?
-4. Faut-il un pourcentage de réduction des déplacements par mode dans le scénario Personnes ?
-5. Faut-il migrer les paramètres des leviers agricoles, UTCATF et résidentiels en français avant publication ?
-6. La licence de la SNBC3 permet-elle de livrer les séries dans le paquet ?
+2. Répondu en lisant les formes du tableur : le ratio de chaque motorisation est pondéré par les parts du parc après les leviers ; l'écart avec le paquet ne porte que sur le gaz et l'hydrogène. Intégrer le ratio du gaz serait la seule suite utile.
+3. Répondu : l'Équation 17 de la documentation retranche la cyclo-logistique de la base des reports ; le paquet la suit.
+4. Répondu : un seul paramètre global (documentation 7.3.2.1) ; rien à changer sauf les deux-roues.
+5. Faut-il migrer les paramètres des leviers agricoles, UTCATF et résidentiels en français avant publication ? Environ 24 paramètres simples et l'élevage durable, dont les types d'animaux sont imbriqués ; une migration après publication serait un changement cassant.
+6. Le fichier `SNBC3_Hypotheses_AMS_Run3.xlsx` est-il sous Licence Ouverte comme le jeu publié sur data.gouv.fr ? À demander à la DGEC.
+
+## 7. Ce qu'on a vérifié en creusant
+
+- **Série d'électricité** : le fichier SNBC3 donne les émissions de la production d'électricité (SECTEN 2026, projections DGEC : 9,71 MtCO2e en 2024, 5,53 en 2030, 4,90 en 2035, 1,92 en 2040, 0,93 en 2045, 0,07 en 2050) et la consommation intérieure totale (435, 554, 620, 686, 757 et 818 TWh de 2023 à 2050). Leur rapport donne une intensité **directe** d'environ 22, 10, 8, 2,8, 1,2 et 0,1 g/kWh, soit des baisses de 55 %, 65 %, 87 %, 94 % et 99,6 % par rapport à 2024. Ce n'est pas un défaut acceptable : le facteur de PlanET (0,0350 kgCO2e/kWh) est surtout amont, et le plancher du cycle de vie du nucléaire et des renouvelables n'est pas dans les émissions directes. La baisse serait surestimée.
+- **Fichier de test de Hauts-de-France** : sa feuille `proj prod élec` donne la production par filière de 2023 à 2035 (interpolée linéairement entre 2023, 2030 et 2035), mais son « intensité carbone » est une constante de 0,035 pour toutes les années, sans facteur pour le thermique fossile : elle ne donne pas de trajectoire. Une première version de la discussion la présentait à tort comme une source possible.
