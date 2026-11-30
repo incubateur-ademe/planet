@@ -43,7 +43,7 @@ Départ : 6 878,8 tCO2e. Total : 4 249,38 tCO2e évitées, contre 5 439,42 en ad
 | 1 | L'ordre est celui du tableau de combinaison, quelle que soit la place des blocs dans la requête | feuille `Scénario global transport`, lignes 34 à 40 |
 | 2 | Un bloc de levier absent laisse le levier inactif ; sans aucun bloc, la réduction est nulle | choix de conception, non validé |
 | 3 | La part ferroviaire est saisie une fois pour le scénario | choix de conception, non validé |
-| 4 | Un seul pourcentage de réduction des déplacements pour la voiture et le transport collectif, comme le levier ; le tableur du scénario global distingue la voiture, le transport collectif et les deux-roues | `transport_personnes_sobriete_deplacements` ; à arbitrer |
+| 4 | Un seul pourcentage de réduction des déplacements pour la voiture et le transport collectif, comme le levier : la documentation (7.3.2.1) parle d'un paramètre global « tous modes de transports confondus », que les formes du scénario global appliquent à chaque mode ; les deux-roues sont hors périmètre | documentation fonctionnelle 7.3.2.1 |
 | 5 | Les deux-roues motorisés restent hors périmètre | documentation fonctionnelle p. 58 |
 | 6 | Les limites communes (périmètre, part du ferré, deux-roues, facteur des voitures) sont reprises du levier d'efficacité et toujours annoncées | choix de conception, non validé |
 
