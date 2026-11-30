@@ -21,12 +21,17 @@ La formule est lue dans les formes de la feuille `SobriétéDéchets` ; la cellu
 
 ## Entrées
 
-| Entrée | Unité | Bornes |
-|---|---|---|
-| `storageReductionFraction` | fraction des tonnes stockées | 0 à 1 |
-| `incinerationReductionFraction` | fraction des tonnes incinérées avec récupération | 0 à 1 |
+Deux formes exclusives. Un mélange des deux est refusé, avec un message qui donne un exemple de chaque forme.
 
-Les deux sont obligatoires et indépendantes, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H50:I51` sont vides). Chaque pourcentage s'applique « sans distinction à l'ensemble des DM ou par type de déchets » (`ParametreDeterminants!D50:D51`) : la même fraction pour tous les types.
+| Forme | Entrée | Unité | Bornes |
+|---|---|---|---|
+| Réduction commune | `fractionReduction` | fraction des tonnes stockées et des tonnes incinérées avec récupération, la même pour les deux | 0 à 1 |
+| Réduction par mode | `fractionReductionStockage` | fraction des tonnes stockées | 0 à 1 |
+| | `fractionReductionIncineration` | fraction des tonnes incinérées avec récupération | 0 à 1 |
+
+Une réduction commune `x` équivaut à `x` pour le stockage et pour l'incinération. Les entrées sont obligatoires dans leur forme, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H50:I51` sont vides). Chaque pourcentage s'applique « sans distinction à l'ensemble des DM ou par type de déchets » (`ParametreDeterminants!D50:D51`) : la même fraction pour tous les types.
+
+Exemples : `{ "fractionReduction": 0.1 }`, ou `{ "fractionReductionStockage": 0.1, "fractionReductionIncineration": 0.2 }`.
 
 ## Choix faits
 
@@ -37,6 +42,7 @@ Les deux sont obligatoires et indépendantes, sans valeur par défaut ni valeur 
 | 3 | Un terme dont le facteur manque n'est pas calculé | « Pas de FE disponible » dans `FE_déchets` ; tonnes ignorées renvoyées dans `appliedAssumptions.wasteTonnesWithoutEmissionFactor` |
 | 4 | La correction 4 de `docs/methodology/formula-corrections.md` (« 1 − % » du Scénario global) ne concerne pas ce levier : il calcule la réduction seule, pas le reste des déchets après sobriété | `Scénario global Déchets` hors périmètre |
 | 5 | Les deux réductions sont indépendantes, sans plafond | aucune borne dans le tableur ; 0 à 100 % par construction |
+| 6 | Le levier accepte une réduction commune ou une réduction par mode | la feuille `SobriétéDéchets` donne un pourcentage par mode (`A19`, `A20`), la feuille `Scénario global Déchets` un seul « % de réduction des déchets » ; les deux lectures sont fidèles au tableur |
 
 ## Cas de test chiffrés
 

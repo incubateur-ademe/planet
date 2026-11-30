@@ -15,10 +15,12 @@ import {
   type DechetsSobrieteRequest,
 } from './dechets-sobriete-request.ts'
 
-type ReductionParameters = {
-  readonly storageReductionFraction: string
-  readonly incinerationReductionFraction: string
-}
+type ReductionParameters =
+  | { readonly fractionReduction: string }
+  | {
+      readonly fractionReductionStockage: string
+      readonly fractionReductionIncineration: string
+    }
 
 const COMMUNES: readonly DataRow[] = [
   { code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' },
@@ -85,8 +87,8 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const REDUCTIONS: ReductionParameters = {
-  storageReductionFraction: '0.5',
-  incinerationReductionFraction: '0.1',
+  fractionReductionStockage: '0.5',
+  fractionReductionIncineration: '0.1',
 }
 
 function request(
@@ -112,6 +114,20 @@ describe('estimate, dechets_sobriete', () => {
     ['la région 11 : 400 t incinérées', request('region', '11'), '4'],
   ])('évite pour %s : %s tCO2e par an', (_label, input, expected) => {
     expect(estimate(input)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
+  })
+
+  it('traite une réduction commune comme la même réduction pour le stockage et l’incinération', () => {
+    const common = estimate(request('epci', '200000001', { fractionReduction: '0.5' }))
+    const perMode = estimate(
+      request('epci', '200000001', {
+        fractionReductionStockage: '0.5',
+        fractionReductionIncineration: '0.5',
+      }),
+    )
+    expect([common, perMode].map((result) => result._unsafeUnwrap().reduction.toFixed())).toEqual([
+      '30',
+      '30',
+    ])
   })
 
   it('renvoie zéro pour un EPCI sans site de traitement', () => {

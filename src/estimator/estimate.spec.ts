@@ -1005,11 +1005,11 @@ describe('estimate', () => {
       }),
     )
 
-    function dechetsSobrieteRequest(storageReductionFraction: string): RequestInput {
+    function dechetsSobrieteRequest(fractionReductionStockage: string): RequestInput {
       return {
         id: 'dechets_sobriete',
         territory: { level: 'region', code: '84' },
-        parameters: { storageReductionFraction, incinerationReductionFraction: '0' },
+        parameters: { fractionReductionStockage, fractionReductionIncineration: '0' },
       }
     }
 
@@ -1021,7 +1021,7 @@ describe('estimate', () => {
     it.each(['abc', '1.5'])('refuse la réduction %j', (reduction) => {
       expect(withDechetsSobriete(dechetsSobrieteRequest(reduction))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.storageReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionStockage' }],
       })
     })
   })

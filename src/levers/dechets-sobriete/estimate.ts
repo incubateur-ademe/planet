@@ -20,10 +20,7 @@ function estimate(
     .map((wasteTypes) =>
       toEstimateResult(
         calculateDechetsSobrieteReduction({
-          reductions: {
-            storage: parameters.storageReductionFraction,
-            incineration: parameters.incinerationReductionFraction,
-          },
+          reductions: parameters,
           wasteTypes,
         }),
         toWasteAssumptions(wasteTypes),

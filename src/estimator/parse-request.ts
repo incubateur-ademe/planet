@@ -1,11 +1,12 @@
 import { err, ok, type Result } from 'neverthrow'
 import { z } from 'zod'
-import { match } from 'ts-pattern'
+import { match, P } from 'ts-pattern'
 import {
   invalidRequest,
   type InvalidRequest,
   type InvalidRequestIssueCode,
 } from '../application/estimate/estimation-error.ts'
+import { expandUnionIssue, valueAt, type LocatedIssue } from './expand-union-issue.ts'
 import { batimentsMachinesAgricolesRequestSchema } from '../levers/batiments-machines-agricoles/index.ts'
 import { dechetsModeDeTraitementRequestSchema } from '../levers/dechets-mode-de-traitement/index.ts'
 import { dechetsSobrieteRequestSchema } from '../levers/dechets-sobriete/index.ts'
@@ -54,18 +55,20 @@ const requestSchema = z.discriminatedUnion('id', [
 
 type ParsedRequest = z.output<typeof requestSchema>
 
-function parameterOf(issue: z.core.$ZodIssue): string {
+function parameterOf({ issue, path }: LocatedIssue): string {
   const unrecognizedKeys = issue.code === 'unrecognized_keys' ? issue.keys : []
-  const parameter = [...issue.path.map(String), ...unrecognizedKeys].join('.')
+  const parameter = [...path.map(String), ...unrecognizedKeys].join('.')
   return parameter === '' ? 'request' : parameter
 }
 
-function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
-  return path.reduce<unknown>((current, key) => Reflect.get(Object(current), key), input)
+function isObjectUnion(branches: ReadonlyArray<ReadonlyArray<z.core.$ZodIssue>>): boolean {
+  return branches.some((branch) =>
+    branch.some((nested) => nested.code === 'unrecognized_keys' || nested.path.length > 0),
+  )
 }
 
-function codeOf(issue: z.core.$ZodIssue, input: unknown): InvalidRequestIssueCode {
-  const isMissing = valueAt(input, issue.path) === undefined
+function codeOf({ issue, path }: LocatedIssue, input: unknown): InvalidRequestIssueCode {
+  const isMissing = valueAt(input, path) === undefined
   return match(issue)
     .with({ code: 'invalid_type', path: [] }, () => 'not_an_object' as const)
     .with({ code: 'invalid_union', path: ['id'] }, () => 'unknown_lever' as const)
@@ -74,15 +77,19 @@ function codeOf(issue: z.core.$ZodIssue, input: unknown): InvalidRequestIssueCod
     .with({ code: 'custom', params: { code: 'out_of_range' } }, () => 'out_of_range' as const)
     .with({ code: 'custom' }, () => 'invalid_combination' as const)
     .with({ code: 'invalid_value' }, () => 'invalid_value' as const)
+    .with(
+      { code: 'invalid_union', errors: P.when(isObjectUnion) },
+      () => 'invalid_combination' as const,
+    )
     .with({ code: 'invalid_type' }, { code: 'invalid_union' }, () =>
       isMissing ? ('required' as const) : ('invalid_type' as const),
     )
     .otherwise(() => 'invalid_value' as const)
 }
 
-function messageOf(issue: z.core.$ZodIssue): string {
-  if (issue.code === 'invalid_type' && issue.path.length === 0) return 'expected an object'
-  if (issue.code === 'invalid_union' && issue.path.join('.') === 'id') return 'unknown lever'
+function messageOf({ issue, path }: LocatedIssue): string {
+  if (issue.code === 'invalid_type' && path.length === 0) return 'expected an object'
+  if (issue.code === 'invalid_union' && path.join('.') === 'id') return 'unknown lever'
   return issue.message
 }
 
@@ -91,11 +98,13 @@ function parseRequest(input: unknown): Result<ParsedRequest, InvalidRequest> {
   if (parsed.success) return ok(parsed.data)
   return err(
     invalidRequest(
-      parsed.error.issues.map((issue) => ({
-        parameter: parameterOf(issue),
-        code: codeOf(issue, input),
-        message: messageOf(issue),
-      })),
+      parsed.error.issues
+        .flatMap((issue) => expandUnionIssue({ issue, input }))
+        .map((located) => ({
+          parameter: parameterOf(located),
+          code: codeOf(located, input),
+          message: messageOf(located),
+        })),
     ),
   )
 }
