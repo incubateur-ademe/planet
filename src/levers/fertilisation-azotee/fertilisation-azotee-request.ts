@@ -5,7 +5,7 @@ import type { ComputedLevels } from '../../domain/lever-registry.ts'
 const fertilisationAzoteeRequestSchema = z.strictObject({
   id: z.literal('fertilisation_azotee'),
   territory: territorySchema,
-  parameters: z.strictObject({ nitrogenReductionFraction: fractionSchema }),
+  parameters: z.strictObject({ fractionReductionAzote: fractionSchema }),
 })
 
 type FertilisationAzoteeRequestInput = z.input<typeof fertilisationAzoteeRequestSchema>

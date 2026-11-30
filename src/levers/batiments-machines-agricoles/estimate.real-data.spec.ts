@@ -20,17 +20,17 @@ const regions = dataSource.rows('batiments-machines-agricoles/regions')._unsafeU
 const departements = dataSource.rows('batiments-machines-agricoles/departements')._unsafeUnwrap()
 
 const FULL = {
-  electricityReductionFraction: '1',
-  naturalGasReductionFraction: '1',
-  petroleumProductsReductionFraction: '1',
-  heatReductionFraction: '1',
+  fractionReductionElectricite: '1',
+  fractionReductionGazNaturel: '1',
+  fractionReductionProduitsPetroliers: '1',
+  fractionReductionChaleur: '1',
 }
 
 const PETROLEUM_ONLY = {
-  electricityReductionFraction: '0',
-  naturalGasReductionFraction: '0',
-  petroleumProductsReductionFraction: '1',
-  heatReductionFraction: '0',
+  fractionReductionElectricite: '0',
+  fractionReductionGazNaturel: '0',
+  fractionReductionProduitsPetroliers: '1',
+  fractionReductionChaleur: '0',
 }
 
 // Source : 74,52 kg CO2/GJ × 0,0036 GJ/kWh = 0,268272 kgCO2e/kWh, soit 0,268272 tCO2e par MWh (OMINEA, gazole des engins agricoles)

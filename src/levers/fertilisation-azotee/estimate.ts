@@ -40,7 +40,7 @@ function estimate(
   return readDelivered({ territory, context }).map((delivered) =>
     toEstimateResult(
       calculateFertilisationAzoteeReduction({
-        nitrogenReductionFraction: parameters.nitrogenReductionFraction,
+        nitrogenReductionFraction: parameters.fractionReductionAzote,
         deliveredNitrogen: delivered.tonnes,
       }),
       toAppliedAssumptions(),

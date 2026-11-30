@@ -278,10 +278,10 @@ describe('estimate', () => {
         id: 'batiments_machines_agricoles',
         territory: { level: 'region', code: '84' },
         parameters: {
-          electricityReductionFraction: '0',
-          naturalGasReductionFraction: '0',
-          petroleumProductsReductionFraction: '1',
-          heatReductionFraction: '0',
+          fractionReductionElectricite: '0',
+          fractionReductionGazNaturel: '0',
+          fractionReductionProduitsPetroliers: '1',
+          fractionReductionChaleur: '0',
         },
       })
       expect(result._unsafeUnwrap().reduction).toBe('268.27')
@@ -292,10 +292,10 @@ describe('estimate', () => {
         id: 'batiments_machines_agricoles',
         territory: { level: 'region', code: '84' },
         parameters: {
-          electricityReductionFraction: '1',
-          naturalGasReductionFraction: '1',
-          petroleumProductsReductionFraction: '1',
-          heatReductionFraction: '1',
+          fractionReductionElectricite: '1',
+          fractionReductionGazNaturel: '1',
+          fractionReductionProduitsPetroliers: '1',
+          fractionReductionChaleur: '1',
           ...parameters,
         },
       }
@@ -303,36 +303,36 @@ describe('estimate', () => {
 
     it('accepte une fraction en nombre', () => {
       const request = batimentsMachinesAgricolesRequest({
-        electricityReductionFraction: '0',
-        naturalGasReductionFraction: '0',
-        petroleumProductsReductionFraction: 0.5,
-        heatReductionFraction: '0',
+        fractionReductionElectricite: '0',
+        fractionReductionGazNaturel: '0',
+        fractionReductionProduitsPetroliers: 0.5,
+        fractionReductionChaleur: '0',
       })
       expect(withEnergy(request)._unsafeUnwrap().reduction).toBe('134.14')
     })
 
     it('refuse une réduction d’électricité supérieure à 1', () => {
-      const request = batimentsMachinesAgricolesRequest({ electricityReductionFraction: '1.01' })
+      const request = batimentsMachinesAgricolesRequest({ fractionReductionElectricite: '1.01' })
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.electricityReductionFraction', code: 'out_of_range', message: 'must be at most 1' }],
+        issues: [{ parameter: 'parameters.fractionReductionElectricite', code: 'out_of_range', message: 'must be at most 1' }],
       })
     })
 
     it('accepte une réduction d’électricité négative', () => {
       const request = batimentsMachinesAgricolesRequest({
-        electricityReductionFraction: '-0.5',
-        naturalGasReductionFraction: '0',
-        petroleumProductsReductionFraction: '0',
-        heatReductionFraction: '0',
+        fractionReductionElectricite: '-0.5',
+        fractionReductionGazNaturel: '0',
+        fractionReductionProduitsPetroliers: '0',
+        fractionReductionChaleur: '0',
       })
       expect(withEnergy(request).isOk()).toBe(true)
     })
 
     it.each([
-      ['naturalGasReductionFraction'],
-      ['petroleumProductsReductionFraction'],
-      ['heatReductionFraction'],
+      ['fractionReductionGazNaturel'],
+      ['fractionReductionProduitsPetroliers'],
+      ['fractionReductionChaleur'],
     ] as const)('refuse %s hors de 0 à 1', (parameter) => {
       const request = batimentsMachinesAgricolesRequest({ [parameter]: '1.01' })
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
@@ -344,10 +344,10 @@ describe('estimate', () => {
     })
 
     it('refuse une requête à laquelle il manque un vecteur', () => {
-      const request = batimentsMachinesAgricolesRequest({ heatReductionFraction: undefined })
+      const request = batimentsMachinesAgricolesRequest({ fractionReductionChaleur: undefined })
       expect(estimate(request)._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.heatReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionChaleur' }],
       })
     })
 
@@ -1043,11 +1043,11 @@ describe('estimate', () => {
       }),
     )
 
-    function fertilisationAzoteeRequest(nitrogenReductionFraction: string): RequestInput {
+    function fertilisationAzoteeRequest(fractionReductionAzote: string): RequestInput {
       return {
         id: 'fertilisation_azotee',
         territory: { level: 'region', code: '84' },
-        parameters: { nitrogenReductionFraction },
+        parameters: { fractionReductionAzote },
       }
     }
 
@@ -1060,7 +1060,7 @@ describe('estimate', () => {
       const result = withNitrogen({
         id: 'fertilisation_azotee',
         territory: { level: 'epci', code: '200000001' },
-        parameters: { nitrogenReductionFraction: '0.1' },
+        parameters: { fractionReductionAzote: '0.1' },
       })
       expect(result._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_dataset',
@@ -1071,7 +1071,7 @@ describe('estimate', () => {
     it.each(['abc', '1.5'])('refuse la réduction %j', (reduction) => {
       expect(withNitrogen(fertilisationAzoteeRequest(reduction))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.nitrogenReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionAzote' }],
       })
     })
   })

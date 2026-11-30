@@ -253,7 +253,7 @@ describe('createDefaultCombiner, scenario_personnes', () => {
 })
 
 describe('createDefaultCombiner, scenario_agriculture', () => {
-  const FERTILISATION = { nitrogenReductionFraction: '0.1' }
+  const FERTILISATION = { fractionReductionAzote: '0.1' }
   const ELEVAGE = {
     animals: {
       dairyCows: {
@@ -263,10 +263,10 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
     },
   }
   const BATIMENTS = {
-    electricityReductionFraction: '0.1',
-    naturalGasReductionFraction: '0.1',
-    petroleumProductsReductionFraction: '0.1',
-    heatReductionFraction: '0.1',
+    fractionReductionElectricite: '0.1',
+    fractionReductionGazNaturel: '0.1',
+    fractionReductionProduitsPetroliers: '0.1',
+    fractionReductionChaleur: '0.1',
   }
 
   function alone() {

@@ -19,7 +19,7 @@ function toRequest({ level, code }: { level: Level; code: string }): Fertilisati
   const parsed = fertilisationAzoteeRequestSchema.parse({
     id: 'fertilisation_azotee',
     territory: { level, code },
-    parameters: { nitrogenReductionFraction: '0.1' },
+    parameters: { fractionReductionAzote: '0.1' },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }

@@ -61,8 +61,8 @@ describe('LEVERS_CATALOG', () => {
   it('décrit les bornes d’une fraction et d’une réduction dans la description du paramètre', () => {
     expect(entryOf('batiments_machines_agricoles').parametersJsonSchema).toMatchObject({
       properties: {
-        naturalGasReductionFraction: { description: 'Fraction décimale de 0 à 1, en texte ou en nombre' },
-        electricityReductionFraction: {
+        fractionReductionGazNaturel: { description: 'Fraction décimale de 0 à 1, en texte ou en nombre' },
+        fractionReductionElectricite: {
           description: 'Réduction décimale au plus égale à 1 ; une valeur négative est une hausse',
         },
       },

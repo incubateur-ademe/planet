@@ -202,8 +202,8 @@ Toute valeur numérique se passe en texte décimal (`'0.1'`, `'-2'`) ou en nombr
 
 | `id` | Paramètre | Type | Sens |
 |---|---|---|---|
-| `batiments_machines_agricoles` | `electricityReductionFraction`, `naturalGasReductionFraction`, `petroleumProductsReductionFraction`, `heatReductionFraction` | fraction | baisse de chaque vecteur d'énergie. Les quatre sont obligatoires : un vecteur qu'on ne réduit pas se saisit à `'0'` |
-| `fertilisation_azotee` | `nitrogenReductionFraction` | fraction | baisse de la masse d'azote livrée |
+| `batiments_machines_agricoles` | `fractionReductionElectricite`, `fractionReductionGazNaturel`, `fractionReductionProduitsPetroliers`, `fractionReductionChaleur` | fraction | baisse de chaque vecteur d'énergie. Les quatre sont obligatoires : un vecteur qu'on ne réduit pas se saisit à `'0'` |
+| `fertilisation_azotee` | `fractionReductionAzote` | fraction | baisse de la masse d'azote livrée |
 | `haies` | `kilometresHaiesCreesParAn` | kilomètres | haies créées par an ; négatif = arrachage net, réduction négative |
 | `pratiques_stockantes` | `hectaresCulturesIntermediaires`, `hectaresEnherbementPermanentVigne`, `hectaresInterculturesHivernalesVigne`, `hectaresAgroforesterie`, `hectaresAllongementPrairiesTemporaires` | hectares, à partir de 0 | surface d'application de chaque pratique stockante. Les cinq sont obligatoires : une pratique non appliquée se saisit à `'0'` |
 | `occupation_des_sols` | `hectaresBoisementParAn`, `hectaresZonesHumidesParAn`, `hectaresDesimpermeabilisationParAn`, `anneesHorizon` | hectares par an, années | rythmes d'afforestation (prairies), de développement de zones humides (prairies et cultures) et de désimperméabilisation (sols artificiels), non négatifs ; horizon de temps en années, strictement positif |

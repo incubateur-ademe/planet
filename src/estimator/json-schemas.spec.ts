@@ -32,12 +32,12 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   batiments_machines_agricoles: fixture(
     'batiments_machines_agricoles',
     {
-      electricityReductionFraction: FRACTION,
-      naturalGasReductionFraction: FRACTION,
-      petroleumProductsReductionFraction: FRACTION,
-      heatReductionFraction: FRACTION,
+      fractionReductionElectricite: FRACTION,
+      fractionReductionGazNaturel: FRACTION,
+      fractionReductionProduitsPetroliers: FRACTION,
+      fractionReductionChaleur: FRACTION,
     },
-    'petroleumProductsReductionFraction',
+    'fractionReductionProduitsPetroliers',
   ),
   dechets_mode_de_traitement: fixture(
     'dechets_mode_de_traitement',
@@ -67,8 +67,8 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   ),
   fertilisation_azotee: fixture(
     'fertilisation_azotee',
-    { nitrogenReductionFraction: FRACTION },
-    'nitrogenReductionFraction',
+    { fractionReductionAzote: FRACTION },
+    'fractionReductionAzote',
   ),
   haies: fixture('haies', { kilometresHaiesCreesParAn: '10' }, 'kilometresHaiesCreesParAn', false),
   occupation_des_sols: fixture(
