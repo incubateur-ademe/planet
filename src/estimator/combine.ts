@@ -12,6 +12,7 @@ import { weakestStatus } from '../domain/lever-registry.ts'
 import { combineScenarioAgriculture } from './combine-scenario-agriculture.ts'
 import { combineScenarioDechets } from './combine-scenario-dechets.ts'
 import { combineScenarioMarchandises } from './combine-scenario-marchandises.ts'
+import { combineScenarioUtcatf } from './combine-scenario-utcatf.ts'
 import { combineScenarioPersonnes } from './combine-scenario-personnes.ts'
 import type {
   CombinationEstimate,
@@ -25,6 +26,7 @@ import { scenarioAgricultureRequestSchema } from './scenario-agriculture-request
 import { scenarioDechetsRequestSchema } from './scenario-dechets-request.ts'
 import { scenarioMarchandisesRequestSchema } from './scenario-marchandises-request.ts'
 import { scenarioPersonnesRequestSchema } from './scenario-personnes-request.ts'
+import { scenarioUtcatfRequestSchema } from './scenario-utcatf-request.ts'
 
 type Combiner = (request: unknown) => Result<CombinationEstimate, EstimationError>
 
@@ -33,6 +35,7 @@ const combinationRequestSchema = z.discriminatedUnion('id', [
   scenarioMarchandisesRequestSchema,
   scenarioPersonnesRequestSchema,
   scenarioAgricultureRequestSchema,
+  scenarioUtcatfRequestSchema,
 ])
 
 function limitsOf({
@@ -100,6 +103,7 @@ function createCombiner(dataSource: DataSource): Combiner {
           .with({ id: 'scenario_agriculture' }, (scenario) =>
             combineScenarioAgriculture({ request: scenario, context }),
           )
+          .with({ id: 'scenario_utcatf' }, (scenario) => combineScenarioUtcatf({ request: scenario, context }))
           .exhaustive()
       })
       .andThen((outcome) =>

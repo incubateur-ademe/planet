@@ -331,3 +331,59 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_utcatf', () => {
+  const HAIES = { hedgeKmCreatedPerYear: '10' }
+  const OCCUPATION = {
+    afforestationHectaresPerYear: '10',
+    wetlandDevelopmentHectaresPerYear: '5',
+    desealingHectaresPerYear: '2',
+    horizonYears: '10',
+  }
+  const BOIS = { woodProductionIncrease: '0.1' }
+  const PRATIQUES = {
+    intermediateCropsHectares: '100',
+    permanentVineyardGrassingHectares: '10',
+    winterIntercropVineyardHectares: '10',
+    agroforestryHectares: '20',
+    temporaryGrasslandExtensionHectares: '50',
+  }
+  const PARAMETERS = { haies: HAIES, occupationDesSols: OCCUPATION, produitsBois: BOIS, pratiquesStockantes: PRATIQUES }
+
+  function alone() {
+    return [
+      estimate({ id: 'haies', parameters: HAIES }),
+      estimate({ id: 'occupation_des_sols', territory: TERRITORY, parameters: OCCUPATION }),
+      estimate({ id: 'produits_bois', territory: TERRITORY, parameters: BOIS }),
+      estimate({ id: 'pratiques_stockantes', parameters: PRATIQUES }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+  }
+
+  it('additionne les quatre leviers indépendants sur les données livrées, région 84', () => {
+    const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    expect(result.steps.map(({ lever, reduction }) => [lever, reduction])).toEqual([
+      ['haies', alone()[0]],
+      ['occupation_des_sols', alone()[1]],
+      ['produits_bois', alone()[2]],
+      ['pratiques_stockantes', alone()[3]],
+    ])
+  })
+
+  it('donne comme total la somme des leviers seuls et aucune émission de départ', () => {
+    const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    const total = alone().reduce((sum, reduction) => sum.plus(reduction), toBig('0'))
+    expect(result.reduction).toBe(total.toFixed())
+    expect(result).not.toHaveProperty('baselineEmissions')
+  })
+
+  it('laisse inactifs les leviers sans bloc : seul le bois donne sa réduction', () => {
+    const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { produitsBois: BOIS } })._unsafeUnwrap()
+    expect([result.reduction, result.steps.map(({ lever }) => lever)]).toEqual([alone()[2], ['produits_bois']])
+  })
+
+  it('refuse un bloc inconnu', () => {
+    expect(
+      combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { foret: {} } })._unsafeUnwrapErr(),
+    ).toMatchObject({ kind: 'invalid_request' })
+  })
+})
+

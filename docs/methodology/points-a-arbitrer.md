@@ -316,6 +316,15 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Projection | absente : estimation à date | mix électrique, mix gazier, réseau de chaleur et sélection génétique du scénario global | séries nationales du CITEPA non publiées pour l'électricité et le gaz |
 | Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
 
+### UTCATF dans la combinaison (`scenario_utcatf`)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
+| Évolution structurelle | absente : arrachage des haies, artificialisation, zones humides, prairies, puits forestier | les rythmes saisis par la collectivité et la chute nationale du puits forestier de la SNBC, avec déduction des prélèvements et des nouvelles forêts | à chiffrer : les émissions de ces évolutions peuvent dépasser les réductions des leviers |
+| Territoire | seul `occupation_des_sols` et `produits_bois` lisent des données du territoire | aucune : `haies` et `pratiques_stockantes` sont des quantités absolues | nul |
+| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
+
 ---
 
 ## 3. Points qui affinent tous les leviers
