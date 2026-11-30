@@ -17,8 +17,8 @@ function estimate(
 ): Result<EstimateResult, DataSourceError> {
   return readLivestockHeadcount({ dataSource, territory }).map((headcount) =>
     toEstimateResult(
-      calculateElevageDurableReduction(toAnimalChanges({ animals: parameters.animals, headcount })),
-      toAppliedAssumptions(parameters.animals),
+      calculateElevageDurableReduction(toAnimalChanges({ animals: parameters.animaux, headcount })),
+      toAppliedAssumptions(parameters.animaux),
     ),
   )
 }

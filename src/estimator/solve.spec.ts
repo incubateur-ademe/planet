@@ -33,27 +33,27 @@ function wasteWith(fractionStockageVersIncineration: string) {
   }
 }
 
-const dairyCows = {
-  headcountReductionFraction: '0',
-  targetManureShares: { liquid: '0.4', solid: '0.2', pasture: '0.4', anaerobicDigestion: '0' },
+const vachesLaitieres = {
+  fractionReductionEffectif: '0',
+  partsCiblesEffluents: { liquide: '0.4', solide: '0.2', paturage: '0.4', methanisation: '0' },
 }
 
 const livestockRequest = {
   id: 'elevage_durable',
   territory: { level: 'region', code: '84' },
-  parameters: { animals: { dairyCows } },
+  parameters: { animaux: { vachesLaitieres } },
 }
 
-function livestockWith(headcountReductionFraction: string) {
+function livestockWith(fractionReductionEffectif: string) {
   return {
     ...livestockRequest,
-    parameters: { animals: { dairyCows: { ...dairyCows, headcountReductionFraction } } },
+    parameters: { animaux: { vachesLaitieres: { ...vachesLaitieres, fractionReductionEffectif } } },
   }
 }
 
 describe('solve', () => {
   describe('avec un paramètre imbriqué', () => {
-    const path = 'animals.dairyCows.headcountReductionFraction'
+    const path = 'animaux.vachesLaitieres.fractionReductionEffectif'
 
     it('cherche la feuille désignée par le chemin', () => {
       const known = estimate(livestockWith('0.5'))._unsafeUnwrap().reduction
@@ -69,22 +69,22 @@ describe('solve', () => {
       const withEnteric = {
         ...livestockRequest,
         parameters: {
-          animals: { dairyCows: { ...dairyCows, entericEmissionReductionFraction: '0.2' } },
+          animaux: { vachesLaitieres: { ...vachesLaitieres, fractionReductionEmissionsEnteriques: '0.2' } },
         },
       }
       const known = estimate(withEnteric)._unsafeUnwrap().reduction
 
-      const solution = solve({ request: livestockRequest, solveFor: 'animals.dairyCows.entericEmissionReductionFraction', targetReductionTco2e: known })._unsafeUnwrap()
+      const solution = solve({ request: livestockRequest, solveFor: 'animaux.vachesLaitieres.fractionReductionEmissionsEnteriques', targetReductionTco2e: known })._unsafeUnwrap()
 
       expect(solution.value).toBe('0.2')
     })
 
     it('remonte l’erreur de l’estimateur quand l’animal n’est pas dans la requête', () => {
-      const failure = solve({ request: livestockRequest, solveFor: 'animals.sheep.headcountReductionFraction', targetReductionTco2e: '1' })._unsafeUnwrapErr()
+      const failure = solve({ request: livestockRequest, solveFor: 'animaux.ovins.fractionReductionEffectif', targetReductionTco2e: '1' })._unsafeUnwrapErr()
 
       expect(failure).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.animals.sheep.targetManureShares', code: 'required' }],
+        issues: [{ parameter: 'parameters.animaux.ovins.partsCiblesEffluents', code: 'required' }],
       })
     })
 

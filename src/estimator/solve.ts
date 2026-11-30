@@ -61,7 +61,7 @@ const SHORTEST_VALUE_PLACES_COUNT = 13
 // Source : choix de conception, non validé : les nombres de décimales essayés, de 0 à 12
 const SHORTEST_VALUE_DECIMAL_PLACES = Array.from({ length: SHORTEST_VALUE_PLACES_COUNT }, (_, places) => places)
 
-// Source : choix de conception, non validé : séparateur du chemin d'un paramètre imbriqué, par exemple animals.dairyCows.headcountReductionFraction
+// Source : choix de conception, non validé : séparateur du chemin d'un paramètre imbriqué, par exemple animaux.vachesLaitieres.fractionReductionEffectif
 const PATH_SEPARATOR = '.'
 
 // Source : choix de conception, non validé : nom du paramètre d'objectif dans les issues d'une requête invalide

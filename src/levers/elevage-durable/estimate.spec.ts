@@ -41,17 +41,17 @@ const FIXTURES: Readonly<Record<string, DatasetFixture>> = {
   },
 }
 
-const SAME_SHARES = { liquid: '0.41', solid: '0.2', pasture: '0.39', anaerobicDigestion: '0' }
+const SAME_SHARES = { liquide: '0.41', solide: '0.2', paturage: '0.39', methanisation: '0' }
 
 const SHEEP = {
-  headcountReductionFraction: '0.1',
-  entericEmissionReductionFraction: '0.1',
-  targetManureShares: { liquid: '0', solid: '0.5', pasture: '0.5', anaerobicDigestion: '0' },
+  fractionReductionEffectif: '0.1',
+  fractionReductionEmissionsEnteriques: '0.1',
+  partsCiblesEffluents: { liquide: '0', solide: '0.5', paturage: '0.5', methanisation: '0' },
 }
 
 const DAIRY_COWS_REMOVED = {
-  headcountReductionFraction: '1',
-  targetManureShares: SAME_SHARES,
+  fractionReductionEffectif: '1',
+  partsCiblesEffluents: SAME_SHARES,
 }
 
 type Estimator = (request: ElevageDurableRequest) => Result<EstimateResult, DataSourceError>
@@ -69,7 +69,7 @@ function request(
   const parsed = elevageDurableRequestSchema.parse({
     id: 'elevage_durable',
     territory: { level, code },
-    parameters: { animals },
+    parameters: { animaux: animals },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }
@@ -82,12 +82,12 @@ function assumptionsOf(input: ElevageDurableRequest) {
 
 describe('estimate, elevage_durable', () => {
   it.each([
-    ['la région 84, 1 000 vaches laitières supprimées', request('region', '84', { dairyCows: DAIRY_COWS_REMOVED }), '5008.45'],
-    ['le département 01, 500 vaches laitières supprimées', request('departement', '01', { dairyCows: DAIRY_COWS_REMOVED }), '2504.22'],
-    ['la région 84, 2 000 ovins', request('region', '84', { sheep: SHEEP }), '127.81'],
+    ['la région 84, 1 000 vaches laitières supprimées', request('region', '84', { vachesLaitieres: DAIRY_COWS_REMOVED }), '5008.45'],
+    ['le département 01, 500 vaches laitières supprimées', request('departement', '01', { vachesLaitieres: DAIRY_COWS_REMOVED }), '2504.22'],
+    ['la région 84, 2 000 ovins', request('region', '84', { ovins: SHEEP }), '127.81'],
     [
       'la région 84, vaches laitières et ovins',
-      request('region', '84', { dairyCows: DAIRY_COWS_REMOVED, sheep: SHEEP }),
+      request('region', '84', { vachesLaitieres: DAIRY_COWS_REMOVED, ovins: SHEEP }),
       '5136.26',
     ],
   ])('évite pour %s : %s tCO2e par an', (_label, input, expected) => {
@@ -95,7 +95,7 @@ describe('estimate, elevage_durable', () => {
   })
 
   it('renvoie les animaux laissés tels quels', () => {
-    const unchanged = assumptionsOf(request('region', '84', { sheep: SHEEP }))['unchangedAnimals']
+    const unchanged = assumptionsOf(request('region', '84', { ovins: SHEEP }))['unchangedAnimals']
     expect(unchanged?.value).toBe(
       'dairyCows, otherCattle, sows, otherPigs, goats, horses, mulesAndDonkeys, layingHens, broilers, otherPoultry',
     )
@@ -104,24 +104,24 @@ describe('estimate, elevage_durable', () => {
   it('ne renvoie pas d’animaux laissés tels quels quand tous sont changés', () => {
     const everyAnimal = Object.fromEntries(
       [
-        'dairyCows',
-        'otherCattle',
-        'sows',
-        'otherPigs',
-        'goats',
-        'sheep',
-        'horses',
-        'mulesAndDonkeys',
-        'layingHens',
-        'broilers',
-        'otherPoultry',
+        'vachesLaitieres',
+        'autresBovins',
+        'truies',
+        'autresPorcins',
+        'chevres',
+        'ovins',
+        'chevaux',
+        'mulesEtAnes',
+        'poulesPondeuses',
+        'pouletsDeChair',
+        'autresVolailles',
       ].map((animal) => [animal, SHEEP]),
     )
     expect(assumptionsOf(request('region', '84', everyAnimal))['unchangedAnimals']).toBeUndefined()
   })
 
   it('renvoie la baisse entérique par défaut avec les animaux concernés, et pas celle de la requête', () => {
-    const defaulted = assumptionsOf(request('region', '84', { sheep: SHEEP, dairyCows: DAIRY_COWS_REMOVED }))[
+    const defaulted = assumptionsOf(request('region', '84', { ovins: SHEEP, vachesLaitieres: DAIRY_COWS_REMOVED }))[
       'entericEmissionReductionFraction'
     ]
     expect({ value: defaulted?.value, limit: defaulted?.limit }).toEqual({
@@ -129,30 +129,30 @@ describe('estimate, elevage_durable', () => {
       limit: expect.stringContaining('Appliquée à : dairyCows.') as string,
     })
     expect(
-      assumptionsOf(request('region', '84', { sheep: SHEEP }))['entericEmissionReductionFraction'],
+      assumptionsOf(request('region', '84', { ovins: SHEEP }))['entericEmissionReductionFraction'],
     ).toBeUndefined()
   })
 
   it('renvoie les facteurs de méthanisation quand une part de méthanisation est demandée', () => {
     const digestion = {
-      headcountReductionFraction: '0',
-      targetManureShares: { liquid: '0', solid: '0', pasture: '0', anaerobicDigestion: '1' },
+      fractionReductionEffectif: '0',
+      partsCiblesEffluents: { liquide: '0', solide: '0', paturage: '0', methanisation: '1' },
     }
     expect(
-      assumptionsOf(request('region', '84', { dairyCows: digestion }))['methanisationFactors'],
+      assumptionsOf(request('region', '84', { vachesLaitieres: digestion }))['methanisationFactors'],
     ).toMatchObject({ source: 'OMINEA 2026 du CITEPA, bovins et porcins' })
-    expect(assumptionsOf(request('region', '84', { sheep: SHEEP }))['methanisationFactors']).toBeUndefined()
+    expect(assumptionsOf(request('region', '84', { ovins: SHEEP }))['methanisationFactors']).toBeUndefined()
   })
 
   it('renvoie les hypothèses de données, toujours', () => {
-    expect(Object.keys(assumptionsOf(request('region', '84', { sheep: SHEEP })))).toEqual(
+    expect(Object.keys(assumptionsOf(request('region', '84', { ovins: SHEEP })))).toEqual(
       expect.arrayContaining(['currentManureShares', 'animalParameters', 'livestockHeadcounts']),
     )
   })
 
   it.each([
-    ['une région absente du jeu', request('region', '99', { sheep: SHEEP }), 'elevage-durable/regions'],
-    ['un département absent du jeu', request('departement', '75', { sheep: SHEEP }), 'elevage-durable/departements'],
+    ['une région absente du jeu', request('region', '99', { ovins: SHEEP }), 'elevage-durable/regions'],
+    ['un département absent du jeu', request('departement', '75', { ovins: SHEEP }), 'elevage-durable/departements'],
   ])('refuse %s', (_label, input, dataset) => {
     expect(estimate(input)._unsafeUnwrapErr()).toEqual({
       kind: 'missing_data',
@@ -171,7 +171,7 @@ describe('estimate, elevage_durable', () => {
         [dataset]: { keyColumn: key, level, rows: [{ [key]: code, ...HEADCOUNTS, sheep: 'beaucoup' }] },
       }),
     )
-    expect(broken(request(level, code, { sheep: SHEEP }))._unsafeUnwrapErr()).toMatchObject({
+    expect(broken(request(level, code, { ovins: SHEEP }))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
     })

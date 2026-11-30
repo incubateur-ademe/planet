@@ -1246,15 +1246,15 @@ describe('estimate', () => {
       }),
     )
 
-    function elevageDurableRequest(headcountReductionFraction: string): RequestInput {
+    function elevageDurableRequest(fractionReductionEffectif: string): RequestInput {
       return {
         id: 'elevage_durable',
         territory: { level: 'region', code: '84' },
         parameters: {
-          animals: {
-            dairyCows: {
-              headcountReductionFraction,
-              targetManureShares: { liquid: '0.41', solid: '0.2', pasture: '0.39', anaerobicDigestion: '0' },
+          animaux: {
+            vachesLaitieres: {
+              fractionReductionEffectif,
+              partsCiblesEffluents: { liquide: '0.41', solide: '0.2', paturage: '0.39', methanisation: '0' },
             },
           },
         },
@@ -1277,7 +1277,7 @@ describe('estimate', () => {
     it.each(['abc', '1.5'])('refuse la baisse %j', (reduction) => {
       expect(withLivestock(elevageDurableRequest(reduction))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.animals.dairyCows.headcountReductionFraction' }],
+        issues: [{ parameter: 'parameters.animaux.vachesLaitieres.fractionReductionEffectif' }],
       })
     })
   })

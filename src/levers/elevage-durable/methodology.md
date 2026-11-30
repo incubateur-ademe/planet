@@ -35,15 +35,15 @@ La formule est lue dans les formes de la feuille `ElevageDurable` ; la cellule �
 
 ## Entrées
 
-`parameters.animals` associe à chaque type d'animal que la requête change :
+`parameters.animaux` associe à chaque type d'animal que la requête change :
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `headcountReductionFraction` | fraction du cheptel | 0 à 1, obligatoire |
-| `entericEmissionReductionFraction` | fraction du facteur entérique | 0 à 1, facultative, 0 par défaut |
-| `targetManureShares` : `liquid`, `solid`, `pasture`, `anaerobicDigestion` | fractions | 0 à 1 chacune, somme exactement égale à 1 |
+| `fractionReductionEffectif` | fraction du cheptel | 0 à 1, obligatoire |
+| `fractionReductionEmissionsEnteriques` | fraction du facteur entérique | 0 à 1, facultative, 0 par défaut |
+| `partsCiblesEffluents` : `liquide`, `solide`, `paturage`, `methanisation` | fractions | 0 à 1 chacune, somme exactement égale à 1 |
 
-Onze types d'animaux : `dairyCows`, `otherCattle`, `sows`, `otherPigs`, `goats`, `sheep`, `horses`, `mulesAndDonkeys`, `layingHens`, `broilers`, `otherPoultry`. Au moins un est obligatoire ; un type absent de la requête ne change pas et n'apporte rien (renvoyé dans `appliedAssumptions.unchangedAnimals`).
+Onze types d'animaux : `vachesLaitieres`, `autresBovins`, `truies`, `autresPorcins`, `chevres`, `ovins`, `chevaux`, `mulesEtAnes`, `poulesPondeuses`, `pouletsDeChair`, `autresVolailles`. Au moins un est obligatoire ; un type absent de la requête ne change pas et n'apporte rien (renvoyé dans `appliedAssumptions.unchangedAnimals`).
 
 Le lisier est refusé pour les ovins, les caprins, les chevaux, les mules et ânes (facteur « NA » de l'OMINEA 2013) ; la méthanisation est refusée hors bovins et porcins (aucun facteur).
 
