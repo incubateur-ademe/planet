@@ -20,7 +20,7 @@ function estimate(
   ]).map(([territoryProduction, { production: nationalProduction, productsCarbon }]) =>
     toEstimateResult(
       calculateProduitsBoisStorage({
-        woodProductionIncrease: parameters.woodProductionIncrease,
+        woodProductionIncrease: parameters.augmentationProductionBois,
         territoryProduction,
         nationalProduction,
         productsCarbon,

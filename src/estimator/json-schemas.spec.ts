@@ -70,30 +70,30 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
     { nitrogenReductionFraction: FRACTION },
     'nitrogenReductionFraction',
   ),
-  haies: fixture('haies', { hedgeKmCreatedPerYear: '10' }, 'hedgeKmCreatedPerYear', false),
+  haies: fixture('haies', { kilometresHaiesCreesParAn: '10' }, 'kilometresHaiesCreesParAn', false),
   occupation_des_sols: fixture(
     'occupation_des_sols',
     {
-      afforestationHectaresPerYear: '10',
-      wetlandDevelopmentHectaresPerYear: '10',
-      desealingHectaresPerYear: '10',
-      horizonYears: '10',
+      hectaresBoisementParAn: '10',
+      hectaresZonesHumidesParAn: '10',
+      hectaresDesimpermeabilisationParAn: '10',
+      anneesHorizon: '10',
     },
-    'afforestationHectaresPerYear',
+    'hectaresBoisementParAn',
   ),
   pratiques_stockantes: fixture(
     'pratiques_stockantes',
     {
-      intermediateCropsHectares: '10',
-      permanentVineyardGrassingHectares: '10',
-      winterIntercropVineyardHectares: '10',
-      agroforestryHectares: '10',
-      temporaryGrasslandExtensionHectares: '10',
+      hectaresCulturesIntermediaires: '10',
+      hectaresEnherbementPermanentVigne: '10',
+      hectaresInterculturesHivernalesVigne: '10',
+      hectaresAgroforesterie: '10',
+      hectaresAllongementPrairiesTemporaires: '10',
     },
-    'intermediateCropsHectares',
+    'hectaresCulturesIntermediaires',
     false,
   ),
-  produits_bois: fixture('produits_bois', { woodProductionIncrease: FRACTION }, 'woodProductionIncrease'),
+  produits_bois: fixture('produits_bois', { augmentationProductionBois: FRACTION }, 'augmentationProductionBois'),
   reseaux_chaleur: fixture(
     'reseaux_chaleur',
     { emissionFactorReductionFraction: FRACTION },
@@ -219,7 +219,7 @@ describe('JSON Schema exportés', () => {
     it('refuse un paramètre inconnu', () => {
       const { request } = FIXTURES['haies'] ?? fail('fixture manquante : haies')
 
-      expect(validateEstimateRequest({ ...request, parameters: { hedgeKmCreatedPerYear: '10', inconnu: '1' } })).toBe(false)
+      expect(validateEstimateRequest({ ...request, parameters: { kilometresHaiesCreesParAn: '10', inconnu: '1' } })).toBe(false)
     })
 
     it('refuse un paramètre obligatoire manquant', () => {
@@ -227,7 +227,7 @@ describe('JSON Schema exportés', () => {
     })
 
     it('refuse un territoire pour un levier qui n’en prend pas', () => {
-      expect(validateEstimateRequest({ id: 'haies', territory, parameters: { hedgeKmCreatedPerYear: '10' } })).toBe(false)
+      expect(validateEstimateRequest({ id: 'haies', territory, parameters: { kilometresHaiesCreesParAn: '10' } })).toBe(false)
     })
 
     it('exige un territoire pour un levier qui en prend un', () => {
@@ -267,7 +267,7 @@ describe('JSON Schema exportés', () => {
       const { request } = FIXTURES['residentiel_sobriete'] ?? fail('fixture manquante : residentiel_sobriete')
 
       expect(validateSolveRequest({ request, solveFor: 'fractionReductionConsommation', targetReductionTco2e: '1' })).toBe(true)
-      expect(validateSolveRequest({ request, solveFor: 'horizonYears', targetReductionTco2e: '1' })).toBe(false)
+      expect(validateSolveRequest({ request, solveFor: 'anneesHorizon', targetReductionTco2e: '1' })).toBe(false)
     })
 
     it('n’exige pas le paramètre qui est l’inconnue', () => {

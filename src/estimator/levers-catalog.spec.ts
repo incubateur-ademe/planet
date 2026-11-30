@@ -48,10 +48,10 @@ describe('LEVERS_CATALOG', () => {
   it('décrit les paramètres de haies en JSON Schema, la chaîne décimale avec son motif', () => {
     expect(entryOf('haies').parametersJsonSchema).toMatchObject({
       type: 'object',
-      required: ['hedgeKmCreatedPerYear'],
+      required: ['kilometresHaiesCreesParAn'],
       additionalProperties: false,
       properties: {
-        hedgeKmCreatedPerYear: {
+        kilometresHaiesCreesParAn: {
           anyOf: [{ type: 'string', pattern: '^-?\\d+(\\.\\d+)?$' }, { type: 'number' }],
         },
       },
@@ -82,7 +82,7 @@ describe('LEVERS_CATALOG', () => {
 
   describe('solvableParameters', () => {
     it('liste le paramètre unique de haies', () => {
-      expect(entryOf('haies').solvableParameters).toEqual(['hedgeKmCreatedPerYear'])
+      expect(entryOf('haies').solvableParameters).toEqual(['kilometresHaiesCreesParAn'])
     })
 
     it('liste les paramètres décimaux de la sobriété résidentielle', () => {
@@ -114,7 +114,7 @@ describe('LEVERS_CATALOG', () => {
     })
 
     it('écarte la durée, la part de ferroviaire, la cyclologistique et les parts cibles dont la réduction baisse', () => {
-      expect(entryOf('occupation_des_sols').solvableParameters).not.toContain('horizonYears')
+      expect(entryOf('occupation_des_sols').solvableParameters).not.toContain('anneesHorizon')
       expect(entryOf('transport_personnes_efficacite').solvableParameters).not.toContain('fractionFerroviaireTransportsCollectifs')
       expect(entryOf('transport_marchandises_report_modal').solvableParameters).toEqual([
         'fractionRouteVersFerroviaire',

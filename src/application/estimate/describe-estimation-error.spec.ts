@@ -56,12 +56,12 @@ describe('describeEstimationError', () => {
     const description = describeEstimationError({
       kind: 'invalid_request',
       issues: [
-        { parameter: 'parameters.hedgeKmCreatedPerYear', code: 'required', message: 'Invalid input' },
+        { parameter: 'parameters.kilometresHaiesCreesParAn', code: 'required', message: 'Invalid input' },
         { parameter: 'parameters.x', code: 'unknown_parameter', message: 'Unrecognized key: "x"' },
       ],
     })
     expect(description).toBe(
-      'Requête invalide : parameters.hedgeKmCreatedPerYear : valeur obligatoire manquante ; parameters.x : paramètre inconnu.',
+      'Requête invalide : parameters.kilometresHaiesCreesParAn : valeur obligatoire manquante ; parameters.x : paramètre inconnu.',
     )
   })
 

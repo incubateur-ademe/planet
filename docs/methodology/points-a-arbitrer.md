@@ -323,7 +323,6 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Évolution structurelle | absente : arrachage des haies, artificialisation, zones humides, prairies, puits forestier | les rythmes saisis par la collectivité et la chute nationale du puits forestier de la SNBC, avec déduction des prélèvements et des nouvelles forêts | à chiffrer : les émissions de ces évolutions peuvent dépasser les réductions des leviers |
 | Territoire | seul `occupation_des_sols` et `produits_bois` lisent des données du territoire | aucune : `haies` et `pratiques_stockantes` sont des quantités absolues | nul |
-| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
 
 ### Résidentiel dans la combinaison (`scenario_residentiel`)
 

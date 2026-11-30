@@ -31,10 +31,10 @@ Les parts sont des rapports de surfaces, comme le dit le tableur (`COS!B15` : «
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `afforestationHectaresPerYear` | ha par an | non négatif |
-| `wetlandDevelopmentHectaresPerYear` | ha par an | non négatif |
-| `desealingHectaresPerYear` | ha par an | non négatif |
-| `horizonYears` | années | strictement positif |
+| `hectaresBoisementParAn` | ha par an | non négatif |
+| `hectaresZonesHumidesParAn` | ha par an | non négatif |
+| `hectaresDesimpermeabilisationParAn` | ha par an | non négatif |
+| `anneesHorizon` | années | strictement positif |
 
 Les quatre sont obligatoires, sans valeur par défaut (`COS` : valeurs à 0 ; l'horizon dépend de la surface disponible). Aucune borne sur la surface disponible : un rythme qui dépasse les prairies ou les sols artificiels de l'EPCI est accepté.
 

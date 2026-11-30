@@ -12,10 +12,10 @@ type PratiquesStockantesRequestInput = Extract<RequestInput, { id: 'pratiques_st
 
 const estimate = createEstimator(dataSourceFromDatasets({}))
 
-function haiesRequest(hedgeKmCreatedPerYear: string | number): HaiesRequestInput {
+function haiesRequest(kilometresHaiesCreesParAn: string | number): HaiesRequestInput {
   return {
     id: 'haies',
-    parameters: { hedgeKmCreatedPerYear },
+    parameters: { kilometresHaiesCreesParAn },
   }
 }
 
@@ -25,11 +25,11 @@ function pratiquesStockantesRequest(
   return {
     id: 'pratiques_stockantes',
     parameters: {
-      intermediateCropsHectares: '0',
-      permanentVineyardGrassingHectares: '0',
-      winterIntercropVineyardHectares: '0',
-      agroforestryHectares: '0',
-      temporaryGrasslandExtensionHectares: '0',
+      hectaresCulturesIntermediaires: '0',
+      hectaresEnherbementPermanentVigne: '0',
+      hectaresInterculturesHivernalesVigne: '0',
+      hectaresAgroforesterie: '0',
+      hectaresAllongementPrairiesTemporaires: '0',
       ...overrides,
     },
   }
@@ -39,14 +39,14 @@ describe('estimate', () => {
   describe('pratiques_stockantes', () => {
     it.each([
       [{}, '0'],
-      [{ intermediateCropsHectares: '1000', agroforestryHectares: 200 }, '1568.6'],
+      [{ hectaresCulturesIntermediaires: '1000', hectaresAgroforesterie: 200 }, '1568.6'],
       [
         {
-          intermediateCropsHectares: '1',
-          permanentVineyardGrassingHectares: '1',
-          winterIntercropVineyardHectares: '1',
-          agroforestryHectares: '1',
-          temporaryGrasslandExtensionHectares: '1',
+          hectaresCulturesIntermediaires: '1',
+          hectaresEnherbementPermanentVigne: '1',
+          hectaresInterculturesHivernalesVigne: '1',
+          hectaresAgroforesterie: '1',
+          hectaresAllongementPrairiesTemporaires: '1',
         },
         '8.36',
       ],
@@ -61,18 +61,18 @@ describe('estimate', () => {
     })
 
     it('refuse une surface négative', () => {
-      const result = estimate(pratiquesStockantesRequest({ agroforestryHectares: '-1' }))
+      const result = estimate(pratiquesStockantesRequest({ hectaresAgroforesterie: '-1' }))
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.agroforestryHectares', code: 'out_of_range', message: 'must not be negative' }],
+        issues: [{ parameter: 'parameters.hectaresAgroforesterie', code: 'out_of_range', message: 'must not be negative' }],
       })
     })
 
     it('refuse un texte qui n’est pas un nombre d’hectares', () => {
-      const result = estimate(pratiquesStockantesRequest({ intermediateCropsHectares: 'abc' }))
+      const result = estimate(pratiquesStockantesRequest({ hectaresCulturesIntermediaires: 'abc' }))
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.intermediateCropsHectares', code: 'not_a_decimal', message: 'must be a decimal number' }],
+        issues: [{ parameter: 'parameters.hectaresCulturesIntermediaires', code: 'not_a_decimal', message: 'must be a decimal number' }],
       })
     })
 
@@ -134,7 +134,7 @@ describe('estimate', () => {
       const result = estimate({
         id: 'haies',
         territory: { level: 'region', code: '53' },
-        parameters: { hedgeKmCreatedPerYear: '1' },
+        parameters: { kilometresHaiesCreesParAn: '1' },
       } as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
@@ -390,7 +390,7 @@ describe('estimate', () => {
       return {
         id: 'produits_bois',
         territory: { level, code: '84' },
-        parameters: { woodProductionIncrease: increase },
+        parameters: { augmentationProductionBois: increase },
       } as RequestInput
     }
 
@@ -419,7 +419,7 @@ describe('estimate', () => {
     it('refuse une hausse qui n’est pas un nombre', () => {
       expect(withWood(produitsBoisRequest({ increase: 'beaucoup' }))._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.woodProductionIncrease', code: 'not_a_decimal', message: 'must be a decimal number' }],
+        issues: [{ parameter: 'parameters.augmentationProductionBois', code: 'not_a_decimal', message: 'must be a decimal number' }],
       })
     })
   })
@@ -1143,10 +1143,10 @@ describe('estimate', () => {
         id: 'occupation_des_sols',
         territory: { level, code: '200000001' },
         parameters: {
-          afforestationHectaresPerYear: '2',
-          wetlandDevelopmentHectaresPerYear: '3',
-          desealingHectaresPerYear: '1',
-          horizonYears: '10',
+          hectaresBoisementParAn: '2',
+          hectaresZonesHumidesParAn: '3',
+          hectaresDesimpermeabilisationParAn: '1',
+          anneesHorizon: '10',
           ...parameters,
         },
       } as RequestInput
@@ -1169,11 +1169,11 @@ describe('estimate', () => {
     })
 
     it.each([
-      ['afforestationHectaresPerYear', '-1', 'must not be negative'],
-      ['wetlandDevelopmentHectaresPerYear', '-0.5', 'must not be negative'],
-      ['desealingHectaresPerYear', '-2', 'must not be negative'],
-      ['horizonYears', '0', 'must be greater than 0'],
-      ['horizonYears', '-5', 'must be greater than 0'],
+      ['hectaresBoisementParAn', '-1', 'must not be negative'],
+      ['hectaresZonesHumidesParAn', '-0.5', 'must not be negative'],
+      ['hectaresDesimpermeabilisationParAn', '-2', 'must not be negative'],
+      ['anneesHorizon', '0', 'must be greater than 0'],
+      ['anneesHorizon', '-5', 'must be greater than 0'],
     ])('refuse %s à %s', (parameter, value, message) => {
       expect(
         withOccupation(occupationDesSolsRequest({ parameters: { [parameter]: value } }))._unsafeUnwrapErr(),
@@ -1187,15 +1187,15 @@ describe('estimate', () => {
       const incomplete = {
         id: 'occupation_des_sols',
         territory: { level: 'epci', code: '200000001' },
-        parameters: { afforestationHectaresPerYear: '1' },
+        parameters: { hectaresBoisementParAn: '1' },
       } as RequestInput
       const parameters = withOccupation(incomplete)._unsafeUnwrapErr()
       expect(parameters).toMatchObject({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'parameters.wetlandDevelopmentHectaresPerYear' },
-          { parameter: 'parameters.desealingHectaresPerYear' },
-          { parameter: 'parameters.horizonYears' },
+          { parameter: 'parameters.hectaresZonesHumidesParAn' },
+          { parameter: 'parameters.hectaresDesimpermeabilisationParAn' },
+          { parameter: 'parameters.anneesHorizon' },
         ],
       })
     })
@@ -1211,9 +1211,9 @@ describe('estimate', () => {
     it('accepte des rythmes nuls et un horizon fractionnaire : (0 + 0) × 0,5 + 1 × 10 = 10 tCO2e', () => {
       const zeroRates = occupationDesSolsRequest({
         parameters: {
-          afforestationHectaresPerYear: '0',
-          wetlandDevelopmentHectaresPerYear: 0,
-          horizonYears: '0.5',
+          hectaresBoisementParAn: '0',
+          hectaresZonesHumidesParAn: 0,
+          anneesHorizon: '0.5',
         },
       })
       expect(withOccupation(zeroRates)._unsafeUnwrap().reduction).toBe('10')
@@ -1579,7 +1579,7 @@ describe('estimate', () => {
         expect(estimate(haiesRequest(kilometres))._unsafeUnwrapErr()).toEqual({
           kind: 'invalid_request',
           issues: [
-            { parameter: 'parameters.hedgeKmCreatedPerYear', code: 'not_a_decimal', message: 'must be a decimal number' },
+            { parameter: 'parameters.kilometresHaiesCreesParAn', code: 'not_a_decimal', message: 'must be a decimal number' },
           ],
         })
       },
@@ -1590,7 +1590,7 @@ describe('estimate', () => {
       (kilometres) => {
         expect(estimate(haiesRequest(kilometres))._unsafeUnwrapErr()).toMatchObject({
           kind: 'invalid_request',
-          issues: [{ parameter: 'parameters.hedgeKmCreatedPerYear' }],
+          issues: [{ parameter: 'parameters.kilometresHaiesCreesParAn' }],
         })
       },
     )
@@ -1598,7 +1598,7 @@ describe('estimate', () => {
     it('refuse un paramètre qui n’appartient pas au levier', () => {
       const result = estimate({
         id: 'haies',
-        parameters: { hedgeKmCreatedPerYear: '1', railShift: '0.1' },
+        parameters: { kilometresHaiesCreesParAn: '1', railShift: '0.1' },
       } as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
@@ -1637,7 +1637,7 @@ describe('estimate', () => {
       expectTypeOf<{
         id: 'levier_inexistant'
         territory: { level: 'region'; code: string }
-        parameters: { hedgeKmCreatedPerYear: string }
+        parameters: { kilometresHaiesCreesParAn: string }
       }>().not.toExtend<RequestInput>()
     })
   })

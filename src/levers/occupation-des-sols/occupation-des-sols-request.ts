@@ -10,10 +10,10 @@ const occupationDesSolsRequestSchema = z.strictObject({
   id: z.literal('occupation_des_sols'),
   territory: territorySchema,
   parameters: z.strictObject({
-    afforestationHectaresPerYear: nonNegativeHectaresPerYearSchema,
-    wetlandDevelopmentHectaresPerYear: nonNegativeHectaresPerYearSchema,
-    desealingHectaresPerYear: nonNegativeHectaresPerYearSchema,
-    horizonYears: positiveYearsSchema,
+    hectaresBoisementParAn: nonNegativeHectaresPerYearSchema,
+    hectaresZonesHumidesParAn: nonNegativeHectaresPerYearSchema,
+    hectaresDesimpermeabilisationParAn: nonNegativeHectaresPerYearSchema,
+    anneesHorizon: positiveYearsSchema,
   }),
 })
 

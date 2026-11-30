@@ -5,7 +5,7 @@ import type { ComputedLevels } from '../../domain/lever-registry.ts'
 const produitsBoisRequestSchema = z.strictObject({
   id: z.literal('produits_bois'),
   territory: territorySchema,
-  parameters: z.strictObject({ woodProductionIncrease: relativeChangeSchema }),
+  parameters: z.strictObject({ augmentationProductionBois: relativeChangeSchema }),
 })
 
 type ProduitsBoisRequestInput = z.input<typeof produitsBoisRequestSchema>

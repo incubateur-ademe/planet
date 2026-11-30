@@ -25,11 +25,11 @@ p : cultures intermédiaires, enherbement permanent d'un inter-rang sur deux en 
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `intermediateCropsHectares` | hectares | 0 ou plus |
-| `permanentVineyardGrassingHectares` | hectares | 0 ou plus |
-| `winterIntercropVineyardHectares` | hectares | 0 ou plus |
-| `agroforestryHectares` | hectares | 0 ou plus |
-| `temporaryGrasslandExtensionHectares` | hectares | 0 ou plus |
+| `hectaresCulturesIntermediaires` | hectares | 0 ou plus |
+| `hectaresEnherbementPermanentVigne` | hectares | 0 ou plus |
+| `hectaresInterculturesHivernalesVigne` | hectares | 0 ou plus |
+| `hectaresAgroforesterie` | hectares | 0 ou plus |
+| `hectaresAllongementPrairiesTemporaires` | hectares | 0 ou plus |
 
 Les cinq sont obligatoires, sans valeur par défaut : une pratique non appliquée se saisit à `'0'`. Aucune borne supérieure : la documentation n'en documente pas (p. 78).
 

@@ -4,11 +4,11 @@ import { nonNegativeHectaresSchema } from '../../application/estimate/shared-sch
 const pratiquesStockantesRequestSchema = z.strictObject({
   id: z.literal('pratiques_stockantes'),
   parameters: z.strictObject({
-    intermediateCropsHectares: nonNegativeHectaresSchema,
-    permanentVineyardGrassingHectares: nonNegativeHectaresSchema,
-    winterIntercropVineyardHectares: nonNegativeHectaresSchema,
-    agroforestryHectares: nonNegativeHectaresSchema,
-    temporaryGrasslandExtensionHectares: nonNegativeHectaresSchema,
+    hectaresCulturesIntermediaires: nonNegativeHectaresSchema,
+    hectaresEnherbementPermanentVigne: nonNegativeHectaresSchema,
+    hectaresInterculturesHivernalesVigne: nonNegativeHectaresSchema,
+    hectaresAgroforesterie: nonNegativeHectaresSchema,
+    hectaresAllongementPrairiesTemporaires: nonNegativeHectaresSchema,
   }),
 })
 

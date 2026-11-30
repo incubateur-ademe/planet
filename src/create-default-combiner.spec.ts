@@ -332,20 +332,20 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
 })
 
 describe('createDefaultCombiner, scenario_utcatf', () => {
-  const HAIES = { hedgeKmCreatedPerYear: '10' }
+  const HAIES = { kilometresHaiesCreesParAn: '10' }
   const OCCUPATION = {
-    afforestationHectaresPerYear: '10',
-    wetlandDevelopmentHectaresPerYear: '5',
-    desealingHectaresPerYear: '2',
-    horizonYears: '10',
+    hectaresBoisementParAn: '10',
+    hectaresZonesHumidesParAn: '5',
+    hectaresDesimpermeabilisationParAn: '2',
+    anneesHorizon: '10',
   }
-  const BOIS = { woodProductionIncrease: '0.1' }
+  const BOIS = { augmentationProductionBois: '0.1' }
   const PRATIQUES = {
-    intermediateCropsHectares: '100',
-    permanentVineyardGrassingHectares: '10',
-    winterIntercropVineyardHectares: '10',
-    agroforestryHectares: '20',
-    temporaryGrasslandExtensionHectares: '50',
+    hectaresCulturesIntermediaires: '100',
+    hectaresEnherbementPermanentVigne: '10',
+    hectaresInterculturesHivernalesVigne: '10',
+    hectaresAgroforesterie: '20',
+    hectaresAllongementPrairiesTemporaires: '50',
   }
   const PARAMETERS = { haies: HAIES, occupationDesSols: OCCUPATION, produitsBois: BOIS, pratiquesStockantes: PRATIQUES }
 

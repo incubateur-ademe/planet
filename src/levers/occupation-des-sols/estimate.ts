@@ -21,10 +21,10 @@ function estimate(
   ]).map(([areas, factors]) =>
     toEstimateResult(
       calculateOccupationDesSolsStorage({
-        afforestationHectaresPerYear: parameters.afforestationHectaresPerYear,
-        wetlandDevelopmentHectaresPerYear: parameters.wetlandDevelopmentHectaresPerYear,
-        desealingHectaresPerYear: parameters.desealingHectaresPerYear,
-        horizonYears: parameters.horizonYears,
+        afforestationHectaresPerYear: parameters.hectaresBoisementParAn,
+        wetlandDevelopmentHectaresPerYear: parameters.hectaresZonesHumidesParAn,
+        desealingHectaresPerYear: parameters.hectaresDesimpermeabilisationParAn,
+        horizonYears: parameters.anneesHorizon,
         areas,
         factors,
       }),
