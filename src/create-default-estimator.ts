@@ -16,5 +16,5 @@ function createDefaultEstimator(): EstimateUntrustedRequest {
   return (request) => estimate(request as RequestInput)
 }
 
-export { createDefaultEstimator }
+export { createDefaultEstimator, PACKAGE_DATA_DIRECTORY }
 export type { EstimateUntrustedRequest }

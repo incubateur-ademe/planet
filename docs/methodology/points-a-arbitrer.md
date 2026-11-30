@@ -281,7 +281,9 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Déchets dangereux | les deux | fichier IREP « non dangereux » seul : aucun code à `*` | les codes dangereux du chapitre 20, que la documentation (7.6.1.1) couvre et pour lesquels `FE_déchets` donne 16 facteurs | tonnage non chiffré ; ces facteurs ne sont jamais mobilisés |
 | Exhaustivité d'IREP et collecte | les deux | non signalées | la limite de la documentation (7.8.5, 7.6.2.4) : sites qui ne déclarent pas ; facteurs de la Base Empreinte qui incluent la collecte (7.6.1.2) | qualitatif ; déjà dit pour les réseaux de chaleur |
 | Arrondissements de Paris, Lyon, Marseille | les deux | rapportés à leur commune | l'arrondissement | non chiffré |
-| Cumul avec le changement de mode | sobriété | chaque levier seul | l'enchaînement du tableur, que le CGDD demande de reproduire | la somme des deux diffère du cumul |
+| Cumul avec le changement de mode | sobriété | `estimate` calcule chaque levier seul ; `createCombiner` (`scenario_dechets`) les enchaîne comme le Scénario global, sans projection | la projection de la population du Scénario global, absente | 120,65 tCO2e enchaînées contre 127,4 en additionnant les leviers seuls (`docs/methodology/scenario-dechets.md`) |
+| Étapes de la combinaison arrondies | combinaison | chaque étape et le cumul sont arrondis à deux décimales | des étapes exactes | la somme des étapes peut différer d'un centième du total |
+| Catalogue, schémas JSON et `solve` de la combinaison | combinaison | absents : `createCombiner` n'est ni dans `LEVERS_CATALOG` ni dans les schémas JSON, et `solve` ne la prend pas encore | les trois, pour documenter la combinaison sans copie et chercher un paramètre | non chiffré |
 | Réduction de la sobriété : commune ou par mode | sobriété | les deux formes, exclusives : une valeur commune (feuille `Scénario global Déchets`) ou une valeur par mode (feuille `SobriétéDéchets`) | une seule forme, si le CGDD en désigne une | aucun écart de chiffre : la valeur commune est la même réduction pour les deux modes |
 
 ---
