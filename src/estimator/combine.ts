@@ -14,6 +14,7 @@ import { combineScenarioDechets } from './combine-scenario-dechets.ts'
 import { combineScenarioMarchandises } from './combine-scenario-marchandises.ts'
 import { combineScenarioUtcatf } from './combine-scenario-utcatf.ts'
 import { combineScenarioPersonnes } from './combine-scenario-personnes.ts'
+import { combineScenarioResidentiel } from './combine-scenario-residentiel.ts'
 import type {
   CombinationEstimate,
   CombinationStep,
@@ -26,6 +27,7 @@ import { scenarioAgricultureRequestSchema } from './scenario-agriculture-request
 import { scenarioDechetsRequestSchema } from './scenario-dechets-request.ts'
 import { scenarioMarchandisesRequestSchema } from './scenario-marchandises-request.ts'
 import { scenarioPersonnesRequestSchema } from './scenario-personnes-request.ts'
+import { scenarioResidentielRequestSchema } from './scenario-residentiel-request.ts'
 import { scenarioUtcatfRequestSchema } from './scenario-utcatf-request.ts'
 
 type Combiner = (request: unknown) => Result<CombinationEstimate, EstimationError>
@@ -36,6 +38,7 @@ const combinationRequestSchema = z.discriminatedUnion('id', [
   scenarioPersonnesRequestSchema,
   scenarioAgricultureRequestSchema,
   scenarioUtcatfRequestSchema,
+  scenarioResidentielRequestSchema,
 ])
 
 function limitsOf({
@@ -104,6 +107,9 @@ function createCombiner(dataSource: DataSource): Combiner {
             combineScenarioAgriculture({ request: scenario, context }),
           )
           .with({ id: 'scenario_utcatf' }, (scenario) => combineScenarioUtcatf({ request: scenario, context }))
+          .with({ id: 'scenario_residentiel' }, (scenario) =>
+            combineScenarioResidentiel({ request: scenario, context }),
+          )
           .exhaustive()
       })
       .andThen((outcome) =>

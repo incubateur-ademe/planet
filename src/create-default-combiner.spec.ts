@@ -387,3 +387,95 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_residentiel', () => {
+  const PARAMETERS = {
+    renovation: { renovatedParcFraction: '0.5' },
+    changementSystemeChauffage: {
+      targetElectricityShareFraction: '0.5',
+      targetNaturalGasShareFraction: '0.2',
+      targetFuelOilShareFraction: '0.1',
+      targetWoodShareFraction: '0.1',
+      targetHeatNetworkShareFraction: '0.1',
+    },
+    sobriete: { householdsApplyingSobrietyFraction: '0.5', consumptionReductionFraction: '0.2' },
+  }
+
+  it('enchaîne les trois leviers sur les données livrées, région 84', () => {
+    const result = combine({ id: 'scenario_residentiel', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    expect({
+      baselineEmissions: result.baselineEmissions,
+      reduction: result.reduction,
+      steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
+      datasets: result.datasets.map(({ dataset }) => dataset),
+      status: result.status,
+    }).toEqual({
+      baselineEmissions: '4686750.91',
+      reduction: '2379432.15',
+      steps: [
+        ['754753.66', '754753.66'],
+        ['1368309.74', '2123063.4'],
+        ['256368.75', '2379432.15'],
+      ],
+      datasets: [
+        'residentiel-sobriete/heat-networks',
+        'residentiel-sobriete/regions',
+        'residentiel-logements/logements-departement',
+      ],
+      status: 'workaround',
+    })
+  })
+
+  it('donne pour premier levier celui du levier seul, et moins que la somme des leviers seuls', () => {
+    const alone = [
+      estimate({ id: 'residentiel_renovation', territory: TERRITORY, parameters: PARAMETERS.renovation }),
+      estimate({
+        id: 'residentiel_changement_systeme_chauffage',
+        territory: TERRITORY,
+        parameters: PARAMETERS.changementSystemeChauffage,
+      }),
+      estimate({ id: 'residentiel_sobriete', territory: TERRITORY, parameters: PARAMETERS.sobriete }),
+    ].map((result) => result._unsafeUnwrap().reduction)
+    expect(alone).toEqual(['754753.66', '1737759.74', '468675.09'])
+  })
+
+  it('ne lit pas les surfaces de logements sans la rénovation', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { sobriete: PARAMETERS.sobriete },
+    })._unsafeUnwrap()
+    expect(result.datasets.map(({ dataset }) => dataset)).not.toContain('residentiel-logements/logements-departement')
+  })
+
+  it('renomme l’hypothèse des parts nationales de la rénovation quand le changement de système est demandé', () => {
+    const both = combine({ id: 'scenario_residentiel', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
+    const renovationOnly = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { renovation: PARAMETERS.renovation },
+    })._unsafeUnwrap()
+    expect(Object.keys(both.appliedAssumptions)).toContain('renovationNationalHeatingShares')
+    expect(Object.keys(renovationOnly.appliedAssumptions)).toContain('nationalHeatingShares')
+  })
+
+  it('annonce les parts non précisées quand une part cible manque', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: {
+        changementSystemeChauffage: { targetElectricityShareFraction: '0.5', targetNaturalGasShareFraction: '0.5' },
+      },
+    })._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).toContain('unspecifiedTargetShares')
+  })
+
+  it('calcule aussi un département : Rhône', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: { level: 'departement', code: '69' },
+      parameters: PARAMETERS,
+    })._unsafeUnwrap()
+    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '617148.54'])
+  })
+})
+
