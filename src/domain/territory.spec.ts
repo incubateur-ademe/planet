@@ -20,6 +20,6 @@ describe('territory', () => {
   it.each(['', '  '])('refuse le code vide %j', (code) => {
     const result = territoryCodeSchema.safeParse(code)
     expect(result.success).toBe(false)
-    expect(result.error?.issues).toMatchObject([{ message: 'must not be empty' }])
+    expect(result.error?.issues).toMatchObject([{ message: 'ne doit pas être vide, par exemple "84"' }])
   })
 })

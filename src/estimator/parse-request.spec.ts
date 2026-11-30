@@ -147,3 +147,37 @@ describe('parseWithSchema', () => {
     ])
   })
 })
+
+describe('messages des issues, en français', () => {
+  function messagesOf(input: unknown): readonly string[] {
+    return parseRequest(input).match(
+      () => [],
+      ({ issues }) => issues.map(({ message }) => message),
+    )
+  }
+
+  it('demande un paramètre obligatoire absent : paramètre obligatoire absent de la requête', () => {
+    expect(messagesOf({ id: 'haies', parameters: {} })).toEqual(['paramètre obligatoire absent de la requête'])
+  })
+
+  it('refuse un paramètre inconnu avec la formule de zod en français', () => {
+    expect(messagesOf(haiesWithExtra())).toEqual(['Clé non reconnue : "foret"'])
+  })
+
+  it('refuse une requête qui n’est pas un objet avec un exemple', () => {
+    expect(messagesOf(null)).toEqual(['doit être un objet, par exemple { "id": "haies", "parameters": { … } }'])
+  })
+
+  it('refuse un levier inconnu en renvoyant vers le catalogue', () => {
+    expect(messagesOf({ id: 'inconnu' })[0]).toContain('LEVERS_CATALOG')
+  })
+
+  it('donne un exemple pour un texte qui n’est pas un décimal', () => {
+    expect(messagesOf(haies('abc'))[0]).toContain('par exemple 0.25')
+  })
+})
+
+function haiesWithExtra() {
+  return { id: 'haies', parameters: { kilometresHaiesCreesParAn: '1' }, foret: 1 }
+}
+

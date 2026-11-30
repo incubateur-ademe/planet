@@ -107,7 +107,7 @@ describe('resolveTargetShares', () => {
           parameter: 'parameters',
           code: 'invalid_combination',
           message:
-            'the unspecified target shares have no current use to share the remaining part of the energy: give all but one of them',
+            'les parts cibles non précisées n’ont aucun usage actuel entre lesquels partager le reste de l’énergie : donnez toutes les parts sauf une, par exemple en omettant seulement fractionCibleBois',
         },
       ],
     })

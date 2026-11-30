@@ -212,7 +212,7 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
     const result = parse({ ...TARGET, fractionCibleBois: '0' })
     expect(result.error?.issues[0]).toMatchObject({
       path: ['parameters', 'fractionCibleReseauChaleur'],
-      message: 'the five target shares must add up to 100%',
+      message: 'les cinq parts cibles doivent faire exactement 1, par exemple 0.5, 0.2, 0.1, 0.1 et 0.1',
     })
   })
 
@@ -225,7 +225,7 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
     const result = parse({ fractionCibleFioul: '0.6', fractionCibleBois: '0.5' })
     expect(result.error?.issues[0]).toMatchObject({
       path: ['parameters'],
-      message: 'the target shares given must add up to at most 100%',
+      message: 'les parts cibles données doivent faire au plus 1 ensemble, par exemple 0.5, 0.2 et 0.1',
     })
   })
 

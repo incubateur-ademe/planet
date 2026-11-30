@@ -29,6 +29,8 @@ import { transportPersonnesReportModalRequestSchema } from '../levers/transport-
 import { transportPersonnesSobrieteDeplacementsRequestSchema } from '../levers/transport-personnes-sobriete-deplacements/index.ts'
 import { transportPersonnesEfficaciteRequestSchema } from '../levers/transport-personnes-efficacite/index.ts'
 
+z.config(z.locales.fr())
+
 const requestSchema = z.discriminatedUnion('id', [
   batimentsMachinesAgricolesRequestSchema,
   dechetsModeDeTraitementRequestSchema,
@@ -88,9 +90,12 @@ function codeOf({ issue, path }: LocatedIssue, input: unknown): InvalidRequestIs
     .otherwise(() => 'invalid_value' as const)
 }
 
-function messageOf({ issue, path }: LocatedIssue): string {
-  if (issue.code === 'invalid_type' && path.length === 0) return 'expected an object'
-  if (issue.code === 'invalid_union' && path.join('.') === 'id') return 'unknown lever'
+function messageOf({ issue, path }: LocatedIssue, input: unknown): string {
+  if (issue.code === 'invalid_type' && path.length === 0) return 'doit être un objet, par exemple { "id": "haies", "parameters": { … } }'
+  if (issue.code === 'invalid_union' && path.join('.') === 'id') return 'levier inconnu : les identifiants valides sont ceux de LEVERS_CATALOG, par exemple "haies" ou "scenario_dechets"'
+  const isMissing = valueAt(input, path) === undefined
+  const isTypeIssue = issue.code === 'invalid_type' || issue.code === 'invalid_union'
+  if (isMissing && isTypeIssue) return 'paramètre obligatoire absent de la requête'
   return issue.message
 }
 
@@ -107,7 +112,7 @@ function parseWithSchema<S extends z.ZodType>(
         .map((located) => ({
           parameter: parameterOf(located),
           code: codeOf(located, input),
-          message: messageOf(located),
+          message: messageOf(located, input),
         })),
     ),
   )

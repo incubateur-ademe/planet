@@ -89,10 +89,10 @@ function invalidTarget(code: InvalidRequestIssueCode, message: string): SolveErr
 
 function parseTarget(targetReductionTco2e: unknown): Result<string, SolveError> {
   const text = typeof targetReductionTco2e === 'number' ? numberToDecimalText(targetReductionTco2e) : targetReductionTco2e
-  if (typeof text !== 'string') return err(invalidTarget('invalid_type', 'must be a decimal number'))
-  if (!decimalTextPattern.test(text)) return err(invalidTarget('not_a_decimal', 'must be a decimal number'))
+  if (typeof text !== 'string') return err(invalidTarget('invalid_type', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
+  if (!decimalTextPattern.test(text)) return err(invalidTarget('not_a_decimal', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
   const target = roundOutput(toBig(text))
-  if (target.isNegative()) return err(invalidTarget('out_of_range', 'must not be negative'))
+  if (target.isNegative()) return err(invalidTarget('out_of_range', 'doit être positif ou nul, par exemple "1250.5"'))
   return ok(target.toFixed())
 }
 

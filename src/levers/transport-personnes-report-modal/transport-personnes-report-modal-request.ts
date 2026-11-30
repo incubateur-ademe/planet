@@ -19,7 +19,7 @@ function withModalShiftCeiling<S extends z.ZodType<ModalShiftParameters>>(schema
     },
     {
       path: ['fractionVoitureVersModesActifs'],
-      message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
+      message: 'la somme avec fractionVoitureVersTransportsCollectifs doit être au plus 1, par exemple 0.1 et 0.05',
       when: ({ issues }) => issues.length === 0,
     },
   )

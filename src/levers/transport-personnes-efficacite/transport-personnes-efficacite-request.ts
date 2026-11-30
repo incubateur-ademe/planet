@@ -8,7 +8,7 @@ import type { ComputedLevels } from '../../domain/lever-registry.ts'
 
 const passengerIncreaseSchema = relativeChangeSchema.refine(
   (increase) => !increase.isNegative(),
-  { message: 'must be 0 or more', params: { code: 'out_of_range' } },
+  { message: 'doit être positif ou nul, par exemple 0.25 pour 25 % de passagers en plus par véhicule', params: { code: 'out_of_range' } },
 )
 
 const transportPersonnesEfficaciteRequestSchema = z.strictObject({
