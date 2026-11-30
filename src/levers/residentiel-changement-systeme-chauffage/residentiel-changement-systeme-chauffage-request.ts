@@ -43,7 +43,7 @@ const residentielChangementSystemeChauffageRequestSchema = z.strictObject({
       (parameters) => sum(givenShares(parameters)).isLessThanOrEqualTo(TARGET_SHARES_TOTAL),
       {
         path: [],
-        message: 'the target shares given must add up to at most 100%',
+        message: 'les parts cibles données doivent faire au plus 1 ensemble, par exemple 0.5, 0.2 et 0.1',
         when: ({ issues }) => issues.length === 0,
       },
     )
@@ -54,7 +54,7 @@ const residentielChangementSystemeChauffageRequestSchema = z.strictObject({
       },
       {
         path: ['fractionCibleReseauChaleur'],
-        message: 'the five target shares must add up to 100%',
+        message: 'les cinq parts cibles doivent faire exactement 1, par exemple 0.5, 0.2, 0.1, 0.1 et 0.1',
         when: ({ issues }) => issues.length === 0,
       },
     ),

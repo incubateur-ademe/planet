@@ -22,7 +22,7 @@ const dechetsModeDeTraitementRequestSchema = z.strictObject({
       },
       {
         path: ['fractionStockageVersValorisationMatiere'],
-        message: 'must be at most 100% together with fractionStockageVersIncineration',
+        message: 'la somme avec fractionStockageVersIncineration doit être au plus 1, par exemple 0.3 et 0.1',
         when: ({ issues }) => issues.length === 0,
       },
     ),

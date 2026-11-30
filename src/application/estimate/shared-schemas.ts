@@ -4,7 +4,7 @@ import { levels, territoryCodeSchema } from '../../domain/territory.ts'
 import { parseFraction, parseReductionFraction, quantity } from '../../domain/units.ts'
 
 const decimalInputSchema = z.union([
-  z.string().regex(decimalTextPattern, 'must be a decimal number'),
+  z.string().regex(decimalTextPattern, 'doit être un nombre décimal, en texte ou en nombre, par exemple 0.25 ou "0.25"'),
   z.number().transform(numberToDecimalText),
 ])
 
@@ -34,7 +34,7 @@ const fractionSchema =decimalInputSchema.transform((text, context) =>
     () => {
       context.addIssue({
       code: 'custom',
-      message: 'must be between 0 and 1',
+      message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %',
       input: text,
       params: { code: 'out_of_range' },
     })
@@ -49,7 +49,7 @@ const reductionFractionSchema = decimalInputSchema.transform((text, context) =>
     () => {
       context.addIssue({
       code: 'custom',
-      message: 'must be at most 1',
+      message: 'doit être au plus 1, par exemple 0.25 pour une baisse de 25 %',
       input: text,
       params: { code: 'out_of_range' },
     })
@@ -63,7 +63,7 @@ const nonNegativeHectaresSchema = decimalInputSchema.transform((text, context) =
   if (!hectares.isNegative()) return hectares
   context.addIssue({
       code: 'custom',
-      message: 'must not be negative',
+      message: 'doit être positif ou nul, par exemple 12.5',
       input: text,
       params: { code: 'out_of_range' },
     })
@@ -75,7 +75,7 @@ const nonNegativeHectaresPerYearSchema = decimalInputSchema.transform((text, con
   if (!hectaresPerYear.isNegative()) return hectaresPerYear
   context.addIssue({
       code: 'custom',
-      message: 'must not be negative',
+      message: 'doit être positif ou nul, par exemple 12.5',
       input: text,
       params: { code: 'out_of_range' },
     })
@@ -87,7 +87,7 @@ const positiveYearsSchema = decimalInputSchema.transform((text, context) => {
   if (years.isGreaterThan(0)) return years
   context.addIssue({
       code: 'custom',
-      message: 'must be greater than 0',
+      message: 'doit être strictement positif, par exemple 10',
       input: text,
       params: { code: 'out_of_range' },
     })
@@ -99,7 +99,7 @@ const nonNegativeTonneKilometresSchema = decimalInputSchema.transform((text, con
   if (!tonneKilometres.isNegative()) return tonneKilometres
   context.addIssue({
       code: 'custom',
-      message: 'must not be negative',
+      message: 'doit être positif ou nul, par exemple 12.5',
       input: text,
       params: { code: 'out_of_range' },
     })

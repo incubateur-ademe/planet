@@ -26,7 +26,7 @@ const transportMarchandisesReportModalRequestSchema = z.strictObject({
       },
       {
         path: ['fractionRouteVersFluvial'],
-        message: 'must be at most 100% together with fractionRouteVersFerroviaire',
+        message: 'la somme avec fractionRouteVersFerroviaire doit être au plus 1, par exemple 0.1 et 0.05',
         when: ({ issues }) => issues.length === 0,
       },
     ),

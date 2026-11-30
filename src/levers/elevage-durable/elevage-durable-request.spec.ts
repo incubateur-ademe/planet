@@ -44,7 +44,7 @@ describe('elevageDurableRequestSchema', () => {
   it('refuse des parts dont la somme n’est pas 100 %', () => {
     const partsCiblesEffluents = { liquide: '0.5', solide: '0.2', paturage: '0.2', methanisation: '0' }
     expect(issuesOf(vachesLaitieres({ partsCiblesEffluents }))).toEqual([
-      { path: 'parameters.animaux.vachesLaitieres.partsCiblesEffluents', message: 'must add up to 100%' },
+      { path: 'parameters.animaux.vachesLaitieres.partsCiblesEffluents', message: 'les quatre parts doivent faire exactement 1, par exemple liquide 0.5, solide 0.3, paturage 0.2 et methanisation 0' },
     ])
   })
 
@@ -58,7 +58,7 @@ describe('elevageDurableRequestSchema', () => {
     expect(issuesOf(ovins)).toEqual([
       {
         path: 'parameters.animaux.ovins.partsCiblesEffluents.liquide',
-        message: 'liquid manure is not an available management mode for sheep',
+        message: 'le lisier n’est pas un mode de gestion possible pour ovins : mettez liquide à 0',
       },
     ])
   })
@@ -73,7 +73,7 @@ describe('elevageDurableRequestSchema', () => {
     expect(issuesOf(poulesPondeuses)).toEqual([
       {
         path: 'parameters.animaux.poulesPondeuses.partsCiblesEffluents.methanisation',
-        message: 'anaerobic digestion has no emission factor for layingHens',
+        message: 'la méthanisation n’a pas de facteur d’émission pour poulesPondeuses : mettez methanisation à 0',
       },
     ])
   })
@@ -91,7 +91,7 @@ describe('elevageDurableRequestSchema', () => {
 
   it('refuse une requête qui ne change aucun animal', () => {
     expect(issuesOf({})).toEqual([
-      { path: 'parameters.animaux', message: 'must change at least one animal type' },
+      { path: 'parameters.animaux', message: 'changez au moins un type d’animal, par exemple { vachesLaitieres: { fractionReductionEffectif: 0.1, partsCiblesEffluents: { … } } }' },
     ])
   })
 

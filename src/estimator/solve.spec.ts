@@ -290,7 +290,7 @@ describe('solve', () => {
         return Number(x) > 0.6
           ? err({
               kind: 'invalid_request',
-              issues: [{ parameter: 'parameters.y', code: 'invalid_combination', message: 'must be at most 1' }],
+              issues: [{ parameter: 'parameters.y', code: 'invalid_combination', message: 'doit être au plus 1, par exemple 0.25 pour une baisse de 25 %' }],
             } as const)
           : ok({ reduction: String(Math.round(Number(x) * 1000) / 100) } as Estimate)
       })

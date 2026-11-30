@@ -71,7 +71,7 @@ const result = estimate({
 const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: 'abc' } })
 ```
 
-`result.error` vaut `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.kilometresHaiesCreesParAn', message: 'must be a decimal number' }] }`.
+`result.error` vaut `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.kilometresHaiesCreesParAn', code: 'not_a_decimal', message: 'doit être un nombre décimal, en texte ou en nombre, par exemple 0.25 ou "0.25"' }] }`.
 
 ### Combien faut-il de km de haies pour éviter 117 tCO2e ?
 
@@ -257,7 +257,7 @@ const result = estimate({
 })
 ```
 
-`result.value.reduction` vaut `'747377.9'`. Un lisier sur des caprins donne `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.animaux.chevres.partsCiblesEffluents.liquide', message: 'liquid manure is not an available management mode for goats' }] }`.
+`result.value.reduction` vaut `'747377.9'`. Un lisier sur des caprins donne `{ kind: 'invalid_request', issues: [{ parameter: 'parameters.animaux.chevres.partsCiblesEffluents.liquide', message: 'le lisier n’est pas un mode de gestion possible pour chevres : mettez liquide à 0' }] }`.
 
 ### Résidentiel et réseaux de chaleur
 

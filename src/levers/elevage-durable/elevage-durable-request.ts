@@ -17,7 +17,7 @@ function hasNoIssue({ issues }: { issues: readonly unknown[] }): boolean {
   return issues.length === 0
 }
 
-function animalChangeSchema(animalType: AnimalType) {
+function animalChangeSchema(animalType: AnimalType, frenchName: string) {
   const parameters = ANIMAL_PARAMETERS[animalType]
   return z.strictObject({
     fractionReductionEffectif: fractionSchema,
@@ -26,19 +26,22 @@ function animalChangeSchema(animalType: AnimalType) {
       .refine(
         ({ liquide, solide, paturage, methanisation }) =>
           sum([liquide, solide, paturage, methanisation]).isEqualTo(ONE),
-        { message: 'must add up to 100%', when: hasNoIssue },
+        {
+          message: 'les quatre parts doivent faire exactement 1, par exemple liquide 0.5, solide 0.3, paturage 0.2 et methanisation 0',
+          when: hasNoIssue,
+        },
       )
       .refine(
         ({ liquide }) => parameters.methaneConversionFactors.liquid !== undefined || liquide.isZero(),
         {
           path: ['liquide'],
-          message: `liquid manure is not an available management mode for ${animalType}`,
+          message: `le lisier n’est pas un mode de gestion possible pour ${frenchName} : mettez liquide à 0`,
           when: hasNoIssue,
         },
       )
       .refine(({ methanisation }) => parameters.canBeDigested || methanisation.isZero(), {
         path: ['methanisation'],
-        message: `anaerobic digestion has no emission factor for ${animalType}`,
+        message: `la méthanisation n’a pas de facteur d’émission pour ${frenchName} : mettez methanisation à 0`,
         when: hasNoIssue,
       }),
   })
@@ -69,20 +72,20 @@ const elevageDurableRequestSchema = z.strictObject({
   parameters: z.strictObject({
     animaux: z
       .strictObject({
-        vachesLaitieres: animalChangeSchema('dairyCows').optional(),
-        autresBovins: animalChangeSchema('otherCattle').optional(),
-        truies: animalChangeSchema('sows').optional(),
-        autresPorcins: animalChangeSchema('otherPigs').optional(),
-        chevres: animalChangeSchema('goats').optional(),
-        ovins: animalChangeSchema('sheep').optional(),
-        chevaux: animalChangeSchema('horses').optional(),
-        mulesEtAnes: animalChangeSchema('mulesAndDonkeys').optional(),
-        poulesPondeuses: animalChangeSchema('layingHens').optional(),
-        pouletsDeChair: animalChangeSchema('broilers').optional(),
-        autresVolailles: animalChangeSchema('otherPoultry').optional(),
+        vachesLaitieres: animalChangeSchema('dairyCows', 'vachesLaitieres').optional(),
+        autresBovins: animalChangeSchema('otherCattle', 'autresBovins').optional(),
+        truies: animalChangeSchema('sows', 'truies').optional(),
+        autresPorcins: animalChangeSchema('otherPigs', 'autresPorcins').optional(),
+        chevres: animalChangeSchema('goats', 'chevres').optional(),
+        ovins: animalChangeSchema('sheep', 'ovins').optional(),
+        chevaux: animalChangeSchema('horses', 'chevaux').optional(),
+        mulesEtAnes: animalChangeSchema('mulesAndDonkeys', 'mulesEtAnes').optional(),
+        poulesPondeuses: animalChangeSchema('layingHens', 'poulesPondeuses').optional(),
+        pouletsDeChair: animalChangeSchema('broilers', 'pouletsDeChair').optional(),
+        autresVolailles: animalChangeSchema('otherPoultry', 'autresVolailles').optional(),
       })
       .refine((animals) => Object.values(animals).some((change) => change !== undefined), {
-        message: 'must change at least one animal type',
+        message: 'changez au moins un type d’animal, par exemple { vachesLaitieres: { fractionReductionEffectif: 0.1, partsCiblesEffluents: { … } } }',
         when: hasNoIssue,
       })
       .transform((animals) => ({

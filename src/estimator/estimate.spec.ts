@@ -64,7 +64,7 @@ describe('estimate', () => {
       const result = estimate(pratiquesStockantesRequest({ hectaresAgroforesterie: '-1' }))
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.hectaresAgroforesterie', code: 'out_of_range', message: 'must not be negative' }],
+        issues: [{ parameter: 'parameters.hectaresAgroforesterie', code: 'out_of_range', message: 'doit être positif ou nul, par exemple 12.5' }],
       })
     })
 
@@ -72,7 +72,7 @@ describe('estimate', () => {
       const result = estimate(pratiquesStockantesRequest({ hectaresCulturesIntermediaires: 'abc' }))
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.hectaresCulturesIntermediaires', code: 'not_a_decimal', message: 'must be a decimal number' }],
+        issues: [{ parameter: 'parameters.hectaresCulturesIntermediaires', code: 'not_a_decimal', message: 'doit être un nombre décimal, en texte ou en nombre, par exemple 0.25 ou "0.25"' }],
       })
     })
 
@@ -83,7 +83,7 @@ describe('estimate', () => {
       } as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'territory', code: 'unknown_parameter', message: 'Unrecognized key: "territory"' }],
+        issues: [{ parameter: 'territory', code: 'unknown_parameter', message: 'Clé non reconnue : "territory"' }],
       })
     })
   })
@@ -138,7 +138,7 @@ describe('estimate', () => {
       } as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'territory', code: 'unknown_parameter', message: 'Unrecognized key: "territory"' }],
+        issues: [{ parameter: 'territory', code: 'unknown_parameter', message: 'Clé non reconnue : "territory"' }],
       })
     })
   })
@@ -217,7 +217,7 @@ describe('estimate', () => {
           {
             parameter: 'parameters.emissionFactorReductionFraction',
             code: 'out_of_range',
-            message: 'must be between 0 and 1',
+            message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %',
           },
         ],
       })
@@ -239,8 +239,8 @@ describe('estimate', () => {
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'territory.level', code: 'invalid_value', message: expect.stringContaining('Invalid') as string },
-          { parameter: 'territory.code', code: 'invalid_value', message: 'must not be empty' },
+          { parameter: 'territory.level', code: 'invalid_value', message: expect.stringContaining('Option invalide') as string },
+          { parameter: 'territory.code', code: 'invalid_value', message: 'ne doit pas être vide, par exemple "84"' },
         ],
       })
     })
@@ -248,7 +248,7 @@ describe('estimate', () => {
     it('refuse un code de territoire fait seulement d’espaces', () => {
       expect(estimate(reseauxChaleurRequest({ code: '  ' }))._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'territory.code', code: 'invalid_value', message: 'must not be empty' }],
+        issues: [{ parameter: 'territory.code', code: 'invalid_value', message: 'ne doit pas être vide, par exemple "84"' }],
       })
     })
   })
@@ -315,7 +315,7 @@ describe('estimate', () => {
       const request = batimentsMachinesAgricolesRequest({ fractionReductionElectricite: '1.01' })
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.fractionReductionElectricite', code: 'out_of_range', message: 'must be at most 1' }],
+        issues: [{ parameter: 'parameters.fractionReductionElectricite', code: 'out_of_range', message: 'doit être au plus 1, par exemple 0.25 pour une baisse de 25 %' }],
       })
     })
 
@@ -338,7 +338,7 @@ describe('estimate', () => {
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: `parameters.${parameter}`, code: 'out_of_range', message: 'must be between 0 and 1' },
+          { parameter: `parameters.${parameter}`, code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
         ],
       })
     })
@@ -419,7 +419,7 @@ describe('estimate', () => {
     it('refuse une hausse qui n’est pas un nombre', () => {
       expect(withWood(produitsBoisRequest({ increase: 'beaucoup' }))._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.augmentationProductionBois', code: 'not_a_decimal', message: 'must be a decimal number' }],
+        issues: [{ parameter: 'parameters.augmentationProductionBois', code: 'not_a_decimal', message: 'doit être un nombre décimal, en texte ou en nombre, par exemple 0.25 ou "0.25"' }],
       })
     })
   })
@@ -627,7 +627,7 @@ describe('estimate', () => {
       ).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'parameters.fractionReductionConsommation', code: 'out_of_range', message: 'must be between 0 and 1' },
+          { parameter: 'parameters.fractionReductionConsommation', code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
         ],
       })
     })
@@ -691,7 +691,7 @@ describe('estimate', () => {
         withTransport(transportPersonnesEfficaciteRequest({ passengerIncrease: '-0.1' }))._unsafeUnwrapErr(),
       ).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.augmentationOccupationVoiture', code: 'out_of_range', message: 'must be 0 or more' }],
+        issues: [{ parameter: 'parameters.augmentationOccupationVoiture', code: 'out_of_range', message: 'doit être positif ou nul, par exemple 0.25 pour 25 % de passagers en plus par véhicule' }],
       })
     })
   })
@@ -744,7 +744,7 @@ describe('estimate', () => {
       expect(withTransport(transportPersonnesElectrificationRequest('1.5'))._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'parameters.fractionElectrificationVoiture', code: 'out_of_range', message: 'must be between 0 and 1' },
+          { parameter: 'parameters.fractionElectrificationVoiture', code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
         ],
       })
     })
@@ -827,7 +827,7 @@ describe('estimate', () => {
           {
             parameter: 'parameters.fractionVoitureVersModesActifs',
             code: 'invalid_combination',
-            message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
+            message: 'la somme avec fractionVoitureVersTransportsCollectifs doit être au plus 1, par exemple 0.1 et 0.05',
           },
         ],
       })
@@ -1169,11 +1169,11 @@ describe('estimate', () => {
     })
 
     it.each([
-      ['hectaresBoisementParAn', '-1', 'must not be negative'],
-      ['hectaresZonesHumidesParAn', '-0.5', 'must not be negative'],
-      ['hectaresDesimpermeabilisationParAn', '-2', 'must not be negative'],
-      ['anneesHorizon', '0', 'must be greater than 0'],
-      ['anneesHorizon', '-5', 'must be greater than 0'],
+      ['hectaresBoisementParAn', '-1', 'doit être positif ou nul, par exemple 12.5'],
+      ['hectaresZonesHumidesParAn', '-0.5', 'doit être positif ou nul, par exemple 12.5'],
+      ['hectaresDesimpermeabilisationParAn', '-2', 'doit être positif ou nul, par exemple 12.5'],
+      ['anneesHorizon', '0', 'doit être strictement positif, par exemple 10'],
+      ['anneesHorizon', '-5', 'doit être strictement positif, par exemple 10'],
     ])('refuse %s à %s', (parameter, value, message) => {
       expect(
         withOccupation(occupationDesSolsRequest({ parameters: { [parameter]: value } }))._unsafeUnwrapErr(),
@@ -1553,7 +1553,7 @@ describe('estimate', () => {
       const result = estimate(input as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'id', code: 'unknown_lever', message: 'unknown lever' }],
+        issues: [{ parameter: 'id', code: 'unknown_lever', message: 'levier inconnu : les identifiants valides sont ceux de LEVERS_CATALOG, par exemple "haies" ou "scenario_dechets"' }],
       })
     })
 
@@ -1566,9 +1566,9 @@ describe('estimate', () => {
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'territory.code', code: 'invalid_value', message: 'must not be empty' },
-          { parameter: 'parameters.emissionFactorReductionFraction', code: 'out_of_range', message: 'must be between 0 and 1' },
-          { parameter: 'parameters.wood', code: 'unknown_parameter', message: expect.stringContaining('Unrecognized') as string },
+          { parameter: 'territory.code', code: 'invalid_value', message: 'ne doit pas être vide, par exemple "84"' },
+          { parameter: 'parameters.emissionFactorReductionFraction', code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
+          { parameter: 'parameters.wood', code: 'unknown_parameter', message: expect.stringContaining('Clé non reconnue') as string },
         ],
       })
     })
@@ -1579,7 +1579,7 @@ describe('estimate', () => {
         expect(estimate(haiesRequest(kilometres))._unsafeUnwrapErr()).toEqual({
           kind: 'invalid_request',
           issues: [
-            { parameter: 'parameters.kilometresHaiesCreesParAn', code: 'not_a_decimal', message: 'must be a decimal number' },
+            { parameter: 'parameters.kilometresHaiesCreesParAn', code: 'not_a_decimal', message: 'doit être un nombre décimal, en texte ou en nombre, par exemple 0.25 ou "0.25"' },
           ],
         })
       },
@@ -1610,7 +1610,7 @@ describe('estimate', () => {
       const result = estimate(input as unknown as RequestInput)
       expect(result._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'request', code: 'not_an_object', message: 'expected an object' }],
+        issues: [{ parameter: 'request', code: 'not_an_object', message: 'doit être un objet, par exemple { "id": "haies", "parameters": { … } }' }],
       })
     })
   })
