@@ -33,7 +33,7 @@ function toPopulationAssumption(
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:
-        'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.6, propose par défaut l’évolution de la population du département selon l’Insee, absente du paquet',
+        'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.6, propose par défaut l’hypothèse de l’Insee d’évolution de la population départementale, absente du paquet',
       limit:
         'La population couverte par les sites de traitement n’est pas celle du territoire : une collectivité qui dépend de sites situés ailleurs saisit l’évolution de la population concernée',
     },
