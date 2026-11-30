@@ -21,14 +21,14 @@ function estimate(
         dataSource,
         territory,
         communes,
-        requestedRailShare: parameters.railShareFraction,
+        requestedRailShare: parameters.fractionFerroviaireTransportsCollectifs,
         getRegionByCommune,
       }),
     )
     .map(({ transportInputs, railShare, railEmissionFactor }) =>
       toEstimateResult(
         calculateTransportPersonnesSobrieteDeplacementsReduction({
-          distanceReduction: parameters.commutingDistanceReductionFraction,
+          distanceReduction: parameters.fractionReductionDistanceDomicileTravail,
           railShare: railShare.fraction,
           railEmissionFactor: railEmissionFactor.emissionFactor,
           flows: transportInputs,

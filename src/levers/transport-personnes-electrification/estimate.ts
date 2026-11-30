@@ -21,14 +21,14 @@ function estimate(
         dataSource,
         territory,
         communes,
-        requestedRailShare: parameters.railShareFraction,
+        requestedRailShare: parameters.fractionFerroviaireTransportsCollectifs,
         getRegionByCommune,
       }),
     )
     .map(({ transportInputs, thermalFleet, railShare }) => {
       const fractions = {
-        carElectrification: parameters.carElectrificationFraction,
-        busElectrification: parameters.busElectrificationFraction,
+        carElectrification: parameters.fractionElectrificationVoiture,
+        busElectrification: parameters.fractionElectrificationBus,
       }
       return toEstimateResult(
         calculateTransportPersonnesElectrificationReduction({

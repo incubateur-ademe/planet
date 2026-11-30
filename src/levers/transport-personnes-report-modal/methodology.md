@@ -32,10 +32,10 @@ La formule est lue dans les formes de la feuille `TrsptPers_ReportModal` ; la ce
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `carToPublicTransportFraction` | fraction des passagers.km en voiture | 0 à 1 |
-| `carToActiveModesFraction` | fraction des passagers.km en voiture | 0 à 1 |
-| `publicTransportToActiveModesFraction` | fraction des passagers.km en transport en commun | 0 à 1 |
-| `railShareFraction` | fraction | 0 à 1, facultative |
+| `fractionVoitureVersTransportsCollectifs` | fraction des passagers.km en voiture | 0 à 1 |
+| `fractionVoitureVersModesActifs` | fraction des passagers.km en voiture | 0 à 1 |
+| `fractionTransportsCollectifsVersModesActifs` | fraction des passagers.km en transport en commun | 0 à 1 |
+| `fractionFerroviaireTransportsCollectifs` | fraction | 0 à 1, facultative |
 
 Les trois reports sont obligatoires. Les deux reports depuis la voiture ne dépassent pas 1 ensemble, celui des transports en commun vers les modes actifs porte sur une autre base et ne s'y ajoute pas : le tableur dit « Le report modal total doit être inférieur à 100% » (`ParametreDeterminants`, lignes 34 et 35). La requête est refusée sinon ; une somme égale à 100 % est acceptée (le tableur dit « inférieur », strict ou large n'est pas tranché).
 

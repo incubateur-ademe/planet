@@ -21,7 +21,7 @@ function estimate(
         dataSource,
         territory,
         communes,
-        requestedRailShare: parameters.railShareFraction,
+        requestedRailShare: parameters.fractionFerroviaireTransportsCollectifs,
         getRegionByCommune,
       }),
     )
@@ -29,10 +29,10 @@ function estimate(
       toEstimateResult(
         calculateTransportPersonnesEfficaciteReduction({
           fractions: {
-            carEcodrivingApplication: parameters.carEcodrivingApplicationFraction,
-            busEcodrivingApplication: parameters.busEcodrivingApplicationFraction,
-            carPassengerIncrease: parameters.carPassengerIncrease,
-            busPassengerIncrease: parameters.busPassengerIncrease,
+            carEcodrivingApplication: parameters.fractionApplicationEcoconduiteVoiture,
+            busEcodrivingApplication: parameters.fractionApplicationEcoconduiteBus,
+            carPassengerIncrease: parameters.augmentationOccupationVoiture,
+            busPassengerIncrease: parameters.augmentationOccupationBus,
           },
           railShare: railShare.fraction,
           transportInputs,

@@ -382,7 +382,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "EPCI sans bus ni car immatriculé",
-      "effect": "273 EPCI ont des passagers.km de transport en commun et aucun bus classé : leur part routière est chiffrée au facteur national du parc de bus, signalé dans `appliedAssumptions` ; saisir `railShareFraction` si le réseau est surtout ferré"
+      "effect": "273 EPCI ont des passagers.km de transport en commun et aucun bus classé : leur part routière est chiffrée au facteur national du parc de bus, signalé dans `appliedAssumptions` ; saisir `fractionFerroviaireTransportsCollectifs` si le réseau est surtout ferré"
     },
     {
       "limit": "Facteur des voitures",

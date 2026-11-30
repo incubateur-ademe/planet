@@ -58,11 +58,11 @@ describe('toAppliedAssumptions, électrification', () => {
     expect(Object.keys(assumptions)).toEqual([
       'electricCarEmissionFactor',
       'electricBusEmissionFactor',
-      'carElectrificationFraction',
-      'busElectrificationFraction',
+      'fractionElectrificationVoiture',
+      'fractionElectrificationBus',
     ])
-    expect(assumptions['carElectrificationFraction']?.value).toBe('0.9')
-    expect(assumptions['busElectrificationFraction']?.value).toBe('0.8')
+    expect(assumptions['fractionElectrificationVoiture']?.value).toBe('0.9')
+    expect(assumptions['fractionElectrificationBus']?.value).toBe('0.8')
   })
 
   it('n’annonce pas de plafond quand la part demandée est exactement le parc thermique', () => {
@@ -89,9 +89,9 @@ describe('toAppliedAssumptions, électrification', () => {
       thermalFleet: noThermalFleet,
       railShare: REQUESTED,
     })
-    expect(assumptions['busElectrificationFraction']?.value).toBe('0')
-    expect(assumptions['busElectrificationFraction']?.limit).toContain('pas de bus et cars thermiques')
-    expect(assumptions['carElectrificationFraction']?.limit).toContain('pas de voitures thermiques')
+    expect(assumptions['fractionElectrificationBus']?.value).toBe('0')
+    expect(assumptions['fractionElectrificationBus']?.limit).toContain('pas de bus et cars thermiques')
+    expect(assumptions['fractionElectrificationVoiture']?.limit).toContain('pas de voitures thermiques')
   })
 
   it('dit pour chaque hypothèse sa source et sa limite', () => {

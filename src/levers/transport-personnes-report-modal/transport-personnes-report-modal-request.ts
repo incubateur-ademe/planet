@@ -11,19 +11,19 @@ const transportPersonnesReportModalRequestSchema = z.strictObject({
   territory: territorySchema,
   parameters: z
     .strictObject({
-      carToPublicTransportFraction: fractionSchema,
-      carToActiveModesFraction: fractionSchema,
-      publicTransportToActiveModesFraction: fractionSchema,
-      railShareFraction: fractionSchema.optional(),
+      fractionVoitureVersTransportsCollectifs: fractionSchema,
+      fractionVoitureVersModesActifs: fractionSchema,
+      fractionTransportsCollectifsVersModesActifs: fractionSchema,
+      fractionFerroviaireTransportsCollectifs: fractionSchema.optional(),
     })
     .refine(
-      ({ carToPublicTransportFraction, carToActiveModesFraction }) => {
-        const totalModalShift = carToPublicTransportFraction.plus(carToActiveModesFraction)
+      ({ fractionVoitureVersTransportsCollectifs, fractionVoitureVersModesActifs }) => {
+        const totalModalShift = fractionVoitureVersTransportsCollectifs.plus(fractionVoitureVersModesActifs)
         return totalModalShift.isLessThanOrEqualTo(TOTAL_MODAL_SHIFT_CEILING)
       },
       {
-        path: ['carToActiveModesFraction'],
-        message: 'must be at most 100% together with carToPublicTransportFraction',
+        path: ['fractionVoitureVersModesActifs'],
+        message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
         when: ({ issues }) => issues.length === 0,
       },
     ),

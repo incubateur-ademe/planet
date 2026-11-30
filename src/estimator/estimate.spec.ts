@@ -669,10 +669,10 @@ describe('estimate', () => {
         id: 'transport_personnes_efficacite',
         territory: { level: 'region', code: '84' },
         parameters: {
-          carEcodrivingApplicationFraction: '1',
-          busEcodrivingApplicationFraction: '1',
-          carPassengerIncrease: passengerIncrease,
-          busPassengerIncrease: '0',
+          fractionApplicationEcoconduiteVoiture: '1',
+          fractionApplicationEcoconduiteBus: '1',
+          augmentationOccupationVoiture: passengerIncrease,
+          augmentationOccupationBus: '0',
         },
       }
     }
@@ -691,7 +691,7 @@ describe('estimate', () => {
         withTransport(transportPersonnesEfficaciteRequest({ passengerIncrease: '-0.1' }))._unsafeUnwrapErr(),
       ).toEqual({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.carPassengerIncrease', code: 'out_of_range', message: 'must be 0 or more' }],
+        issues: [{ parameter: 'parameters.augmentationOccupationVoiture', code: 'out_of_range', message: 'must be 0 or more' }],
       })
     })
   })
@@ -727,11 +727,11 @@ describe('estimate', () => {
       }),
     )
 
-    function transportPersonnesElectrificationRequest(carElectrificationFraction: string): RequestInput {
+    function transportPersonnesElectrificationRequest(fractionElectrificationVoiture: string): RequestInput {
       return {
         id: 'transport_personnes_electrification',
         territory: { level: 'region', code: '84' },
-        parameters: { carElectrificationFraction, busElectrificationFraction: '0' },
+        parameters: { fractionElectrificationVoiture, fractionElectrificationBus: '0' },
       }
     }
 
@@ -744,7 +744,7 @@ describe('estimate', () => {
       expect(withTransport(transportPersonnesElectrificationRequest('1.5'))._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
-          { parameter: 'parameters.carElectrificationFraction', code: 'out_of_range', message: 'must be between 0 and 1' },
+          { parameter: 'parameters.fractionElectrificationVoiture', code: 'out_of_range', message: 'must be between 0 and 1' },
         ],
       })
     })
@@ -792,9 +792,9 @@ describe('estimate', () => {
         id: 'transport_personnes_report_modal',
         territory: { level: 'region', code: '84' },
         parameters: {
-          carToPublicTransportFraction: toPublicTransport,
-          carToActiveModesFraction: toActiveModes,
-          publicTransportToActiveModesFraction: '0',
+          fractionVoitureVersTransportsCollectifs: toPublicTransport,
+          fractionVoitureVersModesActifs: toActiveModes,
+          fractionTransportsCollectifsVersModesActifs: '0',
         },
       }
     }
@@ -812,7 +812,7 @@ describe('estimate', () => {
           ._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.carToPublicTransportFraction' }],
+        issues: [{ parameter: 'parameters.fractionVoitureVersTransportsCollectifs' }],
       })
     })
 
@@ -825,9 +825,9 @@ describe('estimate', () => {
         kind: 'invalid_request',
         issues: [
           {
-            parameter: 'parameters.carToActiveModesFraction',
+            parameter: 'parameters.fractionVoitureVersModesActifs',
             code: 'invalid_combination',
-            message: 'must be at most 100% together with carToPublicTransportFraction',
+            message: 'must be at most 100% together with fractionVoitureVersTransportsCollectifs',
           },
         ],
       })
@@ -866,12 +866,12 @@ describe('estimate', () => {
     )
 
     function transportPersonnesSobrieteDeplacementsRequest(
-      commutingDistanceReductionFraction: string,
+      fractionReductionDistanceDomicileTravail: string,
     ): RequestInput {
       return {
         id: 'transport_personnes_sobriete_deplacements',
         territory: { level: 'region', code: '84' },
-        parameters: { commutingDistanceReductionFraction },
+        parameters: { fractionReductionDistanceDomicileTravail },
       }
     }
 
@@ -885,7 +885,7 @@ describe('estimate', () => {
         withTransport(transportPersonnesSobrieteDeplacementsRequest(reduction))._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.commutingDistanceReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionDistanceDomicileTravail' }],
       })
     })
   })

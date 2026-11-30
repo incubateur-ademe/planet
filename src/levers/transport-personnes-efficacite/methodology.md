@@ -29,11 +29,11 @@ Le tableur ne fournit pas la cellule « Formule » (elle ne contient que « Réd
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `carEcodrivingApplicationFraction` | fraction | 0 à 1 |
-| `busEcodrivingApplicationFraction` | fraction | 0 à 1 |
-| `carPassengerIncrease` | variation relative | 0 ou plus |
-| `busPassengerIncrease` | variation relative | 0 ou plus |
-| `railShareFraction` | fraction | 0 à 1, facultative |
+| `fractionApplicationEcoconduiteVoiture` | fraction | 0 à 1 |
+| `fractionApplicationEcoconduiteBus` | fraction | 0 à 1 |
+| `augmentationOccupationVoiture` | variation relative | 0 ou plus |
+| `augmentationOccupationBus` | variation relative | 0 ou plus |
+| `fractionFerroviaireTransportsCollectifs` | fraction | 0 à 1, facultative |
 
 Les quatre premières sont obligatoires : le tableur les laisse vides, et la colonne « valeur de référence de la SNBC 3 » est vide. La part du ferré est facultative (voir choix 5).
 

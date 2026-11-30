@@ -12,15 +12,15 @@ import {
 type Level = ComputedLevels<'transport_personnes_sobriete_deplacements'>
 
 type Parameters = {
-  readonly commutingDistanceReductionFraction: string
-  readonly railShareFraction?: string
+  readonly fractionReductionDistanceDomicileTravail: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const context = createEstimationContext(
   createCsvDataSource(join(import.meta.dirname, '..', '..', '..', 'data')),
 )
 
-const TENTH_LESS: Parameters = { commutingDistanceReductionFraction: '0.1' }
+const TENTH_LESS: Parameters = { fractionReductionDistanceDomicileTravail: '0.1' }
 
 function toRequest({
   level,
@@ -61,7 +61,7 @@ describe('estimate transport_personnes_sobriete_deplacements, Insee-SDES 2022 et
   )
 
   it('avec 60 % de ferré saisi, la région 84 évite 172 782,24 tCO2e', () => {
-    const parameters = { ...TENTH_LESS, railShareFraction: '0.6' }
+    const parameters = { ...TENTH_LESS, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
       '172782.24',
     )

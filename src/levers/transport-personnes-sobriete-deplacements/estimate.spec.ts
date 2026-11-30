@@ -18,8 +18,8 @@ import {
 type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
-  readonly commutingDistanceReductionFraction: string
-  readonly railShareFraction?: string
+  readonly fractionReductionDistanceDomicileTravail: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -82,7 +82,7 @@ function toEstimator(dataSource: DataSource): Estimator {
   return (request) => estimateTransportPersonnesSobrieteDeplacements(request, context)
 }
 
-const TENTH_LESS: Parameters = { commutingDistanceReductionFraction: '0.1' }
+const TENTH_LESS: Parameters = { fractionReductionDistanceDomicileTravail: '0.1' }
 
 function request(
   level: ComputedLevels<'transport_personnes_sobriete_deplacements'>,
@@ -112,7 +112,7 @@ describe('estimate, transport_personnes_sobriete_deplacements', () => {
   })
 
   it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 649,01 tCO2e', () => {
-    const parameters = { ...TENTH_LESS, railShareFraction: '0.6' }
+    const parameters = { ...TENTH_LESS, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '649.01',
     )
@@ -129,7 +129,7 @@ describe('estimate, transport_personnes_sobriete_deplacements', () => {
   it('renvoie la part ferrée par défaut, mais pas celle de la requête', () => {
     const defaulted = estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions
     const requested = estimate(
-      request('region', '84', { ...TENTH_LESS, railShareFraction: '0.6' }),
+      request('region', '84', { ...TENTH_LESS, fractionFerroviaireTransportsCollectifs: '0.6' }),
     )._unsafeUnwrap().appliedAssumptions
     expect({
       defaulted: defaulted['railShare']?.value,

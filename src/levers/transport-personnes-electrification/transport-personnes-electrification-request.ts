@@ -6,9 +6,9 @@ const transportPersonnesElectrificationRequestSchema = z.strictObject({
   id: z.literal('transport_personnes_electrification'),
   territory: territorySchema,
   parameters: z.strictObject({
-    carElectrificationFraction: fractionSchema,
-    busElectrificationFraction: fractionSchema,
-    railShareFraction: fractionSchema.optional(),
+    fractionElectrificationVoiture: fractionSchema,
+    fractionElectrificationBus: fractionSchema,
+    fractionFerroviaireTransportsCollectifs: fractionSchema.optional(),
   }),
 })
 

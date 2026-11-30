@@ -12,10 +12,10 @@ import {
 type Level = ComputedLevels<'transport_personnes_report_modal'>
 
 type Parameters = {
-  readonly carToPublicTransportFraction: string
-  readonly carToActiveModesFraction: string
-  readonly publicTransportToActiveModesFraction: string
-  readonly railShareFraction?: string
+  readonly fractionVoitureVersTransportsCollectifs: string
+  readonly fractionVoitureVersModesActifs: string
+  readonly fractionTransportsCollectifsVersModesActifs: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const context = createEstimationContext(
@@ -23,9 +23,9 @@ const context = createEstimationContext(
 )
 
 const MIXED_SHIFT: Parameters = {
-  carToPublicTransportFraction: '0.1',
-  carToActiveModesFraction: '0.05',
-  publicTransportToActiveModesFraction: '0',
+  fractionVoitureVersTransportsCollectifs: '0.1',
+  fractionVoitureVersModesActifs: '0.05',
+  fractionTransportsCollectifsVersModesActifs: '0',
 }
 
 function toRequest({
@@ -67,7 +67,7 @@ describe('estimate transport_personnes_report_modal, Insee-SDES 2022 et parc SDE
   )
 
   it('avec 60 % de ferré saisi, la région 84 évite 191 896,56 tCO2e', () => {
-    const parameters = { ...MIXED_SHIFT, railShareFraction: '0.6' }
+    const parameters = { ...MIXED_SHIFT, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
       '191896.56',
     )
@@ -79,7 +79,7 @@ describe('estimate transport_personnes_report_modal, Insee-SDES 2022 et parc SDE
   ])(
     'avec 20 %% des passagers.km de transport en commun reportés vers les modes actifs en plus, la région %s évite %s tCO2e',
     (code, expected) => {
-      const parameters = { ...MIXED_SHIFT, publicTransportToActiveModesFraction: '0.2' }
+      const parameters = { ...MIXED_SHIFT, fractionTransportsCollectifsVersModesActifs: '0.2' }
       expect(estimation({ level: 'region', code, parameters }).reduction.toFixed()).toBe(expected)
     },
   )

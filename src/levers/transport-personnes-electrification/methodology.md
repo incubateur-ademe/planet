@@ -28,9 +28,9 @@ PK_bus = passagers.km hebdomadaires en transport en commun × (1 − part du fer
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `carElectrificationFraction` | fraction du parc de voitures | 0 à 1 |
-| `busElectrificationFraction` | fraction du parc de bus et cars | 0 à 1 |
-| `railShareFraction` | fraction | 0 à 1, facultative |
+| `fractionElectrificationVoiture` | fraction du parc de voitures | 0 à 1 |
+| `fractionElectrificationBus` | fraction du parc de bus et cars | 0 à 1 |
+| `fractionFerroviaireTransportsCollectifs` | fraction | 0 à 1, facultative |
 
 Les deux premières sont obligatoires. La part du ferré est facultative (voir choix 4).
 
@@ -60,7 +60,7 @@ Construction : `pnpm build:data:transport-personnes`. Les voitures thermiques so
 | # | Choix | Source ou statut |
 |---|---|---|
 | 1 | La part saisie est une part du parc entier, pas une part des véhicules thermiques | choix de conception, non validé |
-| 2 | Une part saisie supérieure à la part thermique du parc est plafonnée, pas refusée | choix de conception, non validé ; renvoyé dans `appliedAssumptions.carElectrificationFraction` et `busElectrificationFraction` quand le plafond joue |
+| 2 | Une part saisie supérieure à la part thermique du parc est plafonnée, pas refusée | choix de conception, non validé ; renvoyé dans `appliedAssumptions.fractionElectrificationVoiture` et `fractionElectrificationBus` quand le plafond joue |
 | 3 | Le véhicule électrique est compté en amont seul, sans émission à l'échappement ni mix électrique du territoire | renvoyé dans `electricCarEmissionFactor` et `electricBusEmissionFactor` |
 | 4 | La part du ferré a une valeur par défaut, 82 % en Île-de-France et 24 % ailleurs | voir le levier d'efficacité ; renvoyée dans `appliedAssumptions.railShare` quand elle n'est pas saisie |
 | 5 | Les passagers.km du transport en commun routier = transport en commun × (1 − part du ferré) | `DonneesTerritoires!D14` |

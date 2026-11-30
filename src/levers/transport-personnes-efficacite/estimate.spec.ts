@@ -18,11 +18,11 @@ import {
 type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
-  readonly carEcodrivingApplicationFraction: string
-  readonly busEcodrivingApplicationFraction: string
-  readonly carPassengerIncrease: string
-  readonly busPassengerIncrease: string
-  readonly railShareFraction?: string
+  readonly fractionApplicationEcoconduiteVoiture: string
+  readonly fractionApplicationEcoconduiteBus: string
+  readonly augmentationOccupationVoiture: string
+  readonly augmentationOccupationBus: string
+  readonly fractionFerroviaireTransportsCollectifs?: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -77,10 +77,10 @@ function toEstimator(dataSource: DataSource): Estimator {
 }
 
 const ECODRIVING_ONLY: Parameters = {
-  carEcodrivingApplicationFraction: '1',
-  busEcodrivingApplicationFraction: '1',
-  carPassengerIncrease: '0',
-  busPassengerIncrease: '0',
+  fractionApplicationEcoconduiteVoiture: '1',
+  fractionApplicationEcoconduiteBus: '1',
+  augmentationOccupationVoiture: '0',
+  augmentationOccupationBus: '0',
 }
 
 function request(
@@ -111,7 +111,7 @@ describe('estimate, transport_personnes_efficacite', () => {
   })
 
   it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 600,73 tCO2e', () => {
-    const parameters = { ...ECODRIVING_ONLY, railShareFraction: '0.6' }
+    const parameters = { ...ECODRIVING_ONLY, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '600.73',
     )
@@ -119,10 +119,10 @@ describe('estimate, transport_personnes_efficacite', () => {
 
   it('applique à chaque mode ses propres paramètres : voiture 100 % et +10 %, bus 50 % et +20 %', () => {
     const parameters = {
-      carEcodrivingApplicationFraction: '1',
-      busEcodrivingApplicationFraction: '0.5',
-      carPassengerIncrease: '0.1',
-      busPassengerIncrease: '0.2',
+      fractionApplicationEcoconduiteVoiture: '1',
+      fractionApplicationEcoconduiteBus: '0.5',
+      augmentationOccupationVoiture: '0.1',
+      augmentationOccupationBus: '0.2',
     }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
       '1449.31',
@@ -131,10 +131,10 @@ describe('estimate, transport_personnes_efficacite', () => {
 
   it('ne réduit rien sans écoconduite ni passagers en plus', () => {
     const parameters = {
-      carEcodrivingApplicationFraction: '0',
-      busEcodrivingApplicationFraction: '0',
-      carPassengerIncrease: '0',
-      busPassengerIncrease: '0',
+      fractionApplicationEcoconduiteVoiture: '0',
+      fractionApplicationEcoconduiteBus: '0',
+      augmentationOccupationVoiture: '0',
+      augmentationOccupationBus: '0',
     }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe('0')
   })
@@ -142,7 +142,7 @@ describe('estimate, transport_personnes_efficacite', () => {
   it('renvoie la part ferrée par défaut avec sa limite, mais pas celle de la requête', () => {
     const defaulted = estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions
     const requested = estimate(
-      request('region', '84', { ...ECODRIVING_ONLY, railShareFraction: '0.6' }),
+      request('region', '84', { ...ECODRIVING_ONLY, fractionFerroviaireTransportsCollectifs: '0.6' }),
     )._unsafeUnwrap().appliedAssumptions
     expect({
       defaulted: defaulted['railShare']?.value,

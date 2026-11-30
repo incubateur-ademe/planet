@@ -115,7 +115,7 @@ describe('LEVERS_CATALOG', () => {
 
     it('écarte la durée, la part de ferroviaire, la cyclologistique et les parts cibles dont la réduction baisse', () => {
       expect(entryOf('occupation_des_sols').solvableParameters).not.toContain('horizonYears')
-      expect(entryOf('transport_personnes_efficacite').solvableParameters).not.toContain('railShareFraction')
+      expect(entryOf('transport_personnes_efficacite').solvableParameters).not.toContain('fractionFerroviaireTransportsCollectifs')
       expect(entryOf('transport_marchandises_report_modal').solvableParameters).toEqual([
         'fractionRouteVersFerroviaire',
         'fractionRouteVersFluvial',
