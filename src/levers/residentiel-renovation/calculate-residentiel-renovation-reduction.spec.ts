@@ -3,7 +3,7 @@ import type { ResidentialConsumption } from '../../domain/residential-consumptio
 import type { ResidentialEnergyVector } from '../../domain/residential-heating-shares.ts'
 import { quantity } from '../../domain/units.ts'
 import { calculateResidentielRenovationReduction } from './calculate-residentiel-renovation-reduction.ts'
-import type { HousingSurface } from './data/housing-surface.ts'
+import type { HousingSurface } from '../../domain/housing-surface.ts'
 
 type VectorsInMwh = Partial<Record<keyof ResidentialConsumption, string>>
 

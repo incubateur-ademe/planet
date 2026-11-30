@@ -1,0 +1,103 @@
+import { sum } from './big-number.ts'
+import {
+  convertToKgPerKwh,
+  ELECTRICITY_APPLIED_EMISSION_FACTOR,
+  FUEL_OIL_EMISSION_FACTOR,
+  LIQUEFIED_PETROLEUM_GAS_EMISSION_FACTOR,
+  NATURAL_GAS_EMISSION_FACTOR,
+} from './emission-factors.ts'
+import type { ResidentialConsumption } from './residential-consumption.ts'
+import type { ResidentialEnergyVector } from './residential-heating-shares.ts'
+import { quantity, type KgCo2ePerKwh, type MegawattHours, type TonnesCo2ePerYear } from './units.ts'
+
+type ResidentialVector = ResidentialEnergyVector | 'wood'
+
+type ResidentialState = {
+  readonly consumption: Readonly<Record<ResidentialVector, MegawattHours>>
+  readonly emissionFactors: Readonly<Record<ResidentialVector, KgCo2ePerKwh>>
+}
+
+// Source : documentation fonctionnelle PlanET (juin 2026), pp. 52-53 : le bois est absent des données INSEE et sa consommation de base vaut 0 ; limite reconnue
+const NO_WOOD_CONSUMPTION: MegawattHours = quantity<'MegawattHours'>('0')
+
+// Source : documentation fonctionnelle PlanET (juin 2026), pp. 52-53 : facteur d'émission du bois à 0, les émissions sont comptées au prélèvement de bois
+const WOOD_EMISSION_FACTOR: KgCo2ePerKwh = quantity<'KgCo2ePerKwh'>('0')
+
+// Source : src/domain/residential-heating-shares.ts : les cinq vecteurs de consommation résidentielle, plus le bois que le changement de système de chauffage peut introduire
+const RESIDENTIAL_VECTORS: readonly ResidentialVector[] = [
+  'electricity',
+  'naturalGas',
+  'fuelOil',
+  'liquefiedPetroleumGas',
+  'wood',
+  'heat',
+]
+
+function createResidentialState({
+  consumption,
+  heatEmissionFactor,
+}: {
+  consumption: ResidentialConsumption
+  heatEmissionFactor: KgCo2ePerKwh
+}): ResidentialState {
+  return {
+    consumption: { ...consumption, wood: NO_WOOD_CONSUMPTION },
+    emissionFactors: {
+      electricity: ELECTRICITY_APPLIED_EMISSION_FACTOR,
+      naturalGas: convertToKgPerKwh(NATURAL_GAS_EMISSION_FACTOR),
+      fuelOil: convertToKgPerKwh(FUEL_OIL_EMISSION_FACTOR),
+      liquefiedPetroleumGas: convertToKgPerKwh(LIQUEFIED_PETROLEUM_GAS_EMISSION_FACTOR),
+      wood: WOOD_EMISSION_FACTOR,
+      heat: heatEmissionFactor,
+    },
+  }
+}
+
+function toResidentialConsumption(state: ResidentialState): ResidentialConsumption {
+  return {
+    electricity: state.consumption.electricity,
+    naturalGas: state.consumption.naturalGas,
+    fuelOil: state.consumption.fuelOil,
+    liquefiedPetroleumGas: state.consumption.liquefiedPetroleumGas,
+    heat: state.consumption.heat,
+  }
+}
+
+function calculateResidentialEmissions(state: ResidentialState): TonnesCo2ePerYear {
+  const emissionsByVector = RESIDENTIAL_VECTORS.map((vector) =>
+    state.consumption[vector].times(state.emissionFactors[vector]),
+  )
+  return quantity<'TonnesCo2ePerYear'>(sum(emissionsByVector).toFixed())
+}
+
+function calculateResidentialEmissionsReduction({
+  before,
+  after,
+}: {
+  before: ResidentialState
+  after: ResidentialState
+}): TonnesCo2ePerYear {
+  const reduction = calculateResidentialEmissions(before).minus(calculateResidentialEmissions(after))
+  return quantity<'TonnesCo2ePerYear'>(reduction.toFixed())
+}
+
+function withConsumption({
+  state,
+  consumption,
+}: {
+  state: ResidentialState
+  consumption: Readonly<Record<ResidentialVector, MegawattHours>>
+}): ResidentialState {
+  return { ...state, consumption }
+}
+
+export {
+  calculateResidentialEmissions,
+  calculateResidentialEmissionsReduction,
+  createResidentialState,
+  NO_WOOD_CONSUMPTION,
+  RESIDENTIAL_VECTORS,
+  toResidentialConsumption,
+  withConsumption,
+}
+export type { ResidentialState, ResidentialVector }
