@@ -444,7 +444,22 @@ const FREIGHT_REGIONS: DatasetFixture = {
   ],
 }
 
-const freightDataSource = createTemporaryCsvDataSource({ 'transport-marchandises/regions': FREIGHT_REGIONS })
+const TRAJECTORY_ROWS = [
+  ['consumption_diesel', '2023', '30'],
+  ['consumption_diesel', '2030', '27'],
+  ['consumption_electric', '2023', '100'],
+  ['consumption_electric', '2030', '90'],
+].map(([series = '', year = '', value = '']) => ({
+  trajectory_id: `${series}:${year}`,
+  series,
+  year,
+  value,
+}))
+
+const freightDataSource = createTemporaryCsvDataSource({
+  'transport-marchandises/regions': FREIGHT_REGIONS,
+  'snbc3-poids-lourds/trajectories': { keyColumn: 'trajectory_id', rows: TRAJECTORY_ROWS },
+})
 const combineFreight = createCombiner(freightDataSource)
 const estimateFreight = createEstimator(freightDataSource)
 
@@ -766,6 +781,103 @@ describe('createCombiner, scenario_marchandises, projection de la population', (
     const [issue] = issuesOf(freightScenario({ projection: { evolutionPopulation: '-1.5' } }))
     expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.evolutionPopulation' })
     expect(issue?.message).toContain('par exemple 0.05 pour une hausse de 5 %')
+  })
+})
+
+describe('createCombiner, scenario_marchandises, baisse de consommation à l’horizon', () => {
+  const CONSUMPTION_LIMIT = 'Projection limitée à la population et à la consommation des poids lourds'
+
+  function projectionOf(parameters: object) {
+    return combineFreight(freightScenario(parameters))._unsafeUnwrap()
+  }
+
+  it('applique le ratio de consommation 0,9 après la population : 45,27 tCO2e projetées et 26,4 évitées', () => {
+    const result = projectionOf({
+      ...ALL_FREIGHT_LEVERS,
+      projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
+    })
+    expect(result.projection).toEqual({
+      populationFactor: '1.05',
+      projectedEmissions: '45.27',
+      netReduction: '26.4',
+    })
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = projectionOf(ALL_FREIGHT_LEVERS)
+    const withHorizon = projectionOf({
+      ...ALL_FREIGHT_LEVERS,
+      projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
+    })
+    expect([withHorizon.reduction, withHorizon.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('projette sans levier : 71,675 × 1,05 devient 67,73 avec la consommation, soit 3,94 évitées', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } })
+    expect(result.projection).toMatchObject({ projectedEmissions: '67.73', netReduction: '3.94' })
+  })
+
+  it('annonce les consommations et le ratio parmi les hypothèses appliquées', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2030 } })
+    expect([
+      result.appliedAssumptions['thermalConsumptionRatio']?.value,
+      result.appliedAssumptions['electricConsumptionRatio']?.value,
+    ]).toEqual(['0.9', '0.9'])
+  })
+
+  it('remplace la limite de la population seule par celle de la population et de la consommation', () => {
+    const limits = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2030 } }).limits.map(
+      ({ limit }) => limit,
+    )
+    expect(limits).toContain(CONSUMPTION_LIMIT)
+    expect(limits).not.toContain('Projection limitée à la population')
+  })
+
+  it('garde la limite de la population seule sans année d’horizon', () => {
+    const limits = projectionOf({ projection: { evolutionPopulation: '0' } }).limits.map(({ limit }) => limit)
+    expect(limits).not.toContain(CONSUMPTION_LIMIT)
+  })
+
+  it('refuse l’année d’horizon seule : l’évolution de la population est requise', () => {
+    expect(
+      combineFreight(freightScenario({ projection: { anneeHorizon: 2030 } })).match(
+        () => [],
+        (error) => (error.kind === 'invalid_request' ? error.issues : []),
+      ),
+    ).toMatchObject([{ code: 'required', parameter: 'parameters.projection.evolutionPopulation' }])
+  })
+
+  it.each([['2022'], ['2051'], ['2030.5'], ['bientôt']])('refuse l’année d’horizon %s, avec un message qui donne un exemple', (year) => {
+    const [issue] = combineFreight(
+      freightScenario({ projection: { evolutionPopulation: '0', anneeHorizon: year } }),
+    ).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+    expect(issue).toMatchObject({ parameter: 'parameters.projection.anneeHorizon' })
+    expect(issue?.message).toContain('par exemple 2030')
+  })
+
+  it('accepte l’année d’horizon en texte : "2030"', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: '2030' } })
+    expect(result.projection?.projectedEmissions).toBe('64.51')
+  })
+
+  it('interpole une année intermédiaire : 2026 donne un ratio de 0,957143 : 30 − 3 × 3 ÷ 7', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2026 } })
+    expect([
+      result.appliedAssumptions['thermalConsumptionRatio']?.value,
+      result.appliedAssumptions['electricConsumptionRatio']?.value,
+    ]).toEqual(['0.957143', '0.957143'])
+  })
+
+  it('refuse quand le jeu de trajectoires manque', () => {
+    const withoutTrajectories = createCombiner(
+      createTemporaryCsvDataSource({ 'transport-marchandises/regions': FREIGHT_REGIONS }),
+    )
+    expect(
+      withoutTrajectories(freightScenario({ projection: { evolutionPopulation: '0', anneeHorizon: 2030 } }))._unsafeUnwrapErr(),
+    ).toMatchObject({ kind: 'invalid_dataset', reason: 'unknown_dataset' })
   })
 })
 
