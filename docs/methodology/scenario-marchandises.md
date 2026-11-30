@@ -42,7 +42,16 @@ S5 = population(S4), puis facteur thermique × ratio thermique × ratio biocarbu
 
 Entre deux années données (2023, 2030, 2035, 2040, 2045, 2050), la consommation est interpolée linéairement. Les ratios sont annoncés dans `appliedAssumptions` (`thermalConsumptionRatio`, `electricConsumptionRatio`, `biofuelEmissionFactorRatio`) ; `reduction` et `steps` ne changent pas. Région 84, horizon 2030 : ratios 0,843048, 0,980253 et 0,956 (incorporation de 8,6 % en 2023, 13 % en 2030).
 
-Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). Le mix électrique, que la documentation (8.2.3) projette aussi, ne l'est pas encore : `limits` l'annonce.
+Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). ### Mix électrique (`decarbonationElectricite`)
+
+La documentation (8.1.3) prend par défaut les hypothèses de la SNBC pour l'évolution du facteur d'émission de l'électricité, et le tableur (feuille `Scénario global transport`, ligne 239) précise que « le calcul de l'intensité carbone de l'électricité est réalisé par le Citepa sur la base des hypothèses SNBC de mix électrique ». Cette série n'est pas publiée : le paquet ne propose pas de valeur par défaut et demande à l'utilisateur de la saisir.
+
+```
+decarbonationElectricite: { "2030": 0.2, "2035": 0.35, "2040": 0.5, "2045": 0.65, "2050": 0.8 }
+facteur électrique × (1 − décarbonation à l'horizon)
+```
+
+Les **cinq années sont obligatoires** : une saisie incomplète est refusée, avec la liste des années manquantes. Chaque valeur est la baisse du facteur d'émission de l'électricité par rapport à 2023, de 0 à 1. La valeur de l'horizon est interpolée linéairement entre deux années, et part de 0 en 2023. `decarbonationElectricite` exige `anneeHorizon`. Sans ce paramètre, le facteur électrique reste constant et `limits` l'annonce.
 
 ## Cas de test chiffré
 
@@ -62,6 +71,8 @@ Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 t
 
 Avec en plus `anneeHorizon` à 2030, des ratios de consommation de 0,9 (diesel et électrique) et de biocarburant de 0,95 : facteur thermique × 0,855, facteur électrique × 0,9, émissions projetées 43,79 tCO2e, réduction nette 27,88 tCO2e.
 
+Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur électrique × 0,45, émissions projetées 36,73 tCO2e, réduction nette 34,95 tCO2e.
+
 ## Choix faits
 
 | # | Choix | Source ou statut |
@@ -75,9 +86,10 @@ Avec en plus `anneeHorizon` à 2030, des ratios de consommation de 0,9 (diesel e
 | 7 | L'électrification est plafonnée à la part thermique du parc de la région, et l'hypothèse est annoncée | levier `transport_marchandises_electrification` |
 | 8 | L'évolution de la population multiplie les t.km des trois modes, saisie par la collectivité | feuille `Scénario global transport` ; valeur par défaut de l'Insee absente du paquet |
 | 9 | Le facteur du diesel suit la formule `1 − (part cible − part actuelle)`, avec la part de 2023 des hypothèses SNBC3 pour « actuelle », appliquée au facteur thermique du parc. Le ratio de consommation du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique ; gaz et hydrogène suivent le thermique et le zéro émission, sans pondération par motorisation | choix de conception, non validé ; hypothèses SNBC3 run 3, feuille Transports |
+| 10 | La décarbonation de l'électricité est saisie, sans valeur par défaut, pour les cinq années de la SNBC3 ; l'absence de série publique est volontairement rendue visible | tableur, `Scénario global transport`, ligne 239 ; choix de conception, non validé |
 
 ## Limites
 
-- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seules la population et, avec `anneeHorizon`, la consommation des poids lourds et les biocarburants sont projetées : le mix électrique et le hors périmètre (transport non routier) restent constants.
+- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seules la population et, avec `anneeHorizon`, la consommation des poids lourds, les biocarburants et, si elle est saisie, la décarbonation de l'électricité sont projetées : le hors périmètre (transport non routier) restent constants.
 - Niveau région seulement.
 - Les limites de chaque levier demandé s'appliquent aussi.

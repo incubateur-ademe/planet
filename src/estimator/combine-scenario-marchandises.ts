@@ -14,6 +14,7 @@ import { combineFreightLevers } from './combine-freight-levers.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
   CONSUMPTION_PROJECTION_LIMIT,
+  ELECTRICITY_PROJECTION_LIMIT,
   readHorizonProjection,
   toHorizonAssumptions,
   type HorizonProjection,
@@ -99,7 +100,10 @@ function scopeLimitOf({
   horizonProjection: HorizonProjection | undefined
 }): LeverLimit {
   if (!hasProjection) return WITHOUT_PROJECTION_LIMIT
-  return horizonProjection === undefined ? POPULATION_PROJECTION_LIMIT : CONSUMPTION_PROJECTION_LIMIT
+  if (horizonProjection === undefined) return POPULATION_PROJECTION_LIMIT
+  return horizonProjection.electricityDecarbonation === undefined
+    ? CONSUMPTION_PROJECTION_LIMIT
+    : ELECTRICITY_PROJECTION_LIMIT
 }
 
 function combineScenarioMarchandises({
@@ -118,7 +122,11 @@ function combineScenarioMarchandises({
         getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
       )
       .andThen((goodsTransport) =>
-        readHorizonProjection({ dataSource: context.dataSource, year: parameters.projection?.anneeHorizon }).map(
+        readHorizonProjection({
+          dataSource: context.dataSource,
+          year: parameters.projection?.anneeHorizon,
+          decarbonation: parameters.projection?.decarbonationElectricite,
+        }).map(
           (horizonProjection) => {
             const combination = combineFreightLevers({
               state: toFreightState(goodsTransport),

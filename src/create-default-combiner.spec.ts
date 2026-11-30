@@ -145,6 +145,25 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
     })
   })
 
+  it('projette l’électricité saisie à 20 % de baisse en 2030 : 1 853 016,01 tCO2e projetées', () => {
+    const result = combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: {
+        ...PARAMETERS,
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          decarbonationElectricite: { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 },
+        },
+      },
+    })._unsafeUnwrap()
+    expect([result.projection, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
+      { populationFactor: '1.04', projectedEmissions: '1853016.01', netReduction: '2011864.53' },
+      '0.2',
+    ])
+  })
+
   it('refuse un département : seul le niveau région est calculé', () => {
     expect(
       combine({ id: 'scenario_marchandises', territory: { level: 'departement', code: '69' }, parameters: {} })._unsafeUnwrapErr(),

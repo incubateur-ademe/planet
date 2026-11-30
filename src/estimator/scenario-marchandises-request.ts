@@ -1,4 +1,5 @@
 import { parseBig, toBig } from '../domain/big-number.ts'
+import { electricityDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { z } from 'zod'
 import { populationEvolutionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
 import { transportMarchandisesEfficaciteRequestSchema } from '../levers/transport-marchandises-efficacite/index.ts'
@@ -37,10 +38,21 @@ const horizonYearSchema = z
   })
   .meta({ description: 'Année de l’horizon de projection, de 2023 à 2050, par exemple 2030' })
 
-const marchandisesProjectionSchema = z.strictObject({
-  evolutionPopulation: populationEvolutionSchema,
-  anneeHorizon: horizonYearSchema.optional(),
-})
+// Source : choix de conception, non validé : message d'erreur de la décarbonation saisie sans année d'horizon
+const DECARBONATION_WITHOUT_HORIZON_MESSAGE =
+  'exige anneeHorizon pour savoir à quelle année l’appliquer, par exemple anneeHorizon: 2030'
+
+const marchandisesProjectionSchema = z
+  .strictObject({
+    evolutionPopulation: populationEvolutionSchema,
+    anneeHorizon: horizonYearSchema.optional(),
+    decarbonationElectricite: electricityDecarbonationSchema.optional(),
+  })
+  .refine(({ anneeHorizon, decarbonationElectricite }) => decarbonationElectricite === undefined || anneeHorizon !== undefined, {
+    path: ['decarbonationElectricite'],
+    message: DECARBONATION_WITHOUT_HORIZON_MESSAGE,
+    params: { code: 'invalid_combination' },
+  })
 
 const scenarioMarchandisesRequestSchema = z.strictObject({
   id: z.literal('scenario_marchandises'),
