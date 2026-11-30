@@ -27,7 +27,7 @@ S5 = S4 × (1 + évolutionPopulation)         t.km des trois modes
 réduction nette = E0 − émissions(S5)
 ```
 
-`evolutionPopulation` est une variation relative : `0.05` pour une hausse de 5 %, `-0.05` pour une baisse de 5 %, au moins `-1`. Elle est saisie ; la documentation (8.1.3 et 8.2.3) propose par défaut la projection de l'Insee, absente du paquet. Le facteur est renvoyé sans arrondi. `reduction` et `steps` ne changent pas.
+`evolutionPopulation` est une variation relative : `0.05` pour une hausse de 5 %, `-0.05` pour une baisse de 5 %, au moins `-1`. Elle est saisie ; la documentation (8.1.3 et 8.2.3) propose par défaut la projection de l'Insee, absente du paquet. Le facteur est renvoyé sans arrondi. `reduction` et `steps` ne changent pas : ils sont à date, alors que `projection` est à l'année `horizonYear`, renvoyée en texte (`"2030"`) quand `anneeHorizon` est donnée et absente sinon, la projection ne suivant alors que la population.
 
 ### Consommation et biocarburants des poids lourds (`anneeHorizon`)
 

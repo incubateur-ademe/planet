@@ -803,10 +803,21 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
       projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
     })
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '43.79',
       netReduction: '27.88',
     })
+  })
+
+  it('annonce l’année d’horizon dans la projection, en texte : "2026" pour anneeHorizon: 2026', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2026 } })
+    expect(result.projection?.horizonYear).toBe('2026')
+  })
+
+  it('n’annonce pas d’année d’horizon sans anneeHorizon : la projection ne suit que la population', () => {
+    const result = projectionOf({ projection: { evolutionPopulation: '0.05' } })
+    expect(result.projection).not.toHaveProperty('horizonYear')
   })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
@@ -922,6 +933,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
       projection: { ...withMix({ anneeHorizon: 2030 }), evolutionPopulation: '0.05' },
     })
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '36.73',
       netReduction: '34.95',

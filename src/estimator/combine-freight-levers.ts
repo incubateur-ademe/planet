@@ -115,21 +115,25 @@ function combineFreightLevers({
   }
   const { projection } = parameters
   if (projection === undefined) return combination
+  const horizonYear = projection.anneeHorizon
   return {
     ...combination,
-    projection: projectPopulation({
-      initial: state,
-      final: chain.final,
-      evolution: projection.evolutionPopulation,
-      scale: ({ state: toScale, factor }) => {
-        const withPopulation = scaleFreightTransport({ state: toScale, factor })
-        return emissionFactorRatios === undefined
-          ? withPopulation
-          : scaleFreightEmissionFactors({ state: withPopulation, ratios: emissionFactorRatios })
-      },
-      calculateEmissions: calculateFreightEmissions,
-      calculateReduction: calculateFreightEmissionsReduction,
-    }),
+    projection: {
+      ...(horizonYear === undefined ? {} : { horizonYear: horizonYear.toFixed() }),
+      ...projectPopulation({
+        initial: state,
+        final: chain.final,
+        evolution: projection.evolutionPopulation,
+        scale: ({ state: toScale, factor }) => {
+          const withPopulation = scaleFreightTransport({ state: toScale, factor })
+          return emissionFactorRatios === undefined
+            ? withPopulation
+            : scaleFreightEmissionFactors({ state: withPopulation, ratios: emissionFactorRatios })
+        },
+        calculateEmissions: calculateFreightEmissions,
+        calculateReduction: calculateFreightEmissionsReduction,
+      }),
+    },
   }
 }
 
