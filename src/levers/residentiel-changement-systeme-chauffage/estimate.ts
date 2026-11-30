@@ -21,11 +21,11 @@ function estimate(
   { dataSource, getCommunesOf }: EstimationContext,
 ): Result<EstimateResult, DataSourceError | UnknownTerritory | InvalidRequest> {
   const requested = {
-    electricity: parameters.targetElectricityShareFraction,
-    naturalGas: parameters.targetNaturalGasShareFraction,
-    fuelOil: parameters.targetFuelOilShareFraction,
-    wood: parameters.targetWoodShareFraction,
-    heat: parameters.targetHeatNetworkShareFraction,
+    electricity: parameters.fractionCibleElectricite,
+    naturalGas: parameters.fractionCibleGazNaturel,
+    fuelOil: parameters.fractionCibleFioul,
+    wood: parameters.fractionCibleBois,
+    heat: parameters.fractionCibleReseauChaleur,
   }
   const hasUnspecifiedShare = Object.values(requested).some((share) => share === undefined)
   return getCommunesOf(territory)

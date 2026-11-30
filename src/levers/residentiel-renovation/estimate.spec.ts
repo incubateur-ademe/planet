@@ -136,7 +136,7 @@ function request(level: Level, code: string): ResidentielRenovationRequest {
   const parsed = residentielRenovationRequestSchema.parse({
     id: 'residentiel_renovation',
     territory: { level, code },
-    parameters: { renovatedParcFraction: '0.5' },
+    parameters: { fractionParcRenove: '0.5' },
   })
   return { ...parsed, territory: { ...parsed.territory, level } }
 }

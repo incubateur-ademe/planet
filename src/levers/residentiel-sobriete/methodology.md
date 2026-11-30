@@ -24,8 +24,8 @@ FE_électricité = 0,0519 × 67,4 %
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `householdsApplyingSobrietyFraction` | fraction | 0 à 1 |
-| `consumptionReductionFraction` | fraction | 0 à 1 |
+| `fractionMenagesSobres` | fraction | 0 à 1 |
+| `fractionReductionConsommation` | fraction | 0 à 1 |
 
 Les deux sont obligatoires. Le tableur donne une valeur par défaut à la baisse seule, 0,1 (`Residentiel_Sobriete!F20`) ; elle n'est pas reprise (voir choix 14). La colonne « valeur de référence de la SNBC 3 » est vide.
 

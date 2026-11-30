@@ -40,7 +40,7 @@ function renovationStages({
       apply: (state) =>
         applyResidentielRenovation({
           state,
-          renovatedParcFraction: renovation.renovatedParcFraction,
+          renovatedParcFraction: renovation.fractionParcRenove,
           housingSurfaces,
         }),
     },
@@ -49,11 +49,11 @@ function renovationStages({
 
 function toRequestedShares(changement: NonNullable<ResidentialParameters['changementSystemeChauffage']>) {
   return {
-    electricity: changement.targetElectricityShareFraction,
-    naturalGas: changement.targetNaturalGasShareFraction,
-    fuelOil: changement.targetFuelOilShareFraction,
-    wood: changement.targetWoodShareFraction,
-    heat: changement.targetHeatNetworkShareFraction,
+    electricity: changement.fractionCibleElectricite,
+    naturalGas: changement.fractionCibleGazNaturel,
+    fuelOil: changement.fractionCibleFioul,
+    wood: changement.fractionCibleBois,
+    heat: changement.fractionCibleReseauChaleur,
   }
 }
 
@@ -86,8 +86,8 @@ function sobrieteStages({ sobriete }: ResidentialParameters): readonly Residenti
         applyResidentielSobriete({
           state,
           sobrietyFractions: {
-            households: sobriete.householdsApplyingSobrietyFraction,
-            consumptionReduction: sobriete.consumptionReductionFraction,
+            households: sobriete.fractionMenagesSobres,
+            consumptionReduction: sobriete.fractionReductionConsommation,
           },
         }),
     },

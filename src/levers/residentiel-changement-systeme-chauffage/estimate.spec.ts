@@ -12,19 +12,19 @@ import {
 type Level = ComputedLevels<'residentiel_changement_systeme_chauffage'>
 
 type TargetShares = {
-  readonly targetElectricityShareFraction: string
-  readonly targetNaturalGasShareFraction: string
-  readonly targetFuelOilShareFraction: string
-  readonly targetWoodShareFraction: string
-  readonly targetHeatNetworkShareFraction: string
+  readonly fractionCibleElectricite: string
+  readonly fractionCibleGazNaturel: string
+  readonly fractionCibleFioul: string
+  readonly fractionCibleBois: string
+  readonly fractionCibleReseauChaleur: string
 }
 
 const TARGET: TargetShares = {
-  targetElectricityShareFraction: '0.5',
-  targetNaturalGasShareFraction: '0.1',
-  targetFuelOilShareFraction: '0',
-  targetWoodShareFraction: '0.1',
-  targetHeatNetworkShareFraction: '0.3',
+  fractionCibleElectricite: '0.5',
+  fractionCibleGazNaturel: '0.1',
+  fractionCibleFioul: '0',
+  fractionCibleBois: '0.1',
+  fractionCibleReseauChaleur: '0.3',
 }
 
 const HOUSING_TYPES = ['house', 'private_apartment', 'social_apartment']
@@ -144,10 +144,10 @@ describe('estimate, residentiel_changement_systeme_chauffage', () => {
 
   it.each([
     ['sans part précisée, le mix actuel : seul le gain de rendement des appareils rénovés', {}, '61.87'],
-    ['le fioul à 0, les autres parts proportionnelles au mix actuel', { targetFuelOilShareFraction: '0' }, '169.57'],
+    ['le fioul à 0, les autres parts proportionnelles au mix actuel', { fractionCibleFioul: '0' }, '169.57'],
     [
       'le fioul à 0 et le bois à 10 %',
-      { targetFuelOilShareFraction: '0', targetWoodShareFraction: '0.1' },
+      { fractionCibleFioul: '0', fractionCibleBois: '0.1' },
       '262.03',
     ],
   ])('départ 01 : %s', (_label, parameters, expected) => {
@@ -165,10 +165,10 @@ describe('estimate, residentiel_changement_systeme_chauffage', () => {
 
   it('une seule part non précisée prend tout le reste : le bois à 20 %, 346,83 tCO2e', () => {
     const parameters = {
-      targetElectricityShareFraction: '0.3',
-      targetNaturalGasShareFraction: '0.3',
-      targetFuelOilShareFraction: '0.1',
-      targetHeatNetworkShareFraction: '0.1',
+      fractionCibleElectricite: '0.3',
+      fractionCibleGazNaturel: '0.3',
+      fractionCibleFioul: '0.1',
+      fractionCibleReseauChaleur: '0.1',
     }
     expect(
       estimate(requestWith('departement', '01', parameters), context)._unsafeUnwrap().reduction.toFixed(),
@@ -209,20 +209,20 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
   })
 
   it('refuse cinq parts qui ne font pas 100 %', () => {
-    const result = parse({ ...TARGET, targetWoodShareFraction: '0' })
+    const result = parse({ ...TARGET, fractionCibleBois: '0' })
     expect(result.error?.issues[0]).toMatchObject({
-      path: ['parameters', 'targetHeatNetworkShareFraction'],
+      path: ['parameters', 'fractionCibleReseauChaleur'],
       message: 'the five target shares must add up to 100%',
     })
   })
 
   it('accepte des parts partielles dont la somme ne dépasse pas 100 %', () => {
-    expect(parse({ targetFuelOilShareFraction: '0' }).success).toBe(true)
+    expect(parse({ fractionCibleFioul: '0' }).success).toBe(true)
     expect(parse({}).success).toBe(true)
   })
 
   it('refuse des parts partielles dont la somme dépasse 100 %', () => {
-    const result = parse({ targetFuelOilShareFraction: '0.6', targetWoodShareFraction: '0.5' })
+    const result = parse({ fractionCibleFioul: '0.6', fractionCibleBois: '0.5' })
     expect(result.error?.issues[0]).toMatchObject({
       path: ['parameters'],
       message: 'the target shares given must add up to at most 100%',
@@ -230,9 +230,9 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
   })
 
   it('refuse une part hors de 0 à 1 sans masquer l’erreur par celle de la somme', () => {
-    const result = parse({ ...TARGET, targetWoodShareFraction: '1.5' })
+    const result = parse({ ...TARGET, fractionCibleBois: '1.5' })
     expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
-      'parameters.targetWoodShareFraction',
+      'parameters.fractionCibleBois',
     ])
   })
 })

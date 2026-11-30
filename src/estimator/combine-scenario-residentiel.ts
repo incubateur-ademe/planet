@@ -32,11 +32,11 @@ function toResidentielAssumptions(parameters: ScenarioResidentielRequest['parame
       ? {}
       : toChangementSystemeAssumptions({
           hasUnspecifiedShare: [
-            changementSystemeChauffage.targetElectricityShareFraction,
-            changementSystemeChauffage.targetNaturalGasShareFraction,
-            changementSystemeChauffage.targetFuelOilShareFraction,
-            changementSystemeChauffage.targetWoodShareFraction,
-            changementSystemeChauffage.targetHeatNetworkShareFraction,
+            changementSystemeChauffage.fractionCibleElectricite,
+            changementSystemeChauffage.fractionCibleGazNaturel,
+            changementSystemeChauffage.fractionCibleFioul,
+            changementSystemeChauffage.fractionCibleBois,
+            changementSystemeChauffage.fractionCibleReseauChaleur,
           ].some((share) => share === undefined),
         })
   if (renovation === undefined) return changementAssumptions

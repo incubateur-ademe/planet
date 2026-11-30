@@ -334,7 +334,6 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Évolution de la surface habitée | absente | population et m² par habitant | données Insee absentes du paquet |
 | Effet rebond | absent | le coefficient du scénario global | non documenté dans le tableur |
 | Bois | consommation de départ nulle (absent des données) | une consommation de bois du territoire | limite reconnue par la documentation (pp. 52-53) |
-| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
 
 ---
 

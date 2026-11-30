@@ -6,7 +6,7 @@ const residentielRenovationRequestSchema = z.strictObject({
   id: z.literal('residentiel_renovation'),
   territory: territorySchema,
   parameters: z.strictObject({
-    renovatedParcFraction: fractionSchema,
+    fractionParcRenove: fractionSchema,
   }),
 })
 

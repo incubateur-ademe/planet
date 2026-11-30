@@ -11,20 +11,20 @@ const TARGET_SHARES_TOTAL: Fraction = quantity<'Fraction'>('1')
 const TARGET_SHARE_COUNT = 5
 
 type TargetShareParameters = {
-  readonly targetElectricityShareFraction?: Fraction | undefined
-  readonly targetNaturalGasShareFraction?: Fraction | undefined
-  readonly targetFuelOilShareFraction?: Fraction | undefined
-  readonly targetWoodShareFraction?: Fraction | undefined
-  readonly targetHeatNetworkShareFraction?: Fraction | undefined
+  readonly fractionCibleElectricite?: Fraction | undefined
+  readonly fractionCibleGazNaturel?: Fraction | undefined
+  readonly fractionCibleFioul?: Fraction | undefined
+  readonly fractionCibleBois?: Fraction | undefined
+  readonly fractionCibleReseauChaleur?: Fraction | undefined
 }
 
 function givenShares(parameters: TargetShareParameters): readonly Fraction[] {
   return [
-    parameters.targetElectricityShareFraction,
-    parameters.targetNaturalGasShareFraction,
-    parameters.targetFuelOilShareFraction,
-    parameters.targetWoodShareFraction,
-    parameters.targetHeatNetworkShareFraction,
+    parameters.fractionCibleElectricite,
+    parameters.fractionCibleGazNaturel,
+    parameters.fractionCibleFioul,
+    parameters.fractionCibleBois,
+    parameters.fractionCibleReseauChaleur,
   ].filter((share): share is Fraction => share !== undefined)
 }
 
@@ -33,11 +33,11 @@ const residentielChangementSystemeChauffageRequestSchema = z.strictObject({
   territory: territorySchema,
   parameters: z
     .strictObject({
-      targetElectricityShareFraction: fractionSchema.optional(),
-      targetNaturalGasShareFraction: fractionSchema.optional(),
-      targetFuelOilShareFraction: fractionSchema.optional(),
-      targetWoodShareFraction: fractionSchema.optional(),
-      targetHeatNetworkShareFraction: fractionSchema.optional(),
+      fractionCibleElectricite: fractionSchema.optional(),
+      fractionCibleGazNaturel: fractionSchema.optional(),
+      fractionCibleFioul: fractionSchema.optional(),
+      fractionCibleBois: fractionSchema.optional(),
+      fractionCibleReseauChaleur: fractionSchema.optional(),
     })
     .refine(
       (parameters) => sum(givenShares(parameters)).isLessThanOrEqualTo(TARGET_SHARES_TOTAL),
@@ -53,7 +53,7 @@ const residentielChangementSystemeChauffageRequestSchema = z.strictObject({
         return shares.length < TARGET_SHARE_COUNT || sum(shares).isEqualTo(TARGET_SHARES_TOTAL)
       },
       {
-        path: ['targetHeatNetworkShareFraction'],
+        path: ['fractionCibleReseauChaleur'],
         message: 'the five target shares must add up to 100%',
         when: ({ issues }) => issues.length === 0,
       },

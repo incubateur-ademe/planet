@@ -6,8 +6,8 @@ const residentielSobrieteRequestSchema = z.strictObject({
   id: z.literal('residentiel_sobriete'),
   territory: territorySchema,
   parameters: z.strictObject({
-    householdsApplyingSobrietyFraction: fractionSchema,
-    consumptionReductionFraction: fractionSchema,
+    fractionMenagesSobres: fractionSchema,
+    fractionReductionConsommation: fractionSchema,
   }),
 })
 

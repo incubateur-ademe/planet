@@ -20,8 +20,8 @@ function estimate(
       toEstimateResult(
         calculateResidentielSobrieteReduction({
           sobrietyFractions: {
-            households: parameters.householdsApplyingSobrietyFraction,
-            consumptionReduction: parameters.consumptionReductionFraction,
+            households: parameters.fractionMenagesSobres,
+            consumptionReduction: parameters.fractionReductionConsommation,
           },
           consumption,
           heatEmissionFactor,

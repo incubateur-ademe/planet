@@ -101,18 +101,18 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   ),
   residentiel_changement_systeme_chauffage: fixture(
     'residentiel_changement_systeme_chauffage',
-    { targetElectricityShareFraction: '0.3' },
-    'targetElectricityShareFraction',
+    { fractionCibleElectricite: '0.3' },
+    'fractionCibleElectricite',
   ),
   residentiel_renovation: fixture(
     'residentiel_renovation',
-    { renovatedParcFraction: FRACTION },
-    'renovatedParcFraction',
+    { fractionParcRenove: FRACTION },
+    'fractionParcRenove',
   ),
   residentiel_sobriete: fixture(
     'residentiel_sobriete',
-    { householdsApplyingSobrietyFraction: FRACTION, consumptionReductionFraction: FRACTION },
-    'householdsApplyingSobrietyFraction',
+    { fractionMenagesSobres: FRACTION, fractionReductionConsommation: FRACTION },
+    'fractionMenagesSobres',
   ),
   transport_marchandises_efficacite: fixture(
     'transport_marchandises_efficacite',
@@ -231,24 +231,24 @@ describe('JSON Schema exportés', () => {
     })
 
     it('exige un territoire pour un levier qui en prend un', () => {
-      expect(validateEstimateRequest({ id: 'residentiel_renovation', parameters: { renovatedParcFraction: '0.1' } })).toBe(false)
+      expect(validateEstimateRequest({ id: 'residentiel_renovation', parameters: { fractionParcRenove: '0.1' } })).toBe(false)
     })
 
     it.each(levels)('accepte le niveau %s', (level) => {
-      const request = { id: 'residentiel_renovation', territory: { level, code: '84' }, parameters: { renovatedParcFraction: '0.1' } }
+      const request = { id: 'residentiel_renovation', territory: { level, code: '84' }, parameters: { fractionParcRenove: '0.1' } }
 
       expect(validateEstimateRequest(request)).toBe(true)
     })
 
     it('refuse un niveau inconnu et un code vide', () => {
-      const parameters = { renovatedParcFraction: '0.1' }
+      const parameters = { fractionParcRenove: '0.1' }
 
       expect(validateEstimateRequest({ id: 'residentiel_renovation', territory: { level: 'commune', code: '84' }, parameters })).toBe(false)
       expect(validateEstimateRequest({ id: 'residentiel_renovation', territory: { level: 'region', code: '' }, parameters })).toBe(false)
     })
 
     it('accepte une valeur décimale en nombre et refuse un texte qui n’en est pas un', () => {
-      const request = (value: unknown) => ({ id: 'residentiel_renovation', territory, parameters: { renovatedParcFraction: value } })
+      const request = (value: unknown) => ({ id: 'residentiel_renovation', territory, parameters: { fractionParcRenove: value } })
 
       expect(validateEstimateRequest(request(0.1))).toBe(true)
       expect(validateEstimateRequest(request('abc'))).toBe(false)
@@ -266,14 +266,14 @@ describe('JSON Schema exportés', () => {
     it('limite solveFor aux paramètres cherchables du levier', () => {
       const { request } = FIXTURES['residentiel_sobriete'] ?? fail('fixture manquante : residentiel_sobriete')
 
-      expect(validateSolveRequest({ request, solveFor: 'consumptionReductionFraction', targetReductionTco2e: '1' })).toBe(true)
+      expect(validateSolveRequest({ request, solveFor: 'fractionReductionConsommation', targetReductionTco2e: '1' })).toBe(true)
       expect(validateSolveRequest({ request, solveFor: 'horizonYears', targetReductionTco2e: '1' })).toBe(false)
     })
 
     it('n’exige pas le paramètre qui est l’inconnue', () => {
       const request = { id: 'residentiel_renovation', territory, parameters: {} }
 
-      expect(validateSolveRequest({ request, solveFor: 'renovatedParcFraction', targetReductionTco2e: '1' })).toBe(true)
+      expect(validateSolveRequest({ request, solveFor: 'fractionParcRenove', targetReductionTco2e: '1' })).toBe(true)
     })
 
     it('accepte une cible en nombre et refuse un texte qui n’est pas un décimal', () => {
