@@ -679,3 +679,93 @@ describe('createCombiner, scenario_marchandises, requête invalide', () => {
   })
 })
 
+describe('createCombiner, scenario_marchandises, projection de la population', () => {
+  const PROJECTION_LIMIT = 'Projection limitée à la population'
+  const NO_PROJECTION_LIMIT =
+    'Estimation sur la base des données du territoire à date, sans projection dans le temps'
+
+  it('applique l’évolution de la population après les leviers : +5 % donnent 50,13 tCO2e projetées', () => {
+    const result = combineFreight(
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    expect({ reduction: result.reduction, projection: result.projection }).toEqual({
+      reduction: '23.93',
+      projection: { populationFactor: '1.05', projectedEmissions: '50.13', netReduction: '21.55' },
+    })
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    const withProjection = combineFreight(
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('projette l’état de départ quand aucun levier n’est demandé : 71,675 × 1,05 = 75,26 tCO2e', () => {
+    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect([result.reduction, result.projection]).toEqual([
+      '0',
+      { populationFactor: '1.05', projectedEmissions: '75.26', netReduction: '-3.58' },
+    ])
+  })
+
+  it('projette une baisse de la population : −10 % donnent un facteur de 0,9', () => {
+    const result = combineFreight(
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '-0.1' } }),
+    )._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '0.9',
+      projectedEmissions: '42.97',
+      netReduction: '28.71',
+    })
+  })
+
+  it('ne renvoie aucune projection quand le bloc est absent, et annonce l’absence de projection', () => {
+    const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect('projection' in result).toBe(false)
+    expect(limits).toContain(NO_PROJECTION_LIMIT)
+    expect(limits).not.toContain(PROJECTION_LIMIT)
+  })
+
+  it('annonce la limite de la projection à la place de l’absence de projection', () => {
+    const result = combineFreight(
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+    )._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(limits).toContain(PROJECTION_LIMIT)
+    expect(limits).not.toContain(NO_PROJECTION_LIMIT)
+  })
+
+  it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
+    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect(result.appliedAssumptions['populationEvolution']).toMatchObject({ value: '0.05' })
+    expect(result.appliedAssumptions['populationEvolution']?.source).toContain('saisie')
+  })
+
+  it('renvoie une projection gelée', () => {
+    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    expect(Object.isFrozen(result.projection)).toBe(true)
+  })
+
+  function issuesOf(input: unknown) {
+    return combineFreight(input).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  it('demande l’évolution quand le bloc de projection est vide', () => {
+    expect(issuesOf(freightScenario({ projection: {} }))).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.evolutionPopulation' },
+    ])
+  })
+
+  it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
+    const [issue] = issuesOf(freightScenario({ projection: { evolutionPopulation: '-1.5' } }))
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.evolutionPopulation' })
+    expect(issue?.message).toContain('par exemple 0.05 pour une hausse de 5 %')
+  })
+})
+

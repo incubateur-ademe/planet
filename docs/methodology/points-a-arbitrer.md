@@ -293,7 +293,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Cyclo-logistique dans la chaîne | retranchée de la route au moment du report modal, sans crédit, comme le levier seul | l'ordre du tableur, dont le tableau de combinaison ne liste pas la cyclo-logistique | nul sans cyclo-logistique saisie |
-| Projection | absente : estimation à date | population, consommation des poids lourds, mix électrique et biocarburants du Scénario global | mix électrique et biocarburants sans série publique |
+| Projection | la seule population, saisie ; le reste est annoncé comme non projeté | la baisse de consommation des poids lourds, le mix électrique et les biocarburants du Scénario global, avec l'Insee pour la population | consommation et biocarburants dans le fichier du ministère, pas encore dans le paquet ; mix électrique sans série publique |
 | Niveau | région seulement | département et EPCI, que la documentation (7.3.6) ne couvre pas | données régionales seulement |
 
 ---

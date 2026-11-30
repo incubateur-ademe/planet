@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { territorySchema } from '../application/estimate/shared-schemas.ts'
+import { populationProjectionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
 import { transportMarchandisesEfficaciteRequestSchema } from '../levers/transport-marchandises-efficacite/index.ts'
 import { transportMarchandisesElectrificationRequestSchema } from '../levers/transport-marchandises-electrification/index.ts'
 import { transportMarchandisesReportModalRequestSchema } from '../levers/transport-marchandises-report-modal/index.ts'
@@ -13,6 +13,7 @@ const scenarioMarchandisesRequestSchema = z.strictObject({
     reportModal: transportMarchandisesReportModalRequestSchema.shape.parameters.optional(),
     efficacite: transportMarchandisesEfficaciteRequestSchema.shape.parameters.optional(),
     electrification: transportMarchandisesElectrificationRequestSchema.shape.parameters.optional(),
+    projection: populationProjectionSchema.optional(),
   }),
 })
 

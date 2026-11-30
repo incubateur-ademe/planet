@@ -6,7 +6,7 @@ import { computedStatusOf, ensureLevelComputed } from '../application/estimate/e
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
-import { LEVER_LIMITS } from '../domain/lever-limits.ts'
+import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
@@ -25,6 +25,28 @@ const SCENARIO_MARCHANDISES_LEVERS: readonly LeverId[] = [
 
 // Source : choix de conception, non validé : les limites de données des quatre leviers sont celles de la sobriété logistique, que les autres leviers citent (« celles de `transport_marchandises_sobriete_logistique` ») ; le scénario les annonce toujours, levier de sobriété demandé ou non
 const DATA_LIMITS_REFERENCE = 'Limites des données'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : le transport de marchandises suit l'évolution de la population, des consommations et des intensités carbone (mix électrique, biocarburant) ; le hors périmètre, essentiellement le transport non routier, ne suit que la population
+const POPULATION_PROJECTION_LIMIT: LeverLimit = {
+  limit: 'Projection limitée à la population',
+  effect:
+    'Le résultat projeté suit la seule évolution de la population : la baisse de consommation des poids lourds, le mix électrique, les biocarburants et le hors périmètre, notamment le transport non routier, ne sont pas projetés',
+}
+
+function toPopulationAssumption(
+  projection: ScenarioMarchandisesRequest['parameters']['projection'],
+): AppliedAssumptions {
+  if (projection === undefined) return {}
+  return {
+    populationEvolution: {
+      value: projection.evolutionPopulation.toFixed(),
+      source:
+        'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.1.3 et 8.2.3, propose par défaut l’évolution de la population selon l’Insee, absente du paquet',
+      limit:
+        'Les t.km d’une région comptent la moitié des flux chargés et la moitié des flux déchargés (7.3.6.1) : leur évolution ne suit pas exactement celle de la population de la région',
+    },
+  }
+}
 
 function toMarchandisesAssumptions({
   goodsTransport,
@@ -56,6 +78,7 @@ function toMarchandisesAssumptions({
     ...toGoodsTransportAssumptions(goodsTransport),
     ...reportModalAssumptions,
     ...electrificationAssumptions,
+    ...toPopulationAssumption(parameters.projection),
   }
 }
 
@@ -74,14 +97,18 @@ function combineScenarioMarchandises({
       .andThen((level) =>
         getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
       )
-      .map((goodsTransport) => ({
-        combination: combineFreightLevers({ state: toFreightState(goodsTransport), parameters }),
-        statuses,
-        appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters }),
-        scopeLimit: WITHOUT_PROJECTION_LIMIT,
-        liftedLimits: [DATA_LIMITS_REFERENCE],
-        sharedLimits: LEVER_LIMITS.transport_marchandises_sobriete_logistique,
-      })),
+      .map((goodsTransport) => {
+        const combination = combineFreightLevers({ state: toFreightState(goodsTransport), parameters })
+        return {
+          combination,
+          statuses,
+          appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters }),
+          scopeLimit:
+            combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
+          liftedLimits: [DATA_LIMITS_REFERENCE],
+          sharedLimits: LEVER_LIMITS.transport_marchandises_sobriete_logistique,
+        }
+      }),
   )
 }
 
