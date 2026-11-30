@@ -307,6 +307,15 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Projection | absente : estimation à date | population, emploi, consommation, biocarburants et mix électrique par type de véhicule du scénario global | données des flux domicile-travail par catégorie (résidents, extérieurs, frontaliers) absentes du paquet |
 | Part ferroviaire | saisie une fois pour le scénario | une part par levier, comme les leviers seuls | nul quand la part est identique |
 
+### Agriculture dans la combinaison (`scenario_agriculture`)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
+| Émissions de départ | absentes | les émissions du périmètre de chaque levier | le résultat ne se rapporte pas à un total |
+| Projection | absente : estimation à date | mix électrique, mix gazier, réseau de chaleur et sélection génétique du scénario global | séries nationales du CITEPA non publiées pour l'électricité et le gaz |
+| Paramètres | ceux des leviers, en anglais | une migration en français | aucun sur le calcul |
+
 ---
 
 ## 3. Points qui affinent tous les leviers

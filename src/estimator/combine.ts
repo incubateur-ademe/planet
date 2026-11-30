@@ -9,6 +9,7 @@ import { recordDatasetReads } from '../application/estimate/record-dataset-reads
 import type { DataSource, DatasetProvenance } from '../domain/data-source.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import { weakestStatus } from '../domain/lever-registry.ts'
+import { combineScenarioAgriculture } from './combine-scenario-agriculture.ts'
 import { combineScenarioDechets } from './combine-scenario-dechets.ts'
 import { combineScenarioMarchandises } from './combine-scenario-marchandises.ts'
 import { combineScenarioPersonnes } from './combine-scenario-personnes.ts'
@@ -20,6 +21,7 @@ import type {
 } from './combination.ts'
 import { parseWithSchema } from './parse-request.ts'
 import { readDatasetProvenances } from './read-dataset-provenances.ts'
+import { scenarioAgricultureRequestSchema } from './scenario-agriculture-request.ts'
 import { scenarioDechetsRequestSchema } from './scenario-dechets-request.ts'
 import { scenarioMarchandisesRequestSchema } from './scenario-marchandises-request.ts'
 import { scenarioPersonnesRequestSchema } from './scenario-personnes-request.ts'
@@ -30,6 +32,7 @@ const combinationRequestSchema = z.discriminatedUnion('id', [
   scenarioDechetsRequestSchema,
   scenarioMarchandisesRequestSchema,
   scenarioPersonnesRequestSchema,
+  scenarioAgricultureRequestSchema,
 ])
 
 function limitsOf({
@@ -93,6 +96,9 @@ function createCombiner(dataSource: DataSource): Combiner {
           )
           .with({ id: 'scenario_personnes' }, (scenario) =>
             combineScenarioPersonnes({ request: scenario, context }),
+          )
+          .with({ id: 'scenario_agriculture' }, (scenario) =>
+            combineScenarioAgriculture({ request: scenario, context }),
           )
           .exhaustive()
       })

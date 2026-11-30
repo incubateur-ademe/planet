@@ -17,7 +17,7 @@ type PopulationProjection = {
 }
 
 type LeverCombination = {
-  readonly baselineEmissions: string
+  readonly baselineEmissions?: string
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
@@ -34,7 +34,7 @@ type ScenarioOutcome = {
 
 type CombinationEstimate = {
   readonly reduction: string
-  readonly baselineEmissions: string
+  readonly baselineEmissions?: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
   readonly appliedAssumptions: AppliedAssumptions
