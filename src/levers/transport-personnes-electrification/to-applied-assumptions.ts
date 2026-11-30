@@ -11,7 +11,7 @@ import {
   calculateElectrifiedBusShare,
   calculateElectrifiedCarShare,
   type ElectrificationFractions,
-} from './calculate-transport-personnes-electrification-reduction.ts'
+} from './apply-transport-personnes-electrification.ts'
 import type { ThermalFleet } from './data/thermal-fleet.ts'
 
 function toElectricCarEmissionFactorAssumption(): AppliedAssumptions {

@@ -6,7 +6,7 @@ import {
   toNationalCarAssumption,
 } from '../../application/data/transport-personnes/to-fleet-assumptions.ts'
 import type { AppliedAssumptions } from '../../application/estimate/estimate-result.ts'
-import { ECODRIVING_POTENTIAL } from './calculate-transport-personnes-efficacite-reduction.ts'
+import { ECODRIVING_POTENTIAL } from './apply-transport-personnes-efficacite.ts'
 import type { RailShare } from '../../application/data/transport-personnes/resolve-rail-share.ts'
 import { toRailShareAssumption } from '../../application/data/transport-personnes/to-rail-share-assumption.ts'
 import type { TransportInputs } from '../../application/data/transport-personnes/transport-inputs.ts'
