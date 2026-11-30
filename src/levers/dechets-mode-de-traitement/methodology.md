@@ -27,9 +27,9 @@ La formule est lue dans les formes de la feuille `ChangementModeTraitement` ; la
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `storageToIncinerationFraction` | fraction des tonnes stockées | 0 à 1 |
-| `storageToMaterialRecoveryFraction` | fraction des tonnes stockées | 0 à 1 |
-| `incinerationToMaterialRecoveryFraction` | fraction des tonnes incinérées avec récupération | 0 à 1 |
+| `fractionStockageVersIncineration` | fraction des tonnes stockées | 0 à 1 |
+| `fractionStockageVersValorisationMatiere` | fraction des tonnes stockées | 0 à 1 |
+| `fractionIncinerationVersValorisationMatiere` | fraction des tonnes incinérées avec récupération | 0 à 1 |
 
 Les trois sont obligatoires, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H52:I54` sont vides). La somme des deux parts du stockage ne dépasse pas 1 : le Scénario global calcule « 1 − stockés vers incinérés − stockés vers valorisation ». La requête est refusée sinon.
 

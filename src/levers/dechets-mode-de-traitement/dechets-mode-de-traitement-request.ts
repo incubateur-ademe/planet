@@ -11,18 +11,18 @@ const dechetsModeDeTraitementRequestSchema = z.strictObject({
   territory: territorySchema,
   parameters: z
     .strictObject({
-      storageToIncinerationFraction: fractionSchema,
-      storageToMaterialRecoveryFraction: fractionSchema,
-      incinerationToMaterialRecoveryFraction: fractionSchema,
+      fractionStockageVersIncineration: fractionSchema,
+      fractionStockageVersValorisationMatiere: fractionSchema,
+      fractionIncinerationVersValorisationMatiere: fractionSchema,
     })
     .refine(
-      ({ storageToIncinerationFraction, storageToMaterialRecoveryFraction }) => {
-        const storedWasteShift = storageToIncinerationFraction.plus(storageToMaterialRecoveryFraction)
+      ({ fractionStockageVersIncineration, fractionStockageVersValorisationMatiere }) => {
+        const storedWasteShift = fractionStockageVersIncineration.plus(fractionStockageVersValorisationMatiere)
         return storedWasteShift.isLessThanOrEqualTo(STORED_WASTE_SHIFT_CEILING)
       },
       {
-        path: ['storageToMaterialRecoveryFraction'],
-        message: 'must be at most 100% together with storageToIncinerationFraction',
+        path: ['fractionStockageVersValorisationMatiere'],
+        message: 'must be at most 100% together with fractionStockageVersIncineration',
         when: ({ issues }) => issues.length === 0,
       },
     ),

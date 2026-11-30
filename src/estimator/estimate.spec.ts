@@ -933,9 +933,9 @@ describe('estimate', () => {
         id: 'dechets_mode_de_traitement',
         territory: { level: 'region', code: '84' },
         parameters: {
-          storageToIncinerationFraction: storageToIncineration,
-          storageToMaterialRecoveryFraction: storageToMaterialRecovery,
-          incinerationToMaterialRecoveryFraction: '0',
+          fractionStockageVersIncineration: storageToIncineration,
+          fractionStockageVersValorisationMatiere: storageToMaterialRecovery,
+          fractionIncinerationVersValorisationMatiere: '0',
         },
       }
     }
@@ -954,7 +954,7 @@ describe('estimate', () => {
         )._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.storageToIncinerationFraction' }],
+        issues: [{ parameter: 'parameters.fractionStockageVersIncineration' }],
       })
     })
 
@@ -968,7 +968,7 @@ describe('estimate', () => {
         )._unsafeUnwrapErr(),
       ).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.storageToMaterialRecoveryFraction' }],
+        issues: [{ parameter: 'parameters.fractionStockageVersValorisationMatiere' }],
       })
     })
   })
