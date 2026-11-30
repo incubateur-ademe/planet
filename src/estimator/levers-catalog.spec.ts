@@ -71,7 +71,7 @@ describe('LEVERS_CATALOG', () => {
 
   it('marque les paramètres facultatifs hors de required', () => {
     expect(entryOf('transport_marchandises_report_modal').parametersJsonSchema).toMatchObject({
-      required: ['roadToRailFraction', 'roadToWaterwayFraction'],
+      required: ['fractionRouteVersFerroviaire', 'fractionRouteVersFluvial'],
     })
   })
 
@@ -117,8 +117,8 @@ describe('LEVERS_CATALOG', () => {
       expect(entryOf('occupation_des_sols').solvableParameters).not.toContain('horizonYears')
       expect(entryOf('transport_personnes_efficacite').solvableParameters).not.toContain('railShareFraction')
       expect(entryOf('transport_marchandises_report_modal').solvableParameters).toEqual([
-        'roadToRailFraction',
-        'roadToWaterwayFraction',
+        'fractionRouteVersFerroviaire',
+        'fractionRouteVersFluvial',
       ])
       expect(entryOf('residentiel_changement_systeme_chauffage').solvableParameters).toEqual([
         'targetElectricityShareFraction',

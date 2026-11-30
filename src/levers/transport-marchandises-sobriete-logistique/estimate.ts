@@ -18,7 +18,7 @@ function estimate(
   return getGoodsTransport({ dataSource, territory }).map((goodsTransport) =>
     toEstimateResult(
       calculateTransportMarchandisesSobrieteLogistiqueReduction({
-        roadFreightReduction: parameters.roadFreightReductionFraction,
+        roadFreightReduction: parameters.fractionReductionTransportRoutier,
         state: toFreightState(goodsTransport),
       }),
       toGoodsTransportAssumptions(goodsTransport),

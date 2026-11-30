@@ -15,8 +15,8 @@ const transportMarchandisesEfficaciteRequestSchema = z.strictObject({
   id: z.literal('transport_marchandises_efficacite'),
   territory: territorySchema,
   parameters: z.strictObject({
-    ecodrivingApplicationFraction: fractionSchema,
-    loadFactorIncrease: loadFactorIncreaseSchema,
+    fractionApplicationEcoconduite: fractionSchema,
+    augmentationTauxChargement: loadFactorIncreaseSchema,
   }),
 })
 

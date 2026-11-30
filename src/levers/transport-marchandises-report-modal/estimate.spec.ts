@@ -42,8 +42,8 @@ function toEstimator(dataSource: DataSource): Estimator {
 function request(
   code: string,
   parameters: Readonly<Record<string, string>> = {
-    roadToRailFraction: '0.1',
-    roadToWaterwayFraction: '0.05',
+    fractionRouteVersFerroviaire: '0.1',
+    fractionRouteVersFluvial: '0.05',
   },
 ): TransportMarchandisesReportModalRequest {
   const parsed = transportMarchandisesReportModalRequestSchema.parse({
@@ -63,9 +63,9 @@ describe('estimate, transport_marchandises_report_modal', () => {
 
   it('retire la cyclologistique de la base : 400 000 t.km en moins donnent 4,85 tCO2e', () => {
     const withCyclologistics = request('84', {
-      roadToRailFraction: '0.1',
-      roadToWaterwayFraction: '0.05',
-      cyclologisticTonneKilometres: '400000',
+      fractionRouteVersFerroviaire: '0.1',
+      fractionRouteVersFluvial: '0.05',
+      tonnesKilometresCyclologistique: '400000',
     })
     expect(estimate(withCyclologistics)._unsafeUnwrap().reduction.toFixed()).toBe('4.85')
   })
@@ -87,9 +87,9 @@ describe('estimate, transport_marchandises_report_modal', () => {
 
   it('ne renvoie pas la cyclologistique saisie', () => {
     const withCyclologistics = request('84', {
-      roadToRailFraction: '0.1',
-      roadToWaterwayFraction: '0.05',
-      cyclologisticTonneKilometres: '1',
+      fractionRouteVersFerroviaire: '0.1',
+      fractionRouteVersFluvial: '0.05',
+      tonnesKilometresCyclologistique: '1',
     })
     expect(
       estimate(withCyclologistics)._unsafeUnwrap().appliedAssumptions['cyclologisticTonneKilometres'],

@@ -16,7 +16,7 @@ function toRequest(code: string): TransportMarchandisesSobrieteLogistiqueRequest
   const parsed = transportMarchandisesSobrieteLogistiqueRequestSchema.parse({
     id: 'transport_marchandises_sobriete_logistique',
     territory: { level: 'region', code },
-    parameters: { roadFreightReductionFraction: '0.1' },
+    parameters: { fractionReductionTransportRoutier: '0.1' },
   })
   return { ...parsed, territory: { ...parsed.territory, level: 'region' } }
 }

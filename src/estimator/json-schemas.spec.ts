@@ -116,23 +116,23 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   ),
   transport_marchandises_efficacite: fixture(
     'transport_marchandises_efficacite',
-    { ecodrivingApplicationFraction: FRACTION, loadFactorIncrease: FRACTION },
-    'ecodrivingApplicationFraction',
+    { fractionApplicationEcoconduite: FRACTION, augmentationTauxChargement: FRACTION },
+    'fractionApplicationEcoconduite',
   ),
   transport_marchandises_electrification: fixture(
     'transport_marchandises_electrification',
-    { additionalElectrifiedFleetFraction: FRACTION },
-    'additionalElectrifiedFleetFraction',
+    { fractionParcElectrifieSupplementaire: FRACTION },
+    'fractionParcElectrifieSupplementaire',
   ),
   transport_marchandises_report_modal: fixture(
     'transport_marchandises_report_modal',
-    { roadToRailFraction: FRACTION, roadToWaterwayFraction: '0.05' },
-    'roadToRailFraction',
+    { fractionRouteVersFerroviaire: FRACTION, fractionRouteVersFluvial: '0.05' },
+    'fractionRouteVersFerroviaire',
   ),
   transport_marchandises_sobriete_logistique: fixture(
     'transport_marchandises_sobriete_logistique',
-    { roadFreightReductionFraction: FRACTION },
-    'roadFreightReductionFraction',
+    { fractionReductionTransportRoutier: FRACTION },
+    'fractionReductionTransportRoutier',
   ),
   transport_personnes_efficacite: fixture(
     'transport_personnes_efficacite',

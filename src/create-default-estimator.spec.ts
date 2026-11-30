@@ -26,7 +26,7 @@ describe('createDefaultEstimator', () => {
     const result = estimate({
       id: 'transport_marchandises_report_modal',
       territory: { level: 'region', code: '84' },
-      parameters: { roadToRailFraction: '0.1', roadToWaterwayFraction: '0.05' },
+      parameters: { fractionRouteVersFerroviaire: '0.1', fractionRouteVersFluvial: '0.05' },
     })
 
     expect(result._unsafeUnwrap().datasets.length).toBeGreaterThan(0)

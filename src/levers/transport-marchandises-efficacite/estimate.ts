@@ -18,8 +18,8 @@ function estimate(
   return getGoodsTransport({ dataSource, territory }).map((goodsTransport) =>
     toEstimateResult(
       calculateTransportMarchandisesEfficaciteReduction({
-        ecodrivingApplication: parameters.ecodrivingApplicationFraction,
-        loadFactorIncrease: parameters.loadFactorIncrease,
+        ecodrivingApplication: parameters.fractionApplicationEcoconduite,
+        loadFactorIncrease: parameters.augmentationTauxChargement,
         state: toFreightState(goodsTransport),
       }),
       toAppliedAssumptions(goodsTransport),

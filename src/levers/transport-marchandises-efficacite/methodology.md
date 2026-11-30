@@ -26,8 +26,8 @@ La formule est lue dans les formes de la feuille `TrsptMarch_Efficacité` : « �
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `ecodrivingApplicationFraction` | fraction | 0 à 1, obligatoire |
-| `loadFactorIncrease` | fraction relative | 0 ou plus, obligatoire, sans plafond (comme le tableur) |
+| `fractionApplicationEcoconduite` | fraction | 0 à 1, obligatoire |
+| `augmentationTauxChargement` | fraction relative | 0 ou plus, obligatoire, sans plafond (comme le tableur) |
 
 Aucune valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H26:I27` sont vides).
 

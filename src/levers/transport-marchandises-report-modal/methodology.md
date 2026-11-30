@@ -28,9 +28,9 @@ La formule est lue dans les formes de la feuille `TrsptMarch_ReportModal` ; la c
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `roadToRailFraction` | fraction des t.km routières | 0 à 1, obligatoire |
-| `roadToWaterwayFraction` | fraction des t.km routières | 0 à 1, obligatoire |
-| `cyclologisticTonneKilometres` | tonnes.kilomètres | positif ou nul, facultatif, 0 par défaut |
+| `fractionRouteVersFerroviaire` | fraction des t.km routières | 0 à 1, obligatoire |
+| `fractionRouteVersFluvial` | fraction des t.km routières | 0 à 1, obligatoire |
+| `tonnesKilometresCyclologistique` | tonnes.kilomètres | positif ou nul, facultatif, 0 par défaut |
 
 La somme des deux reports ne dépasse pas 100 % : le tableur n'en pose pas, la requête est refusée au-delà (choix de conception, non validé). Aucune valeur de la SNBC 3 (`ParametreDeterminants!H24:I25` sont vides). La cyclologistique n'est pas bornée par les t.km de la région : au-delà, la base devient négative et le résultat change de signe.
 
