@@ -74,9 +74,9 @@ function evolutionOf(projection: Parameters<typeof combineUtcatfEvolution>[0]['p
 }
 
 describe('combineUtcatfEvolution', () => {
-  it('calcule chaque composante sur 6 ans : arrachage 3 666,67, artificialisation 3 375, évitée −1 350, zones humides 135, prairies 4 200, préservées −1 050, puits 230', () => {
+  it('calcule chaque composante sur 6 ans : arrachage 1 100, artificialisation 3 375, évitée −1 350, zones humides 135, prairies 4 200, préservées −1 050, puits 230', () => {
     expect(evolutionOf(ALL_RATES).evolution.emissions).toEqual({
-      hedgeRemoval: '3666.67',
+      hedgeRemoval: '1100',
       artificialisation: '3375',
       artificialisationAvoided: '-1350',
       wetlandDestruction: '135',
@@ -86,13 +86,13 @@ describe('combineUtcatfEvolution', () => {
     })
   })
 
-  it('additionne les émissions nettes et les retranche de la réduction des leviers : 9 206,67 et 1 000 − 9 206,67 = −8 206,67', () => {
+  it('additionne les émissions nettes et les retranche de la réduction des leviers : 6 640 et 1 000 − 6 640 = −5 640', () => {
     const { evolution } = evolutionOf(ALL_RATES)
     expect([evolution.referenceYear, evolution.horizonYear, evolution.netEmissions, evolution.netBalance]).toEqual([
       '2024',
       '2030',
-      '9206.67',
-      '-8206.67',
+      '6640',
+      '-5640',
     ])
   })
 
@@ -113,14 +113,14 @@ describe('combineUtcatfEvolution', () => {
     expect(evolution.emissions.forestSinkDecline).toBe('240')
   })
 
-  it('prend l’année de référence saisie : référence et horizon identiques ne donnent rien sauf l’arrachage', () => {
+  it('prend l’année de référence saisie : référence et horizon identiques ne donnent aucune émission', () => {
     const { evolution } = evolutionOf({
       ...ALL_RATES,
       tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('0'),
       anneeReference: toBig('2030'),
     })
     expect(evolution.emissions).toEqual({
-      hedgeRemoval: '3666.67',
+      hedgeRemoval: '0',
       artificialisation: '0',
       artificialisationAvoided: '0',
       wetlandDestruction: '0',
