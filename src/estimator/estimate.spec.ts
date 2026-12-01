@@ -585,7 +585,7 @@ describe('estimate', () => {
           fractionCibleReseauChaleur: '0',
         },
       })
-      expect(result._unsafeUnwrap().reduction).toBe('100.63')
+      expect(result._unsafeUnwrap().reduction).toBe('67.1')
     })
   })
 

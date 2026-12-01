@@ -101,7 +101,7 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   ),
   residentiel_changement_systeme_chauffage: fixture(
     'residentiel_changement_systeme_chauffage',
-    { fractionCibleElectricite: '0.3' },
+    { fractionCibleElectricite: '0.5' },
     'fractionCibleElectricite',
   ),
   residentiel_renovation: fixture(

@@ -42,16 +42,16 @@ function reduction(target: { level: Level; code: string }): string {
 
 describe('estimate residentiel_changement_systeme_chauffage, parts nationales SDES 2024 et rendements ADEME', () => {
   it.each([
-    ['region', '84', '2534886.5'],
-    ['region', '53', '787896.15'],
-    ['region', '11', '3520993.89'],
-    ['departement', '01', '189176.33'],
-    ['departement', '35', '244191.78'],
-    ['departement', '75', '602377.64'],
-    ['departement', '69', '649587.99'],
-    ['departement', '2A', '-230.31'],
-    ['epci', '200000172', '11911.69'],
-    ['epci', '200000438', '8326.74'],
+    ['region', '84', '2418330.21'],
+    ['region', '53', '744033.63'],
+    ['region', '11', '3337470.95'],
+    ['departement', '01', '180184.55'],
+    ['departement', '35', '229685.22'],
+    ['departement', '75', '567295.88'],
+    ['departement', '69', '620883.98'],
+    ['departement', '2A', '-1435.48'],
+    ['epci', '200000172', '11513.09'],
+    ['epci', '200000438', '7937.74'],
   ] as const)(
     'à une cible de 50 %% d’électricité, 10 %% de gaz, 10 %% de bois et 30 %% de réseau, le niveau %s %s évite %s tCO2e',
     (level, code, expected) => {
@@ -60,9 +60,9 @@ describe('estimate residentiel_changement_systeme_chauffage, parts nationales SD
   )
 
   it.each([
-    ['sans part précisée, le mix actuel', {}, '67236.55'],
-    ['le fioul à 0', { fractionCibleFioul: '0' }, '112606.37'],
-    ['le fioul à 0 et le bois à 10 %', { fractionCibleFioul: '0', fractionCibleBois: '0.1' }, '148503.72'],
+    ['sans part précisée, le mix actuel', {}, '0'],
+    ['le fioul à 0', { fractionCibleFioul: '0' }, '55998.69'],
+    ['le fioul à 0 et le bois à 10 %', { fractionCibleFioul: '0', fractionCibleBois: '0.1' }, '97556.8'],
   ])('Ille-et-Vilaine, %s : %s tCO2e', (_label, parameters, expected) => {
     const parsed = residentielChangementSystemeChauffageRequestSchema.parse({
       id: 'residentiel_changement_systeme_chauffage',
@@ -73,30 +73,30 @@ describe('estimate residentiel_changement_systeme_chauffage, parts nationales SD
     expect(estimate(request, context)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })
 
-  it('les 13 régions évitent 19 155 808,29 tCO2e', () => {
+  it('les 13 régions évitent 18 223 490,31 tCO2e', () => {
     const reductions = regions.map((row) =>
       reduction({ level: 'region', code: row['code_region'] ?? '' }),
     )
     expect(reductions).toHaveLength(13)
-    expect(sum(reductions.map((value) => toBig(value))).toFixed()).toBe('19155808.29')
+    expect(sum(reductions.map((value) => toBig(value))).toFixed()).toBe('18223490.31')
   })
 
-  it('les 96 départements évitent 19 450 737,66 tCO2e', () => {
+  it('les 96 départements évitent 18 505 766,93 tCO2e', () => {
     const reductions = departements.map((row) =>
       reduction({ level: 'departement', code: row['code_departement'] ?? '' }),
     )
     expect(reductions).toHaveLength(96)
-    expect(sum(reductions.map((value) => toBig(value))).toFixed()).toBe('19450737.66')
+    expect(sum(reductions.map((value) => toBig(value))).toFixed()).toBe('18505766.93')
   })
 
-  it('1 232 des 1 255 EPCI évitent 20 774 364,19 tCO2e, les 23 EPCI d’outre-mer sans parc de logements sont refusés', () => {
+  it('1 232 des 1 255 EPCI évitent 19 829 274,16 tCO2e, les 23 EPCI d’outre-mer sans parc de logements sont refusés', () => {
     const outcomes = epcis.map((row) =>
       estimate(toRequest({ level: 'epci', code: row['code_epci'] ?? '' }), context),
     )
     const computed = outcomes.flatMap((outcome) => (outcome.isOk() ? [outcome.value.reduction] : []))
     const refused = outcomes.flatMap((outcome) => (outcome.isErr() ? [outcome.error] : []))
     expect(computed).toHaveLength(1232)
-    expect(sum(computed).toFixed()).toBe('20774364.19')
+    expect(sum(computed).toFixed()).toBe('19829274.16')
     expect(refused).toHaveLength(23)
     expect(refused.every((error) => error.kind === 'missing_data')).toBe(true)
   })

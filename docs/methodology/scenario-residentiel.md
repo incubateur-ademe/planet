@@ -9,7 +9,7 @@ Les leviers s'appliquent dans l'ordre de la feuille `SG Résidentiel` du tableur
 ```
 S0 = consommation du territoire par vecteur
 S1 = rénovation(S0)                  consommation chauffage et ECS − énergie évitée (35 % pour les logements d'avant 1971, plafond BBC pour les collectifs d'après 1971) × part du parc rénové
-S2 = changement de système(S1)       énergie utile répartie selon les parts cibles, divisée par les rendements cibles
+S2 = changement de système(S1)       énergie utile répartie selon les parts cibles, divisée par le rendement du vecteur (un seul par vecteur, équation 8)
 S3 = sobriété(S2)                    toutes les consommations × (1 − ménages × baisse)
 réduction = émissions(S0) − émissions(S3)
 ```
