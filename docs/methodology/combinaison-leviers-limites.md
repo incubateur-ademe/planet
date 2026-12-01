@@ -14,7 +14,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Marchandises | Consommation des poids lourds et biocarburants de la SNBC3 embarqués ; électricité saisie à l'année d'horizon |
 | Personnes | Emplois avec répartition des flux, consommation, biocarburants et électricité saisis |
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
-| Agriculture | Sélection génétique, mix électrique et gazier, réseaux de chaleur saisis |
+| Agriculture | Mix électrique et réseaux de chaleur saisis, mix gazier SNBC3 par défaut ; sélection génétique retirée (doc 8.2.1) |
 | UTCATF | Six tendances saisies, puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
 | Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) |
 | Messages d'erreur | En français, avec exemples ; détails des jeux de données en français |
@@ -23,7 +23,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 
 | Point | Détail |
 |---|---|
-| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel), la sélection génétique (agriculture) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
+| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
 | Surcharge | Les séries embarquées (poids lourds, biocarburants, puits forestier) ne peuvent pas être remplacées par une saisie |
 | Bâtiments neufs | Consommations RE2020 par typologie et par vecteur du résidentiel, non modélisées |
 | Effet rebond | Appliqué à toute la consommation restante, le tableur le rattache aux logements rénovés |
