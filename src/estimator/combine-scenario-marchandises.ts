@@ -136,6 +136,11 @@ function combineScenarioMarchandises({
           dataSource: context.dataSource,
           year: parameters.projection?.anneeHorizon,
           decarbonation: parameters.projection?.decarbonationElectricite,
+          overrides: {
+            thermalConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsThermiques,
+            electricConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsElectriques,
+            biofuelIncrease: parameters.projection?.hausseIncorporationBiocarburants,
+          },
         }).map(
           (horizonProjection) => {
             const combination = combineFreightLevers({

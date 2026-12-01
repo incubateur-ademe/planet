@@ -15,6 +15,9 @@ const marchandisesProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
   anneeHorizon: horizonYearSchema,
   decarbonationElectricite: fractionSchema.optional(),
+  baisseConsommationPoidsLourdsThermiques: fractionSchema.optional(),
+  baisseConsommationPoidsLourdsElectriques: fractionSchema.optional(),
+  hausseIncorporationBiocarburants: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
 })
 
