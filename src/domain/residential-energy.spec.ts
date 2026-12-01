@@ -3,9 +3,11 @@ import {
   calculateResidentialEmissions,
   calculateResidentialEmissionsReduction,
   createResidentialState,
+  evolveResidentialState,
   toResidentialConsumption,
   withConsumption,
 } from './residential-energy.ts'
+import { toBig } from './big-number.ts'
 import { quantity } from './units.ts'
 
 const CONSUMPTION = {
@@ -65,5 +67,36 @@ describe('calculateResidentialEmissionsReduction', () => {
 
   it('est nulle entre deux états identiques', () => {
     expect(calculateResidentialEmissionsReduction({ before: STATE, after: STATE }).toFixed()).toBe('0')
+  })
+})
+
+describe('evolveResidentialState', () => {
+  const EVOLUTION = {
+    electricityFactorReduction: toBig('0.5'),
+    naturalGasFactorReduction: toBig('0.1'),
+    heatFactorReduction: toBig('0.25'),
+    reboundIncrease: toBig('0.1'),
+  }
+
+  it('augmente toutes les consommations de l’effet rebond : 1 000 MWh d’électricité deviennent 1 100', () => {
+    expect(evolveResidentialState({ state: STATE, evolution: EVOLUTION }).consumption.electricity.toFixed()).toBe('1100')
+  })
+
+  it('baisse chaque facteur de sa part saisie : l’électricité de moitié, le gaz de 10 %, la chaleur de 25 %', () => {
+    const { emissionFactors } = evolveResidentialState({ state: STATE, evolution: EVOLUTION })
+    expect([
+      emissionFactors.electricity.dividedBy(STATE.emissionFactors.electricity).toFixed(),
+      emissionFactors.naturalGas.dividedBy(STATE.emissionFactors.naturalGas).toFixed(),
+      emissionFactors.heat.toFixed(),
+    ]).toEqual(['0.5', '0.9', '0.075'])
+  })
+
+  it('laisse les facteurs du fioul, du GPL et du bois inchangés', () => {
+    const { emissionFactors } = evolveResidentialState({ state: STATE, evolution: EVOLUTION })
+    expect([emissionFactors.fuelOil, emissionFactors.liquefiedPetroleumGas, emissionFactors.wood]).toEqual([
+      STATE.emissionFactors.fuelOil,
+      STATE.emissionFactors.liquefiedPetroleumGas,
+      STATE.emissionFactors.wood,
+    ])
   })
 })

@@ -811,7 +811,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       territory: TERRITORY,
       parameters: { sobriete: PARAMETERS.sobriete, projection: { evolutionPopulation: '0' } },
     })._unsafeUnwrap().limits.map(({ limit }) => limit)
-    expect(limits).toContain('Projection limitée à la population et aux m² par habitant')
+    expect(limits).toContain('Projection limitée à la population, aux m² par habitant et aux évolutions saisies')
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 
@@ -838,6 +838,90 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       parameters: PARAMETERS,
     })._unsafeUnwrap()
     expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '617148.54'])
+  })
+})
+
+describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () => {
+  const SOBRIETE = { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' }
+  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
+  const GAS = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
+
+  function projected(projection: object) {
+    return combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { sobriete: SOBRIETE, projection: { evolutionPopulation: 0, ...projection } },
+    })
+  }
+
+  function emissionsOf(projection: object) {
+    return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
+  }
+
+  function issuesOf(projection: object) {
+    return projected(projection).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  const WITHOUT_EVOLUTION = emissionsOf({})
+
+  it('retranche la décarbonation de l’électricité de 2032, 0,26, de la consommation restante : 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e, région 84', () => {
+    const saved = WITHOUT_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY }))
+    expect(saved.toFixed(2)).toBe('151925.46')
+  })
+
+  it('retranche la décarbonation du gaz de 2032, 0,12 : 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e', () => {
+    const saved = WITHOUT_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2032, decarbonationGaz: GAS }))
+    expect(saved.toFixed(2)).toBe('250923.84')
+  })
+
+  it('retranche la baisse du facteur des réseaux de chaleur proportionnellement : 50 % retranche la moitié de 100 %', () => {
+    const half = WITHOUT_EVOLUTION.minus(emissionsOf({ reductionFacteurChaleur: 0.5 }))
+    const full = WITHOUT_EVOLUTION.minus(emissionsOf({ reductionFacteurChaleur: 1 }))
+    expect(half.times(2).minus(full).abs().isLessThanOrEqualTo('0.02')).toBe(true)
+    expect(full.isGreaterThan(0)).toBe(true)
+  })
+
+  it('augmente de 10 % la consommation restante avec l’effet rebond : les émissions projetées sont multipliées par 1,1', () => {
+    const rebound = emissionsOf({ effetRebond: 0.1 })
+    expect(rebound.minus(WITHOUT_EVOLUTION.times('1.1')).abs().isLessThanOrEqualTo('0.02')).toBe(true)
+  })
+
+  it('annonce l’année d’horizon et chaque hypothèse saisie', () => {
+    const result = projected({
+      anneeHorizon: 2032,
+      decarbonationElectricite: ELECTRICITY,
+      decarbonationGaz: GAS,
+      reductionFacteurChaleur: 0.1,
+      effetRebond: 0.05,
+    })._unsafeUnwrap()
+    expect(result.projection?.horizonYear).toBe('2032')
+    expect(Object.keys(result.appliedAssumptions)).toEqual(
+      expect.arrayContaining(['electricityDecarbonation', 'gasDecarbonation', 'heatDecarbonation', 'reboundEffect']),
+    )
+    expect(result.limits.map(({ limit }) => limit)).toContain(
+      'Projection limitée à la population, aux m² par habitant et aux évolutions saisies',
+    )
+  })
+
+  it('ne change pas la réduction des leviers', () => {
+    const without = projected({})._unsafeUnwrap()
+    const withEvolution = projected({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })._unsafeUnwrap()
+    expect(withEvolution.reduction).toBe(without.reduction)
+  })
+
+  it.each([['decarbonationElectricite', ELECTRICITY], ['decarbonationGaz', GAS]])('exige anneeHorizon avec %s', (parameter, series) => {
+    expect(issuesOf({ [parameter]: series })).toMatchObject([
+      { code: 'invalid_combination', parameter: `parameters.projection.${parameter}` },
+    ])
+  })
+
+  it.each([['effetRebond'], ['reductionFacteurChaleur']])('refuse %s hors de 0 à 1', (parameter) => {
+    expect(issuesOf({ [parameter]: 1.5 })).toMatchObject([
+      { code: 'out_of_range', parameter: `parameters.projection.${parameter}` },
+    ])
   })
 })
 

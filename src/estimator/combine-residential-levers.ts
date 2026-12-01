@@ -5,6 +5,7 @@ import type { InvalidRequest } from '../application/estimate/estimation-error.ts
 import type { HousingSurface } from '../domain/housing-surface.ts'
 import {
   calculateResidentialEmissions,
+  evolveResidentialState,
   calculateResidentialEmissionsReduction,
   scaleResidentialConsumption,
   toResidentialConsumption,
@@ -20,6 +21,7 @@ import { applyResidentielRenovation } from '../levers/residentiel-renovation/ind
 import { applyResidentielSobriete } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { decarbonationAt, NO_DECARBONATION } from './decarbonation-at-year.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 
@@ -129,6 +131,19 @@ function combineResidentialLevers({
     const { projection } = parameters
     if (projection === undefined) return combination
     const surfaceFactor = ONE.plus(projection.evolutionSurfaceParHabitant ?? NO_SURFACE_EVOLUTION)
+    const { anneeHorizon, decarbonationElectricite, decarbonationGaz } = projection
+    const evolution = {
+      electricityFactorReduction:
+        anneeHorizon === undefined || decarbonationElectricite === undefined
+          ? NO_DECARBONATION
+          : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
+      naturalGasFactorReduction:
+        anneeHorizon === undefined || decarbonationGaz === undefined
+          ? NO_DECARBONATION
+          : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon }),
+      heatFactorReduction: projection.reductionFacteurChaleur ?? NO_DECARBONATION,
+      reboundIncrease: projection.effetRebond ?? NO_DECARBONATION,
+    }
     return {
       ...combination,
       projection: {
@@ -137,11 +152,15 @@ function combineResidentialLevers({
           final: chain.final,
           evolution: projection.evolutionPopulation,
           scale: ({ state: toScale, factor }) =>
-            scaleResidentialConsumption({ state: toScale, factor: factor.times(surfaceFactor) }),
+            evolveResidentialState({
+              state: scaleResidentialConsumption({ state: toScale, factor: factor.times(surfaceFactor) }),
+              evolution,
+            }),
           calculateEmissions: calculateResidentialEmissions,
           calculateReduction: calculateResidentialEmissionsReduction,
         }),
         ...(projection.evolutionSurfaceParHabitant === undefined ? {} : { surfaceFactor: surfaceFactor.toFixed() }),
+        ...(anneeHorizon === undefined ? {} : { horizonYear: anneeHorizon.toFixed() }),
       },
     }
   })
