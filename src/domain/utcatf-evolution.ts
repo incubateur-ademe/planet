@@ -1,0 +1,150 @@
+import type BigNumber from 'bignumber.js'
+import { sum, toBig } from './big-number.ts'
+
+type ConversionAreas = {
+  readonly cropland: BigNumber
+  readonly woodedGrassland: BigNumber
+  readonly herbaceousGrassland: BigNumber
+  readonly shrubGrassland: BigNumber
+  readonly forestMixed: BigNumber
+  readonly forestBroadleaf: BigNumber
+  readonly forestConifer: BigNumber
+  readonly forestPoplar: BigNumber
+}
+
+type InverseConversionFactors = {
+  readonly toArtificial: {
+    readonly cropland: BigNumber
+    readonly woodedGrassland: BigNumber
+    readonly herbaceousGrassland: BigNumber
+    readonly shrubGrassland: BigNumber
+    readonly forestMixed: BigNumber
+    readonly forestBroadleaf: BigNumber
+    readonly forestConifer: BigNumber
+    readonly forestPoplar: BigNumber
+  }
+  readonly wetlandToGrassland: {
+    readonly wooded: BigNumber
+    readonly herbaceous: BigNumber
+    readonly shrub: BigNumber
+  }
+  readonly grasslandToCropland: {
+    readonly wooded: BigNumber
+    readonly herbaceous: BigNumber
+    readonly shrub: BigNumber
+  }
+}
+
+type WeightedFlux = { readonly area: BigNumber; readonly flux: BigNumber }
+
+// Source : choix de conception, non validé : sans aucune surface de départ, le facteur moyen d'une conversion vaut 0 plutôt qu'une division par zéro
+const NO_EMISSION_FACTOR: BigNumber = toBig('0')
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.7 : le stock de carbone d'une haie est de 100 tC par km (ADEME, « Stocks de bois et de carbone dans les haies bocagères françaises », p. 41), à multiplier par 44/12 pour l'exprimer en tCO2e
+const HEDGE_CARBON_STOCK_TC_PER_KM: BigNumber = toBig('100')
+
+// Source : masses molaires : 44 g/mol pour le CO2 et 12 g/mol pour le carbone
+const CO2_PER_CARBON_NUMERATOR: BigNumber = toBig('44')
+
+// Source : masses molaires : 44 g/mol pour le CO2 et 12 g/mol pour le carbone
+const CO2_PER_CARBON_DENOMINATOR: BigNumber = toBig('12')
+
+// Source : le fichier SNBC3 donne les émissions et les prélèvements forestiers en millions de tonnes de CO2 (feuille UTCATF) : 1 Mt = 1 000 000 t
+const TONNES_PER_MEGATONNE: BigNumber = toBig('1000000')
+
+function averageEmissionFactor(entries: readonly WeightedFlux[]): BigNumber {
+  const totalArea = sum(entries.map(({ area }) => area))
+  if (totalArea.isZero()) return NO_EMISSION_FACTOR
+  const weightedFlux = sum(entries.map(({ area, flux }) => area.times(flux)))
+  const averageFlux = weightedFlux.dividedBy(totalArea)
+  return averageFlux.negated()
+}
+
+function calculateArtificialisationEmissionFactor({
+  areas,
+  factors,
+}: {
+  areas: ConversionAreas
+  factors: InverseConversionFactors
+}): BigNumber {
+  return averageEmissionFactor([
+    { area: areas.cropland, flux: factors.toArtificial.cropland },
+    { area: areas.woodedGrassland, flux: factors.toArtificial.woodedGrassland },
+    { area: areas.herbaceousGrassland, flux: factors.toArtificial.herbaceousGrassland },
+    { area: areas.shrubGrassland, flux: factors.toArtificial.shrubGrassland },
+    { area: areas.forestMixed, flux: factors.toArtificial.forestMixed },
+    { area: areas.forestBroadleaf, flux: factors.toArtificial.forestBroadleaf },
+    { area: areas.forestConifer, flux: factors.toArtificial.forestConifer },
+    { area: areas.forestPoplar, flux: factors.toArtificial.forestPoplar },
+  ])
+}
+
+function calculateWetlandDestructionEmissionFactor({
+  areas,
+  factors,
+}: {
+  areas: ConversionAreas
+  factors: InverseConversionFactors
+}): BigNumber {
+  return averageEmissionFactor([
+    { area: areas.woodedGrassland, flux: factors.wetlandToGrassland.wooded },
+    { area: areas.herbaceousGrassland, flux: factors.wetlandToGrassland.herbaceous },
+    { area: areas.shrubGrassland, flux: factors.wetlandToGrassland.shrub },
+  ])
+}
+
+function calculateGrasslandConversionEmissionFactor({
+  areas,
+  factors,
+}: {
+  areas: ConversionAreas
+  factors: InverseConversionFactors
+}): BigNumber {
+  return averageEmissionFactor([
+    { area: areas.woodedGrassland, flux: factors.grasslandToCropland.wooded },
+    { area: areas.herbaceousGrassland, flux: factors.grasslandToCropland.herbaceous },
+    { area: areas.shrubGrassland, flux: factors.grasslandToCropland.shrub },
+  ])
+}
+
+function calculateHedgeRemovalEmissions(removedKilometresPerYear: BigNumber): BigNumber {
+  const carbon = removedKilometresPerYear.times(HEDGE_CARBON_STOCK_TC_PER_KM)
+  const carbonDioxideMass = carbon.times(CO2_PER_CARBON_NUMERATOR)
+  return carbonDioxideMass.dividedBy(CO2_PER_CARBON_DENOMINATOR)
+}
+
+function calculateForestSinkDecline({
+  sinkReference,
+  sinkHorizon,
+  harvestReference,
+  harvestHorizon,
+  newForests,
+  territoryForestHectares,
+  nationalForestHectares,
+}: {
+  sinkReference: BigNumber
+  sinkHorizon: BigNumber
+  harvestReference: BigNumber
+  harvestHorizon: BigNumber
+  newForests: BigNumber
+  territoryForestHectares: BigNumber
+  nationalForestHectares: BigNumber
+}): BigNumber {
+  if (nationalForestHectares.isZero()) return NO_EMISSION_FACTOR
+  const nationalDeclineMegatonnes = sinkHorizon.minus(sinkReference)
+  const harvestIncreaseMegatonnes = harvestHorizon.minus(harvestReference)
+  const netDeclineMegatonnes = nationalDeclineMegatonnes.minus(harvestIncreaseMegatonnes)
+  const netDeclineBeforeNewForests = netDeclineMegatonnes.times(TONNES_PER_MEGATONNE)
+  const netDeclineTonnes = netDeclineBeforeNewForests.minus(newForests)
+  const territoryShare = territoryForestHectares.dividedBy(nationalForestHectares)
+  return netDeclineTonnes.times(territoryShare)
+}
+
+export {
+  calculateArtificialisationEmissionFactor,
+  calculateForestSinkDecline,
+  calculateGrasslandConversionEmissionFactor,
+  calculateHedgeRemovalEmissions,
+  calculateWetlandDestructionEmissionFactor,
+}
+export type { ConversionAreas, InverseConversionFactors }

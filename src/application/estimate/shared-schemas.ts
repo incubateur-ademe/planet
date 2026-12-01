@@ -95,6 +95,30 @@ const nonNegativeHectaresPerYearSchema = decimalInputSchema.transform((text, con
   return z.NEVER
 }).meta({ description: 'Surface en hectares par an, décimale positive ou nulle' })
 
+const nonNegativeKilometresPerYearSchema = decimalInputSchema.transform((text, context) => {
+  const kilometres = quantity<'Kilometres'>(text)
+  if (!kilometres.isNegative()) return kilometres
+  context.addIssue({
+    code: 'custom',
+    message: 'doit être positif ou nul, par exemple 12.5',
+    input: text,
+    params: { code: 'out_of_range' },
+  })
+  return z.NEVER
+}).meta({ description: 'Kilomètres par an, décimal positif ou nul' })
+
+const nonNegativeTonnesCo2ePerYearSchema = decimalInputSchema.transform((text, context) => {
+  const tonnes = quantity<'TonnesCo2ePerYear'>(text)
+  if (!tonnes.isNegative()) return tonnes
+  context.addIssue({
+    code: 'custom',
+    message: 'doit être positif ou nul, par exemple 1250.5',
+    input: text,
+    params: { code: 'out_of_range' },
+  })
+  return z.NEVER
+}).meta({ description: 'Tonnes de CO2e par an, décimal positif ou nul' })
+
 const positiveYearsSchema = decimalInputSchema.transform((text, context) => {
   const years = quantity<'Years'>(text)
   if (years.isGreaterThan(0)) return years
@@ -130,7 +154,9 @@ export {
   kilometresSchema,
   nonNegativeHectaresPerYearSchema,
   nonNegativeHectaresSchema,
+  nonNegativeKilometresPerYearSchema,
   nonNegativeTonneKilometresSchema,
+  nonNegativeTonnesCo2ePerYearSchema,
   populationEvolutionSchema,
   populationProjectionSchema,
   positiveYearsSchema,

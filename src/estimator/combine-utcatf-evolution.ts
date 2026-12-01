@@ -1,0 +1,151 @@
+import type BigNumber from 'bignumber.js'
+import { Result } from 'neverthrow'
+import { readForestTrajectories } from '../application/data/snbc3-foret/read-forest-trajectories.ts'
+import {
+  readNationalForestHectares,
+  readStructuralOccupation,
+} from '../application/data/occupation-des-sols/read-structural-occupation.ts'
+import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
+import { sum, toBig } from '../domain/big-number.ts'
+import type { DataSource, DataSourceError } from '../domain/data-source.ts'
+import type { Level, Territory } from '../domain/territory.ts'
+import {
+  calculateArtificialisationEmissionFactor,
+  calculateForestSinkDecline,
+  calculateGrasslandConversionEmissionFactor,
+  calculateHedgeRemovalEmissions,
+  calculateWetlandDestructionEmissionFactor,
+} from '../domain/utcatf-evolution.ts'
+import { toOutput } from './chain-stages.ts'
+import type { StructuralEvolution } from './combination.ts'
+import { DEFAULT_REFERENCE_YEAR, type ScenarioUtcatfRequest } from './scenario-utcatf-request.ts'
+
+type UtcatfProjection = NonNullable<ScenarioUtcatfRequest['parameters']['projection']>
+
+// Source : choix de conception, non validé : un rythme non saisi vaut 0
+const NO_RATE: BigNumber = toBig('0')
+
+// Source : choix de conception, non validé : sans saisie, les nouvelles forêts valent 0 tCO2e par an, la SNBC3 ne donnant que leurs surfaces
+const NO_NEW_FORESTS: BigNumber = toBig('0')
+
+// Source : choix de conception, non validé : hypothèse annoncée de la chute du puits forestier, avec sa source SNBC3 et sa limite
+const FOREST_SINK_ASSUMPTION = {
+  value: 'chute nette du puits forestier = (puits de l’horizon − puits de la référence) − (hausse des prélèvements) − nouvelles forêts, ramenée au territoire par sa part de la forêt nationale',
+  source:
+    'Hypothèses de la SNBC3 (run 3), feuille UTCATF : émissions des forêts hors sols et prélèvements, interpolés linéairement entre deux années données ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 et feuille SG UTCATF : la chute du puits forestier est prise hors nouvelles forêts, et la hausse des prélèvements, déjà comptée par le levier produits_bois, est déduite',
+  limit:
+    'Les nouvelles forêts valent 0 sauf saisie : la SNBC3 en donne les surfaces, pas un puits en tCO2e par an. La forêt nationale est la somme des forêts de ALDO des 13 régions métropolitaines, et la chute est répartie au prorata de la surface de forêt, sans tenir compte de l’âge ni de l’essence des peuplements',
+} as const
+
+// Source : choix de conception, non validé : hypothèse annoncée du type de sol artificialisé
+const ARTIFICIAL_SOIL_ASSUMPTION = {
+  value: 'sols artificiels imperméabilisés',
+  source:
+    'ALDO Flux 2 : le sol artificialisé de la documentation (8.2.7) est lu comme le sol artificiel imperméabilisé, l’un des trois types d’ALDO ; facteur moyen des conversions de la culture, des prairies et des forêts du territoire vers ce sol, pondéré par leurs surfaces',
+  limit:
+    'Vers un sol artificiel arbustif ou arboré, les émissions seraient plus faibles : le choix est conservateur. Les facteurs d’ALDO sont des flux annuels sur 20 ans, multipliés par la surface cumulée convertie (rythme × années)',
+} as const
+
+// Source : choix de conception, non validé : hypothèse annoncée de la destruction de zones humides
+const WETLAND_ASSUMPTION = {
+  value: 'zones humides vers prairies seulement',
+  source:
+    'ALDO Flux 2 : le jeu ne donne pas de conversion des zones humides vers les cultures, que la documentation (8.2.7) pondère par la surface de culture ; seule la part prairie est calculée, pondérée par la surface de chaque type de prairie',
+  limit:
+    'La destruction de zones humides est sous-estimée ou surestimée selon que le retournement en culture émet plus ou moins que le passage en prairie',
+} as const
+
+// Source : choix de conception, non validé : hypothèse annoncée de la cinétique de l'arrachage des haies
+const HEDGE_ASSUMPTION = {
+  value: 'tout le stock de la haie est émis l’année de l’arrachage : 100 tC par km × 44 ÷ 12',
+  source:
+    'Documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « l’arrachage peut être modélisé par une cinétique rapide, conduisant à un déstockage total l’année de l’arrache » ; ADEME, Stocks de bois et de carbone dans les haies bocagères françaises, p. 41',
+  limit:
+    'La même page parle de « linéariser sur 20 ans » : les deux lectures donnent des émissions d’un facteur 20 d’écart ; la lecture rapide est retenue, sans stock cible après arrachage',
+} as const
+
+function toEmissionTonnes(value: BigNumber): string {
+  return toOutput(value)
+}
+
+function combineUtcatfEvolution({
+  dataSource,
+  territory,
+  projection,
+  reduction,
+}: {
+  dataSource: DataSource
+  territory: Territory<Level>
+  projection: UtcatfProjection
+  reduction: BigNumber
+}): Result<{ evolution: StructuralEvolution; appliedAssumptions: AppliedAssumptions }, DataSourceError> {
+  const referenceYear = projection.anneeReference ?? DEFAULT_REFERENCE_YEAR
+  const horizonYear = projection.anneeHorizon
+  return Result.combine([
+    readStructuralOccupation({ dataSource, territory }),
+    readNationalForestHectares(dataSource),
+    readForestTrajectories({ dataSource, referenceYear, horizonYear }),
+  ]).map(([occupation, nationalForestHectares, trajectories]) => {
+    const years = horizonYear.minus(referenceYear)
+    const { areas, factors } = occupation
+    const artificialisationFactor = calculateArtificialisationEmissionFactor({ areas, factors })
+    const wetlandFactor = calculateWetlandDestructionEmissionFactor({ areas, factors })
+    const grasslandFactor = calculateGrasslandConversionEmissionFactor({ areas, factors })
+    const emissionsOf = ({ rate, factor }: { rate: BigNumber | undefined; factor: BigNumber }): BigNumber => {
+      const cumulatedHectares = (rate ?? NO_RATE).times(years)
+      return cumulatedHectares.times(factor)
+    }
+    const hedgeRemoval = calculateHedgeRemovalEmissions(projection.kilometresHaiesArrachesParAn ?? NO_RATE)
+    const artificialisation = emissionsOf({ rate: projection.hectaresArtificialisesParAn, factor: artificialisationFactor })
+    const artificialisationAvoided = emissionsOf({
+      rate: projection.hectaresArtificialisationEviteeParAn,
+      factor: artificialisationFactor,
+    }).negated()
+    const wetlandDestruction = emissionsOf({ rate: projection.hectaresZonesHumidesDetruitesParAn, factor: wetlandFactor })
+    const grasslandConversion = emissionsOf({ rate: projection.hectaresPrairiesRetourneesParAn, factor: grasslandFactor })
+    const grasslandPreservation = emissionsOf({
+      rate: projection.hectaresPrairiesPreserveesParAn,
+      factor: grasslandFactor,
+    }).negated()
+    const forestSinkDecline = calculateForestSinkDecline({
+      ...trajectories,
+      newForests: projection.tonnesCo2eNouvellesForetsParAn ?? NO_NEW_FORESTS,
+      territoryForestHectares: occupation.forestHectares,
+      nationalForestHectares,
+    })
+    const netEmissions = sum([
+      hedgeRemoval,
+      artificialisation,
+      artificialisationAvoided,
+      wetlandDestruction,
+      grasslandConversion,
+      grasslandPreservation,
+      forestSinkDecline,
+    ])
+    return {
+      evolution: {
+        referenceYear: referenceYear.toFixed(),
+        horizonYear: horizonYear.toFixed(),
+        emissions: {
+          hedgeRemoval: toEmissionTonnes(hedgeRemoval),
+          artificialisation: toEmissionTonnes(artificialisation),
+          artificialisationAvoided: toEmissionTonnes(artificialisationAvoided),
+          wetlandDestruction: toEmissionTonnes(wetlandDestruction),
+          grasslandConversion: toEmissionTonnes(grasslandConversion),
+          grasslandPreservation: toEmissionTonnes(grasslandPreservation),
+          forestSinkDecline: toEmissionTonnes(forestSinkDecline),
+        },
+        netEmissions: toEmissionTonnes(netEmissions),
+        netBalance: toOutput(reduction.minus(netEmissions)),
+      },
+      appliedAssumptions: {
+        forestSinkDecline: FOREST_SINK_ASSUMPTION,
+        artificialSoilType: ARTIFICIAL_SOIL_ASSUMPTION,
+        wetlandToCropland: WETLAND_ASSUMPTION,
+        hedgeRemovalKinetics: HEDGE_ASSUMPTION,
+      },
+    }
+  })
+}
+
+export { combineUtcatfEvolution }

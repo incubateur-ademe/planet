@@ -20,6 +20,7 @@ import type {
   CombinationStep,
   PopulationProjection,
   ScenarioOutcome,
+  StructuralEvolution,
 } from './combination.ts'
 import { parseWithSchema } from './parse-request.ts'
 import { readDatasetProvenances } from './read-dataset-provenances.ts'
@@ -77,6 +78,14 @@ function freezeCombinationEstimate(estimate: CombinationEstimate): CombinationEs
     limits: Object.freeze(estimate.limits.map((limit) => Object.freeze({ ...limit }))),
     datasets: Object.freeze(estimate.datasets.map((dataset) => Object.freeze({ ...dataset }))),
     ...(estimate.projection === undefined ? {} : { projection: Object.freeze({ ...estimate.projection }) }),
+    ...(estimate.structuralEvolution === undefined
+      ? {}
+      : {
+          structuralEvolution: Object.freeze({
+            ...estimate.structuralEvolution,
+            emissions: Object.freeze({ ...estimate.structuralEvolution.emissions }),
+          }),
+        }),
     appliedAssumptions: Object.freeze(
       Object.fromEntries(
         Object.entries(estimate.appliedAssumptions).map(([name, assumption]) => [
@@ -143,4 +152,5 @@ export type {
   CombinationStep,
   Combiner,
   PopulationProjection,
+  StructuralEvolution,
 }
