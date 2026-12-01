@@ -46,7 +46,7 @@ const HEDGE_CARBON_STOCK_TC_PER_KM: BigNumber = toBig('100')
 // Source : feuille SG UTCATF du tableur PlanET, ligne 124 : « part de variation de stock au bout de 20 ans utilisé dans ALDO et issu de Arrouays et al. 2002 » ; la valeur n'est pas écrite dans la feuille, 100 % retenu (choix de conception, non validé)
 const HEDGE_STOCK_SHARE_AT_TWENTY_YEARS: BigNumber = toBig('1')
 
-// Source : feuille SG UTCATF du tableur PlanET, forme « émissions par l'arrachage des haies » : le facteur à 20 ans est divisé par 20 pour donner une part annuelle
+// Source : feuille SG UTCATF du tableur PlanET, forme « émissions par l'arrachage des haies » : le facteur à 20 ans est divisé par 20 pour donner une part annuelle ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « à linéariser sur 20 ans », d'où au plus 20 années d'arrachage qui déstockent encore à l'horizon
 const HEDGE_KINETICS_YEARS: BigNumber = toBig('20')
 
 // Source : masses molaires : 44 g/mol pour le CO2 et 12 g/mol pour le carbone
@@ -120,7 +120,8 @@ function calculateHedgeRemovalEmissions({
   removedKilometresPerYear: BigNumber
   years: BigNumber
 }): BigNumber {
-  const removedKilometres = removedKilometresPerYear.times(years)
+  const activeYears = years.isGreaterThan(HEDGE_KINETICS_YEARS) ? HEDGE_KINETICS_YEARS : years
+  const removedKilometres = removedKilometresPerYear.times(activeYears)
   const carbon = removedKilometres.times(HEDGE_CARBON_STOCK_TC_PER_KM)
   const carbonDioxideMass = carbon.times(CO2_PER_CARBON_NUMERATOR)
   const carbonDioxide = carbonDioxideMass.dividedBy(CO2_PER_CARBON_DENOMINATOR)

@@ -79,6 +79,12 @@ describe('calculateHedgeRemovalEmissions', () => {
     expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('0'), years: toBig('6') }).toFixed()).toBe('0')
   })
 
+  it('plafonne à 20 années d’arrachage, une haie ayant fini de déstocker au bout de 20 ans : 26 ans comptent pour 20, soit 3 666,67 tCO2e par an pour 10 km', () => {
+    expect(
+      calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('26') }).decimalPlaces(2).toFixed(),
+    ).toBe('3666.67')
+  })
+
   it('est nul sur une durée nulle : horizon égal à la référence', () => {
     expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('0') }).toFixed()).toBe('0')
   })

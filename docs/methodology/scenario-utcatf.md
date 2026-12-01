@@ -17,7 +17,7 @@ netBalance = reduction des leviers − netEmissions
 
 | Composante | Entrée (saisie) | Facteur |
 |---|---|---|
-| `hedgeRemoval` | `kilometresHaiesArrachesParAn` | 100 tC par km × 44/12, émis linéairement sur 20 ans : `km/an × années × 100 × 44/12 ÷ 20` |
+| `hedgeRemoval` | `kilometresHaiesArrachesParAn` | 100 tC par km × 44/12, émis linéairement sur 20 ans : `km/an × min(années, 20) × 100 × 44/12 ÷ 20` |
 | `artificialisation` | `hectaresArtificialisesParAn` | flux ALDO des cultures, prairies et forêts vers les sols artificiels imperméabilisés, pondéré par leurs surfaces |
 | `artificialisationAvoided` | `hectaresArtificialisationEviteeParAn` | le même facteur, en émissions évitées (négatif) |
 | `wetlandDestruction` | `hectaresZonesHumidesDetruitesParAn` | flux ALDO des zones humides vers les prairies, pondéré par les surfaces de prairie |
@@ -46,7 +46,7 @@ Région 84, données livrées, horizon 2030 : la chute du puits forestier, 3,80 
 - Sans bloc `projection`, estimation à date : aucune évolution structurelle.
 - **Sol artificialisé** lu comme « sols artificiels imperméabilisés » (ALDO en a trois types) : choix conservateur, non validé.
 - **Zones humides vers cultures** : ALDO n'a pas cette conversion, que la documentation pondère par la surface de culture ; seule la part prairie est calculée.
-- **Arrachage des haies** : la forme dessinée de la feuille `SG UTCATF` donne `rythme × FE × 44/12 × facteur à 20 ans ÷ 20 × (année cible − année référence)` ; la documentation écrit à la fois « déstockage total l'année de l'arrache » et « linéariser sur 20 ans » ; le tableur prime. Le facteur à 20 ans (ligne 124) n'a pas de valeur écrite : 100 % retenu, non validé. Corrige la version précédente du paquet, qui émettait tout le stock sans durée.
+- **Arrachage des haies** : la doc (7.7 et 8.2.7) demande le flux annuel et une linéarisation sur 20 ans. La forme dessinée de la feuille `SG UTCATF` donne `rythme × FE × 44/12 × facteur à 20 ans ÷ 20`, **sans** années : c'est le flux d'une seule année d'arrachage. Le paquet compte les années d'arrachage qui déstockent encore à l'horizon, au plus 20, comme les autres tendances : écart au tableur, à confirmer. Le facteur à 20 ans (ligne 124) n'a pas de valeur écrite : 100 % retenu. Les km arrachés ne doivent pas être déjà déduits des km nets du levier `haies` (double compte).
 - **Nouvelles forêts** : 0 sauf saisie ; la SNBC3 en donne les surfaces (kha par an), pas un puits en tCO2e par an.
 - **Forêt nationale** : somme des forêts ALDO des régions métropolitaines, pas la surface SNBC3 (18 460 à 19 469 kha), pour garder la même source que le territoire.
 - Quatre facteurs d'artificialisation (biomasse forestière) sont des moyennes pondérées par jeu de facteurs au niveau département et région.
