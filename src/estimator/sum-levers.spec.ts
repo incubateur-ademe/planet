@@ -82,6 +82,25 @@ describe('sumLevers', () => {
     expect(Object.keys(result.appliedAssumptions)).toEqual(['a', 'b'])
   })
 
+  it('garde les deux hypothèses quand deux leviers annoncent la même clé avec un contenu différent', () => {
+    const first = { value: '1', source: 's', limit: 'l' }
+    const second = { value: '2', source: 's', limit: 'l' }
+    const result = sumLevers([
+      lever({ id: 'haies', reduction: '1', assumptions: { shared: first } }),
+      lever({ id: 'produits_bois', reduction: '1', assumptions: { shared: second } }),
+    ])._unsafeUnwrap()
+    expect(result.appliedAssumptions).toEqual({ shared: first, 'produits_bois.shared': second })
+  })
+
+  it('ne duplique pas une hypothèse identique annoncée par deux leviers', () => {
+    const same = { value: '1', source: 's', limit: 'l' }
+    const result = sumLevers([
+      lever({ id: 'haies', reduction: '1', assumptions: { shared: same } }),
+      lever({ id: 'produits_bois', reduction: '1', assumptions: { shared: same } }),
+    ])._unsafeUnwrap()
+    expect(Object.keys(result.appliedAssumptions)).toEqual(['shared'])
+  })
+
   it('renvoie l’erreur du premier levier qui échoue', () => {
     const failing = {
       lever: 'elevage_durable' as const,

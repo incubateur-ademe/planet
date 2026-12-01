@@ -47,6 +47,20 @@ function requestedLever<L extends LeverId, P>({
   ]
 }
 
+// Source : choix de conception, non validé : deux leviers qui annoncent la même clé avec un contenu différent gardent chacun leur hypothèse, la seconde sous la clé « levier.clé »
+function mergeAssumptions(
+  results: readonly { lever: LeverId; estimate: EstimateResult }[],
+): AppliedAssumptions {
+  return results.reduce<AppliedAssumptions>((merged, { lever, estimate }) => {
+    const additions = Object.entries(estimate.appliedAssumptions).map(([name, assumption]) => {
+      const existing = merged[name]
+      const isCollision = existing !== undefined && JSON.stringify(existing) !== JSON.stringify(assumption)
+      return [isCollision ? `${lever}.${name}` : name, assumption] as const
+    })
+    return { ...merged, ...Object.fromEntries(additions) }
+  }, {})
+}
+
 function sumLevers(levers: readonly SummedLever[]): Result<SummedOutcome, EstimationError> {
   return Result.combine(
     levers.map(({ lever, run }) => run().map(({ estimate, status }) => ({ lever, estimate, status }))),
@@ -63,9 +77,7 @@ function sumLevers(levers: readonly SummedLever[]): Result<SummedOutcome, Estima
     return {
       combination: { reduction: toOutput(sum(results.map((result) => result.estimate.reduction))), steps },
       statuses: results.map((result) => result.status),
-      appliedAssumptions: Object.fromEntries(
-        results.flatMap((result) => Object.entries(result.estimate.appliedAssumptions)),
-      ),
+      appliedAssumptions: mergeAssumptions(results),
     }
   })
 }

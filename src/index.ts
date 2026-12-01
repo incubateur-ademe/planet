@@ -4,6 +4,7 @@ export type { EstimateUntrustedRequest } from './create-default-estimator.ts'
 export { createCombiner } from './estimator/combine.ts'
 export type {
   CombinationEstimate,
+  CombinationRequestInput,
   CombinationStep,
   Combiner,
   PopulationProjection,

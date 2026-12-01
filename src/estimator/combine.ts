@@ -23,12 +23,29 @@ import type {
 } from './combination.ts'
 import { parseWithSchema } from './parse-request.ts'
 import { readDatasetProvenances } from './read-dataset-provenances.ts'
-import { scenarioAgricultureRequestSchema } from './scenario-agriculture-request.ts'
-import { scenarioDechetsRequestSchema } from './scenario-dechets-request.ts'
-import { scenarioMarchandisesRequestSchema } from './scenario-marchandises-request.ts'
-import { scenarioPersonnesRequestSchema } from './scenario-personnes-request.ts'
-import { scenarioResidentielRequestSchema } from './scenario-residentiel-request.ts'
-import { scenarioUtcatfRequestSchema } from './scenario-utcatf-request.ts'
+import {
+  scenarioAgricultureRequestSchema,
+  type ScenarioAgricultureRequestInput,
+} from './scenario-agriculture-request.ts'
+import { scenarioDechetsRequestSchema, type ScenarioDechetsRequestInput } from './scenario-dechets-request.ts'
+import {
+  scenarioMarchandisesRequestSchema,
+  type ScenarioMarchandisesRequestInput,
+} from './scenario-marchandises-request.ts'
+import { scenarioPersonnesRequestSchema, type ScenarioPersonnesRequestInput } from './scenario-personnes-request.ts'
+import {
+  scenarioResidentielRequestSchema,
+  type ScenarioResidentielRequestInput,
+} from './scenario-residentiel-request.ts'
+import { scenarioUtcatfRequestSchema, type ScenarioUtcatfRequestInput } from './scenario-utcatf-request.ts'
+
+type CombinationRequestInput =
+  | ScenarioAgricultureRequestInput
+  | ScenarioDechetsRequestInput
+  | ScenarioMarchandisesRequestInput
+  | ScenarioPersonnesRequestInput
+  | ScenarioResidentielRequestInput
+  | ScenarioUtcatfRequestInput
 
 type Combiner = (request: unknown) => Result<CombinationEstimate, EstimationError>
 
@@ -120,4 +137,10 @@ function createCombiner(dataSource: DataSource): Combiner {
 }
 
 export { createCombiner }
-export type { CombinationEstimate, CombinationStep, Combiner, PopulationProjection }
+export type {
+  CombinationEstimate,
+  CombinationRequestInput,
+  CombinationStep,
+  Combiner,
+  PopulationProjection,
+}
