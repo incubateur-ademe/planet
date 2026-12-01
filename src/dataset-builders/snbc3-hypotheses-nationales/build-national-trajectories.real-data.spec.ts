@@ -18,14 +18,14 @@ describe('buildNationalTrajectories, hypothèses SNBC3 run 3', () => {
     )
   })
 
-  it('se charge par le chargeur CSV, contrôles d’empreinte et de total compris : 33 lignes', () => {
-    expect(rows).toHaveLength(33)
+  it('se charge par le chargeur CSV, contrôles d’empreinte et de total compris : 27 lignes', () => {
+    expect(rows).toHaveLength(27)
   })
 
-  it('donne une consommation d’essence de 6,74 L par 100 km en 2023 et de 5,2 en 2050', () => {
-    expect([valueOf('vp_gasoline_l_per_100km:2023')?.slice(0, 4), valueOf('vp_gasoline_l_per_100km:2050')?.slice(0, 3)]).toEqual([
-      '6.74',
-      '5.2',
+  it('donne une consommation des voitures thermiques de 59,53 kWh par 100 km en 2023 et de 46,42 en 2050', () => {
+    expect([valueOf('vp_thermal_kwh_per_100km:2023')?.slice(0, 5), valueOf('vp_thermal_kwh_per_100km:2050')?.slice(0, 5)]).toEqual([
+      '59.53',
+      '46.42',
     ])
   })
 

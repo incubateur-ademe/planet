@@ -25,10 +25,9 @@ const sourceDataset = 'snbc3-hypotheses-nationales/sources/snbc3-hypotheses-run3
 // Source : data/snbc3-hypotheses-nationales/manifest.json, colonnes de trajectories.csv
 const COLUMNS = ['trajectory_id', 'series', 'year', 'value'] as const
 
-// Source : fichier SNBC3_Hypotheses_AMS_Run3.xlsx : feuille Transports, consommation moyenne réelle du parc roulant des voitures particulières (lignes 129 à 131) et taux d'incorporation de biocarburants dans l'essence (ligne 233), aux années 2023, 2030, 2035, 2040, 2045 et 2050 ; feuille Energie, taux d'incorporation de biométhane dans le réseau de gaz (ligne 100), mêmes années ; feuille Agriculture, baisse des émissions de la fermentation entérique par la sélection génétique (ligne 63), aux années 2020, 2030 et 2050, les autres étant vides
+// Source : fichier SNBC3_Hypotheses_AMS_Run3.xlsx : feuille Transports, consommation moyenne du parc roulant des voitures particulières, thermiques (ligne 132) et électriques (ligne 131), et taux d'incorporation de biocarburants dans l'essence (ligne 233), aux années 2023, 2030, 2035, 2040, 2045 et 2050 ; feuille Energie, taux d'incorporation de biométhane dans le réseau de gaz (ligne 100), mêmes années ; feuille Agriculture, baisse des émissions de la fermentation entérique par la sélection génétique (ligne 63), aux années 2020, 2030 et 2050, les autres étant vides
 const YEARS_BY_SERIES: Readonly<Record<string, readonly string[]>> = {
-  vp_gasoline_l_per_100km: ['2023', '2030', '2035', '2040', '2045', '2050'],
-  vp_diesel_l_per_100km: ['2023', '2030', '2035', '2040', '2045', '2050'],
+  vp_thermal_kwh_per_100km: ['2023', '2030', '2035', '2040', '2045', '2050'],
   vp_electric_kwh_per_100km: ['2023', '2030', '2035', '2040', '2045', '2050'],
   biofuel_gasoline_share: ['2023', '2030', '2035', '2040', '2045', '2050'],
   biomethane_share: ['2023', '2030', '2035', '2040', '2045', '2050'],

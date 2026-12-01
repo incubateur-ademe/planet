@@ -49,6 +49,16 @@ projection: {
 
 `anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même sans mix saisi ; elle est renvoyée dans `projection.horizonYear`.
 
+**Valeurs par défaut de la SNBC3** (run 3) : sans saisie, la consommation et les biocarburants viennent du fichier du ministère, la saisie les remplaçant.
+
+| Entrée | Valeur par défaut |
+|---|---|
+| `baisseConsommationVoiture` | thermique : `1 − consommation des voitures thermiques à l'horizon ÷ en 2023` (feuille Transports, ligne 132, kWh par 100 km) ; électrique : même rapport sur la ligne 131 |
+| `baisseConsommationTransportsCollectifs` | consommation des poids lourds, diesel (thermique) et électrique, rapportée à 2023 (« PL, TC compris », doc 8.2.3), jeu `snbc3-poids-lourds` |
+| `baisseFacteurBiocarburants` | bus : hausse du taux d'incorporation dans le diesel depuis 2023 ; voiture : moyenne de la hausse dans l'essence (ligne 233) et dans le diesel (ligne 234), le paquet ne distinguant pas essence et diesel du parc thermique |
+
+Le mix électrique reste saisi. Cas de test chiffré, région 84 en 2030 : consommation des voitures thermiques −8,79 % (54,295 ÷ 59,530) et électriques −1,51 % (17,136 ÷ 17,4).
+
 ```
 facteur des passagers.km = résidents sur place × (1 + population) × (1 + emploi)
                          + résidents hors du territoire × (1 + population)

@@ -159,10 +159,13 @@ describe('evolvePassengerState', () => {
     },
   })
   const EVOLUTION = {
-    carConsumptionReduction: toBig('0'),
-    publicTransportConsumptionReduction: toBig('0.1'),
+    carThermalConsumptionReduction: toBig('0'),
+    carElectricConsumptionReduction: toBig('0'),
+    busThermalConsumptionReduction: toBig('0.1'),
+    busElectricConsumptionReduction: toBig('0.1'),
+    carBiofuelReduction: toBig('0.2'),
+    busBiofuelReduction: toBig('0.2'),
     electricityFactorReduction: toBig('0.5'),
-    thermalFactorReduction: toBig('0.2'),
   }
 
   it('applique la consommation, puis le mix électrique à la part électrique et les biocarburants à la part thermique : le bus passe de 0,0518 à 0,03627 par passager.km', () => {
@@ -178,10 +181,38 @@ describe('evolvePassengerState', () => {
     ])
   })
 
+  it('distingue les baisses de consommation thermique et électrique : 10 % et 30 % donnent 0,0518 − 0,0048 − 0,00114 = 0,04586 par passager.km', () => {
+    const evolved = evolvePassengerState({
+      state: MIXED_FLEET_STATE,
+      evolution: {
+        ...EVOLUTION,
+        busThermalConsumptionReduction: toBig('0.1'),
+        busElectricConsumptionReduction: toBig('0.3'),
+        busBiofuelReduction: toBig('0'),
+        electricityFactorReduction: toBig('0'),
+      },
+    })
+    expect(evolved.busEmissionFactor.decimalPlaces(12).toFixed()).toBe('0.04586')
+  })
+
+  it('garde un facteur moyen nul à zéro quand les facteurs thermique et électrique sont nuls', () => {
+    const zero = quantity<'KgCo2ePerPassengerKilometre'>('0')
+    const evolved = evolvePassengerState({
+      state: {
+        ...MIXED_FLEET_STATE,
+        busEmissionFactor: zero,
+        busThermalEmissionFactor: zero,
+        busElectricEmissionFactor: zero,
+      },
+      evolution: EVOLUTION,
+    })
+    expect(evolved.busEmissionFactor.toFixed()).toBe('0')
+  })
+
   it('laisse la voiture intacte quand sa consommation ne baisse pas et que son parc est thermique sans biocarburants', () => {
     const evolved = evolvePassengerState({
       state: MIXED_FLEET_STATE,
-      evolution: { ...EVOLUTION, thermalFactorReduction: toBig('0') },
+      evolution: { ...EVOLUTION, carBiofuelReduction: toBig('0'), busBiofuelReduction: toBig('0') },
     })
     expect(evolved.carEmissionFactor.toFixed()).toBe(MIXED_FLEET_STATE.carEmissionFactor.toFixed())
   })

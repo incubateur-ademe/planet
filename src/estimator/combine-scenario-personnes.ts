@@ -1,4 +1,7 @@
-import { Result } from 'neverthrow'
+import { Result, ok } from 'neverthrow'
+import { readPassengerNationalDefaults, type PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
+import { toBig } from '../domain/big-number.ts'
+import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import { getPassengerTransportInputs } from '../application/data/transport-personnes/get-passenger-transport-inputs.ts'
 import { readThermalFleet } from '../application/data/transport-personnes/read-thermal-fleet.ts'
 import { toPassengerTransportAssumptions } from '../application/data/transport-personnes/to-passenger-transport-assumptions.ts'
@@ -63,9 +66,25 @@ const OUT_OF_SCOPE_SOURCE =
 const OUT_OF_SCOPE_LIMIT =
   'Le paquet n’applique que la population ; la documentation y ajoute l’efficacité des véhicules particuliers et l’intensité carbone des vecteurs, qui ne sont pas projetées'
 
-function toNationalEvolutionAssumptions(
-  projection: NonNullable<ScenarioPersonnesRequest['parameters']['projection']>,
-): AppliedAssumptions {
+// Source : choix de conception, non validé : source annoncée d'une valeur nationale de la projection des personnes lue dans la SNBC3
+function defaultSource(parameter: string, detail: string): string {
+  return `Hypothèses de la SNBC3 (run 3), ${detail} ; feuille Scénario global transport, évolution structurelle « ${parameter} » : FE × consommation future ÷ actuelle, par motorisation`
+}
+
+// Source : choix de conception, non validé : les valeurs nationales par défaut sont annoncées à six décimales
+const DEFAULT_DECIMAL_PLACES = 6
+
+// Source : choix de conception, non validé : limite annoncée d'une valeur nationale par défaut de la projection des personnes
+const DEFAULT_LIMIT =
+  'Valeur nationale appliquée à tous les territoires ; le fichier de la SNBC3 n’indique pas sa licence ; remplacée par la valeur saisie'
+
+function toNationalEvolutionAssumptions({
+  projection,
+  nationalDefaults,
+}: {
+  projection: NonNullable<ScenarioPersonnesRequest['parameters']['projection']>
+  nationalDefaults: PassengerNationalDefaults
+}): AppliedAssumptions {
   const {
     anneeHorizon,
     decarbonationElectricite,
@@ -96,24 +115,36 @@ function toNationalEvolutionAssumptions(
               'La répartition saisie vaut pour la voiture et le transport collectif ; le tableur la donne par mode ; les résidents travaillant sur place suivent le produit (1 + population) × (1 + emploi), la documentation ne disant pas comment combiner les deux',
           },
         }),
-    ...(baisseConsommationVoiture === undefined
-      ? {}
-      : {
-          carConsumptionReduction: {
+    carConsumptionReduction:
+      baisseConsommationVoiture === undefined
+        ? {
+            value: `thermique ${nationalDefaults.carThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.carElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+            source: defaultSource(
+              'Baisse de la consommation par kilomètre des véhicules',
+              'feuille Transports, lignes 131 et 132 : consommation des voitures thermiques et électriques à l’année d’horizon rapportée à 2023',
+            ),
+            limit: DEFAULT_LIMIT,
+          }
+        : {
             value: baisseConsommationVoiture.toFixed(),
             source: nationalEvolutionSource('Baisse de la consommation par kilomètre des véhicules'),
             limit: NATIONAL_EVOLUTION_LIMIT,
           },
-        }),
-    ...(baisseConsommationTransportsCollectifs === undefined
-      ? {}
-      : {
-          publicTransportConsumptionReduction: {
+    publicTransportConsumptionReduction:
+      baisseConsommationTransportsCollectifs === undefined
+        ? {
+            value: `thermique ${nationalDefaults.busThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.busElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+            source: defaultSource(
+              'Baisse de la consommation par kilomètre des PL (TC compris)',
+              'feuille Transports, lignes 163 et 165 : consommation des poids lourds, diesel et électrique, à l’année d’horizon rapportée à 2023, appliquée aux bus et aux cars',
+            ),
+            limit: DEFAULT_LIMIT,
+          }
+        : {
             value: baisseConsommationTransportsCollectifs.toFixed(),
             source: nationalEvolutionSource('Baisse de la consommation par kilomètre des PL (TC compris)'),
             limit: NATIONAL_EVOLUTION_LIMIT,
           },
-        }),
     ...(electricityShare === undefined
       ? {}
       : {
@@ -123,24 +154,34 @@ function toNationalEvolutionAssumptions(
             limit: NATIONAL_EVOLUTION_LIMIT,
           },
         }),
-    ...(baisseFacteurBiocarburants === undefined
-      ? {}
-      : {
-          biofuelFactorReduction: {
+    biofuelFactorReduction:
+      baisseFacteurBiocarburants === undefined
+        ? {
+            value: `voiture ${nationalDefaults.carBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, bus ${nationalDefaults.busBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+            source: defaultSource(
+              'Augmentation de la part de biocarburant',
+              'feuille Transports, lignes 233 et 234 : hausse du taux d’incorporation de biocarburants depuis 2023, moyenne de l’essence et du diesel pour la voiture, diesel pour le bus',
+            ),
+            limit: DEFAULT_LIMIT,
+          }
+        : {
             value: baisseFacteurBiocarburants.toFixed(),
             source: nationalEvolutionSource('Augmentation de la part de biocarburant'),
             limit: `${NATIONAL_EVOLUTION_LIMIT} ; appliquée au facteur de la part thermique du parc`,
           },
-        }),
   }
 }
 
-function toPopulationAssumption(
-  projection: ScenarioPersonnesRequest['parameters']['projection'],
-): AppliedAssumptions {
+function toPopulationAssumption({
+  projection,
+  nationalDefaults,
+}: {
+  projection: ScenarioPersonnesRequest['parameters']['projection']
+  nationalDefaults: PassengerNationalDefaults
+}): AppliedAssumptions {
   if (projection === undefined) return {}
   return {
-    ...toNationalEvolutionAssumptions(projection),
+    ...toNationalEvolutionAssumptions({ projection, nationalDefaults }),
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:
@@ -155,10 +196,12 @@ function toPersonnesAssumptions({
   parameters,
   thermalFleet,
   sharedAssumptions,
+  nationalDefaults,
 }: {
   parameters: ScenarioPersonnesRequest['parameters']
   thermalFleet: PassengerThermalFleet
   sharedAssumptions: AppliedAssumptions
+  nationalDefaults: PassengerNationalDefaults
 }): AppliedAssumptions {
   const { efficacite, electrification } = parameters
   const efficaciteAssumptions = efficacite === undefined ? {} : toEcodrivingPotentialAssumption()
@@ -176,8 +219,30 @@ function toPersonnesAssumptions({
     ...sharedAssumptions,
     ...efficaciteAssumptions,
     ...electrificationAssumptions,
-    ...toPopulationAssumption(parameters.projection),
+    ...toPopulationAssumption({ projection: parameters.projection, nationalDefaults }),
   }
+}
+
+// Source : choix de conception, non validé : sans projection, aucune évolution nationale n'est appliquée, ce que des baisses nulles expriment
+const NO_NATIONAL_DEFAULTS: PassengerNationalDefaults = {
+  carThermalConsumptionReduction: toBig('0'),
+  carElectricConsumptionReduction: toBig('0'),
+  busThermalConsumptionReduction: toBig('0'),
+  busElectricConsumptionReduction: toBig('0'),
+  carBiofuelReduction: toBig('0'),
+  busBiofuelReduction: toBig('0'),
+}
+
+function readNationalDefaults({
+  dataSource,
+  projection,
+}: {
+  dataSource: DataSource
+  projection: ScenarioPersonnesRequest['parameters']['projection']
+}): Result<PassengerNationalDefaults, DataSourceError> {
+  return projection === undefined
+    ? ok(NO_NATIONAL_DEFAULTS)
+    : readPassengerNationalDefaults({ dataSource, year: projection.anneeHorizon })
 }
 
 function combineScenarioPersonnes({
@@ -205,10 +270,11 @@ function combineScenarioPersonnes({
               getRegionByCommune,
             }),
             readThermalFleet({ dataSource, territory: typedTerritory }),
+            readNationalDefaults({ dataSource, projection: parameters.projection }),
           ]),
         ),
       )
-      .map(([inputs, thermalFleet]) => {
+      .map(([inputs, thermalFleet, nationalDefaults]) => {
         const { transportInputs, railShare, railEmissionFactor } = inputs
         const state = createPassengerState({
           flows: transportInputs,
@@ -216,7 +282,7 @@ function combineScenarioPersonnes({
           railEmissionFactor: railEmissionFactor.emissionFactor,
           thermalFleet,
         })
-        const combination = combinePassengerLevers({ state, parameters })
+        const combination = combinePassengerLevers({ state, parameters, nationalDefaults })
         return {
           combination,
           statuses,
@@ -224,6 +290,7 @@ function combineScenarioPersonnes({
             parameters,
             thermalFleet,
             sharedAssumptions: toPassengerTransportAssumptions(inputs),
+            nationalDefaults,
           }),
           scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
           liftedLimits: [],

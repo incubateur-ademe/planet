@@ -11,8 +11,7 @@ import { interpolateAtYear, type TrajectoryPoint } from '../../../domain/traject
 import { requireColumn } from '../../require-column.ts'
 
 type NationalSeries =
-  | 'vp_gasoline_l_per_100km'
-  | 'vp_diesel_l_per_100km'
+  | 'vp_thermal_kwh_per_100km'
   | 'vp_electric_kwh_per_100km'
   | 'biofuel_gasoline_share'
   | 'biomethane_share'

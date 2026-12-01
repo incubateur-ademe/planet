@@ -237,8 +237,8 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '713132.81',
-      netReduction: '1050617.5',
+      projectedEmissions: '627357.1',
+      netReduction: '1136393.21',
     })
   })
 
@@ -274,7 +274,13 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     })
   }
 
+  const NEUTRAL = { baisseConsommationVoiture: 0, baisseConsommationTransportsCollectifs: 0, baisseFacteurBiocarburants: 0 }
+
   function emissionsOf(projection: object) {
+    return toBig(projected({ ...NEUTRAL, ...projection })._unsafeUnwrap().projection?.projectedEmissions ?? '')
+  }
+
+  function emissionsWithDefaults(projection: object) {
     return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
   }
 
@@ -314,7 +320,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
 
   it('baisse de 10 % la consommation de la voiture et des transports collectifs : les émissions sont multipliées par 0,9', () => {
     expectRatio({
-      projection: { baisseConsommationVoiture: 0.1, baisseConsommationTransportsCollectifs: 0.1 },
+      projection: { baisseConsommationVoiture: 0.1, baisseConsommationTransportsCollectifs: 0.1, baisseFacteurBiocarburants: 0 },
       ratio: '0.9',
     })
   })
@@ -328,6 +334,23 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
   it('décarbone l’électricité de 2032 : moins d’émissions sans dépasser la part électrique du parc', () => {
     const emissions = emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })
     expect(emissions.isLessThanOrEqualTo(WITHOUT_EVOLUTION)).toBe(true)
+  })
+
+  it('lit par défaut la consommation et les biocarburants de la SNBC3 : en 2030, moins d’émissions que sans évolution', () => {
+    expect(emissionsWithDefaults({}).isLessThan(WITHOUT_EVOLUTION)).toBe(true)
+  })
+
+  it('remplace les valeurs par défaut par les valeurs saisies : trois entrées nulles redonnent le résultat sans évolution', () => {
+    expect(emissionsWithDefaults(NEUTRAL).toFixed(2)).toBe(WITHOUT_EVOLUTION.toFixed(2))
+  })
+
+  it('annonce l’origine SNBC3 des valeurs par défaut parmi les hypothèses', () => {
+    const { appliedAssumptions } = projected({})._unsafeUnwrap()
+    expect(
+      ['carConsumptionReduction', 'publicTransportConsumptionReduction', 'biofuelFactorReduction'].map((key) =>
+        appliedAssumptions[key]?.source.includes('run 3'),
+      ),
+    ).toEqual([true, true, true])
   })
 
   it('annonce l’année d’horizon, les hypothèses saisies et la limite des évolutions saisies', () => {
