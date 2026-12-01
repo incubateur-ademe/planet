@@ -67,15 +67,15 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | transport en commun seul | 2,29416 tCO2e |
 | région 84, jeu de test, 10 % de distance en moins | 770,2 tCO2e |
 | région 11, jeu de test | 574,95 tCO2e |
-| région 84, données réelles | 176 477,68 tCO2e |
-| région 53 (Bretagne) | 82 058,93 tCO2e |
-| région 11 (Île-de-France) | 181 557,2 tCO2e |
+| région 84, données réelles | 176 337,18 tCO2e |
+| région 53 (Bretagne) | 82 003,7 tCO2e |
+| région 11 (Île-de-France) | 181 366,88 tCO2e |
 | région 94 (Corse) | 6 172,87 tCO2e |
-| département 69 | 37 300,37 tCO2e |
-| département 75 | 21 505,93 tCO2e |
+| département 69 | 37 262,06 tCO2e |
+| département 75 | 21 470,13 tCO2e |
 | département 2A | 2 803 tCO2e |
-| EPCI 200046977 | 25 618,38 tCO2e |
-| région 84, données réelles, 60 % de ferré saisi | 172 782,24 tCO2e |
+| EPCI 200046977 | 25 588,61 tCO2e |
+| région 84, données réelles, 60 % de ferré saisi | 172 646,92 tCO2e |
 
 Les lignes « données réelles » sont calculées à 10 % de distance en moins (`r` = 0,1). Elles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

@@ -47,8 +47,8 @@ describe('createPassengerState', () => {
     ]).toEqual(['0.1', '0.08', '1', '1'])
   })
 
-  it('donne aux véhicules électriques leur facteur par passager.km : 0,095 ÷ 10 = 0,0095 pour le bus', () => {
-    expect(STATE.busElectricEmissionFactor.toFixed()).toBe('0.0095')
+  it('donne aux véhicules électriques leur facteur par passager.km : 0,06403 ÷ 10 = 0,006403 pour le bus', () => {
+    expect(STATE.busElectricEmissionFactor.toFixed()).toBe('0.006403')
   })
 
   it('suppose sans facteur ferroviaire un facteur nul', () => {
@@ -168,20 +168,20 @@ describe('evolvePassengerState', () => {
     electricityFactorReduction: toBig('0.5'),
   }
 
-  it('applique la consommation, puis le mix électrique à la part électrique et les biocarburants à la part thermique : le bus passe de 0,0518 à 0,03627 par passager.km', () => {
+  it('applique la consommation, puis le mix électrique à la part électrique et les biocarburants à la part thermique : le bus passe de 0,0518 à 0,03682746 par passager.km', () => {
     const { busEmissionFactor } = evolvePassengerState({ state: MIXED_FLEET_STATE, evolution: EVOLUTION })
-    expect(busEmissionFactor.toFixed()).toBe('0.03627')
+    expect(busEmissionFactor.toFixed()).toBe('0.03682746')
   })
 
-  it('garde le facteur moyen égal à la moyenne pondérée des facteurs thermique et électrique : 0,6 × 0,0576 + 0,4 × 0,004275', () => {
+  it('garde le facteur moyen égal à la moyenne pondérée des facteurs thermique et électrique : 0,6 × 0,0576 + 0,4 × 0,00288135', () => {
     const evolved = evolvePassengerState({ state: MIXED_FLEET_STATE, evolution: EVOLUTION })
     expect([evolved.busThermalEmissionFactor.toFixed(), evolved.busElectricEmissionFactor.toFixed()]).toEqual([
       '0.0576',
-      '0.004275',
+      '0.00288135',
     ])
   })
 
-  it('distingue les baisses de consommation thermique et électrique : 10 % et 30 % donnent 0,0518 − 0,0048 − 0,00114 = 0,04586 par passager.km', () => {
+  it('distingue les baisses de consommation thermique et électrique : 10 % et 30 % donnent 0,046095209607 par passager.km', () => {
     const evolved = evolvePassengerState({
       state: MIXED_FLEET_STATE,
       evolution: {
@@ -192,7 +192,7 @@ describe('evolvePassengerState', () => {
         electricityFactorReduction: toBig('0'),
       },
     })
-    expect(evolved.busEmissionFactor.decimalPlaces(12).toFixed()).toBe('0.04586')
+    expect(evolved.busEmissionFactor.decimalPlaces(12).toFixed()).toBe('0.046095209607')
   })
 
   it('garde un facteur moyen nul à zéro quand les facteurs thermique et électrique sont nuls', () => {

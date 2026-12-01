@@ -79,23 +79,23 @@ describe('calculateTransportPersonnesElectrificationReduction', () => {
     ).toBe('0')
   })
 
-  it('électrifie des bus : 1 000 passagers.km par semaine dont 60 % en ferré, 0,8 contre 0,095 kgCO2e/véh.km, tout le parc, évitent 1,470348 tCO2e', () => {
+  it('électrifie des bus : 1 000 passagers.km par semaine dont 60 % en ferré, 0,8 contre 0,06403 kgCO2e/véh.km, tout le parc, évitent 1,534939 tCO2e', () => {
     expect(
       reduction({
         fractions: { busElectrification: quantity<'Fraction'>('1') },
         railShare: '0.6',
         flows: transportFlows({ publicTransportWeeklyPassengerKm: '1000' }),
       }),
-    ).toBe('1.470348')
+    ).toBe('1.534939')
   })
 
-  it('électrifie des voitures : 1 000 passagers.km par semaine, 0,1165 contre 0,013345 kgCO2e/véh.km, tout le parc, évitent 3,841787 tCO2e', () => {
+  it('électrifie des voitures : 1 000 passagers.km par semaine, 0,1165 contre 0,00899453 kgCO2e/véh.km, tout le parc, évitent 4,003811 tCO2e', () => {
     expect(
       reduction({
         fractions: { carElectrification: quantity<'Fraction'>('1') },
         flows: transportFlows({ carWeeklyPassengerKm: '1000' }),
       }),
-    ).toBe('3.841787')
+    ).toBe('4.003811')
   })
 
   it('est proportionnelle à la part électrifiée : la moitié du parc évite la moitié', () => {
@@ -105,7 +105,7 @@ describe('calculateTransportPersonnesElectrificationReduction', () => {
         railShare: '0.6',
         flows: transportFlows({ publicTransportWeeklyPassengerKm: '1000' }),
       }),
-    ).toBe('0.735174')
+    ).toBe('0.76747')
   })
 
   it('ne compte pas le ferré dans les bus : tout le transport en commun en ferré évite 0', () => {
@@ -143,7 +143,7 @@ describe('calculateTransportPersonnesElectrificationReduction', () => {
         railShare: '0.6',
         flows: transportFlows({ carWeeklyPassengerKm: '1000', publicTransportWeeklyPassengerKm: '1000' }),
       }),
-    ).toBe('5.312135')
+    ).toBe('5.53875')
   })
 })
 

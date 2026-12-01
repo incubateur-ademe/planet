@@ -53,14 +53,14 @@ function estimation(target: { level: Level; code: string; parameters: Parameters
 
 describe('estimate transport_personnes_electrification, Insee-SDES 2022 et parc SDES 2025', () => {
   it.each([
-    ['region', '84', '829754.99'],
-    ['region', '53', '385388.18'],
-    ['region', '11', '792057.81'],
-    ['region', '94', '29258.78'],
-    ['departement', '69', '175358.27'],
-    ['departement', '75', '80881.99'],
-    ['departement', '2A', '13186.32'],
-    ['epci', '200046977', '120325.65'],
+    ['region', '84', '853819.83'],
+    ['region', '53', '396423.83'],
+    ['region', '11', '815474.8'],
+    ['region', '94', '30084.63'],
+    ['departement', '69', '180609.38'],
+    ['departement', '75', '83531.52'],
+    ['departement', '2A', '13557.72'],
+    ['epci', '200046977', '123988.9'],
   ] as const)(
     'à 50 %% du parc électrifié, le niveau %s %s évite %s tCO2e',
     (level, code, expected) => {
@@ -68,13 +68,13 @@ describe('estimate transport_personnes_electrification, Insee-SDES 2022 et parc 
     },
   )
 
-  it('plafonne le parc entier demandé à la part thermique de la région 84 : 1 610 272,35 tCO2e', () => {
+  it('plafonne le parc entier demandé à la part thermique de la région 84 : 1 656 966,51 tCO2e', () => {
     const result = estimation({ level: 'region', code: '84', parameters: WHOLE_FLEET })
     expect({
       reduction: result.reduction.toFixed(),
       cars: result.appliedAssumptions['fractionElectrificationVoiture']?.value,
       buses: result.appliedAssumptions['fractionElectrificationBus']?.value,
-    }).toEqual({ reduction: '1610272.35', cars: '0.970626173013', buses: '0.965038140211' })
+    }).toEqual({ reduction: '1656966.51', cars: '0.970626173013', buses: '0.965038140211' })
   })
 
   it('l’Île-de-France prend 82 % de ferré par défaut, la Bretagne 24 %', () => {

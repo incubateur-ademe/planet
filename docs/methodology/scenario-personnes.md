@@ -69,7 +69,7 @@ facteur des passagers.km = résidents sur place × (1 + population + emploi)
 
 Sur les facteurs d'émission de l'état après les leviers : la consommation baisse les facteurs thermique, électrique et moyen de la voiture (`baisseConsommationVoiture`) et du bus (`baisseConsommationTransportsCollectifs`) ; puis le mix électrique baisse la part électrique du parc de la baisse saisie à l'année d'horizon, de 0 à 1 (par rapport à 2023) ; puis les biocarburants baissent la part thermique de `baisseFacteurBiocarburants`. Le facteur moyen reste la moyenne pondérée des deux. Le ferroviaire ne change pas.
 
-Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,004275, soit un facteur moyen de 0,03627 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 0,4 × 1,3 + 0,4 × 1,1 + 0,2 × 1,2 = 1,2.
+Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095 à l'état initial ; facteur du domaine 0,006403 à l'horizon) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,00288135, soit un facteur moyen de 0,03682746 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 0,4 × 1,3 + 0,4 × 1,1 + 0,2 × 1,2 = 1,2.
 
 ### Hors périmètre (facultatif)
 

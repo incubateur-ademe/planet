@@ -86,13 +86,13 @@ La part du ferré par défaut dépend de la région : un territoire dont toutes 
 | région 84, jeu de test, hors Île-de-France | 750,89 tCO2e |
 | région 84, jeu de test, voiture à 100 % et +10 %, bus à 50 % et +20 % | 1 449,31 tCO2e |
 | région 11, jeu de test, Île-de-France | 508,96 tCO2e |
-| région 84, données réelles, 100 % d'écoconduite | 175 864,6 tCO2e |
-| région 53 (Bretagne) | 81 921,01 tCO2e |
-| région 11 (Île-de-France) | 166 551,32 tCO2e |
-| département 69 | 37 017,5 tCO2e |
-| département 75 | 16 793,87 tCO2e |
-| EPCI 200046977 | 25 367,61 tCO2e |
-| région 84, 50 % d'écoconduite et 10 % de passagers en plus | 239 815,36 tCO2e |
+| région 84, données réelles, 100 % d'écoconduite | 175 724,1 tCO2e |
+| région 53 (Bretagne) | 81 865,77 tCO2e |
+| région 11 (Île-de-France) | 166 361,01 tCO2e |
+| département 69 | 36 979,19 tCO2e |
+| département 75 | 16 758,08 tCO2e |
+| EPCI 200046977 | 25 337,84 tCO2e |
+| région 84, 50 % d'écoconduite et 10 % de passagers en plus | 239 623,77 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

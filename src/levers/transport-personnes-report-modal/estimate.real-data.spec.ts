@@ -51,12 +51,12 @@ function estimation(target: { level: Level; code: string; parameters: Parameters
 
 describe('estimate transport_personnes_report_modal, Insee-SDES 2022 et parc SDES 2025', () => {
   it.each([
-    ['region', '84', '160112.86'],
-    ['region', '53', '76633.85'],
-    ['region', '11', '192241.31'],
-    ['departement', '69', '31540.35'],
-    ['departement', '75', '15358.91'],
-    ['epci', '200046977', '20926.73'],
+    ['region', '84', '160012.59'],
+    ['region', '53', '76597.66'],
+    ['region', '11', '192066.61'],
+    ['departement', '69', '31518.17'],
+    ['departement', '75', '15341.12'],
+    ['epci', '200046977', '20920.12'],
   ] as const)(
     'à 10 %% vers les transports en commun et 5 %% vers les modes actifs, le niveau %s %s évite %s tCO2e',
     (level, code, expected) => {
@@ -64,16 +64,16 @@ describe('estimate transport_personnes_report_modal, Insee-SDES 2022 et parc SDE
     },
   )
 
-  it('avec 60 % de ferré saisi, la région 84 évite 191 896,56 tCO2e', () => {
+  it('avec 60 % de ferré saisi, la région 84 évite 191 751,73 tCO2e', () => {
     const parameters = { ...MIXED_SHIFT, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
-      '191896.56',
+      '191751.73',
     )
   })
 
   it.each([
-    ['84', '180824.85'],
-    ['11', '254048.11'],
+    ['84', '180702.71'],
+    ['11', '253787.94'],
   ])(
     'avec 20 %% des passagers.km de transport en commun reportés vers les modes actifs en plus, la région %s évite %s tCO2e',
     (code, expected) => {

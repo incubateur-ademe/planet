@@ -72,7 +72,7 @@ describe('buildTransportPersonnes', () => {
 
   it('écrit une ligne par département', () => {
     expect(built.departements.csv).toBe(
-      `code_departement,${HEADER_TAIL}\n01,80,10,0.1636,0.8045,0.5,0.5,2,1,0.1636,0.8045,0.5,0.5\n02,80,10,0.12978625,0.426075,0,0,8,4,0.1686,0.75715,0.75,0.5\n`,
+      `code_departement,${HEADER_TAIL}\n01,80,10,0.1636,0.8045,0.5,0.5,2,1,0.1636,0.8045,0.5,0.5\n02,80,10,0.1286986325,0.41059,0,0,8,4,0.1686,0.75715,0.75,0.5\n`,
     )
   })
 
@@ -84,9 +84,9 @@ describe('buildTransportPersonnes', () => {
       busEmissionFactor: row?.[4],
       busThermalEmissionFactor: row?.[10],
     }).toEqual({
-      carEmissionFactor: '0.12978625',
+      carEmissionFactor: '0.1286986325',
       carThermalEmissionFactor: '0.1686',
-      busEmissionFactor: '0.426075',
+      busEmissionFactor: '0.41059',
       busThermalEmissionFactor: '0.75715',
     })
   })

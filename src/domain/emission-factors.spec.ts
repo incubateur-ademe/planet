@@ -9,11 +9,11 @@ import {
 import { quantity } from './units.ts'
 
 describe('emission-factors', () => {
-  it('la voiture électrique vaut 0,013345 kgCO2e/véh.km et le bus électrique 0,095', () => {
+  it('la voiture électrique vaut 0,013345 × 67,4 % = 0,00899453 kgCO2e/véh.km et le bus électrique 0,095 × 67,4 % = 0,06403 (documentation, encadré électricité)', () => {
     expect({
       car: ELECTRIC_CAR_EMISSION_FACTOR.toFixed(),
       bus: ELECTRIC_BUS_EMISSION_FACTOR.toFixed(),
-    }).toEqual({ car: '0.013345', bus: '0.095' })
+    }).toEqual({ car: '0.00899453', bus: '0.06403' })
   })
 
   it('l’électricité vaut le mix moyen 2024 × 67,4 % = 0,0519 × 0,674 = 0,0349806 kgCO2e/kWh', () => {

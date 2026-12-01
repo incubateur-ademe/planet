@@ -40,12 +40,22 @@ const LIQUEFIED_PETROLEUM_GAS_EMISSION_FACTOR: KgCo2ePerGigajoule =
 const GIGAJOULES_PER_KILOWATT_HOUR: BigNumber = toBig('0.0036')
 
 // Source : Base Empreinte, élément 28007, voiture électrique compacte, amont seul, 13,345 g/véh.km (assumptions.md, electricVehicleEmissionFactors)
-const ELECTRIC_CAR_EMISSION_FACTOR: KgCo2ePerVehicleKilometre =
+const ELECTRIC_CAR_UPSTREAM_EMISSION_FACTOR: KgCo2ePerVehicleKilometre =
   quantity<'KgCo2ePerVehicleKilometre'>('0.013345')
 
 // Source : Base Empreinte, bus électrique, amont seul, 0,0095 kgCO2e/passager.km × 10 passagers par bus (assumptions.md, electricVehicleEmissionFactors)
-const ELECTRIC_BUS_EMISSION_FACTOR: KgCo2ePerVehicleKilometre =
+const ELECTRIC_BUS_UPSTREAM_EMISSION_FACTOR: KgCo2ePerVehicleKilometre =
   quantity<'KgCo2ePerVehicleKilometre'>('0.095')
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 7.3.1.3 : facteur de l'électricité des véhicules « voir encadré transverse », qui applique la part « combustion à la centrale » de 67,4 % « dans les différentes équations »
+const ELECTRIC_CAR_EMISSION_FACTOR: KgCo2ePerVehicleKilometre = quantity<'KgCo2ePerVehicleKilometre'>(
+  ELECTRIC_CAR_UPSTREAM_EMISSION_FACTOR.times(ELECTRICITY_EMISSION_FACTOR_SHARE).toFixed(),
+)
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 7.3.1.3 et encadré transverse de l'électricité : part « combustion à la centrale » de 67,4 %
+const ELECTRIC_BUS_EMISSION_FACTOR: KgCo2ePerVehicleKilometre = quantity<'KgCo2ePerVehicleKilometre'>(
+  ELECTRIC_BUS_UPSTREAM_EMISSION_FACTOR.times(ELECTRICITY_EMISSION_FACTOR_SHARE).toFixed(),
+)
 
 function convertToKgPerKwh(emissionFactor: KgCo2ePerGigajoule): KgCo2ePerKwh {
   return quantity<'KgCo2ePerKwh'>(emissionFactor.times(GIGAJOULES_PER_KILOWATT_HOUR).toFixed())

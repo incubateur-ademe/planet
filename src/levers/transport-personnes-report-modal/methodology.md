@@ -77,17 +77,17 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | 1 000 passagers.km par semaine en transport en commun à 0,044 kgCO2e/passager.km, tous reportés vers les modes actifs | 2,29416 tCO2e |
 | région 84, jeu de test, 10 % vers les transports en commun et 5 % vers les modes actifs | 314,49 tCO2e |
 | région 11, jeu de test | 509,75 tCO2e |
-| région 84, données réelles | 160 112,86 tCO2e |
-| région 53 (Bretagne) | 76 633,85 tCO2e |
-| région 11 (Île-de-France) | 192 241,31 tCO2e |
+| région 84, données réelles | 160 012,59 tCO2e |
+| région 53 (Bretagne) | 76 597,66 tCO2e |
+| région 11 (Île-de-France) | 192 066,61 tCO2e |
 | région 94 (Corse) | 3 596,96 tCO2e |
-| département 69 | 31 540,35 tCO2e |
-| département 75 | 15 358,91 tCO2e |
+| département 69 | 31 518,17 tCO2e |
+| département 75 | 15 341,12 tCO2e |
 | département 2A | 1 684,01 tCO2e |
-| EPCI 200046977 | 20 926,73 tCO2e |
-| région 84, données réelles, 60 % de ferré saisi | 191 896,56 tCO2e |
-| région 84, données réelles, 20 % des passagers.km de transport en commun reportés en plus | 180 824,85 tCO2e |
-| région 11, données réelles, 20 % des passagers.km de transport en commun reportés en plus | 254 048,11 tCO2e |
+| EPCI 200046977 | 20 920,12 tCO2e |
+| région 84, données réelles, 60 % de ferré saisi | 191 751,73 tCO2e |
+| région 84, données réelles, 20 % des passagers.km de transport en commun reportés en plus | 180 702,71 tCO2e |
+| région 11, données réelles, 20 % des passagers.km de transport en commun reportés en plus | 253 787,94 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

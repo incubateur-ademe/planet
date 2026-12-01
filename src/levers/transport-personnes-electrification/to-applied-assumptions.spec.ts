@@ -35,8 +35,8 @@ describe('toAppliedAssumptions, électrification', () => {
       railShare: REQUESTED,
     })
     expect(Object.keys(assumptions)).toEqual(['electricCarEmissionFactor', 'electricBusEmissionFactor'])
-    expect(assumptions['electricCarEmissionFactor']?.value).toBe('0.013345')
-    expect(assumptions['electricBusEmissionFactor']?.value).toBe('0.095')
+    expect(assumptions['electricCarEmissionFactor']?.value).toBe('0.00899453')
+    expect(assumptions['electricBusEmissionFactor']?.value).toBe('0.06403')
   })
 
   it('annonce la part ferrée seulement quand elle est celle par défaut', () => {

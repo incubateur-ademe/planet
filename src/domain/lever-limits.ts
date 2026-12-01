@@ -501,10 +501,6 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Deux-roues motorisés",
       "effect": "sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58)"
-    },
-    {
-      "limit": "Coefficient de 67,4 %",
-      "effect": "non appliqué au facteur de l'électricité, que l'encadré transverse de la documentation y applique : le gain monte de 2,8 % (voiture) à 4,5 % (bus)"
     }
   ],
   "transport_marchandises_sobriete_logistique": [

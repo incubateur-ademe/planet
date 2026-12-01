@@ -45,12 +45,12 @@ function estimation(target: { level: Level; code: string; parameters: Parameters
 
 describe('estimate transport_personnes_sobriete_deplacements, Insee-SDES 2022 et parc SDES 2025', () => {
   it.each([
-    ['region', '84', '176477.68'],
-    ['region', '53', '82058.93'],
-    ['region', '11', '181557.2'],
-    ['departement', '69', '37300.37'],
-    ['departement', '75', '21505.93'],
-    ['epci', '200046977', '25618.38'],
+    ['region', '84', '176337.18'],
+    ['region', '53', '82003.7'],
+    ['region', '11', '181366.88'],
+    ['departement', '69', '37262.06'],
+    ['departement', '75', '21470.13'],
+    ['epci', '200046977', '25588.61'],
   ] as const)(
     'à 10 %% de distance en moins, le niveau %s %s évite %s tCO2e',
     (level, code, expected) => {
@@ -58,10 +58,10 @@ describe('estimate transport_personnes_sobriete_deplacements, Insee-SDES 2022 et
     },
   )
 
-  it('avec 60 % de ferré saisi, la région 84 évite 172 782,24 tCO2e', () => {
+  it('avec 60 % de ferré saisi, la région 84 évite 172 646,92 tCO2e', () => {
     const parameters = { ...TENTH_LESS, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
-      '172782.24',
+      '172646.92',
     )
   })
 

@@ -198,13 +198,13 @@ describe('createDefaultCombiner, scenario_personnes', () => {
       steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
       datasets: result.datasets.map(({ dataset }) => dataset),
     }).toEqual({
-      reduction: '1078045.68',
-      baselineEmissions: '1763750.31',
+      reduction: '1094728.73',
+      baselineEmissions: '1762346.74',
       steps: [
-        ['176375.03', '176375.03'],
-        ['163352.19', '339727.22'],
-        ['155813.22', '495540.44'],
-        ['582505.24', '1078045.68'],
+        ['176234.67', '176234.67'],
+        ['163241.4', '339476.07'],
+        ['155681.85', '495157.93'],
+        ['599570.8', '1094728.73'],
       ],
       datasets: ['transport-personnes/regions'],
     })
@@ -225,7 +225,7 @@ describe('createDefaultCombiner, scenario_personnes', () => {
           parameters: { ...parameters, fractionFerroviaireTransportsCollectifs: '0.25' },
         })._unsafeUnwrap().reduction,
     )
-    expect(alone).toEqual(['176375.03', '181502.43', '185351.12', '820497.19'])
+    expect(alone).toEqual(['176234.67', '181379.33', '185199.97', '844151.97'])
   })
 
   it('projette la population sur les données livrées : +4 % donnent 713 132,81 tCO2e en région 84', () => {
@@ -237,20 +237,20 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '627357.1',
-      netReduction: '1136393.21',
+      projectedEmissions: '608834.08',
+      netReduction: '1153512.66',
     })
   })
 
-  it('calcule aussi un département : Rhône, 372 537,3 tCO2e au départ', () => {
+  it('calcule aussi un département : Rhône, 372 155,13 tCO2e au départ', () => {
     const result = combine({
       id: 'scenario_personnes',
       territory: { level: 'departement', code: '69' },
       parameters: PARAMETERS,
     })._unsafeUnwrap()
     expect([result.baselineEmissions, result.reduction, result.datasets.map(({ dataset }) => dataset)]).toEqual([
-      '372537.3',
-      '228559.94',
+      '372155.13',
+      '232043.81',
       ['transport-personnes/departements'],
     ])
   })
