@@ -175,7 +175,8 @@ function calculateCommuteGrowthFactor({
   employmentFactor: BigNumber
   shares: CommuteFlowShares
 }): BigNumber {
-  const localResidentsGrowth = populationFactor.times(employmentFactor)
+  const employmentGrowth = employmentFactor.minus(ONE)
+  const localResidentsGrowth = populationFactor.plus(employmentGrowth)
   const localResidents = shares.residentsWorkingLocally.times(localResidentsGrowth)
   const outgoingResidents = shares.residentsWorkingElsewhere.times(populationFactor)
   const incomingWorkers = shares.nonResidentWorkers.times(employmentFactor)

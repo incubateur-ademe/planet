@@ -60,16 +60,16 @@ projection: {
 Le mix électrique reste saisi. Cas de test chiffré, région 84 en 2030 : consommation des voitures thermiques −8,79 % (54,295 ÷ 59,530) et électriques −1,51 % (17,136 ÷ 17,4).
 
 ```
-facteur des passagers.km = résidents sur place × (1 + population) × (1 + emploi)
+facteur des passagers.km = résidents sur place × (1 + population + emploi)
                          + résidents hors du territoire × (1 + population)
                          + frontaliers × (1 + emploi)
 ```
 
-(doc 8.2.3 : la population porte sur les résidents, l'emploi sur ceux qui travaillent sur le territoire ; sans `evolutionEmplois`, le facteur reste `1 + population`). `evolutionEmplois` et `repartitionFluxDomicileTravail` se renseignent ensemble, la répartition (somme 1) étant celle des passagers.km domicile-travail, identique pour la voiture et le transport collectif.
+(doc 8.2.3 : la population porte sur les résidents, l'emploi sur ceux qui travaillent sur le territoire ; forme du tableur `D1 × [I1 × (1 + p) + I1 ÷ (I1 + I3) × ΔE]`, additive). Sans `evolutionEmplois`, l'emploi suit la population (doc 8.2.3 : « par règle de trois »). Sans `repartitionFluxDomicileTravail`, le facteur reste `1 + population` pour tous les flux. `evolutionEmplois` exige `repartitionFluxDomicileTravail`, la répartition (somme 1) étant celle des passagers.km domicile-travail, identique pour la voiture et le transport collectif.
 
 Sur les facteurs d'émission de l'état après les leviers : la consommation baisse les facteurs thermique, électrique et moyen de la voiture (`baisseConsommationVoiture`) et du bus (`baisseConsommationTransportsCollectifs`) ; puis le mix électrique baisse la part électrique du parc de la baisse saisie à l'année d'horizon, de 0 à 1 (par rapport à 2023) ; puis les biocarburants baissent la part thermique de `baisseFacteurBiocarburants`. Le facteur moyen reste la moyenne pondérée des deux. Le ferroviaire ne change pas.
 
-Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,004275, soit un facteur moyen de 0,03627 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 1,208.
+Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,004275, soit un facteur moyen de 0,03627 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 0,4 × 1,3 + 0,4 × 1,1 + 0,2 × 1,2 = 1,2.
 
 ### Hors périmètre (facultatif)
 
@@ -108,6 +108,6 @@ Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e
 
 ## Limites
 
-- Sans bloc `projection`, estimation à date. Avec le bloc, la population et les évolutions saisies (emploi, consommation, biocarburants, mix électrique) sont projetées ; les résidents sur place suivent `(1 + population) × (1 + emploi)`, la doc ne disant pas comment combiner les deux ; la répartition des flux est la même pour tous les modes (le tableur la donne par mode).
+- Sans bloc `projection`, estimation à date. Avec le bloc, la population et les évolutions saisies (emploi, consommation, biocarburants, mix électrique) sont projetées ; les résidents sur place suivent `1 + population + emploi`, comme le tableur, et l'emploi suit la population par défaut (doc 8.2.3), ce qui compte deux fois leur croissance ; la répartition des flux est la même pour tous les modes (le tableur la donne par mode).
 - Domicile-travail seul.
 - Les limites de chaque levier demandé s'appliquent aussi.

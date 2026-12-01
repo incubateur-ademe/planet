@@ -45,9 +45,9 @@ const commuteFlowSharesSchema = z.strictObject({
 const FLOW_SHARES_SUM_MESSAGE =
   'les trois parts doivent faire exactement 1, par exemple residentsSurPlace 0.4, residentsHorsTerritoire 0.4 et frontaliers 0.2'
 
-// Source : choix de conception, non validé : message d'erreur d'une évolution de l'emploi sans répartition des flux, et inversement
+// Source : choix de conception, non validé : message d'erreur d'une évolution de l'emploi sans répartition des flux
 const EMPLOYMENT_PAIR_MESSAGE =
-  'evolutionEmplois et repartitionFluxDomicileTravail se renseignent ensemble, par exemple evolutionEmplois: 0.03 et repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 }'
+  'evolutionEmplois exige repartitionFluxDomicileTravail, par exemple evolutionEmplois: 0.03 et repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 }'
 
 const personnesProjectionSchema = z
   .strictObject({
@@ -69,7 +69,7 @@ const personnesProjectionSchema = z
   })
   .refine(
     ({ evolutionEmplois, repartitionFluxDomicileTravail }) =>
-      (evolutionEmplois === undefined) === (repartitionFluxDomicileTravail === undefined),
+      evolutionEmplois === undefined || repartitionFluxDomicileTravail !== undefined,
     { path: ['evolutionEmplois'], message: EMPLOYMENT_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
   )
 

@@ -98,15 +98,17 @@ function toNationalEvolutionAssumptions({
       source: OUT_OF_SCOPE_SOURCE,
       limit: OUT_OF_SCOPE_LIMIT,
     }),
-    ...(evolutionEmplois === undefined || repartitionFluxDomicileTravail === undefined
+    ...(repartitionFluxDomicileTravail === undefined
       ? {}
       : {
           employmentEvolution: {
-            value: evolutionEmplois.toFixed(),
+            value: (evolutionEmplois ?? projection.evolutionPopulation).toFixed(),
             source:
-              'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : la population porte sur les résidents, l’emploi sur ceux qui travaillent sur le territoire ; feuille Scénario global transport, « Evolution du nombre d’emplois »',
+              evolutionEmplois === undefined
+                ? 'Par défaut, l’évolution de la population : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : l’évolution de la population « permet par règle de trois de projeter une évolution du nombre d’emplois et d’actifs » ; feuille Scénario global transport, « Nouveaux emplois = emplois × (population future ÷ actuelle − 1) »'
+                : 'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : « évolution ajustée du nombre d’emplois et d’actifs » ; la population porte sur les résidents, l’emploi sur ceux qui travaillent sur le territoire',
             limit:
-              'La répartition saisie vaut pour la voiture et le transport collectif ; le tableur la donne par mode ; les résidents travaillant sur place suivent le produit (1 + population) × (1 + emploi), la documentation ne disant pas comment combiner les deux',
+              'Les résidents travaillant sur place suivent 1 + population + emploi, comme la forme du tableur (D1 × [I1 × (1 + p) + I1 ÷ (I1 + I3) × ΔE]) : à emploi égal à la population, leur croissance est comptée deux fois, ce que la documentation ne tranche pas. La répartition saisie vaut pour la voiture et le transport collectif ; le tableur la donne par mode',
           },
         }),
     carConsumptionReduction:
