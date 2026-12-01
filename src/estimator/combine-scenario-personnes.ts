@@ -67,7 +67,7 @@ function toNationalEvolutionAssumptions(
     repartitionFluxDomicileTravail,
   } = projection
   const electricityShare =
-    anneeHorizon === undefined || decarbonationElectricite === undefined
+    decarbonationElectricite === undefined
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   return {

@@ -308,6 +308,12 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Résidents sur place | `(1 + population) × (1 + emploi)` | la formule du tableur, dessinée et non extraite | la documentation (8.2.3) ne dit pas comment combiner les deux évolutions |
 | Part ferroviaire | saisie une fois pour le scénario | une part par levier, comme les leviers seuls | nul quand la part est identique |
 
+### Année d'horizon (tous les scénarios)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Année d'horizon | obligatoire dans tout bloc `projection` (2023 à 2050 ; 2024 à 2050 pour l'UTCATF), renvoyée dans la réponse | les horizons par défaut de la doc 8.1.6 (2030, 2050, 2031, 2036) proposés par l'interface, ou plusieurs horizons dans une requête | changement de contrat : une projection sans `anneeHorizon` est refusée ; avec elle, les marchandises appliquent toujours la consommation et les biocarburants SNBC3 |
+
 ### Agriculture dans la combinaison (`scenario_agriculture`)
 
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |

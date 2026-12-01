@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toBig } from '../domain/big-number.ts'
 import type { HousingSurface } from '../domain/housing-surface.ts'
 import { createResidentialState } from '../domain/residential-energy.ts'
 import type { ResidentialEnergyVector } from '../domain/residential-heating-shares.ts'
@@ -160,6 +161,7 @@ describe('combineResidentialLevers, projection', () => {
   function projectionOf(projection: { evolutionPopulation: string; evolutionSurfaceParHabitant?: string }) {
     const quantities = {
       evolutionPopulation: quantity<'RelativeChange'>(projection.evolutionPopulation),
+      anneeHorizon: toBig('2030'),
       ...(projection.evolutionSurfaceParHabitant === undefined
         ? {}
         : { evolutionSurfaceParHabitant: quantity<'RelativeChange'>(projection.evolutionSurfaceParHabitant) }),
@@ -173,6 +175,7 @@ describe('combineResidentialLevers, projection', () => {
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 224,54 tCO2e projetées et 399,63 évitées', () => {
     expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '224.54',
       netReduction: '399.63',
@@ -181,6 +184,7 @@ describe('combineResidentialLevers, projection', () => {
 
   it('multiplie par l’évolution des m² par habitant : +5 % de population et +2 % de surface donnent 229,03 tCO2e', () => {
     expect(projectionOf({ evolutionPopulation: '0.05', evolutionSurfaceParHabitant: '0.02' }).projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.05',
       surfaceFactor: '1.02',
       projectedEmissions: '229.03',
@@ -210,7 +214,7 @@ describe('combineResidentialLevers, projection', () => {
     const result = combineResidentialLevers({
       state: STATE,
       housingSurfaces: undefined,
-      parameters: { projection: { evolutionPopulation: quantity<'RelativeChange'>('0.05') } },
+      parameters: { projection: { evolutionPopulation: quantity<'RelativeChange'>('0.05'), anneeHorizon: toBig('2030') } },
     })._unsafeUnwrap()
     expect(result.projection).toMatchObject({ projectedEmissions: '655.38', netReduction: '-31.21' })
   })

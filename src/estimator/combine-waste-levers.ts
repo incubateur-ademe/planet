@@ -67,14 +67,17 @@ function combineWasteLevers({
   if (projection === undefined) return combination
   return {
     ...combination,
-    projection: projectPopulation({
-      initial: wasteTypes,
-      final: chain.final,
-      evolution: projection.evolutionPopulation,
-      scale: ({ state, factor }) => scaleWasteTreatment({ wasteTypes: state, factor }),
-      calculateEmissions: calculateWasteEmissions,
-      calculateReduction: calculateWasteEmissionsReduction,
-    }),
+    projection: {
+      horizonYear: projection.anneeHorizon.toFixed(),
+      ...projectPopulation({
+        initial: wasteTypes,
+        final: chain.final,
+        evolution: projection.evolutionPopulation,
+        scale: ({ state, factor }) => scaleWasteTreatment({ wasteTypes: state, factor }),
+        calculateEmissions: calculateWasteEmissions,
+        calculateReduction: calculateWasteEmissionsReduction,
+      }),
+    },
   }
 }
 

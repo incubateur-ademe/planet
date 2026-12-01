@@ -62,11 +62,11 @@ function toProjectionAssumptions(
   const { anneeHorizon, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } =
     projection
   const electricityShare =
-    anneeHorizon === undefined || decarbonationElectricite === undefined
+    decarbonationElectricite === undefined
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   const gasShare =
-    anneeHorizon === undefined || decarbonationGaz === undefined
+    decarbonationGaz === undefined
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
   const mixAssumptions = {

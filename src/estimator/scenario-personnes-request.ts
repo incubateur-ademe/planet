@@ -49,10 +49,6 @@ const FLOW_SHARES_SUM_MESSAGE =
 const EMPLOYMENT_PAIR_MESSAGE =
   'evolutionEmplois et repartitionFluxDomicileTravail se renseignent ensemble, par exemple evolutionEmplois: 0.03 et repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 }'
 
-// Source : choix de conception, non validé : message d'erreur d'une décarbonation saisie sans année d'horizon
-const DECARBONATION_WITHOUT_HORIZON_MESSAGE =
-  'exige anneeHorizon pour savoir à quelle année l’appliquer, par exemple anneeHorizon: 2030'
-
 const personnesProjectionSchema = z
   .strictObject({
     evolutionPopulation: populationEvolutionSchema,
@@ -66,7 +62,7 @@ const personnesProjectionSchema = z
       .optional(),
     baisseConsommationVoiture: fractionSchema.optional(),
     baisseConsommationTransportsCollectifs: fractionSchema.optional(),
-    anneeHorizon: horizonYearSchema.optional(),
+    anneeHorizon: horizonYearSchema,
     decarbonationElectricite: electricityDecarbonationSchema.optional(),
     baisseFacteurBiocarburants: fractionSchema.optional(),
   })
@@ -75,11 +71,6 @@ const personnesProjectionSchema = z
       (evolutionEmplois === undefined) === (repartitionFluxDomicileTravail === undefined),
     { path: ['evolutionEmplois'], message: EMPLOYMENT_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
   )
-  .refine(({ anneeHorizon, decarbonationElectricite }) => decarbonationElectricite === undefined || anneeHorizon !== undefined, {
-    path: ['decarbonationElectricite'],
-    message: DECARBONATION_WITHOUT_HORIZON_MESSAGE,
-    params: { code: 'invalid_combination' },
-  })
 
 const scenarioPersonnesRequestSchema = z.strictObject({
   id: z.literal('scenario_personnes'),

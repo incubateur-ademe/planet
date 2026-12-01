@@ -138,7 +138,7 @@ function combinePassengerLevers({
     carConsumptionReduction: projection.baisseConsommationVoiture ?? NO_EVOLUTION,
     publicTransportConsumptionReduction: projection.baisseConsommationTransportsCollectifs ?? NO_EVOLUTION,
     electricityFactorReduction:
-      anneeHorizon === undefined || decarbonationElectricite === undefined
+      decarbonationElectricite === undefined
         ? NO_EVOLUTION
         : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
     thermalFactorReduction: projection.baisseFacteurBiocarburants ?? NO_EVOLUTION,
@@ -164,7 +164,7 @@ function combinePassengerLevers({
       calculateEmissions: calculatePassengerEmissions,
       calculateReduction: calculatePassengerEmissionsReduction,
     }),
-      ...(anneeHorizon === undefined ? {} : { horizonYear: anneeHorizon.toFixed() }),
+      horizonYear: anneeHorizon.toFixed(),
     },
   }
 }

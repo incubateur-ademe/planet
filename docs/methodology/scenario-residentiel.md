@@ -40,6 +40,8 @@ projection: {
 }
 ```
 
+`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même sans mix saisi ; elle est renvoyée dans `projection.horizonYear`.
+
 Dans l'ordre du tableur (surface, mix électrique, mix gazier, réseaux de chaleur, effet rebond) : la consommation restante après les leviers est mise à l'échelle de la surface, majorée de l'effet rebond (`× (1 + effetRebond)`), et les facteurs de l'électricité, du gaz et de la chaleur sont multipliés par `1 − baisse` ; les facteurs du fioul, du GPL et du bois ne changent pas. Les baisses de l'électricité et du gaz sont interpolées à `anneeHorizon` à partir de 0 en 2023, les cinq années 2030 à 2050 étant obligatoires.
 
 Cas de test chiffré, région 84 avec la sobriété à 0,9 : électricité à 2032 (0,26) retranche 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e ; gaz (0,12) 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e ; un effet rebond de 10 % multiplie les émissions projetées par 1,1. Les bâtiments neufs (consommation RE2020, part des vecteurs) du tableur ne sont pas modélisés.

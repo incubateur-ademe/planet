@@ -134,11 +134,11 @@ function combineResidentialLevers({
     const { anneeHorizon, decarbonationElectricite, decarbonationGaz } = projection
     const evolution = {
       electricityFactorReduction:
-        anneeHorizon === undefined || decarbonationElectricite === undefined
+        decarbonationElectricite === undefined
           ? NO_DECARBONATION
           : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
       naturalGasFactorReduction:
-        anneeHorizon === undefined || decarbonationGaz === undefined
+        decarbonationGaz === undefined
           ? NO_DECARBONATION
           : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon }),
       heatFactorReduction: projection.reductionFacteurChaleur ?? NO_DECARBONATION,
@@ -160,7 +160,7 @@ function combineResidentialLevers({
           calculateReduction: calculateResidentialEmissionsReduction,
         }),
         ...(projection.evolutionSurfaceParHabitant === undefined ? {} : { surfaceFactor: surfaceFactor.toFixed() }),
-        ...(anneeHorizon === undefined ? {} : { horizonYear: anneeHorizon.toFixed() }),
+        horizonYear: anneeHorizon.toFixed(),
       },
     }
   })

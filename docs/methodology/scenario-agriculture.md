@@ -26,7 +26,7 @@ projection: {
 }
 ```
 
-Les cinq années sont obligatoires pour l'électricité et le gaz, comme pour les marchandises ; la baisse est interpolée linéairement à `anneeHorizon` à partir de 0 en 2023. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
+`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. Les cinq années sont obligatoires pour l'électricité et le gaz, comme pour les marchandises ; la baisse est interpolée linéairement à `anneeHorizon` à partir de 0 en 2023. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
 
 ```
 électricité = émissions de la consommation électrique restante après le levier × baisse à l'horizon

@@ -31,7 +31,7 @@ réduction nette = E0 − émissions(S5)
 
 ### Consommation et biocarburants des poids lourds (`anneeHorizon`)
 
-Avec `anneeHorizon` (2023 à 2050, par exemple `2030`), les facteurs d'émission du parc suivent la consommation moyenne réelle et l'incorporation de biocarburants des hypothèses de la SNBC3 (run 3, feuille Transports, jeu `snbc3-poids-lourds`) :
+`anneeHorizon` (2023 à 2050, par exemple `2030`) est **obligatoire** dans le bloc `projection`, comme dans tous les scénarios : la projection est à cette année. Les facteurs d'émission du parc suivent la consommation moyenne réelle et l'incorporation de biocarburants des hypothèses de la SNBC3 (run 3, feuille Transports, jeu `snbc3-poids-lourds`) :
 
 ```
 ratio thermique  = consommation diesel (L/100 km) à l'horizon ÷ en 2023
@@ -90,6 +90,6 @@ Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur él
 
 ## Limites
 
-- Sans bloc `projection`, l'estimation est à date. Avec le bloc, seules la population et, avec `anneeHorizon`, la consommation des poids lourds, les biocarburants et, si elle est saisie, la décarbonation de l'électricité sont projetées : le hors périmètre (transport non routier) restent constants.
+- Sans bloc `projection`, l'estimation est à date. Avec le bloc, qui exige `anneeHorizon`, seules la population, la consommation des poids lourds, les biocarburants et, si elle est saisie, la décarbonation de l'électricité sont projetées : le hors périmètre (transport non routier) restent constants.
 - Niveau région seulement.
 - Les limites de chaque levier demandé s'appliquent aussi.

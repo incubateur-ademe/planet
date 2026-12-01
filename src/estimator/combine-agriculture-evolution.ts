@@ -85,11 +85,11 @@ function toEnergyEvolution({
 }): Evolution {
   const { anneeHorizon, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur } = projection
   const electricityShare =
-    decarbonationElectricite === undefined || anneeHorizon === undefined
+    decarbonationElectricite === undefined
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   const gasShare =
-    decarbonationGaz === undefined || anneeHorizon === undefined
+    decarbonationGaz === undefined
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
   const electricity = electricityShare === undefined ? undefined : remaining.electricity.times(electricityShare)
@@ -167,7 +167,11 @@ function combineAgricultureEvolution({
       {},
     )
     return {
-      evolution: { ...fields, totalReduction: toOutput(toBig(reduction.toFixed()).plus(evolutionReduction)) },
+      evolution: {
+        ...fields,
+        horizonYear: projection.anneeHorizon.toFixed(),
+        totalReduction: toOutput(toBig(reduction.toFixed()).plus(evolutionReduction)),
+      },
       appliedAssumptions,
     }
   })
