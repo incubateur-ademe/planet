@@ -10,11 +10,7 @@ import {
 import { HEATING_AND_HOT_WATER_SHARE } from '../../domain/residential-heating-shares.ts'
 import { quantity } from '../../domain/units.ts'
 import type { Fraction, MegawattHours } from '../../domain/units.ts'
-import {
-  CURRENT_EFFICIENCY,
-  TARGET_EFFICIENCY,
-  type HeatingVector,
-} from './heating-reference.ts'
+import { HEATING_EFFICIENCY, type HeatingVector } from './heating-reference.ts'
 
 type TargetShares = Readonly<Record<HeatingVector, Fraction>>
 
@@ -44,7 +40,7 @@ type CurrentUsefulShares = {
 function calculateCurrentUsefulShares(consumption: ResidentialConsumption): CurrentUsefulShares {
   const current = currentFinalEnergy(consumption, NO_WOOD_CONSUMPTION)
   const usefulOf = (vector: HeatingVector): MegawattHours =>
-    quantity<'MegawattHours'>(current[vector].times(CURRENT_EFFICIENCY[vector]).toFixed())
+    quantity<'MegawattHours'>(current[vector].times(HEATING_EFFICIENCY[vector]).toFixed())
   const usefulEnergy = quantity<'MegawattHours'>(
     sum([
       usefulOf('electricity'),
@@ -79,12 +75,12 @@ function applyResidentielChangementSystemeChauffage({
 }): ResidentialState {
   const vectors: readonly HeatingVector[] = ['electricity', 'naturalGas', 'fuelOil', 'wood', 'heat']
   const current = currentFinalEnergy(toResidentialConsumption(state), state.consumption.wood)
-  const usefulEnergy = sum(vectors.map((vector) => current[vector].times(CURRENT_EFFICIENCY[vector])))
+  const usefulEnergy = sum(vectors.map((vector) => current[vector].times(HEATING_EFFICIENCY[vector])))
   if (usefulEnergy.isZero()) return state
   const shiftedConsumption = Object.fromEntries(
     vectors.map((vector) => {
       const targetUsefulEnergy = usefulEnergy.times(targetShares[vector])
-      const targetFinalEnergy = targetUsefulEnergy.dividedBy(TARGET_EFFICIENCY[vector])
+      const targetFinalEnergy = targetUsefulEnergy.dividedBy(HEATING_EFFICIENCY[vector])
       const avoidedEnergy = current[vector].minus(targetFinalEnergy)
       return [vector, quantity<'MegawattHours'>(state.consumption[vector].minus(avoidedEnergy).toFixed())]
     }),

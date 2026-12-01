@@ -63,30 +63,30 @@ const BALANCED_TARGET: SharesInput = { electricity: '0.3', naturalGas: '0.3', fu
 
 describe('calculateResidentielChangementSystemeChauffageReduction', () => {
   it.each([
-    ['1 000 MWh de fioul passent au gaz', ALL_TO_GAS, '100.63'],
-    ['1 000 MWh de fioul passent à l’électricité', ALL_TO_ELECTRICITY, '242.04'],
+    ['1 000 MWh de fioul passent au gaz', ALL_TO_GAS, '67.1'],
+    ['1 000 MWh de fioul passent à l’électricité', ALL_TO_ELECTRICITY, '240.66'],
     ['1 000 MWh de fioul passent au bois, facteur nul', ALL_TO_WOOD, '268.27'],
   ])('%s', (_label, shares, expected) => {
     expect(reduction({ vectors: { fuelOil: '1000' }, shares })).toBe(expected)
   })
 
   it.each([
-    ['une cible mélangée', MIXED_TARGET, '293.17'],
-    ['une cible équilibrée', BALANCED_TARGET, '116.94'],
+    ['une cible mélangée', MIXED_TARGET, '260.91'],
+    ['une cible équilibrée', BALANCED_TARGET, '42.17'],
   ])('1 000 MWh de chaque vecteur, chaleur à 0,1 kgCO2e/kWh, %s', (_label, shares, expected) => {
     const vectors = { electricity: '1000', naturalGas: '1000', fuelOil: '1000', heat: '1000' }
     expect(reduction({ vectors, shares, heatEmissionFactor: '0.1' })).toBe(expected)
   })
 
-  it('une cible égale au mix actuel évite le gain de rendement des appareils rénovés', () => {
+  it('une cible égale au mix actuel n’évite rien : un seul rendement par vecteur (équation 8)', () => {
     const vectors = { naturalGas: '1000' }
     const keepGas: SharesInput = { electricity: '0', naturalGas: '1', fuelOil: '0', wood: '0', heat: '0' }
-    expect(reduction({ vectors, shares: keepGas })).toBe('31.05')
+    expect(reduction({ vectors, shares: keepGas })).toBe('0')
   })
 
   it('une cible plus émettrice que l’actuel donne une réduction négative', () => {
     const allToFuelOil: SharesInput = { electricity: '0', naturalGas: '0', fuelOil: '1', wood: '0', heat: '0' }
-    expect(reduction({ vectors: { naturalGas: '1000' }, shares: allToFuelOil })).toBe('-20.73')
+    expect(reduction({ vectors: { naturalGas: '1000' }, shares: allToFuelOil })).toBe('-62.14')
   })
 
   it('un passage au réseau de chaleur sans réseau n’émet rien : facteur nul', () => {

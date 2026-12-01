@@ -1012,11 +1012,11 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       status: result.status,
     }).toEqual({
       baselineEmissions: '4686750.91',
-      reduction: '2379432.15',
+      reduction: '2113950.83',
       steps: [
         ['754753.66', '754753.66'],
-        ['1368309.74', '2123063.4'],
-        ['256368.75', '2379432.15'],
+        ['1073330.49', '1828084.15'],
+        ['285866.68', '2113950.83'],
       ],
       datasets: [
         'residentiel-sobriete/heat-networks',
@@ -1037,7 +1037,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       }),
       estimate({ id: 'residentiel_sobriete', territory: TERRITORY, parameters: PARAMETERS.sobriete }),
     ].map((result) => result._unsafeUnwrap().reduction)
-    expect(alone).toEqual(['754753.66', '1737759.74', '468675.09'])
+    expect(alone).toEqual(['754753.66', '1395655.64', '468675.09'])
   })
 
   it('ne lit pas les surfaces de logements sans la rénovation', () => {
@@ -1080,8 +1080,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '2326644.21',
-      netReduction: '2360106.7',
+      projectedEmissions: '2590263.87',
+      netReduction: '2096487.04',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('populationEvolution')
   })
@@ -1096,8 +1096,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       horizonYear: '2030',
       populationFactor: '1.04',
       surfaceFactor: '1.02',
-      projectedEmissions: '2373177.09',
-      netReduction: '2313573.82',
+      projectedEmissions: '2642069.15',
+      netReduction: '2044681.76',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('surfacePerInhabitantEvolution')
   })
@@ -1134,7 +1134,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       territory: { level: 'departement', code: '69' },
       parameters: PARAMETERS,
     })._unsafeUnwrap()
-    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '617148.54'])
+    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '552388.13'])
   })
 })
 

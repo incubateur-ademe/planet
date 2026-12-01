@@ -135,20 +135,20 @@ function request(level: Level, code: string): ResidentielChangementSystemeChauff
 
 describe('estimate, residentiel_changement_systeme_chauffage', () => {
   it.each([
-    ['la région 84', 'region', '84', '4457.75'],
-    ['le département 01', 'departement', '01', '541.43'],
-    ['l’EPCI 200000001, qui couvre tout le département 01', 'epci', '200000001', '541.43'],
+    ['la région 84', 'region', '84', '4321.81'],
+    ['le département 01', 'departement', '01', '509.17'],
+    ['l’EPCI 200000001, qui couvre tout le département 01', 'epci', '200000001', '509.17'],
   ] as const)('évite pour %s : %s tCO2e par an', (_label, level, code, expected) => {
     expect(estimate(request(level, code), context)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })
 
   it.each([
-    ['sans part précisée, le mix actuel : seul le gain de rendement des appareils rénovés', {}, '61.87'],
-    ['le fioul à 0, les autres parts proportionnelles au mix actuel', { fractionCibleFioul: '0' }, '169.57'],
+    ['sans part précisée, le mix actuel : rien, un seul rendement par vecteur (équation 8)', {}, '0'],
+    ['le fioul à 0, les autres parts proportionnelles au mix actuel', { fractionCibleFioul: '0' }, '149.96'],
     [
       'le fioul à 0 et le bois à 10 %',
       { fractionCibleFioul: '0', fractionCibleBois: '0.1' },
-      '262.03',
+      '244.37',
     ],
   ])('départ 01 : %s', (_label, parameters, expected) => {
     const result = estimate(requestWith('departement', '01', parameters), context)._unsafeUnwrap()
@@ -163,7 +163,7 @@ describe('estimate, residentiel_changement_systeme_chauffage', () => {
     expect(Object.keys(appliedAssumptions)).toEqual(['nationalHeatingShares'])
   })
 
-  it('une seule part non précisée prend tout le reste : le bois à 20 %, 346,83 tCO2e', () => {
+  it('une seule part non précisée prend tout le reste : le bois à 20 %, 227,57 tCO2e', () => {
     const parameters = {
       fractionCibleElectricite: '0.3',
       fractionCibleGazNaturel: '0.3',
@@ -172,7 +172,7 @@ describe('estimate, residentiel_changement_systeme_chauffage', () => {
     }
     expect(
       estimate(requestWith('departement', '01', parameters), context)._unsafeUnwrap().reduction.toFixed(),
-    ).toBe('346.83')
+    ).toBe('227.57')
   })
 
   it('déclare la part nationale du chauffage comme hypothèse appliquée', () => {

@@ -294,15 +294,19 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Pompes à chaleur",
-      "effect": "la part de chauffage de l'électricité inclut les PAC, la cible est lue à 100 % : le gain d'une PAC (COP) n'est pas compté"
+      "effect": "la part de chauffage de l'électricité inclut les PAC, la cible est lue à 95 % : le gain d'une PAC (COP) n'est pas compté"
     },
     {
       "limit": "Résultat négatif",
-      "effect": "une cible plus émettrice que l'actuel donne une réduction négative, sans plancher (gaz vers fioul : −20,73 tCO2e pour 1 000 MWh)"
+      "effect": "une cible plus émettrice que l'actuel donne une réduction négative, sans plancher (gaz vers fioul : −62,14 tCO2e pour 1 000 MWh)"
     },
     {
       "limit": "Effets rebond",
       "effect": "non pris en compte (documentation, 7.2.3.6)"
+    },
+    {
+      "limit": "Appareils plus performants à vecteur égal",
+      "effect": "non comptés : un seul rendement par vecteur (équation 8) ; remplacer une chaudière gaz ancienne par une chaudière gaz récente n'évite rien ici"
     },
     {
       "limit": "Outre-mer",
