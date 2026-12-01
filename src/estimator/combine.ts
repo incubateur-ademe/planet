@@ -16,6 +16,7 @@ import { combineScenarioUtcatf } from './combine-scenario-utcatf.ts'
 import { combineScenarioPersonnes } from './combine-scenario-personnes.ts'
 import { combineScenarioResidentiel } from './combine-scenario-residentiel.ts'
 import type {
+  AgricultureEvolution,
   CombinationEstimate,
   CombinationStep,
   PopulationProjection,
@@ -86,6 +87,9 @@ function freezeCombinationEstimate(estimate: CombinationEstimate): CombinationEs
             emissions: Object.freeze({ ...estimate.structuralEvolution.emissions }),
           }),
         }),
+    ...(estimate.agricultureEvolution === undefined
+      ? {}
+      : { agricultureEvolution: Object.freeze({ ...estimate.agricultureEvolution }) }),
     appliedAssumptions: Object.freeze(
       Object.fromEntries(
         Object.entries(estimate.appliedAssumptions).map(([name, assumption]) => [
@@ -147,6 +151,7 @@ function createCombiner(dataSource: DataSource): Combiner {
 
 export { createCombiner }
 export type {
+  AgricultureEvolution,
   CombinationEstimate,
   CombinationRequestInput,
   CombinationStep,
