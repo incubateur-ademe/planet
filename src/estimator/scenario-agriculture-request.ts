@@ -17,25 +17,13 @@ const geneticSelectionSchema = fractionSchema.check(
   }),
 )
 
-// Source : choix de conception, non validé : message d'erreur d'une projection sans aucune évolution
-const EMPTY_PROJECTION_MESSAGE =
-  'renseignez au moins une évolution, par exemple { selectionGenetique: 0.03 } ou { anneeHorizon: 2030, decarbonationElectricite: { … } }'
-
-const agricultureProjectionSchema = z
-  .strictObject({
-    selectionGenetique: geneticSelectionSchema.optional(),
-    anneeHorizon: horizonYearSchema,
-    decarbonationElectricite: electricityDecarbonationSchema.optional(),
-    decarbonationGaz: gasDecarbonationSchema.optional(),
-    reductionFacteurChaleur: fractionSchema.optional(),
-  })
-  .refine(
-    ({ selectionGenetique, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur }) =>
-      [selectionGenetique, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur].some(
-        (evolution) => evolution !== undefined,
-      ),
-    { message: EMPTY_PROJECTION_MESSAGE, params: { code: 'invalid_combination' } },
-  )
+const agricultureProjectionSchema = z.strictObject({
+  selectionGenetique: geneticSelectionSchema.optional(),
+  anneeHorizon: horizonYearSchema,
+  decarbonationElectricite: electricityDecarbonationSchema.optional(),
+  decarbonationGaz: gasDecarbonationSchema.optional(),
+  reductionFacteurChaleur: fractionSchema.optional(),
+})
 
 const scenarioAgricultureRequestSchema = z.strictObject({
   id: z.literal('scenario_agriculture'),
