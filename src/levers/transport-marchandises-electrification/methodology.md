@@ -30,7 +30,7 @@ La formule est lue dans les formes de la feuille `TrsptMarch_Electrification` : 
 |---|---|---|
 | `fractionParcElectrifieSupplementaire` | fraction du parc de poids lourds | 0 à 1, plafonnée à la part thermique du parc |
 
-Obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H41:I41` sont vides). `ParametreDeterminants!D41` : « il s'agit de points de pourcentage d'électrification supplémentaires ». La part demandée est plafonnée à la part thermique du parc de la région (1 − part zéro émission) ; la part appliquée est alors renvoyée dans `appliedAssumptions.fractionParcElectrifieSupplementaire`, avec la raison.
+Obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H41:I41` sont vides). `ParametreDeterminants!D41` : « il s'agit de points de pourcentage d'électrification supplémentaires ». La part demandée est plafonnée à la part thermique du parc de la région (1 − part zéro émission) ; la part appliquée est alors renvoyée dans `appliedAssumptions.additionalElectrifiedFleetFraction`, avec la raison.
 
 ## Constantes
 

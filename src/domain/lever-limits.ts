@@ -38,7 +38,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "EPCI sans résultat",
-      "effect": "50 couples EPCI-département sous secret statistique, dont celui de la Métropole du Grand Paris dans le département 91 ; la Corse (2A, 2B) n'a pas de livraison"
+      "effect": "82 couples EPCI-département : 50 sous secret statistique, dont celui de la Métropole du Grand Paris dans le département 91, et 32 absents du fichier de l'Agence Bio ; la Corse (2A, 2B) n'a pas de livraison"
     },
     {
       "limit": "Métropole seulement",
@@ -164,7 +164,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Unité des facteurs",
-      "effect": "ALDO annonce « tC/ha/an » dans sa présentation et nomme ses colonnes `tCO2e_ha-1` ; le CGDD a tranché pour un flux annuel (question 2) : zones humides de 101 à 324 tCO2e/ha/an selon l'EPCI, lues comme un flux annuel"
+      "effect": "ALDO annonce « tC/ha/an » dans sa présentation et nomme ses colonnes `tCO2e_ha-1` ; le descriptif du jeu sur data.gouv.fr dit au contraire que les flux unitaires du fichier 2 « sont des delta entre le stock unitaire (tC/ha) des occupations initiales et finales », et la documentation (7.7.4.3) parle de changements « linéarisés pour obtenir des évolutions annuelles » ; le CGDD a tranché pour un flux annuel (question 2), retenu : zones humides de 101 à 324 tCO2e/ha/an selon l'EPCI, lues comme un flux annuel"
     },
     {
       "limit": "Premier ordre de grandeur",

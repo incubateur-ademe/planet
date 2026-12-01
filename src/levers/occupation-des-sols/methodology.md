@@ -94,7 +94,7 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Limite | Effet |
 |---|---|
 | Facteurs de la région et du département | moyenne pondérée des communes, non la valeur d'une zone majoritaire ; à l'EPCI les facteurs sont ceux d'ALDO, qu'on ne sait pas reconstruire depuis ceux des communes : un territoire et ses EPCI n'ont pas des facteurs cohérents entre eux |
-| Unité des facteurs | ALDO annonce « tC/ha/an » dans sa présentation et nomme ses colonnes `tCO2e_ha-1` ; le CGDD a tranché pour un flux annuel (question 2) : zones humides de 101 à 324 tCO2e/ha/an selon l'EPCI, lues comme un flux annuel |
+| Unité des facteurs | ALDO annonce « tC/ha/an » dans sa présentation et nomme ses colonnes `tCO2e_ha-1` ; le descriptif du jeu sur data.gouv.fr dit au contraire que les flux unitaires du fichier 2 « sont des delta entre le stock unitaire (tC/ha) des occupations initiales et finales », et la documentation (7.7.4.3) parle de changements « linéarisés pour obtenir des évolutions annuelles » ; le CGDD a tranché pour un flux annuel (question 2), retenu : zones humides de 101 à 324 tCO2e/ha/an selon l'EPCI, lues comme un flux annuel |
 | Premier ordre de grandeur | « une version simplifiée de ce que propose l'outil ALDO » (documentation, p. 73) : trois stratégies seulement, le déstockage à date est laissé au scénario global |
 | Répartition au prorata | les surfaces à afforester ou à transformer sont choisies au prorata des surfaces existantes, comme l'indique le tableur ; la collectivité peut les répartir autrement |
 | Zone pédoclimatique | prise en compte par les facteurs de l'EPCI, qui mélangent celles de ses communes ; plus le territoire est grand, plus c'est grossier (documentation, p. 75) |
