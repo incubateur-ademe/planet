@@ -8,7 +8,6 @@ const VALID_ROWS = [
   ...SIX_YEARS.map((year) => `vp_electric_kwh_per_100km,${year},17,kWh_par_100km,Transports,131`),
   ...SIX_YEARS.map((year) => `biofuel_gasoline_share,${year},0.1,part,Transports,233`),
   ...SIX_YEARS.map((year) => `biomethane_share,${year},0.03,part,Energie,100`),
-  ...['2020', '2030', '2050'].map((year) => `genetic_selection_reduction,${year},-0.05,part,Agriculture,63`),
 ]
 
 function source(rows: readonly string[] = VALID_ROWS): string {
@@ -21,12 +20,12 @@ describe('buildNationalTrajectories', () => {
     expect([lines[0], lines[1], lines.length]).toEqual([
       'trajectory_id,series,year,value',
       'vp_thermal_kwh_per_100km:2023,vp_thermal_kwh_per_100km,2023,55',
-      28,
+      25,
     ])
   })
 
-  it('compte 27 lignes : quatre séries de six années et une de trois', () => {
-    expect(buildNationalTrajectories(source())._unsafeUnwrap().rowCount).toBe(27)
+  it('compte 24 lignes : quatre séries de six années', () => {
+    expect(buildNationalTrajectories(source())._unsafeUnwrap().rowCount).toBe(24)
   })
 
   it('refuse une année absente d’une série', () => {
@@ -37,11 +36,11 @@ describe('buildNationalTrajectories', () => {
     })
   })
 
-  it('refuse une année que la feuille ne donne pas : la sélection génétique de 2035 est vide', () => {
-    const rows = [...VALID_ROWS, 'genetic_selection_reduction,2035,-0.02,part,Agriculture,63']
+  it('refuse une année que la feuille ne donne pas : le biométhane de 2025', () => {
+    const rows = [...VALID_ROWS, 'biomethane_share,2025,0.05,part,Energie,100']
     expect(buildNationalTrajectories(source(rows))._unsafeUnwrapErr()).toMatchObject({
       reason: 'empty_dataset',
-      detail: 'inattendu genetic_selection_reduction:2035',
+      detail: 'inattendu biomethane_share:2025',
     })
   })
 

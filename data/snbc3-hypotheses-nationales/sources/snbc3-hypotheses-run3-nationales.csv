@@ -23,6 +23,3 @@ biomethane_share,2035,0.2,part,Energie,100
 biomethane_share,2040,0.35,part,Energie,100
 biomethane_share,2045,0.54,part,Energie,100
 biomethane_share,2050,0.95,part,Energie,100
-genetic_selection_reduction,2020,0,part,Agriculture,63
-genetic_selection_reduction,2030,0,part,Agriculture,63
-genetic_selection_reduction,2050,-0.05,part,Agriculture,63

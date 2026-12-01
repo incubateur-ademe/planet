@@ -12,11 +12,11 @@ import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.
 import { requestedLever, sumLevers } from './sum-levers.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 
-// Source : feuille SG Agriculture du tableur PlanET, bloc « Evolution structurelle » : sélection génétique, mix électrique, mix gazier et réseaux de chaleur ; documentation fonctionnelle PlanET (juin 2026), 8.2.1 : « PlanET propose de ne pas modéliser ces influences », qui sont saisies ici par la collectivité
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.1.4 : l'intensité carbone de l'électricité et du gaz est embarquée ; 8.2.1 : PlanET ne modélise pas la sélection génétique, les régimes alimentaires, les besoins en quantité ni le développement du BIO, que la collectivité traduit dans les paramètres des leviers ; feuille SG Agriculture du tableur PlanET, bloc « Evolution structurelle » : mix électrique, mix gazier, réseaux de chaleur ; le hors périmètre (rizières, chaulage, brûlage, environ 13 %) n'évolue pas (feuille SG Agriculture, ligne 81 ; doc 8.3)
 const AGRICULTURE_EVOLUTION_LIMIT: LeverLimit = {
-  limit: 'Évolutions structurelles : SNBC3 par défaut, saisies sinon',
+  limit: 'Évolutions structurelles : mix énergétiques seulement',
   effect:
-    'La sélection génétique et le mix gazier suivent par défaut les hypothèses de la SNBC3 (run 3), que la collectivité peut remplacer ; le mix électrique et les réseaux de chaleur sont ceux qu’elle saisit, sans série nationale, et ne sont pas calculés sinon ; la sélection génétique n’est pas calculée à l’EPCI, faute d’effectifs ; tout est appliqué aux émissions restantes après les leviers',
+    'Le mix gazier suit par défaut les hypothèses de la SNBC3 (run 3), que la collectivité peut remplacer ; le mix électrique et les réseaux de chaleur sont ceux qu’elle saisit, sans série nationale, et ne sont pas calculés sinon ; tout est appliqué aux émissions restantes après les leviers. La sélection génétique, les régimes alimentaires, les besoins en quantité et le BIO ne sont pas modélisés (doc 8.2.1) : la collectivité les traduit dans les paramètres des leviers, par exemple la baisse des émissions entériques du levier élevage. Les produits pétroliers n’évoluent pas, et le hors périmètre (rizières, chaulage, brûlage de résidus, environ 13 % des émissions agricoles) reste constant',
 }
 
 function combineScenarioAgriculture({

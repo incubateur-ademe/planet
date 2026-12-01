@@ -15,7 +15,6 @@ type NationalSeries =
   | 'vp_electric_kwh_per_100km'
   | 'biofuel_gasoline_share'
   | 'biomethane_share'
-  | 'genetic_selection_reduction'
 
 const trajectoriesDataset = 'snbc3-hypotheses-nationales/trajectories'
 
