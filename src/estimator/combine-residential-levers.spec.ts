@@ -49,6 +49,7 @@ describe('combineResidentialLevers', () => {
   it('enchaîne les trois leviers : 624,17 − 213,85 = 410,32 tCO2e évitées', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: SURFACES,
       parameters: { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT, sobriete: SOBRIETE },
     })._unsafeUnwrap()
@@ -66,6 +67,7 @@ describe('combineResidentialLevers', () => {
   it('donne pour premier levier celui du levier seul : 98,9 tCO2e pour la rénovation', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: SURFACES,
       parameters: { renovation: RENOVATION },
     })._unsafeUnwrap()
@@ -75,6 +77,7 @@ describe('combineResidentialLevers', () => {
   it('applique le changement de système seul : 346,91 tCO2e, contre 287,67 après la rénovation', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: undefined,
       parameters: { changementSystemeChauffage: CHANGEMENT },
     })._unsafeUnwrap()
@@ -84,6 +87,7 @@ describe('combineResidentialLevers', () => {
   it('applique la sobriété seule : 624,17 × 10 % = 62,42 tCO2e', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: undefined,
       parameters: { sobriete: SOBRIETE },
     })._unsafeUnwrap()
@@ -92,13 +96,14 @@ describe('combineResidentialLevers', () => {
 
   it('renvoie une réduction nulle sans levier', () => {
     expect(
-      combineResidentialLevers({ state: STATE, housingSurfaces: undefined, parameters: {} })._unsafeUnwrap(),
+      combineResidentialLevers({ state: STATE, defaultGasFactorReduction: toBig('0'), housingSurfaces: undefined, parameters: {} })._unsafeUnwrap(),
     ).toEqual({ baselineEmissions: '624.17', reduction: '0', steps: [] })
   })
 
   it('ignore la rénovation sans surfaces de logements', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: undefined,
       parameters: { renovation: RENOVATION },
     })._unsafeUnwrap()
@@ -108,6 +113,7 @@ describe('combineResidentialLevers', () => {
   it('partage le reste quand une part cible manque : une seule part non précisée prend tout le reste', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: undefined,
       parameters: {
         changementSystemeChauffage: { ...CHANGEMENT, fractionCibleReseauChaleur: undefined },
@@ -128,6 +134,7 @@ describe('combineResidentialLevers', () => {
       heatEmissionFactor: quantity<'KgCo2ePerKwh'>('0'),
     })
     const result = combineResidentialLevers({
+      defaultGasFactorReduction: toBig('0'),
       state: empty,
       housingSurfaces: undefined,
       parameters: { changementSystemeChauffage: { fractionCibleElectricite: quantity<'Fraction'>('0.3') } },
@@ -147,6 +154,7 @@ describe('combineResidentialLevers', () => {
       heatEmissionFactor: quantity<'KgCo2ePerKwh'>('0'),
     })
     const error = combineResidentialLevers({
+      defaultGasFactorReduction: toBig('0'),
       state: gasOnly,
       housingSurfaces: undefined,
       parameters: { changementSystemeChauffage: { fractionCibleGazNaturel: quantity<'Fraction'>('0.3') } },
@@ -168,6 +176,7 @@ describe('combineResidentialLevers, projection', () => {
     }
     return combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: SURFACES,
       parameters: { ...ALL_LEVERS, projection: quantities },
     })._unsafeUnwrap()
@@ -203,6 +212,7 @@ describe('combineResidentialLevers, projection', () => {
   it('ne change ni la réduction ni les étapes des leviers', () => {
     const without = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: SURFACES,
       parameters: ALL_LEVERS,
     })._unsafeUnwrap()
@@ -213,6 +223,7 @@ describe('combineResidentialLevers, projection', () => {
   it('projette l’état de départ sans levier : 624,17 × 1,05 = 655,38 tCO2e', () => {
     const result = combineResidentialLevers({
       state: STATE,
+      defaultGasFactorReduction: toBig('0'),
       housingSurfaces: undefined,
       parameters: { projection: { evolutionPopulation: quantity<'RelativeChange'>('0.05'), anneeHorizon: toBig('2030') } },
     })._unsafeUnwrap()

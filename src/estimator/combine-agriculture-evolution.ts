@@ -12,6 +12,7 @@ import { readRemainingEntericEmissions } from '../levers/elevage-durable/index.t
 import { toOutput } from './chain-stages.ts'
 import type { AgricultureEvolution } from './combination.ts'
 import { decarbonationAt } from './decarbonation-at-year.ts'
+import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.ts'
 
 type AgricultureProjection = NonNullable<ScenarioAgricultureRequest['parameters']['projection']>
@@ -23,9 +24,6 @@ type Evolution = {
   readonly reductions: readonly BigNumber[]
   readonly appliedAssumptions: AppliedAssumptions
 }
-
-// Source : fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Energie, ligne 100 : le taux d'incorporation de biométhane est donné à partir de 2023, année de référence du facteur d'émission du gaz de la Base Empreinte (choix de conception, non validé)
-const BIOMETHANE_REFERENCE_YEAR = toBig('2023')
 
 type NationalDefaults = {
   readonly geneticSelection: BigNumber
@@ -42,12 +40,8 @@ function readNationalDefaults({
   const { dataSource } = context
   return Result.combine([
     readNationalAssumption({ dataSource, series: 'genetic_selection_reduction', year }),
-    readNationalAssumption({ dataSource, series: 'biomethane_share', year }),
-    readNationalAssumption({ dataSource, series: 'biomethane_share', year: BIOMETHANE_REFERENCE_YEAR }),
-  ]).map(([geneticSelection, biomethane, referenceBiomethane]) => ({
-    geneticSelection: geneticSelection.negated(),
-    gasShare: biomethane.minus(referenceBiomethane),
-  }))
+    readDefaultGasDecarbonation({ dataSource, year }),
+  ]).map(([geneticSelection, gasShare]) => ({ geneticSelection: geneticSelection.negated(), gasShare }))
 }
 
 // Source : choix de conception, non validé : hypothèse annoncée de la sélection génétique saisie, avec sa source et sa limite
@@ -82,14 +76,6 @@ const ELECTRICITY_SOURCE =
 // Source : choix de conception, non validé : source annoncée de l'hypothèse gas
 const GAS_SOURCE =
   'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier » : facteur d’émission du gaz selon la part de biogaz injectée ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone du gaz embarquée selon l’incorporation de biogaz ; le paquet applique directement la baisse du facteur saisie, sans passer par la part de biogaz'
-
-// Source : feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier » : `FE gaz × (1 − (part de biogaz future − part actuelle))` ; fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Energie, ligne 100 : taux d'incorporation de biométhane de 3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045 et 95 % en 2050 ; choix de conception, non validé : source annoncée du mix gazier par défaut
-const DEFAULT_GAS_SOURCE =
-  'Hypothèses de la SNBC3 (run 3), feuille Energie, ligne 100 : baisse du facteur du gaz = part de biométhane à l’année d’horizon − part de 2023, interpolée linéairement ; feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier »'
-
-// Source : choix de conception, non validé : limite annoncée du mix gazier par défaut
-const DEFAULT_GAS_LIMIT =
-  'La part actuelle de biogaz du facteur de la Base Empreinte est prise égale à celle de 2023 de la SNBC3 ; le fichier ne donne pas sa licence ; remplacée par la série saisie dans decarbonationGaz'
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse heat
 const HEAT_SOURCE =
@@ -174,7 +160,7 @@ function toEnergyEvolution({
           }),
       gasDecarbonation:
         decarbonationGaz === undefined
-          ? { value: gasShare.toFixed(), source: DEFAULT_GAS_SOURCE, limit: DEFAULT_GAS_LIMIT }
+          ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Agriculture' })
           : decarbonationAssumption({ share: gasShare, source: GAS_SOURCE }),
       ...(reductionFacteurChaleur === undefined
         ? {}

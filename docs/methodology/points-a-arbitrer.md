@@ -346,7 +346,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Parts cibles non précisées | résolues sur l'état après la rénovation | le tableur ne dit pas sur quel état | nul si aucune part n'est laissée libre |
-| Facteurs d'émission | ceux du départ, sauf les baisses saisies de l'électricité, du gaz et des réseaux de chaleur à l'horizon | les séries nationales par défaut (mix électrique du CITEPA, part de biogaz de la PPE) | séries non publiées : la collectivité saisit |
+| Facteurs d'émission | ceux du départ, sauf le mix gazier de la SNBC3 par défaut (saisie qui le remplace) et les baisses saisies de l'électricité et des réseaux de chaleur à l'horizon | le mix électrique du CITEPA par défaut | série non publiée : la collectivité saisit |
 | Évolution de la surface habitée | population et m² par habitant saisis, appliqués à toutes les consommations | la projection de l'Insee et la part des consommations qui dépend de la surface | données Insee absentes du paquet |
 | Effet rebond | pourcentage saisi, appliqué à toute la consommation restante après les leviers | l'appliquer aux seuls logements rénovés, comme le rattache le tableur (« consommation des logements après rénovation ») | le paquet ne distingue pas les logements rénovés après la chaîne |
 | Bâtiments neufs | non modélisés | la consommation RE2020 des logements neufs et la part des vecteurs (tableur, lignes 250 à 263) | surface supplémentaire traitée comme le parc existant |
