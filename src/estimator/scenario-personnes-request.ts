@@ -7,7 +7,6 @@ import {
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
 import { sum } from '../domain/big-number.ts'
-import { electricityDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
 import { transportPersonnesEfficaciteRequestSchema } from '../levers/transport-personnes-efficacite/index.ts'
 import { transportPersonnesElectrificationRequestSchema } from '../levers/transport-personnes-electrification/index.ts'
@@ -64,7 +63,7 @@ const personnesProjectionSchema = z
     baisseConsommationVoiture: fractionSchema.optional(),
     baisseConsommationTransportsCollectifs: fractionSchema.optional(),
     anneeHorizon: horizonYearSchema,
-    decarbonationElectricite: electricityDecarbonationSchema.optional(),
+    decarbonationElectricite: fractionSchema.optional(),
     baisseFacteurBiocarburants: fractionSchema.optional(),
     emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
   })

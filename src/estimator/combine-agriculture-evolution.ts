@@ -11,7 +11,6 @@ import type { RemainingEnergyEmissions } from '../levers/batiments-machines-agri
 import { readRemainingEntericEmissions } from '../levers/elevage-durable/index.ts'
 import { toOutput } from './chain-stages.ts'
 import type { AgricultureEvolution } from './combination.ts'
-import { decarbonationAt } from './decarbonation-at-year.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.ts'
 
@@ -71,11 +70,11 @@ function decarbonationAssumption({ share, source }: { share: BigNumber; source: 
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse electricity
 const ELECTRICITY_SOURCE =
-  'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix électrique » : facteur d’émission après évolution du mix, appliqué à la consommation électrique après les leviers ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone de l’électricité embarquée selon le mix électrique ; saisie interpolée linéairement entre les années données, à partir de 0 en 2023'
+  'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix électrique » : facteur d’émission après évolution du mix, appliqué à la consommation électrique après les leviers ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone de l’électricité embarquée selon le mix électrique ; baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023'
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse gas
 const GAS_SOURCE =
-  'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier » : facteur d’émission du gaz selon la part de biogaz injectée ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone du gaz embarquée selon l’incorporation de biogaz ; le paquet applique directement la baisse du facteur saisie, sans passer par la part de biogaz'
+  'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier » : facteur d’émission du gaz selon la part de biogaz injectée ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone du gaz embarquée selon l’incorporation de biogaz ; baisse du facteur d’émission du gaz à l’année d’horizon par rapport à 2023, appliquée directement sans passer par la part de biogaz'
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse heat
 const HEAT_SOURCE =
@@ -135,13 +134,9 @@ function toEnergyEvolution({
   projection: AgricultureProjection
   defaultGasShare: BigNumber
 }): Evolution {
-  const { anneeHorizon, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur } = projection
-  const electricityShare =
-    decarbonationElectricite === undefined
-      ? undefined
-      : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
-  const gasShare =
-    decarbonationGaz === undefined ? defaultGasShare : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
+  const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur } = projection
+  const electricityShare = decarbonationElectricite
+  const gasShare = decarbonationGaz ?? defaultGasShare
   const electricity = electricityShare === undefined ? undefined : remaining.electricity.times(electricityShare)
   const gas = remaining.naturalGas.times(gasShare)
   const heat = reductionFacteurChaleur === undefined ? undefined : remaining.heat.times(reductionFacteurChaleur)

@@ -21,7 +21,7 @@ import { applyResidentielRenovation } from '../levers/residentiel-renovation/ind
 import { applyResidentielSobriete } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
-import { decarbonationAt, NO_DECARBONATION } from './decarbonation-at-year.ts'
+import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 
@@ -135,14 +135,8 @@ function combineResidentialLevers({
     const surfaceFactor = ONE.plus(projection.evolutionSurfaceParHabitant ?? NO_SURFACE_EVOLUTION)
     const { anneeHorizon, decarbonationElectricite, decarbonationGaz } = projection
     const evolution = {
-      electricityFactorReduction:
-        decarbonationElectricite === undefined
-          ? NO_DECARBONATION
-          : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
-      naturalGasFactorReduction:
-        decarbonationGaz === undefined
-          ? defaultGasFactorReduction
-          : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon }),
+      electricityFactorReduction: decarbonationElectricite ?? NO_DECARBONATION,
+      naturalGasFactorReduction: decarbonationGaz ?? defaultGasFactorReduction,
       heatFactorReduction: projection.reductionFacteurChaleur ?? NO_DECARBONATION,
       reboundIncrease: projection.effetRebond ?? NO_DECARBONATION,
     }

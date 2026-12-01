@@ -15,7 +15,6 @@ import { createPassengerState, type PassengerThermalFleet } from '../domain/pass
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
-import { decarbonationAt } from './decarbonation-at-year.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
@@ -86,7 +85,6 @@ function toNationalEvolutionAssumptions({
   nationalDefaults: PassengerNationalDefaults
 }): AppliedAssumptions {
   const {
-    anneeHorizon,
     decarbonationElectricite,
     baisseConsommationVoiture,
     baisseConsommationTransportsCollectifs,
@@ -94,10 +92,6 @@ function toNationalEvolutionAssumptions({
     evolutionEmplois,
     repartitionFluxDomicileTravail,
   } = projection
-  const electricityShare =
-    decarbonationElectricite === undefined
-      ? undefined
-      : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   return {
     ...toOutOfScopeAssumptions({
       emissions: projection.emissionsHorsPerimetre,
@@ -145,12 +139,12 @@ function toNationalEvolutionAssumptions({
             source: nationalEvolutionSource('Baisse de la consommation par kilomètre des PL (TC compris)'),
             limit: NATIONAL_EVOLUTION_LIMIT,
           },
-    ...(electricityShare === undefined
+    ...(decarbonationElectricite === undefined
       ? {}
       : {
           electricityDecarbonation: {
-            value: electricityShare.toFixed(),
-            source: `${nationalEvolutionSource('Evolution du mix électrique')} ; saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023, appliquée au facteur de la part électrique du parc`,
+            value: decarbonationElectricite.toFixed(),
+            source: `${nationalEvolutionSource('Evolution du mix électrique')} ; baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023, appliquée au facteur de la part électrique du parc`,
             limit: NATIONAL_EVOLUTION_LIMIT,
           },
         }),

@@ -24,7 +24,7 @@
 
 | Donnée | État | Conséquence |
 |---|---|---|
-| Série de décarbonation de l'électricité | calculée par le CITEPA sur le mix de la SNBC, non publiée | saisie obligatoire des cinq années 2030 à 2050, sans défaut ; à demander à l'ADEME ou à la DGEC |
+| Série de décarbonation de l'électricité | calculée par le CITEPA sur le mix de la SNBC, non publiée | saisie de la baisse à l'année d'horizon, sans défaut ; à demander à l'ADEME ou à la DGEC |
 | Série du mix gazier (part de biogaz) | PPE/SNBC, non intégrée | agriculture et résidentiel : baisse du facteur du gaz saisie |
 | Projection de population de l'Insee | absente du paquet | population saisie partout |
 | Flux domicile-travail par catégorie | absents | pas de projection du transport de personnes |
@@ -38,7 +38,7 @@
 | 1 | Marchandises : la cyclo-logistique est retranchée de la base des reports, sans crédit, comme l'Équation 17 de la documentation (p. 64) ; les formes dessinées du scénario global ne la listent pas. Risque faible : le paquet suit la documentation | `scenario-marchandises.md`, choix 4 |
 | 2 | Marchandises : le ratio du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique. Le scénario global pondère le ratio de chaque motorisation (diesel, gaz, électrique) par les parts du parc **après les leviers** (« Part TRM diesel future »), pas par les parts SNBC3 : l'écart se limite au gaz et à l'hydrogène (moins de 3 % du parc en 2030), traités avec le thermique et l'électrique | choix 9 |
 | 3 | Marchandises : la « part actuelle » de biocarburant est la part de 2023 de la SNBC3 (8,6 %), appliquée au facteur thermique des données de 2024 | choix 9 |
-| 4 | Marchandises : décarbonation de l'électricité interpolée linéairement et nulle en 2023 | choix 10 |
+| 4 | Marchandises : décarbonation de l'électricité saisie à l'année d'horizon, sans série | choix 10 |
 | 5 | Personnes : un seul pourcentage de réduction des déplacements pour tous les modes. La documentation (7.3.2.1) dit « réduire au global la distance domicile-travail parcourue tous modes de transports confondus » : un seul paramètre, que les formes du scénario global appliquent à chaque mode. Seuls les deux-roues manquent (hors périmètre) | `scenario-personnes.md`, choix 4 |
 | 6 | Personnes : la part ferroviaire est saisie une fois pour le scénario | choix 3 |
 | 7 | Résidentiel : les parts cibles du changement de système laissées libres sont résolues après la rénovation | `scenario-residentiel.md`, choix 3 |

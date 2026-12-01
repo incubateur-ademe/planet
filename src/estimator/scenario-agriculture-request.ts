@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { fractionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
 import { toBig } from '../domain/big-number.ts'
-import { electricityDecarbonationSchema, gasDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
 import { batimentsMachinesAgricolesRequestSchema } from '../levers/batiments-machines-agricoles/index.ts'
 import { elevageDurableRequestSchema } from '../levers/elevage-durable/index.ts'
@@ -20,8 +19,8 @@ const geneticSelectionSchema = fractionSchema.check(
 const agricultureProjectionSchema = z.strictObject({
   selectionGenetique: geneticSelectionSchema.optional(),
   anneeHorizon: horizonYearSchema,
-  decarbonationElectricite: electricityDecarbonationSchema.optional(),
-  decarbonationGaz: gasDecarbonationSchema.optional(),
+  decarbonationElectricite: fractionSchema.optional(),
+  decarbonationGaz: fractionSchema.optional(),
   reductionFacteurChaleur: fractionSchema.optional(),
 })
 

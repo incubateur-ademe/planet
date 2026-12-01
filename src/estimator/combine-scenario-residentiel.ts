@@ -14,7 +14,6 @@ import { createResidentialState } from '../domain/residential-energy.ts'
 import { toChangementSystemeAssumptions } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
-import { decarbonationAt } from './decarbonation-at-year.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
@@ -75,21 +74,15 @@ function toProjectionAssumptions({
               'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée',
           },
         }
-  const { anneeHorizon, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } =
-    projection
-  const electricityShare =
-    decarbonationElectricite === undefined
-      ? undefined
-      : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
-  const gasShare =
-    decarbonationGaz === undefined ? defaultGasShare : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
+  const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } = projection
+  const gasShare = decarbonationGaz ?? defaultGasShare
   const mixAssumptions = {
-    ...(electricityShare === undefined
+    ...(decarbonationElectricite === undefined
       ? {}
       : {
           electricityDecarbonation: {
-            value: electricityShare.toFixed(),
-            source: MIX_SOURCE('Evolution du mix électrique', 'saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023'),
+            value: decarbonationElectricite.toFixed(),
+            source: MIX_SOURCE('Evolution du mix électrique', 'baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023'),
             limit: MIX_LIMIT,
           },
         }),
@@ -98,7 +91,7 @@ function toProjectionAssumptions({
         ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Résidentiel' })
         : {
             value: gasShare.toFixed(),
-            source: MIX_SOURCE('Evolution du mix gazier', 'saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023, appliquée directement au facteur sans passer par la part de biogaz'),
+            source: MIX_SOURCE('Evolution du mix gazier', 'baisse du facteur d’émission du gaz à l’année d’horizon par rapport à 2023, appliquée directement au facteur sans passer par la part de biogaz'),
             limit: MIX_LIMIT,
           },
     ...(reductionFacteurChaleur === undefined

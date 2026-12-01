@@ -150,7 +150,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
         projection: {
           evolutionPopulation: '0.04',
           anneeHorizon: 2030,
-          decarbonationElectricite: { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 },
+          decarbonationElectricite: 0.2,
         },
       },
     })._unsafeUnwrap()
@@ -257,7 +257,7 @@ describe('createDefaultCombiner, scenario_personnes', () => {
 })
 
 describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () => {
-  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
+  const ELECTRICITY = 0.26
   const PARAMETERS = {
     fractionFerroviaireTransportsCollectifs: '0',
     sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: '0.1' },
@@ -578,8 +578,8 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     fractionReductionProduitsPetroliers: '0',
     fractionReductionChaleur: '0.4',
   }
-  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
-  const GAS = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
+  const ELECTRICITY = 0.26
+  const GAS = 0.12
 
   function evolved(projection: object, parameters: object = { batimentsMachinesAgricoles: BATIMENTS }) {
     return combine({
@@ -684,12 +684,6 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     expect(issuesOf({ anneeHorizon: undefined })).toMatchObject([
       { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
-  })
-
-  it('exige toutes les années de la décarbonation du gaz', () => {
-    const [issue] = issuesOf({ anneeHorizon: 2030, decarbonationGaz: { '2030': 0.1 } })
-    expect(issue).toMatchObject({ code: 'required', parameter: 'parameters.projection.decarbonationGaz' })
-    expect(issue?.message).toContain('2035')
   })
 
   it('refuse une réduction du facteur de chaleur hors de 0 à 1', () => {
@@ -1159,8 +1153,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
 
 describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () => {
   const SOBRIETE = { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' }
-  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
-  const GAS = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
+  const ELECTRICITY = 0.26
+  const GAS = 0.12
 
   function projected(projection: object) {
     return combine({
@@ -1170,9 +1164,9 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     })
   }
 
-  const ZERO_GAS = { '2030': 0, '2035': 0, '2040': 0, '2045': 0, '2050': 0 }
-  const GAS_SERIES = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
-  const BIOMETHANE_GAIN = { '2030': 0.08, '2035': 0.17, '2040': 0.32, '2045': 0.51, '2050': 0.92 }
+  const ZERO_GAS = 0
+  const GAS_SERIES = 0.12
+  const BIOMETHANE_GAIN = 0.26
 
   function emissionsOf(projection: object) {
     return toBig(projected({ decarbonationGaz: ZERO_GAS, ...projection })._unsafeUnwrap().projection?.projectedEmissions ?? '')
