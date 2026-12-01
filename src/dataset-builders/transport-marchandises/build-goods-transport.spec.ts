@@ -147,7 +147,7 @@ describe('buildGoodsTransport', () => {
     ).toMatchObject({
       dataset: 'transport-marchandises/sources/sdes-parc-poids-lourds-2024-par-region.csv',
       reason: 'unreadable',
-      detail: 'parc_poids_lourds_au_1er_janvier_2024=beaucoup is not a decimal number',
+      detail: 'parc_poids_lourds_au_1er_janvier_2024=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -170,7 +170,7 @@ describe('buildGoodsTransport', () => {
     ].join('\n')
     expect(build({ fleetCsv: BRETAGNE_FLEET, omineaCsv })._unsafeUnwrapErr()).toMatchObject({
       reason: 'unreadable',
-      detail: 'valeur_2024=beaucoup is not a decimal number',
+      detail: 'valeur_2024=beaucoup n’est pas un nombre décimal',
     })
   })
 

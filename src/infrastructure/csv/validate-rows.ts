@@ -23,7 +23,7 @@ function findBadCell(rows: readonly DataRow[]): Violation | undefined {
 }
 
 function checkNotEmpty(rows: readonly DataRow[]): Result<readonly DataRow[], Violation> {
-  return rows.length === 0 ? err(violation('empty_dataset', 'no rows')) : ok(rows)
+  return rows.length === 0 ? err(violation('empty_dataset', 'aucune ligne')) : ok(rows)
 }
 
 function checkColumns(
@@ -51,7 +51,7 @@ function checkCells(rows: readonly DataRow[]): Result<readonly DataRow[], Violat
 function columnTotal(rows: readonly DataRow[], column: string): Result<string, Violation> {
   return Result.combine(rows.map((row) => parseBig(row[column] ?? '')))
     .map((values) => sum(values).toFixed())
-    .mapErr(() => violation('control_total_mismatch', `${column} is absent or not numeric`))
+    .mapErr(() => violation('control_total_mismatch', `${column} est absente ou non numérique`))
 }
 
 function checkControlTotals(
@@ -65,7 +65,7 @@ function checkControlTotals(
     const matches = expectedTotal.isOk() && expectedTotal.value.isEqualTo(total.value)
     return matches
       ? []
-      : [violation('control_total_mismatch', `${column}: expected ${expected}, got ${total.value}`)]
+      : [violation('control_total_mismatch', `${column} : ${expected} attendu, ${total.value} obtenu`)]
   })
   const [first] = mismatches
   return first === undefined ? ok(rows) : err(first)

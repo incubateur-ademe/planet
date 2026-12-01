@@ -62,7 +62,7 @@ describe('buildHeatNetworks', () => {
     expect(buildHeatNetworks(toSdesCsv('A;01001;n.d.;0.3'))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'CONSOR=n.d. is not a decimal number',
+      detail: 'CONSOR=n.d. n’est pas un nombre décimal',
     })
   })
 

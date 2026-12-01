@@ -34,7 +34,7 @@ function requireQuantityColumn<U extends UnitName>(
           invalidDataset({
             dataset: reference.dataset,
             reason: 'unreadable',
-            detail: `${reference.column}=${value} is not a decimal number`,
+            detail: `${reference.column}=${value} n’est pas un nombre décimal`,
           }),
         ),
   )

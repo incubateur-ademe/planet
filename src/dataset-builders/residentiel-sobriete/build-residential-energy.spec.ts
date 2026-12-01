@@ -109,7 +109,7 @@ describe('buildResidentialEnergy', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/ceren-national-fuel-consumption',
       reason: 'empty_dataset',
-      detail: 'CEREN fuel oil and LPG consumption sum to 0',
+      detail: 'la consommation de fioul et de GPL du CEREN somme à 0',
     })
   })
 
@@ -117,7 +117,7 @@ describe('buildResidentialEnergy', () => {
     const oilSalesCsv = [SALES_HEADER, SALES_LINES, '29;53;2024;1;1'].join('\n')
     expect(buildResidentialEnergy({ ...SOURCES, oilSalesCsv })._unsafeUnwrapErr()).toMatchObject({
       reason: 'missing_key_column',
-      detail: 'region 53',
+      detail: 'région 53',
     })
   })
 
@@ -130,7 +130,7 @@ describe('buildResidentialEnergy', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/departements.csv',
       reason: 'missing_key_column',
-      detail: 'department 33 has consumption but no oil sales',
+      detail: 'le département 33 a une consommation mais aucune vente de produits pétroliers',
     })
   })
 
@@ -145,7 +145,7 @@ describe('buildResidentialEnergy', () => {
     }
     expect(buildResidentialEnergy(sources)._unsafeUnwrapErr()).toMatchObject({
       reason: 'empty_dataset',
-      detail: 'no oil sales in region 11',
+      detail: 'aucune vente de produits pétroliers dans la région 11',
     })
   })
 

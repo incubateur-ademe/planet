@@ -33,13 +33,13 @@ describe('buildNitrogenDeliveries, campagne 2022-2023 révisée par l’évoluti
   it('refuse une évolution de −100 %, qui annulerait la campagne précédente', () => {
     expect(
       build(line({ zone: 'region', code: '11', tonnes: '5', evolution: '-100' }))._unsafeUnwrapErr(),
-    ).toMatchObject({ reason: 'unreadable', detail: 'evolution -100 % cancels or reverses the previous campaign' })
+    ).toMatchObject({ reason: 'unreadable', detail: 'l’évolution de -100 % annule ou inverse la campagne précédente' })
   })
 
   it('refuse une évolution inférieure à −100 %, qui inverserait la campagne précédente', () => {
     expect(
       build(line({ zone: 'region', code: '11', tonnes: '5', evolution: '-150' }))._unsafeUnwrapErr(),
-    ).toMatchObject({ reason: 'unreadable', detail: 'evolution -150 % cancels or reverses the previous campaign' })
+    ).toMatchObject({ reason: 'unreadable', detail: 'l’évolution de -150 % annule ou inverse la campagne précédente' })
   })
 
   it('refuse une évolution qui n’est pas un nombre', () => {
@@ -66,7 +66,7 @@ describe('buildNitrogenDeliveries, régions', () => {
   it('refuse des tonnes qui ne sont pas un nombre', () => {
     expect(
       build(line({ zone: 'region', code: '11', tonnes: 'beaucoup', evolution: '0' }))._unsafeUnwrapErr(),
-    ).toMatchObject({ reason: 'unreadable', detail: 'azote_2023_2024_t=beaucoup is not a decimal number' })
+    ).toMatchObject({ reason: 'unreadable', detail: 'azote_2023_2024_t=beaucoup n’est pas un nombre décimal' })
   })
 
   it('refuse un relevé sans colonne des tonnes', () => {

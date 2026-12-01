@@ -53,7 +53,7 @@ function valueAt({
         invalidDataset({
           dataset: trajectoriesDataset,
           reason: 'empty_dataset',
-          detail: `${series}: year ${outOfTrajectory.year} is outside the trajectory`,
+          detail: `${series} : l’année ${outOfTrajectory.year} est hors de la trajectoire`,
         }),
       ),
     ),

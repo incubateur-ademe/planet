@@ -32,7 +32,7 @@ describe('readNetworkSources', () => {
       kind: 'invalid_dataset',
       dataset: 'reseaux-chaleur/networks',
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining('sources/fcu-reseaux-chaleur.csv: expected ') as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

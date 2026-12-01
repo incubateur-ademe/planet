@@ -32,7 +32,7 @@ describe('readWoodSources', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/constants',
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining(`${harvestFile}: expected `) as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

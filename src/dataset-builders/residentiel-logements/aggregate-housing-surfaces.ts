@@ -67,7 +67,7 @@ function toColumnIndexes(header: string): Result<ColumnIndexes, InvalidDataset> 
         invalidDataset({
           dataset,
           reason: 'missing_key_column',
-          detail: `${missing[0]} is not in the header`,
+          detail: `${missing[0]} est absente de l’en-tête`,
         }),
       )
 }
@@ -102,7 +102,7 @@ function addLine({
       invalidDataset({
         dataset,
         reason: 'unreadable',
-        detail: `IPONDL=${field('IPONDL')} is not a decimal number`,
+        detail: `IPONDL=${field('IPONDL')} n’est pas un nombre décimal`,
       }),
     )
     .map((weight) => {
@@ -122,7 +122,7 @@ async function sumWeights(
   const iterator = lines[Symbol.asyncIterator]()
   const header = await iterator.next()
   if (header.done === true)
-    return err(invalidDataset({ dataset, reason: 'missing_key_column', detail: 'empty file' }))
+    return err(invalidDataset({ dataset, reason: 'missing_key_column', detail: 'fichier vide' }))
   const columns = toColumnIndexes(header.value)
   if (columns.isErr()) return err(columns.error)
   const weights = new Map<string, Weighted>()

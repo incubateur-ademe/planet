@@ -75,7 +75,7 @@ describe('buildOrganicAreas', () => {
       kind: 'invalid_dataset',
       dataset: 'fertilisation-azotee/organic-epci-departements',
       reason: 'unreadable',
-      detail: 'surfbio=beaucoup is not a decimal number',
+      detail: 'surfbio=beaucoup n’est pas un nombre décimal',
     })
   })
 

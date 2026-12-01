@@ -96,7 +96,7 @@ function validateHeadcountCell({
     invalidDataset({
       dataset,
       reason: 'unreadable',
-      detail: `valeur=${value} (catégorie ${category}) is neither a decimal number nor the secret mark`,
+      detail: `valeur=${value} (catégorie ${category}) n’est ni un nombre décimal ni la marque de secret`,
     }),
   )
 }
@@ -158,7 +158,7 @@ function toDairyCows({
       invalidDataset({
         dataset,
         reason: 'unreadable',
-        detail: `vaches_laitieres_2020=${text} is neither a decimal number nor the secret mark`,
+        detail: `vaches_laitieres_2020=${text} n’est ni un nombre décimal ni la marque de secret`,
       }),
     )
 }

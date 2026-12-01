@@ -58,7 +58,7 @@ function toEpciLine({
             invalidDataset({
               dataset,
               reason: 'unreadable',
-              detail: `conso_mwh=${text} is not a decimal number`,
+              detail: `conso_mwh=${text} n’est pas un nombre décimal`,
             }),
           )
           .map((mwh) => ({ epci, mwh })),

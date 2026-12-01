@@ -351,7 +351,7 @@ describe('estimate, batiments_machines_agricoles', () => {
       kind: 'invalid_dataset',
       dataset: 'surface-agricole-utile/communes',
       reason: 'unreadable',
-      detail: 'agricultural_area_ha=beaucoup is not a decimal number',
+      detail: 'agricultural_area_ha=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -368,7 +368,7 @@ describe('estimate, batiments_machines_agricoles', () => {
       kind: 'invalid_dataset',
       dataset: 'batiments-machines-agricoles/regions',
       reason: 'unreadable',
-      detail: 'electricity_gwh=beaucoup is not a decimal number',
+      detail: 'electricity_gwh=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -377,7 +377,7 @@ describe('estimate, batiments_machines_agricoles', () => {
       kind: 'invalid_dataset',
       dataset: 'batiments-machines-agricoles/departements',
       reason: 'unreadable',
-      detail: 'electricity_mwh=beaucoup is not a decimal number',
+      detail: 'electricity_mwh=beaucoup n’est pas un nombre décimal',
     })
   })
 })

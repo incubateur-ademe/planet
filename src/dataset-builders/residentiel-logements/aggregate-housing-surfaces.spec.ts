@@ -120,7 +120,7 @@ describe('aggregateHousingSurfaces', () => {
   it('refuse un fichier vide', async () => {
     expect((await aggregateHousingSurfaces({ lines: linesOf(), communesCsv: COMMUNES_CSV }))._unsafeUnwrapErr()).toMatchObject({
       reason: 'missing_key_column',
-      detail: 'empty file',
+      detail: 'fichier vide',
     })
   })
 
@@ -132,7 +132,7 @@ describe('aggregateHousingSurfaces', () => {
           communesCsv: COMMUNES_CSV,
         })
       )._unsafeUnwrapErr(),
-    ).toMatchObject({ reason: 'missing_key_column', detail: 'IPONDL is not in the header' })
+    ).toMatchObject({ reason: 'missing_key_column', detail: 'IPONDL est absente de l’en-tête' })
   })
 
   it('refuse un poids qui n’est pas un nombre décimal', async () => {
@@ -143,7 +143,7 @@ describe('aggregateHousingSurfaces', () => {
           communesCsv: COMMUNES_CSV,
         })
       )._unsafeUnwrapErr(),
-    ).toMatchObject({ reason: 'unreadable', detail: 'IPONDL=abc is not a decimal number' })
+    ).toMatchObject({ reason: 'unreadable', detail: 'IPONDL=abc n’est pas un nombre décimal' })
   })
 
   it('refuse un référentiel de communes sans colonne EPCI', async () => {

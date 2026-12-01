@@ -161,7 +161,7 @@ describe('buildLivestockHeadcounts, erreurs', () => {
       kind: 'invalid_dataset',
       dataset: 'elevage-durable/sources/agreste-ra2020-cheptels-departement-region.csv',
       reason: 'unreadable',
-      detail: 'valeur=beaucoup (catégorie 3) is neither a decimal number nor the secret mark',
+      detail: 'valeur=beaucoup (catégorie 3) n’est ni un nombre décimal ni la marque de secret',
     })
   })
 
@@ -175,7 +175,7 @@ describe('buildLivestockHeadcounts, erreurs', () => {
       kind: 'invalid_dataset',
       dataset: 'elevage-durable/sources/cartostat-vaches-laitieres-2020-departements-regions.csv',
       reason: 'unreadable',
-      detail: 'vaches_laitieres_2020=beaucoup is neither a decimal number nor the secret mark',
+      detail: 'vaches_laitieres_2020=beaucoup n’est ni un nombre décimal ni la marque de secret',
     })
   })
 

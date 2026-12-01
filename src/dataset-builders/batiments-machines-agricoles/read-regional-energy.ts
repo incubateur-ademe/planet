@@ -39,7 +39,7 @@ function readRegionCode({
   const code = rows[0]?.[0]
   return typeof code === 'string'
     ? ok(code)
-    : err(toMismatch({ dataset, detail: 'region code in the first cell' }))
+    : err(toMismatch({ dataset, detail: 'code région dans la première cellule' }))
 }
 
 function findYearColumn({
@@ -52,7 +52,7 @@ function findYearColumn({
   year: string
 }): Result<number, InvalidDataset> {
   const column = rows.map((row) => row.indexOf(year)).find((index) => index >= 0)
-  return column === undefined ? err(toMismatch({ dataset, detail: `year ${year}` })) : ok(column)
+  return column === undefined ? err(toMismatch({ dataset, detail: `année ${year}` })) : ok(column)
 }
 
 function readLine({
@@ -67,14 +67,14 @@ function readLine({
   yearColumn: number
 }): Result<string, InvalidDataset> {
   const lineRow = rows.find((row) => row[0] === line)
-  if (lineRow === undefined) return err(toMismatch({ dataset, detail: `line ${line}` }))
+  if (lineRow === undefined) return err(toMismatch({ dataset, detail: `ligne ${line}` }))
   if (lineRow[UNIT_COLUMN] !== LINE_UNIT) {
-    return err(toMismatch({ dataset, detail: `unit of line ${line}` }))
+    return err(toMismatch({ dataset, detail: `unité de la ligne ${line}` }))
   }
   const cell = lineRow[yearColumn]
   return typeof cell === 'string'
     ? roundToLoaderPrecision({ dataset, column: line, text: cell })
-    : err(toMismatch({ dataset, detail: `line ${line}` }))
+    : err(toMismatch({ dataset, detail: `ligne ${line}` }))
 }
 
 function readRegionalEnergy({

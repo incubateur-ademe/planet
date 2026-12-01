@@ -115,7 +115,7 @@ describe('buildWasteTreatment, flux de traitement', () => {
       kind: 'invalid_dataset',
       dataset: 'dechets/sources/irep-2022-dechets-municipaux-traitement.csv',
       reason: 'unreadable',
-      detail: 'quantite_traitee_t=beaucoup is not a decimal number',
+      detail: 'quantite_traitee_t=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -170,7 +170,7 @@ describe('buildWasteTreatment, facteurs d’émission', () => {
       kind: 'invalid_dataset',
       dataset: 'dechets/sources/fe-dechets-tableur.csv',
       reason: 'unreadable',
-      detail: 'fe_stockage_kgco2e_t=beaucoup is not a decimal number',
+      detail: 'fe_stockage_kgco2e_t=beaucoup n’est pas un nombre décimal',
     })
   })
 

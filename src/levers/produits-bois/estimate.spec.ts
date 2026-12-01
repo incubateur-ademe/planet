@@ -177,7 +177,7 @@ describe('estimate, produits_bois', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/regions',
       reason: 'unreadable',
-      detail: 'logs_thousand_m3=beaucoup is not a decimal number',
+      detail: 'logs_thousand_m3=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -186,7 +186,7 @@ describe('estimate, produits_bois', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/constants',
       reason: 'unreadable',
-      detail: 'national_logs_thousand_m3=beaucoup is not a decimal number',
+      detail: 'national_logs_thousand_m3=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -239,7 +239,7 @@ describe('estimate, produits_bois', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/foret-epci-departement',
       reason: 'unreadable',
-      detail: 'forest_hectares=beaucoup is not a decimal number',
+      detail: 'forest_hectares=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -268,7 +268,7 @@ describe('estimate, produits_bois', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/foret-epci-departement',
       reason: 'control_total_mismatch',
-      detail: "01: forest_hectares=201 exceeds the department's 200",
+      detail: '01 : forest_hectares=201 dépasse celui du département, 200',
     })
   })
 

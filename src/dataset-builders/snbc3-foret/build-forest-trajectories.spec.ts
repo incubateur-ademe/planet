@@ -30,7 +30,7 @@ describe('buildForestTrajectories', () => {
     const rows = VALID_ROWS.filter((row) => row !== 'harvest_mtco2,2030,80,MtCO2_par_an,30')
     expect(buildForestTrajectories(source(rows))._unsafeUnwrapErr()).toMatchObject({
       reason: 'empty_dataset',
-      detail: 'missing harvest_mtco2:2030',
+      detail: 'manque harvest_mtco2:2030',
     })
   })
 
@@ -38,7 +38,7 @@ describe('buildForestTrajectories', () => {
     const rows = [...VALID_ROWS, 'harvest_mtco2,2035,80,MtCO2_par_an,30']
     expect(buildForestTrajectories(source(rows))._unsafeUnwrapErr()).toMatchObject({
       reason: 'empty_dataset',
-      detail: 'unexpected harvest_mtco2:2035',
+      detail: 'inattendu harvest_mtco2:2035',
     })
   })
 

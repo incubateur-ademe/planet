@@ -59,7 +59,7 @@ function toGeography(geography: string): Result<Geography, InvalidDataset> {
     invalidDataset({
       dataset: harvestDataset,
       reason: 'unreadable',
-      detail: `geographie=${geography} is neither a department, a region nor ${NATIONAL_GEOGRAPHY}`,
+      detail: `geographie=${geography} n’est ni un département, ni une région, ni ${NATIONAL_GEOGRAPHY}`,
     }),
   )
 }

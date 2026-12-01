@@ -25,9 +25,9 @@ describe('describeEstimationError', () => {
         kind: 'invalid_dataset',
         dataset: 'transport-marchandises/regions',
         reason: 'checksum_mismatch',
-        detail: 'expected a, got b',
+        detail: 'attendue a, obtenue b',
       },
-      'Jeu de données transport-marchandises/regions invalide : checksum_mismatch (expected a, got b).',
+      'Jeu de données transport-marchandises/regions invalide : empreinte sha256 différente de celle du manifeste (attendue a, obtenue b).',
     ],
     [
       'unreachable_target',

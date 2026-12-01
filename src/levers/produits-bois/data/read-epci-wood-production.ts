@@ -100,7 +100,7 @@ function toContribution({
           invalidDataset({
             dataset: epciForestDataset,
             reason: 'control_total_mismatch',
-            detail: `${departement}: forest_hectares=${hectares.toFixed()} exceeds the department's ${departementForest.toFixed()}`,
+            detail: `${departement} : forest_hectares=${hectares.toFixed()} dépasse celui du département, ${departementForest.toFixed()}`,
           }),
         )
       : ok({ epciForest: hectares, departementForest, departementProduction }),

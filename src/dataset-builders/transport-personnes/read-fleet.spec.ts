@@ -25,7 +25,7 @@ describe('readFleet', () => {
     expect(readFleet(`${HEADER}\nDEP,01,VP,diesel,beaucoup\n`)._unsafeUnwrapErr()).toMatchObject({
       dataset: fleetDataset,
       reason: 'unreadable',
-      detail: 'parc_2025=beaucoup is not a decimal number',
+      detail: 'parc_2025=beaucoup n’est pas un nombre décimal',
     })
   })
 

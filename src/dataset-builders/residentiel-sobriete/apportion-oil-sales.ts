@@ -22,7 +22,7 @@ function toMissingRegion(regionCode: string): InvalidDataset {
   return invalidDataset({
     dataset: apportionDataset,
     reason: 'missing_key_column',
-    detail: `region ${regionCode}`,
+    detail: `région ${regionCode}`,
   })
 }
 
@@ -30,7 +30,7 @@ function toEmptyRegionSales(regionCode: string): InvalidDataset {
   return invalidDataset({
     dataset: apportionDataset,
     reason: 'empty_dataset',
-    detail: `no oil sales in region ${regionCode}`,
+    detail: `aucune vente de produits pétroliers dans la région ${regionCode}`,
   })
 }
 

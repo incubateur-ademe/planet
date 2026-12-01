@@ -112,7 +112,7 @@ function toFleetLine(row: DataRow): Result<FleetLine, InvalidDataset> {
         invalidDataset({
           dataset,
           reason: 'unreadable',
-          detail: `parc_poids_lourds_au_1er_janvier_2024=${text} is not a decimal number`,
+          detail: `parc_poids_lourds_au_1er_janvier_2024=${text} n’est pas un nombre décimal`,
         }),
       ),
     ),

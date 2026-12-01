@@ -39,7 +39,7 @@ describe('readDepartmentConsumption', () => {
     const csv = 'code_departement,conso_mwh_hors_secret\n01,secret'
     expect(readDepartmentConsumption({ dataset, csv })._unsafeUnwrapErr()).toMatchObject({
       reason: 'unreadable',
-      detail: 'conso_mwh_hors_secret=secret is not a decimal number',
+      detail: 'conso_mwh_hors_secret=secret n’est pas un nombre décimal',
     })
   })
 

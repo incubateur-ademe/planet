@@ -5,7 +5,7 @@ describe('validate-rows', () => {
   it('un total de contrôle sur une colonne absente des lignes est refusé', () => {
     expect(checkControlTotals([{ code: '11' }], { hectares: '1' })._unsafeUnwrapErr()).toEqual({
       reason: 'control_total_mismatch',
-      detail: 'hectares is absent or not numeric',
+      detail: 'hectares est absente ou non numérique',
     })
   })
 

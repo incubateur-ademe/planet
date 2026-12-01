@@ -1,4 +1,5 @@
 import { match } from 'ts-pattern'
+import type { InvalidDatasetReason } from '../../domain/data-source.ts'
 import type { Level } from '../../domain/territory.ts'
 import type { InvalidRequest, InvalidRequestIssueCode, SolveError } from './estimation-error.ts'
 
@@ -13,6 +14,26 @@ const ISSUE_DESCRIPTIONS: Readonly<Record<InvalidRequestIssueCode, string>> = {
   out_of_range: 'valeur hors des bornes admises',
   invalid_combination: 'combinaison de valeurs invalide',
   invalid_value: 'valeur invalide',
+}
+
+// Source : choix de conception, non validé : texte français de chaque raison d'un jeu de données invalide, destiné à l'utilisateur d'un service qui expose le paquet
+const DATASET_REASON_DESCRIPTIONS: Readonly<Record<InvalidDatasetReason, string>> = {
+  unknown_dataset: 'jeu de données inconnu',
+  invalid_manifest: 'manifeste invalide',
+  unreadable: 'fichier illisible',
+  malformed_csv: 'CSV mal formé',
+  checksum_mismatch: 'empreinte sha256 différente de celle du manifeste',
+  not_utf8: 'fichier non encodé en UTF-8',
+  empty_dataset: 'jeu de données vide',
+  columns_mismatch: 'colonnes différentes de celles du manifeste',
+  control_total_mismatch: 'total de contrôle différent de celui du manifeste',
+  excess_precision: 'précision décimale excessive',
+  scientific_notation: 'notation scientifique interdite',
+  decimal_comma: 'virgule décimale interdite',
+  missing_key_column: 'colonne de clé absente',
+  empty_key: 'clé vide',
+  duplicate_key: 'clé en double',
+  level_mismatch: 'niveau de territoire différent de celui du jeu',
 }
 
 // Source : choix de conception, non validé : nom français de chaque niveau de territoire
@@ -45,7 +66,7 @@ function describeEstimationError(error: SolveError): string {
     )
     .with(
       { kind: 'invalid_dataset' },
-      ({ dataset, reason, detail }) => `Jeu de données ${dataset} invalide : ${reason} (${detail}).`,
+      ({ dataset, reason, detail }) => `Jeu de données ${dataset} invalide : ${DATASET_REASON_DESCRIPTIONS[reason]} (${detail}).`,
     )
     .with(
       { kind: 'unreachable_target' },

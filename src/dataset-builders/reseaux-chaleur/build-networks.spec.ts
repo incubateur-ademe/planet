@@ -106,7 +106,7 @@ describe('buildNetworks', () => {
         kind: 'invalid_dataset',
         dataset: 'reseaux-chaleur/sources/sdes-chaleur-commune-2024.csv',
         reason: 'unreadable',
-        detail: 'CONSOTOT=beaucoup is not a decimal number',
+        detail: 'CONSOTOT=beaucoup n’est pas un nombre décimal',
       })
     })
 
@@ -116,7 +116,7 @@ describe('buildNetworks', () => {
         kind: 'invalid_dataset',
         dataset: 'reseaux-chaleur/sources/fcu-reseaux-chaleur.csv',
         reason: 'unreadable',
-        detail: 'contenu_co2_kgco2_kwh=abc is not a decimal number',
+        detail: 'contenu_co2_kgco2_kwh=abc n’est pas un nombre décimal',
       })
     })
 
@@ -126,7 +126,7 @@ describe('buildNetworks', () => {
         kind: 'invalid_dataset',
         dataset: 'reseaux-chaleur/sources/sdes-chaleur-commune-2024.csv',
         reason: 'unreadable',
-        detail: 'CONTENU_EN_CO2= is not a decimal number',
+        detail: 'CONTENU_EN_CO2= n’est pas un nombre décimal',
       })
     })
 
@@ -192,7 +192,7 @@ describe('buildNetworks', () => {
         kind: 'invalid_dataset',
         dataset: 'reseaux-chaleur/sources/sdes-chaleur-commune-2024.csv',
         reason: 'malformed_csv',
-        detail: 'field A,B needs CSV quoting',
+        detail: 'le champ A,B doit être entouré de guillemets CSV',
       })
     })
   })

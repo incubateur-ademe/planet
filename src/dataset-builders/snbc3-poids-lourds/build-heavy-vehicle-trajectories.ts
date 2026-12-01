@@ -62,7 +62,7 @@ function toTrajectory(row: DataRow): Result<Trajectory, InvalidDataset> {
           year,
           value,
         }))
-      : err(invalidDataset({ dataset: sourceDataset, reason: 'unreadable', detail: `series ${series} is unknown` })),
+      : err(invalidDataset({ dataset: sourceDataset, reason: 'unreadable', detail: `série ${series} inconnue` })),
   )
 }
 
@@ -73,7 +73,7 @@ function checkCompleteness(trajectories: readonly Trajectory[]): Result<readonly
   )
   return missing.length === 0
     ? ok(trajectories)
-    : err(invalidDataset({ dataset: sourceDataset, reason: 'empty_dataset', detail: `missing ${missing.join(' ')}` }))
+    : err(invalidDataset({ dataset: sourceDataset, reason: 'empty_dataset', detail: `manque ${missing.join(' ')}` }))
 }
 
 function checkFleetShares(trajectories: readonly Trajectory[]): Result<readonly Trajectory[], InvalidDataset> {
@@ -90,7 +90,7 @@ function checkFleetShares(trajectories: readonly Trajectory[]): Result<readonly 
         invalidDataset({
           dataset: sourceDataset,
           reason: 'control_total_mismatch',
-          detail: `fleet shares do not sum to 1 in ${offending.join(' ')}`,
+          detail: `les parts du parc ne font pas 1 dans ${offending.join(' ')}`,
         }),
       )
 }

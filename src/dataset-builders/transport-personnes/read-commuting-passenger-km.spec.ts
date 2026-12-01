@@ -29,7 +29,7 @@ describe('readCommutingPassengerKm', () => {
       kind: 'invalid_dataset',
       dataset: commutingDataset,
       reason: 'unreadable',
-      detail: 'sum_ipondi_dist_hebdo=abc is not a decimal number',
+      detail: 'sum_ipondi_dist_hebdo=abc n’est pas un nombre décimal',
     })
   })
 

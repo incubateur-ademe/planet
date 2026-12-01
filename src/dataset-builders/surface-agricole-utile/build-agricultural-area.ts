@@ -83,7 +83,7 @@ function readCensusLines({
             invalidDataset({
               dataset,
               reason: 'empty_dataset',
-              detail: `no line dated ${CENSUS_DATE_PREFIX}`,
+              detail: `aucune ligne datée ${CENSUS_DATE_PREFIX}`,
             }),
           )
         : ok(lines),
@@ -139,7 +139,7 @@ function locateCommunes({
             invalidDataset({
               dataset: communeDataset,
               reason: 'columns_mismatch',
-              detail: `commune ${code} is not in ${geographyDataset}`,
+              detail: `la commune ${code} est absente de ${geographyDataset}`,
             }),
           )
         : ok({ code, hectares, area })

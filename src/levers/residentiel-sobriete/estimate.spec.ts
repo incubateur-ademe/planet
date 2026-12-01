@@ -289,7 +289,7 @@ describe('estimate, residentiel_sobriete', () => {
     expect(broken(request('region', '84'))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'lpg_gwh=beaucoup is not a decimal number',
+      detail: 'lpg_gwh=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -302,7 +302,7 @@ describe('estimate, residentiel_sobriete', () => {
     expect(broken(request('departement', '01'))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'fuel_oil_mwh=beaucoup is not a decimal number',
+      detail: 'fuel_oil_mwh=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -393,7 +393,7 @@ describe('estimate, residentiel_sobriete', () => {
       expect(broken(request('epci', '200000001'))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_dataset',
         reason: 'control_total_mismatch',
-        detail: '01: fuel_oil surface 401 exceeds the department\'s 400',
+        detail: '01 : surface fuel_oil 401 supérieure à celle du département, 400',
       })
     })
 
@@ -423,7 +423,7 @@ describe('estimate, residentiel_sobriete', () => {
       )
       expect(broken(request('epci', '200000001'))._unsafeUnwrapErr()).toMatchObject({
         reason: 'unreadable',
-        detail: 'housing_m2_house_lpg_before_1971=beaucoup is not a decimal number',
+        detail: 'housing_m2_house_lpg_before_1971=beaucoup n’est pas un nombre décimal',
       })
     })
 
@@ -436,7 +436,7 @@ describe('estimate, residentiel_sobriete', () => {
       expect(broken(request('epci', '200000001'))._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_dataset',
         reason: 'unreadable',
-        detail: 'natural_gas_mwh=beaucoup is not a decimal number',
+        detail: 'natural_gas_mwh=beaucoup n’est pas un nombre décimal',
       })
     })
 

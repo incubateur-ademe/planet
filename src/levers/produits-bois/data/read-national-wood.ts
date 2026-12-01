@@ -34,7 +34,7 @@ function readQuantityConstant<U extends UnitName>({
             invalidDataset({
               dataset: constantsDataset,
               reason: 'unreadable',
-              detail: `${name}=${value} is not a decimal number`,
+              detail: `${name}=${value} n’est pas un nombre décimal`,
             }),
           ),
     )

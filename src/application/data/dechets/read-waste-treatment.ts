@@ -38,7 +38,7 @@ function toTreatmentMode(value: string): Result<TreatmentMode, InvalidDataset> {
     invalidDataset({
       dataset: treatmentFlowsDataset,
       reason: 'unreadable',
-      detail: `treatment_mode=${value} is neither storage nor incineration`,
+      detail: `treatment_mode=${value} n’est ni du stockage ni de l’incinération`,
     }),
   )
 }

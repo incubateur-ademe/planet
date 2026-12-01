@@ -36,7 +36,7 @@ describe('roundToLoaderPrecision', () => {
         kind: 'invalid_dataset',
         dataset: 'demo',
         reason: 'unreadable',
-        detail: `value=${text} is not a decimal number`,
+        detail: `value=${text} n’est pas un nombre décimal`,
       })
     },
   )

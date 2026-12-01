@@ -18,7 +18,7 @@ function toCsvLine({
         invalidDataset({
           dataset,
           reason: 'malformed_csv',
-          detail: `field ${unsafeField} needs CSV quoting`,
+          detail: `le champ ${unsafeField} doit être entouré de guillemets CSV`,
         }),
       )
 }

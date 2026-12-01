@@ -161,7 +161,7 @@ function checkRegionsAreKnown({
         invalidDataset({
           dataset: regionalDataset,
           reason: 'columns_mismatch',
-          detail: `region ${unknown.regionCode} is not in ${communesDataset}`,
+          detail: `la région ${unknown.regionCode} est absente de ${communesDataset}`,
         }),
       )
 }
@@ -214,7 +214,7 @@ function checkKeysAreKnown({
         invalidDataset({
           dataset,
           reason: 'columns_mismatch',
-          detail: `key ${unknown} is not in ${communesDataset}`,
+          detail: `la clé ${unknown} est absente de ${communesDataset}`,
         }),
       )
 }

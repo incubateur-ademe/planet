@@ -45,7 +45,7 @@ describe('readRegionalEnergy', () => {
       kind: 'invalid_dataset',
       dataset: 'sheet',
       reason: 'columns_mismatch',
-      detail: 'region code in the first cell',
+      detail: 'code région dans la première cellule',
     })
   })
 
@@ -53,7 +53,7 @@ describe('readRegionalEnergy', () => {
     const rows = toRegionalSheet({ values: OLDER_YEAR_VALUES })
     expect(read(rows, '2030')._unsafeUnwrapErr()).toMatchObject({
       reason: 'columns_mismatch',
-      detail: 'year 2030',
+      detail: 'année 2030',
     })
   })
 
@@ -61,7 +61,7 @@ describe('readRegionalEnergy', () => {
     const rows = toRegionalSheet({ values: OLDER_YEAR_VALUES }).filter((row) => row[0] !== line)
     expect(read(rows)._unsafeUnwrapErr()).toMatchObject({
       reason: 'columns_mismatch',
-      detail: `line ${line}`,
+      detail: `ligne ${line}`,
     })
   })
 
@@ -71,7 +71,7 @@ describe('readRegionalEnergy', () => {
     )
     expect(read(rows)._unsafeUnwrapErr()).toMatchObject({
       reason: 'columns_mismatch',
-      detail: 'unit of line CA4',
+      detail: 'unité de la ligne CA4',
     })
   })
 
@@ -81,7 +81,7 @@ describe('readRegionalEnergy', () => {
     )
     expect(read(rows)._unsafeUnwrapErr()).toMatchObject({
       reason: 'columns_mismatch',
-      detail: 'line CA8',
+      detail: 'ligne CA8',
     })
   })
 
@@ -91,7 +91,7 @@ describe('readRegionalEnergy', () => {
       kind: 'invalid_dataset',
       dataset: 'sheet',
       reason: 'unreadable',
-      detail: 'CA2=abc is not a decimal number',
+      detail: 'CA2=abc n’est pas un nombre décimal',
     })
   })
 })

@@ -57,7 +57,7 @@ function createCsvDataSource(rootDirectory: string): DataSource {
               invalidDataset({
                 dataset: name,
                 reason: 'level_mismatch',
-                detail: `expected ${String(level)}, got ${territory.level}`,
+                detail: `${String(level)} attendu, ${territory.level} reçu`,
               }),
             ),
       ),

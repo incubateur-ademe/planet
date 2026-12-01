@@ -200,7 +200,7 @@ describe('createCsvDataSource', () => {
         kind: 'invalid_dataset',
         dataset: 'demo/values',
         reason: 'level_mismatch',
-        detail: 'expected region, got departement',
+        detail: 'region attendu, departement reçu',
       })
     })
 
@@ -208,7 +208,7 @@ describe('createCsvDataSource', () => {
       const source = createCsvDataSource(createRoot({ csv: VALUES_CSV, withoutLevel: true }))
       expect(source.row('demo/values', territory('11'))._unsafeUnwrapErr()).toMatchObject({
         reason: 'level_mismatch',
-        detail: 'expected undefined, got region',
+        detail: 'undefined attendu, region reçu',
       })
     })
   })
@@ -281,7 +281,7 @@ describe('createCsvDataSource', () => {
         kind: 'invalid_dataset',
         dataset: 'demo/values',
         reason: 'checksum_mismatch',
-        detail: `expected ${sha256('autre contenu')}, got ${sha256(VALUES_CSV)}`,
+        detail: `${sha256('autre contenu')} attendue, ${sha256(VALUES_CSV)} obtenue`,
       })
     })
 
@@ -422,7 +422,7 @@ describe('createCsvDataSource', () => {
       )
       expect(source.row('demo/values', territory('11'))._unsafeUnwrapErr()).toMatchObject({
         reason: 'control_total_mismatch',
-        detail: 'hectares: expected 15, got 15.25',
+        detail: 'hectares : 15 attendu, 15.25 obtenu',
       })
     })
 
@@ -451,7 +451,7 @@ describe('createCsvDataSource', () => {
       )
       expect(source.row('demo/values', territory('11'))._unsafeUnwrapErr()).toMatchObject({
         reason: 'control_total_mismatch',
-        detail: 'value is absent or not numeric',
+        detail: 'value est absente ou non numérique',
       })
     })
   })
