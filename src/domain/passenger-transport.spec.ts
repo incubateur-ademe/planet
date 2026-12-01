@@ -130,7 +130,7 @@ describe('scalePassengerTransport', () => {
 
 
 describe('calculateCommuteGrowthFactor', () => {
-  it('pondère la population et l’emploi par flux : 0,4 × 1,1 × 1,2 + 0,4 × 1,1 + 0,2 × 1,2 = 1,208', () => {
+  it('additionne population et emploi pour les résidents sur place, comme le tableur : 0,4 × (1 + 0,1 + 0,2) + 0,4 × 1,1 + 0,2 × 1,2 = 1,2', () => {
     const factor = calculateCommuteGrowthFactor({
       populationFactor: toBig('1.1'),
       employmentFactor: toBig('1.2'),
@@ -140,7 +140,7 @@ describe('calculateCommuteGrowthFactor', () => {
         nonResidentWorkers: toBig('0.2'),
       },
     })
-    expect(factor.toFixed()).toBe('1.208')
+    expect(factor.toFixed()).toBe('1.2')
   })
 })
 
