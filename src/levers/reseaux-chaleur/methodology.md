@@ -20,7 +20,7 @@ Identifiant : `reseaux_chaleur`. Niveaux : région, département, EPCI. Aucune q
 
 | Entrée | Unité | Bornes |
 |---|---|---|
-| `emissionFactorReductionFraction` | fraction | 0 à 1 ; au-delà de 1 le facteur deviendrait négatif, la requête est refusée |
+| `fractionReductionFacteurEmission` | fraction | 0 à 1 ; au-delà de 1 le facteur deviendrait négatif, la requête est refusée |
 
 Aucune constante : les facteurs d'émission sont des données.
 

@@ -22,7 +22,7 @@ function estimate(
     .map((networks) =>
       toEstimateResult(
         calculateReseauxChaleurReduction({
-          reductionFraction: parameters.emissionFactorReductionFraction,
+          reductionFraction: parameters.fractionReductionFacteurEmission,
           networks,
         }),
       ),

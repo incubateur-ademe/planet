@@ -48,7 +48,7 @@ function request(level: Level, code: string, fraction = '1'): ReseauxChaleurRequ
   return reseauxChaleurRequestSchema.parse({
     id: 'reseaux_chaleur',
     territory: { level, code },
-    parameters: { emissionFactorReductionFraction: fraction },
+    parameters: { fractionReductionFacteurEmission: fraction },
   })
 }
 

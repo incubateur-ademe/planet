@@ -171,7 +171,7 @@ describe('estimate', () => {
       return {
         id: 'reseaux_chaleur',
         territory: { level: 'region', code },
-        parameters: { emissionFactorReductionFraction: fraction },
+        parameters: { fractionReductionFacteurEmission: fraction },
       }
     }
 
@@ -215,7 +215,7 @@ describe('estimate', () => {
         kind: 'invalid_request',
         issues: [
           {
-            parameter: 'parameters.emissionFactorReductionFraction',
+            parameter: 'parameters.fractionReductionFacteurEmission',
             code: 'out_of_range',
             message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %',
           },
@@ -227,7 +227,7 @@ describe('estimate', () => {
       const request = reseauxChaleurRequest({ fraction: fraction as unknown as string })
       expect(estimate(request)._unsafeUnwrapErr()).toMatchObject({
         kind: 'invalid_request',
-        issues: [{ parameter: 'parameters.emissionFactorReductionFraction' }],
+        issues: [{ parameter: 'parameters.fractionReductionFacteurEmission' }],
       })
     })
 
@@ -1561,13 +1561,13 @@ describe('estimate', () => {
       const request = {
         id: 'reseaux_chaleur',
         territory: { level: 'region', code: '' },
-        parameters: { emissionFactorReductionFraction: '2', wood: '1' },
+        parameters: { fractionReductionFacteurEmission: '2', wood: '1' },
       } as unknown as RequestInput
       expect(estimate(request)._unsafeUnwrapErr()).toEqual({
         kind: 'invalid_request',
         issues: [
           { parameter: 'territory.code', code: 'invalid_value', message: 'ne doit pas être vide, par exemple "84"' },
-          { parameter: 'parameters.emissionFactorReductionFraction', code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
+          { parameter: 'parameters.fractionReductionFacteurEmission', code: 'out_of_range', message: 'doit être entre 0 et 1, par exemple 0.25 pour 25 %' },
           { parameter: 'parameters.wood', code: 'unknown_parameter', message: expect.stringContaining('Clé non reconnue') as string },
         ],
       })

@@ -96,8 +96,8 @@ const FIXTURES: Readonly<Record<string, Fixture>> = {
   produits_bois: fixture('produits_bois', { augmentationProductionBois: FRACTION }, 'augmentationProductionBois'),
   reseaux_chaleur: fixture(
     'reseaux_chaleur',
-    { emissionFactorReductionFraction: FRACTION },
-    'emissionFactorReductionFraction',
+    { fractionReductionFacteurEmission: FRACTION },
+    'fractionReductionFacteurEmission',
   ),
   residentiel_changement_systeme_chauffage: fixture(
     'residentiel_changement_systeme_chauffage',
