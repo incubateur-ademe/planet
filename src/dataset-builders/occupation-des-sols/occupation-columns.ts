@@ -66,6 +66,54 @@ function fluxColumn({
   return `${from}_vers_${to}_${reservoir}_${FLUX_UNIT}`
 }
 
+// Source : ALDO Flux 2 ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 et feuille SG UTCATF : les conversions inverses de celles des leviers, que la projection de l'UTCATF utilise pour l'artificialisation, la destruction des zones humides et la mise en culture des prairies ; « sol artificialisé » est lu comme « sols artificiels imperméabilisés » (choix de conception, non validé) ; les réservoirs présents dans le jeu s'additionnent
+const ARTIFICIAL_SURFACE = 'sols artificiels imperméabilisés'
+
+type GrasslandFlux = {
+  readonly output: string
+  readonly label: string
+  readonly reservoirs: readonly string[]
+  readonly surface: SurfaceOutput
+}
+
+// Source : ALDO Flux 2 : les trois types de prairie et leurs réservoirs présents dans le jeu pour les conversions inverses (sol et biomasse, ou sol seul)
+const GRASSLAND_FLUXES: readonly GrasslandFlux[] = [
+  { output: 'wooded_grassland', label: 'prairies zones arborées', reservoirs: ['sol', 'biomasse'], surface: 'wooded_grassland_ha' },
+  { output: 'herbaceous_grassland', label: 'prairies zones herbacées', reservoirs: ['sol'], surface: 'herbaceous_grassland_ha' },
+  { output: 'shrub_grassland', label: 'prairies zones arbustives', reservoirs: ['sol', 'biomasse'], surface: 'shrub_grassland_ha' },
+]
+
+// Source : ALDO Flux 2 ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : conversions vers l'artificialisation, des zones humides vers les prairies et des prairies vers les cultures, pondérées par la surface du type de sol de départ
+const INVERSE_CONVERSIONS: readonly FactorColumn[] = [
+  {
+    output: 'cropland_to_artificial_impervious',
+    sources: [fluxColumn({ from: 'cultures', to: ARTIFICIAL_SURFACE, reservoir: 'sol' })],
+    weight: 'cropland_ha',
+  },
+  ...GRASSLAND_FLUXES.map(({ output, label, reservoirs, surface }) => ({
+    output: `${output}_to_artificial_impervious`,
+    sources: reservoirs.map((reservoir) => fluxColumn({ from: label, to: ARTIFICIAL_SURFACE, reservoir })),
+    weight: surface,
+  })),
+  ...FORESTS.map((forest) => ({
+    output: `${forest.output}_to_artificial_impervious`,
+    sources: ['sol', 'biomasse', 'litiere'].map((reservoir) =>
+      fluxColumn({ from: forest.label, to: ARTIFICIAL_SURFACE, reservoir }),
+    ),
+    weight: `${forest.output}_ha` as const,
+  })),
+  ...GRASSLAND_FLUXES.map(({ output, label, reservoirs }) => ({
+    output: `wetland_to_${output}`,
+    sources: reservoirs.map((reservoir) => fluxColumn({ from: 'zones humides', to: label, reservoir })),
+    weight: 'wetland_ha' as const,
+  })),
+  ...GRASSLAND_FLUXES.map(({ output, label, reservoirs, surface }) => ({
+    output: `${output}_to_cropland`,
+    sources: reservoirs.map((reservoir) => fluxColumn({ from: label, to: 'cultures', reservoir })),
+    weight: surface,
+  })),
+]
+
 // Source : ALDO Flux 2 (data.ademe.fr/datasets/flux2-epci) ; PlanET V1, onglet FC_COS : les réservoirs sol, biomasse et litière (forêt) s'additionnent ; une colonne absente du jeu (cultures et prairies herbacées vers zones humides, biomasse) n'a pas de flux
 const FACTOR_COLUMNS: readonly FactorColumn[] = [
   ...GRASSLANDS.flatMap((grassland) =>
@@ -123,6 +171,7 @@ const FACTOR_COLUMNS: readonly FactorColumn[] = [
     ),
     weight: 'artificial_impervious_ha',
   },
+  ...INVERSE_CONVERSIONS,
 ]
 
 export { FACTOR_COLUMNS, SURFACE_COLUMNS }
