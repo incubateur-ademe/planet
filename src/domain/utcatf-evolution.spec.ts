@@ -70,12 +70,16 @@ describe('calculateGrasslandConversionEmissionFactor', () => {
 })
 
 describe('calculateHedgeRemovalEmissions', () => {
-  it('compte tout le stock de la haie l’année de l’arrachage : 10 km × 100 tC × 44 ÷ 12 = 3 666,67 tCO2e', () => {
-    expect(calculateHedgeRemovalEmissions(toBig('10')).decimalPlaces(2).toFixed()).toBe('3666.67')
+  it('linéarise le déstockage sur 20 ans, comme le tableur : 10 km par an pendant 6 ans × 100 tC × 44 ÷ 12 ÷ 20 = 1 100 tCO2e', () => {
+    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('6') }).toFixed()).toBe('1100')
   })
 
   it('est nul sans arrachage', () => {
-    expect(calculateHedgeRemovalEmissions(toBig('0')).toFixed()).toBe('0')
+    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('0'), years: toBig('6') }).toFixed()).toBe('0')
+  })
+
+  it('est nul sur une durée nulle : horizon égal à la référence', () => {
+    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('0') }).toFixed()).toBe('0')
   })
 })
 
