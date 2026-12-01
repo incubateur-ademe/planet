@@ -14,7 +14,6 @@ import { toBig } from '../domain/big-number.ts'
 import type { PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
-import { decarbonationAt } from './decarbonation-at-year.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 
@@ -149,9 +148,7 @@ function combinePassengerLevers({
     carBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.carBiofuelReduction,
     busBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.busBiofuelReduction,
     electricityFactorReduction:
-      decarbonationElectricite === undefined
-        ? NO_EVOLUTION
-        : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
+      decarbonationElectricite ?? NO_EVOLUTION,
   }
   return {
     ...combination,

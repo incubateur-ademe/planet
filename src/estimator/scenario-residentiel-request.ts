@@ -6,7 +6,6 @@ import {
   surfaceEvolutionSchema,
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
-import { electricityDecarbonationSchema, gasDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
 import { residentielChangementSystemeChauffageRequestSchema } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { residentielRenovationRequestSchema } from '../levers/residentiel-renovation/index.ts'
@@ -16,8 +15,8 @@ const residentielProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
   evolutionSurfaceParHabitant: surfaceEvolutionSchema.optional(),
   anneeHorizon: horizonYearSchema,
-  decarbonationElectricite: electricityDecarbonationSchema.optional(),
-  decarbonationGaz: gasDecarbonationSchema.optional(),
+  decarbonationElectricite: fractionSchema.optional(),
+  decarbonationGaz: fractionSchema.optional(),
   reductionFacteurChaleur: fractionSchema.optional(),
   effetRebond: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),

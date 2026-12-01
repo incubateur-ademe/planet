@@ -11,7 +11,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Combinaison des leviers à date | Six scénarios : déchets, marchandises, personnes et résidentiel chaînés ; agriculture et UTCATF sommés (`scenario-*.md`) |
 | Population | Évolution saisie dans les six scénarios ; la projection Insee par défaut n'est pas dans le paquet |
 | Horizon | `anneeHorizon` obligatoire dans tout bloc `projection` ; la durée de l'occupation des sols en découle |
-| Marchandises | Consommation des poids lourds et biocarburants de la SNBC3 embarqués ; électricité saisie sur cinq années |
+| Marchandises | Consommation des poids lourds et biocarburants de la SNBC3 embarqués ; électricité saisie à l'année d'horizon |
 | Personnes | Emplois avec répartition des flux, consommation, biocarburants et électricité saisis |
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
 | Agriculture | Sélection génétique, mix électrique et gazier, réseaux de chaleur saisis |

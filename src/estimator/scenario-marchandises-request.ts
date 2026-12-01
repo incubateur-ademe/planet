@@ -1,7 +1,7 @@
 import { horizonYearSchema } from './horizon-year-schema.ts'
-import { electricityDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { z } from 'zod'
 import {
+  fractionSchema,
   nonNegativeTonnesCo2ePerYearSchema,
   populationEvolutionSchema,
   territorySchema,
@@ -14,7 +14,7 @@ import { transportMarchandisesSobrieteLogistiqueRequestSchema } from '../levers/
 const marchandisesProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
   anneeHorizon: horizonYearSchema,
-  decarbonationElectricite: electricityDecarbonationSchema.optional(),
+  decarbonationElectricite: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
 })
 

@@ -12,8 +12,7 @@ import type { AppliedAssumptions } from '../application/estimate/estimate-result
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import { toBig } from '../domain/big-number.ts'
 import type { LeverLimit } from '../domain/lever-limits.ts'
-import { decarbonationAt, NO_DECARBONATION } from './decarbonation-at-year.ts'
-import type { DecarbonationPoint } from './electricity-decarbonation-schema.ts'
+import { NO_DECARBONATION } from './no-decarbonation.ts'
 
 type HorizonProjection = {
   readonly consumption: ConsumptionRatios
@@ -52,14 +51,14 @@ function readHorizonProjection({
 }: {
   dataSource: DataSource
   year: BigNumber | undefined
-  decarbonation: readonly DecarbonationPoint[] | undefined
+  decarbonation: BigNumber | undefined
 }): Result<HorizonProjection | undefined, DataSourceError> {
   if (year === undefined) return ok(undefined)
   return Result.combine([
     readConsumptionRatios({ dataSource, year }),
     readBiofuelEmissionFactorRatio({ dataSource, year }),
   ]).map(([consumption, biofuel]) => {
-    const electricityDecarbonation = decarbonation === undefined ? undefined : decarbonationAt({ decarbonation, year })
+    const electricityDecarbonation = decarbonation
     const electricityFactorRatio = ONE.minus(electricityDecarbonation ?? NO_DECARBONATION)
     return {
       consumption,
@@ -105,7 +104,7 @@ function toHorizonAssumptions({
       : {
           electricityDecarbonation: {
             value: electricityDecarbonation.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-            source: `Valeur saisie pour 2030, 2035, 2040, 2045 et 2050, interpolée linéairement à ${year.toFixed()} à partir de 0 en 2023 : baisse du facteur d’émission de l’électricité par rapport à 2023 ; documentation fonctionnelle PlanET (juin 2026), 8.1.3 : par défaut les hypothèses de la SNBC, calculées par le CITEPA, qui ne sont pas publiées`,
+            source: `Valeur saisie pour ${year.toFixed()} : baisse du facteur d’émission de l’électricité par rapport à 2023 ; documentation fonctionnelle PlanET (juin 2026), 8.1.3 : par défaut les hypothèses de la SNBC, calculées par le CITEPA, qui ne sont pas publiées`,
             limit:
               'Le tableur calcule l’évolution du facteur d’émission de l’électricité à partir du mix de production de la PPE et de la SNBC ; le paquet applique la baisse saisie, sans valeur par défaut',
           },

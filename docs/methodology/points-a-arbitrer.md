@@ -293,7 +293,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Cyclo-logistique dans la chaîne | retranchée de la route au moment du report modal, sans crédit, comme le levier seul | l'ordre du tableur, dont le tableau de combinaison ne liste pas la cyclo-logistique | nul sans cyclo-logistique saisie |
-| Projection | la population, saisie, et avec `anneeHorizon` la consommation des poids lourds, les biocarburants et le mix électrique saisi (cinq années obligatoires) ; le reste est annoncé comme non projeté | la série de décarbonation de l'électricité du CITEPA (SNBC) et l'Insee pour la population | série du CITEPA non publiée : à demander à l'ADEME ou à la DGEC |
+| Projection | la population, saisie, et avec `anneeHorizon` la consommation des poids lourds, les biocarburants et le mix électrique saisi à l'année d'horizon ; le reste est annoncé comme non projeté | la série de décarbonation de l'électricité du CITEPA (SNBC) et l'Insee pour la population | série du CITEPA non publiée : à demander à l'ADEME ou à la DGEC |
 | Consommation par motorisation | ratio du diesel sur le facteur thermique, ratio de l'électrique sur le facteur électrique, sans pondération | le ratio de chaque motorisation (gaz, hydrogène) et la part de chacune à l'horizon | faible : le gaz et l'hydrogène pèsent moins de 3 % du parc en 2030 |
 | Part « actuelle » de biocarburant | la part de 2023 des hypothèses SNBC3 (8,6 %), appliquée au facteur thermique du parc | la part réellement incorporée dans le facteur diesel des données (OMINEA 2024) | non chiffré |
 | Niveau | région seulement | département et EPCI, que la documentation (7.3.6) ne couvre pas | données régionales seulement |

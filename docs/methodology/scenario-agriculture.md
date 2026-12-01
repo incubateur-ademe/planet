@@ -29,13 +29,13 @@ La feuille `SG Agriculture` et la documentation (8.1.4) prévoient l'évolution 
 ```
 projection: {
   anneeHorizon: 2030,
-  decarbonationElectricite: { "2030": 0.2, "2035": 0.35, "2040": 0.5, "2045": 0.65, "2050": 0.8 },
-  decarbonationGaz: { "2030": 0.1, "2035": 0.15, "2040": 0.2, "2045": 0.25, "2050": 0.3 },
+  decarbonationElectricite: 0.26,
+  decarbonationGaz: 0.12,
   reductionFacteurChaleur: 0.1
 }
 ```
 
-`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. Les cinq années sont obligatoires pour l'électricité et le gaz, comme pour les marchandises ; la baisse est interpolée linéairement à `anneeHorizon` à partir de 0 en 2023. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
+`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. `decarbonationElectricite` et `decarbonationGaz` sont la baisse du facteur d'émission à l'année d'horizon par rapport à 2023, de 0 à 1 : une seule valeur, sans série ni interpolation. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
 
 ```
 électricité = émissions de la consommation électrique restante après le levier × baisse à l'horizon

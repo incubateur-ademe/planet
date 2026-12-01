@@ -47,11 +47,11 @@ Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, h
 La documentation (8.1.3) prend par défaut les hypothèses de la SNBC pour l'évolution du facteur d'émission de l'électricité, et le tableur (feuille `Scénario global transport`, ligne 239) précise que « le calcul de l'intensité carbone de l'électricité est réalisé par le Citepa sur la base des hypothèses SNBC de mix électrique ». Cette série n'est pas publiée : le paquet ne propose pas de valeur par défaut et demande à l'utilisateur de la saisir.
 
 ```
-decarbonationElectricite: { "2030": 0.2, "2035": 0.35, "2040": 0.5, "2045": 0.65, "2050": 0.8 }
+decarbonationElectricite: 0.2
 facteur électrique × (1 − décarbonation à l'horizon)
 ```
 
-Les **cinq années sont obligatoires** : une saisie incomplète est refusée, avec la liste des années manquantes. Chaque valeur est la baisse du facteur d'émission de l'électricité par rapport à 2023, de 0 à 1. La valeur de l'horizon est interpolée linéairement entre deux années, et part de 0 en 2023. `decarbonationElectricite` exige `anneeHorizon`. Sans ce paramètre, le facteur électrique reste constant et `limits` l'annonce.
+La valeur est la baisse du facteur d'émission de l'électricité à l'année d'horizon par rapport à 2023, de 0 à 1 : une seule valeur, sans série ni interpolation. `decarbonationElectricite` exige `anneeHorizon`. Sans ce paramètre, le facteur électrique reste constant et `limits` l'annonce.
 
 ## Cas de test chiffré
 
@@ -86,7 +86,7 @@ Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur él
 | 7 | L'électrification est plafonnée à la part thermique du parc de la région, et l'hypothèse est annoncée | levier `transport_marchandises_electrification` |
 | 8 | L'évolution de la population multiplie les t.km des trois modes, saisie par la collectivité | feuille `Scénario global transport` ; valeur par défaut de l'Insee absente du paquet |
 | 9 | Le facteur du diesel suit la formule `1 − (part cible − part actuelle)`, avec la part de 2023 des hypothèses SNBC3 pour « actuelle », appliquée au facteur thermique du parc. Le ratio de consommation du diesel s'applique au facteur thermique, celui de l'électrique au facteur électrique ; gaz et hydrogène suivent le thermique et le zéro émission, sans pondération par motorisation | choix de conception, non validé ; hypothèses SNBC3 run 3, feuille Transports |
-| 10 | La décarbonation de l'électricité est saisie, sans valeur par défaut, pour les cinq années de la SNBC3 ; l'absence de série publique est volontairement rendue visible | tableur, `Scénario global transport`, ligne 239 ; choix de conception, non validé |
+| 10 | La décarbonation de l'électricité est saisie à l'année d'horizon, sans valeur par défaut ; l'absence de série publique est volontairement rendue visible | tableur, `Scénario global transport`, ligne 239 ; choix de conception, non validé |
 
 ## Limites
 

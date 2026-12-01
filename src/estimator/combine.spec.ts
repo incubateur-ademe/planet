@@ -881,7 +881,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
   const ELECTRICITY_LIMIT =
     'Projection limitée à la population, à la consommation des poids lourds, aux biocarburants et au mix électrique saisi'
   const DECARBONATION_PARAMETER = 'parameters.projection.decarbonationElectricite'
-  const ALL_YEARS = { '2030': '0.5', '2035': '0.6', '2040': '0.7', '2045': '0.8', '2050': '0.9' }
+  const HALF = '0.5'
 
   function projectionOf(parameters: object) {
     return combineFreight(freightScenario(parameters))._unsafeUnwrap()
@@ -894,7 +894,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
     )
   }
 
-  function withMix({ anneeHorizon, decarbonationElectricite = ALL_YEARS }: { anneeHorizon: number; decarbonationElectricite?: object }) {
+  function withMix({ anneeHorizon, decarbonationElectricite = HALF }: { anneeHorizon: number; decarbonationElectricite?: string | number }) {
     return { evolutionPopulation: '0', anneeHorizon, decarbonationElectricite }
   }
 
@@ -916,19 +916,9 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
     expect(result.projection).toMatchObject({ projectedEmissions: '56.55', netReduction: '15.12' })
   })
 
-  it('interpole entre deux années saisies : 2032 entre 50 % en 2030 et 60 % en 2035 donne 54 %', () => {
+  it('applique la valeur saisie à l’année d’horizon, sans interpolation : 0,5 en 2032', () => {
     const result = projectionOf({ projection: withMix({ anneeHorizon: 2032 }) })
-    expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0.54')
-  })
-
-  it('part de 0 % en 2023 : 2026 sur 50 % en 2030 donne 3 ÷ 7 × 50 % = 21,4286 %', () => {
-    const result = projectionOf({ projection: withMix({ anneeHorizon: 2026 }) })
-    expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0.214286')
-  })
-
-  it('donne 0 % en 2023, année de référence', () => {
-    const result = projectionOf({ projection: withMix({ anneeHorizon: 2023 }) })
-    expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0')
+    expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0.5')
   })
 
   it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
@@ -952,43 +942,24 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
   })
 
   it('exige l’année d’horizon avec la décarbonation saisie', () => {
-    const [issue] = issuesOf({ projection: { evolutionPopulation: '0', decarbonationElectricite: ALL_YEARS } })
+    const [issue] = issuesOf({ projection: { evolutionPopulation: '0', decarbonationElectricite: HALF } })
     expect(issue).toMatchObject({ code: 'required', parameter: 'parameters.projection.anneeHorizon' })
   })
 
-  it('exige toutes les années et nomme celles qui manquent : 2035, 2040, 2045 et 2050', () => {
-    const [issue] = issuesOf({ projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: { '2030': '0.5' } }) })
-    expect(issue).toMatchObject({ code: 'required', parameter: DECARBONATION_PARAMETER })
-    expect(issue?.message).toContain('2035, 2040, 2045, 2050')
+  it('refuse un texte qui n’est pas un nombre, avec un exemple', () => {
+    const [issue] = issuesOf({ projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: 'beaucoup' }) })
+    expect(issue).toMatchObject({ code: 'not_a_decimal', parameter: DECARBONATION_PARAMETER })
     expect(issue?.message).toContain('par exemple')
   })
 
-  it('refuse une décarbonation vide : les cinq années manquent', () => {
-    const [issue] = issuesOf({ projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: {} }) })
-    expect(issue).toMatchObject({ code: 'required', parameter: DECARBONATION_PARAMETER })
-    expect(issue?.message).toContain('2030, 2035, 2040, 2045, 2050')
-  })
-
-  it.each([['2060'], ['2023'], ['demain'], ['2030.5']])('refuse l’année %s, avec un exemple', (year) => {
-    const [issue] = issuesOf({
-      projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: { ...ALL_YEARS, [year]: '0.5' } }),
-    })
+  it.each([['1.2'], ['-0.1']])('refuse la part %s, avec un exemple', (share) => {
+    const [issue] = issuesOf({ projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: share }) })
     expect(issue).toMatchObject({ code: 'out_of_range', parameter: DECARBONATION_PARAMETER })
-    expect(issue?.message).toContain('par exemple')
-  })
-
-  it.each([['1.2'], ['-0.1'], ['beaucoup']])('refuse la part %s, avec un exemple', (share) => {
-    const [issue] = issuesOf({
-      projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: { ...ALL_YEARS, '2040': share } }),
-    })
-    expect(issue).toMatchObject({ code: 'out_of_range', parameter: DECARBONATION_PARAMETER })
-    expect(issue?.message).toContain('par exemple 0.5 pour 50 %')
+    expect(issue?.message).toContain('par exemple 0.25 pour 25 %')
   })
 
   it('accepte les parts en nombre : 0.5', () => {
-    const result = projectionOf({
-      projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: { ...ALL_YEARS, '2030': 0.5 } }),
-    })
+    const result = projectionOf({ projection: withMix({ anneeHorizon: 2030, decarbonationElectricite: 0.5 }) })
     expect(result.appliedAssumptions['electricityDecarbonation']?.value).toBe('0.5')
   })
 })
