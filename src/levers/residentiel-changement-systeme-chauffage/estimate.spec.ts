@@ -143,7 +143,7 @@ describe('estimate, residentiel_changement_systeme_chauffage', () => {
   })
 
   it.each([
-    ['sans part précisée, le mix actuel : seul le gain de rendement des appareils rénovés', {}, '61.87'],
+    ['sans part précisée, le mix actuel : rien, un seul rendement par vecteur (équation 8)', {}, '0'],
     ['le fioul à 0, les autres parts proportionnelles au mix actuel', { fractionCibleFioul: '0' }, '169.57'],
     [
       'le fioul à 0 et le bois à 10 %',
