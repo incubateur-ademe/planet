@@ -50,12 +50,11 @@ function toTrajectory(row: DataRow): Result<Trajectory, InvalidDataset> {
 
 function checkCompleteness(trajectories: readonly Trajectory[]): Result<readonly Trajectory[], InvalidDataset> {
   const present = new Set(trajectories.map(({ series, year }) => `${series}:${year}`))
-  const unexpected = trajectories.filter(
-    ({ series, year }) => !(YEARS_BY_SERIES[series] ?? []).includes(year),
+  const expected = Object.entries(YEARS_BY_SERIES).flatMap(([series, years]) =>
+    years.map((year) => `${series}:${year}`),
   )
-  const missing = Object.entries(YEARS_BY_SERIES).flatMap(([series, years]) =>
-    years.filter((year) => !present.has(`${series}:${year}`)).map((year) => `${series}:${year}`),
-  )
+  const unexpected = trajectories.filter(({ series, year }) => !expected.includes(`${series}:${year}`))
+  const missing = expected.filter((key) => !present.has(key))
   const problems = [
     ...missing.map((key) => `missing ${key}`),
     ...unexpected.map(({ series, year }) => `unexpected ${series}:${year}`),
