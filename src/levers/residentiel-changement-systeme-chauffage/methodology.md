@@ -33,7 +33,7 @@ La cellule « Formule » du tableur est vide (« Réduction GES = ») : la formu
 | `fractionCibleBois` | fraction | 0 à 1 |
 | `fractionCibleReseauChaleur` | fraction | 0 à 1 |
 
-Les cinq sont facultatives. Une part non précisée garde sa proportion actuelle de l'énergie utile : elle partage avec les autres parts non précisées ce que les parts données laissent, jusqu'à 100 % (choix 6). Sans aucune part, la cible est le mix actuel et seul le gain de rendement des appareils rénovés compte. Les parts données ne dépassent pas 100 % ; les cinq données font 100 %, sinon `invalid_request`. Une seule part non précisée prend tout le reste. Plusieurs parts non précisées dont l'usage actuel est nul (par exemple le bois et un réseau de chaleur absent) ne peuvent pas se partager un reste : `invalid_request`.
+Les cinq sont facultatives. Une part non précisée garde sa proportion actuelle de l'énergie utile : elle partage avec les autres parts non précisées ce que les parts données laissent, jusqu'à 100 % (choix 6). Sans aucune part, la cible est le mix actuel et seul le gain de rendement des appareils rénovés compte. Les parts données ne dépassent pas 100 %. Les cinq données peuvent faire moins de 100 % : la documentation (8.2.5) modélise ainsi l'effacement dû à l'autoconsommation locale, la part manquante ne consommant plus d'énergie du réseau ni de combustible. Une seule part non précisée prend tout le reste. Plusieurs parts non précisées dont l'usage actuel est nul (par exemple le bois et un réseau de chaleur absent) ne peuvent pas se partager un reste : `invalid_request`.
 
 ## Constantes
 

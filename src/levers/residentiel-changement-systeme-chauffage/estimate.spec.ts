@@ -212,9 +212,9 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
     expect(parse({ ...TARGET, fractionCibleBois: '0' }).success).toBe(true)
   })
 
-  it('évite davantage avec un mix cible de 90 % qu’avec le même mix à 100 % : les 10 % effacés ne consomment plus', () => {
+  it('évite davantage avec un mix cible de 90 % sans gaz qu’avec 10 % de gaz : les 10 % effacés ne consomment plus', () => {
     const whole = estimate(request('departement', '01'), context)._unsafeUnwrap().reduction
-    const partial = estimate(requestWith('departement', '01', { ...TARGET, fractionCibleBois: '0' }), context)._unsafeUnwrap().reduction
+    const partial = estimate(requestWith('departement', '01', { ...TARGET, fractionCibleGazNaturel: '0' }), context)._unsafeUnwrap().reduction
     expect(partial.isGreaterThan(whole)).toBe(true)
   })
 

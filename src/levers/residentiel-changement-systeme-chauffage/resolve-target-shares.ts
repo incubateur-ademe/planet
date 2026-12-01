@@ -10,7 +10,7 @@ import type { HeatingVector } from './heating-reference.ts'
 
 type RequestedShares = Readonly<Record<HeatingVector, Fraction | undefined>>
 
-// Source : choix de conception de ce dépôt, non validé : une part non précisée vaut 0 quand il n'y a rien à répartir
+// Source : choix de conception de ce dépôt, non validé : une part non précisée vaut 0 quand il n'y a rien à répartir ; quand les cinq parts sont données, leur total peut rester sous 100 % (autoconsommation, documentation fonctionnelle PlanET, 8.2.5)
 const NO_SHARE: Fraction = quantity<'Fraction'>('0')
 
 // Source : choix de conception de ce dépôt, non validé : une seule part non précisée prend tout le reste, la somme des parts cibles valant 100 % (PlanET V1, Residentiel_ChgtSyst!B15)
@@ -33,7 +33,7 @@ function resolveTargetShares({
   const unspecifiedCurrentTotal = sum(
     vectors.map((vector) => (requested[vector] === undefined ? current.shares[vector] : NO_SHARE)),
   )
-  const hasNothingToShare = current.usefulEnergy.isZero() || remainder.isZero()
+  const hasNothingToShare = current.usefulEnergy.isZero() || remainder.isZero() || unspecifiedCount === 0
   const hasSingleUnspecifiedShare = unspecifiedCount === SINGLE_SHARE_COUNT
   if (!hasNothingToShare && !hasSingleUnspecifiedShare && unspecifiedCurrentTotal.isZero())
     return err(
