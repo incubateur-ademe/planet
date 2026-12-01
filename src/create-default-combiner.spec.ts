@@ -345,6 +345,90 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_agriculture, sélection génétique', () => {
+  const ELEVAGE = {
+    animaux: {
+      vachesLaitieres: {
+        fractionReductionEffectif: '0.1',
+        partsCiblesEffluents: { liquide: '0.5', solide: '0.3', paturage: '0.2', methanisation: '0' },
+      },
+    },
+  }
+
+  function selected(selectionGenetique: unknown, parameters: object = { elevageDurable: ELEVAGE }, territory: object = TERRITORY) {
+    return combine({
+      id: 'scenario_agriculture',
+      territory,
+      parameters: { ...parameters, projection: { selectionGenetique } },
+    })
+  }
+
+  it('applique 3 % aux émissions entériques restantes après −10 % de vaches : 4 471 433,77 × 0,03 = 134 143,01 tCO2e, région 84', () => {
+    const result = selected('0.03')._unsafeUnwrap()
+    expect(result.agricultureEvolution).toEqual({
+      remainingEntericEmissions: '4471433.77',
+      geneticSelectionReduction: '134143.01',
+      totalReduction: toBig(result.reduction).plus('134143.01').toFixed(),
+    })
+  })
+
+  it('part des effectifs actuels sans levier élevage : 4 618 859,2 × 0,03 = 138 565,78 tCO2e', () => {
+    const result = selected('0.03', { fertilisationAzotee: { fractionReductionAzote: '0.1' } })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.geneticSelectionReduction).toBe('138565.78')
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combine({ id: 'scenario_agriculture', territory: TERRITORY, parameters: { elevageDurable: ELEVAGE } })._unsafeUnwrap()
+    const withSelection = selected('0.03')._unsafeUnwrap()
+    expect([withSelection.reduction, withSelection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('annonce l’hypothèse et remplace la limite d’absence de projection', () => {
+    const result = selected('0.03')._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(Object.keys(result.appliedAssumptions)).toContain('geneticSelection')
+    expect(limits).toContain('Sélection génétique saisie, sans évolution des mix énergétiques')
+    expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
+  })
+
+  it('renvoie une évolution gelée', () => {
+    expect(Object.isFrozen(selected('0.03')._unsafeUnwrap().agricultureEvolution)).toBe(true)
+  })
+
+  it('n’annonce pas d’évolution sans bloc projection', () => {
+    const result = combine({ id: 'scenario_agriculture', territory: TERRITORY, parameters: { elevageDurable: ELEVAGE } })._unsafeUnwrap()
+    expect(result).not.toHaveProperty('agricultureEvolution')
+  })
+
+  it('calcule un département : Rhône', () => {
+    const result = selected('0.05', { elevageDurable: ELEVAGE }, { level: 'departement', code: '69' })._unsafeUnwrap()
+    expect(Number(result.agricultureEvolution?.geneticSelectionReduction)).toBeGreaterThan(0)
+  })
+
+  it('refuse l’EPCI, où les effectifs ne sont pas disponibles', () => {
+    expect(
+      selected('0.03', { elevageDurable: ELEVAGE }, { level: 'epci', code: '200000172' })._unsafeUnwrapErr(),
+    ).toMatchObject({ kind: 'level_not_computed' })
+  })
+
+  it.each([['0.06'], ['1'], ['-0.01'], ['beaucoup']])('refuse une sélection génétique de %s, avec un exemple', (value) => {
+    const error = selected(value)._unsafeUnwrapErr()
+    expect(error).toMatchObject({ kind: 'invalid_request' })
+    const [issue] = error.kind === 'invalid_request' ? error.issues : []
+    expect(issue?.parameter).toBe('parameters.projection.selectionGenetique')
+    expect(issue?.message).toContain('par exemple')
+  })
+
+  it('demande la sélection génétique', () => {
+    const error = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: { elevageDurable: ELEVAGE, projection: {} },
+    })._unsafeUnwrapErr()
+    expect(error).toMatchObject({ kind: 'invalid_request', issues: [{ code: 'required' }] })
+  })
+})
+
 describe('createDefaultCombiner, scenario_utcatf', () => {
   const HAIES = { kilometresHaiesCreesParAn: '10' }
   const OCCUPATION = {

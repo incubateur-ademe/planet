@@ -35,12 +35,19 @@ type StructuralEvolution = {
   readonly netBalance: string
 }
 
+type AgricultureEvolution = {
+  readonly remainingEntericEmissions: string
+  readonly geneticSelectionReduction: string
+  readonly totalReduction: string
+}
+
 type LeverCombination = {
   readonly baselineEmissions?: string
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
   readonly structuralEvolution?: StructuralEvolution
+  readonly agricultureEvolution?: AgricultureEvolution
 }
 
 type ScenarioOutcome = {
@@ -58,6 +65,7 @@ type CombinationEstimate = {
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
   readonly structuralEvolution?: StructuralEvolution
+  readonly agricultureEvolution?: AgricultureEvolution
   readonly appliedAssumptions: AppliedAssumptions
   readonly status: ComputedStatus
   readonly limits: readonly LeverLimit[]
@@ -65,6 +73,7 @@ type CombinationEstimate = {
 }
 
 export type {
+  AgricultureEvolution,
   CombinationEstimate,
   CombinationStep,
   LeverCombination,
