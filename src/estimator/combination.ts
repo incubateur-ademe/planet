@@ -14,6 +14,8 @@ type PopulationProjection = {
   readonly populationFactor: string
   readonly surfaceFactor?: string
   readonly projectedEmissions: string
+  readonly projectedOutOfScopeEmissions?: string
+  readonly projectedTotalEmissions?: string
   readonly netReduction: string
 }
 

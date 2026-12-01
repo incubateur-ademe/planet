@@ -46,6 +46,8 @@ Dans l'ordre du tableur (surface, mix électrique, mix gazier, réseaux de chale
 
 Cas de test chiffré, région 84 avec la sobriété à 0,9 : électricité à 2032 (0,26) retranche 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e ; gaz (0,12) 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e ; un effet rebond de 10 % multiplie les émissions projetées par 1,1. Les bâtiments neufs (consommation RE2020, part des vecteurs) du tableur ne sont pas modélisés.
 
+`emissionsHorsPerimetre` (tCO2e par an, ≥ 0, facultatif) saisit les émissions résidentielles hors périmètre (fuites de gaz fluorés, produits d'entretien, compost), que la feuille `SG Résidentiel` (ligne 270) dit proportionnelles à la population : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation)`, sans les m² par habitant ni les mix, et `projectedTotalEmissions` les additionne à `projectedEmissions` ; `netReduction` ne change pas.
+
 ## Cas de test chiffré
 
 Un territoire à 1 000 MWh d'électricité, 2 000 de gaz, 500 de fioul, 100 de GPL et 300 de chaleur (0,1 kgCO2e/kWh), logements tous éligibles à la rénovation. Rénovation de 50 % du parc ; parts cibles 50 % électricité, 20 % gaz, 0 % fioul, 10 % bois, 20 % chaleur ; sobriété de 20 % pour 50 % des ménages.

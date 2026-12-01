@@ -61,7 +61,9 @@ Sur les facteurs d'émission de l'état après les leviers : la consommation bai
 
 Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,004275, soit un facteur moyen de 0,03627 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 1,208.
 
-Le hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) n'est pas projeté.
+### Hors périmètre (facultatif)
+
+Les émissions hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) ne sont pas dans les données du paquet. `emissionsHorsPerimetre` (tCO2e par an, ≥ 0, tirées de l'inventaire du territoire) les saisit ; elles sont projetées avec la population : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation)` et `projectedTotalEmissions = projectedEmissions + projectedOutOfScopeEmissions`. `netReduction` ne change pas. La doc (8.2.3) y ajoute l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs : non appliquées.
 
 ## Paramètres
 

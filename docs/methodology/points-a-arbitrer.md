@@ -308,6 +308,14 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Résidents sur place | `(1 + population) × (1 + emploi)` | la formule du tableur, dessinée et non extraite | la documentation (8.2.3) ne dit pas comment combiner les deux évolutions |
 | Part ferroviaire | saisie une fois pour le scénario | une part par levier, comme les leviers seuls | nul quand la part est identique |
 
+### Hors périmètre (personnes, marchandises, résidentiel)
+
+| Point | Aujourd'hui | Ce qui l'affinerait | Écart |
+|---|---|---|---|
+| Émissions de départ | `emissionsHorsPerimetre` saisi, facultatif, tiré de l'inventaire du territoire | le total du secteur dans les données du paquet | le paquet n'a pas ces émissions |
+| Projection | population seule | pour les personnes, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs (doc 8.2.3) | non chiffré |
+| Agriculture, déchets, UTCATF | constantes : la méthode ne propose pas d'évolution | aucune | nul |
+
 ### Année d'horizon (tous les scénarios)
 
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |

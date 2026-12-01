@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   fractionSchema,
+  nonNegativeTonnesCo2ePerYearSchema,
   populationEvolutionSchema,
   surfaceEvolutionSchema,
   territorySchema,
@@ -19,6 +20,7 @@ const residentielProjectionSchema = z.strictObject({
   decarbonationGaz: gasDecarbonationSchema.optional(),
   reductionFacteurChaleur: fractionSchema.optional(),
   effetRebond: fractionSchema.optional(),
+  emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
 })
 
 const scenarioResidentielRequestSchema = z.strictObject({

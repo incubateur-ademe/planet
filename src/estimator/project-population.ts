@@ -14,6 +14,7 @@ function projectPopulation<S>({
   scale,
   calculateEmissions,
   calculateReduction,
+  outOfScopeEmissions,
 }: {
   initial: S
   final: S
@@ -21,13 +22,22 @@ function projectPopulation<S>({
   scale: (scaling: { state: S; factor: BigNumber }) => S
   calculateEmissions: (state: S) => BigNumber
   calculateReduction: (states: { before: S; after: S }) => BigNumber
+  outOfScopeEmissions?: BigNumber
 }): PopulationProjection {
   const populationFactor = ONE.plus(evolution)
   const projected = scale({ state: final, factor: populationFactor })
-  return {
+  const projectedEmissions = calculateEmissions(projected)
+  const projection = {
     populationFactor: populationFactor.toFixed(),
-    projectedEmissions: toOutput(calculateEmissions(projected)),
+    projectedEmissions: toOutput(projectedEmissions),
     netReduction: toOutput(calculateReduction({ before: initial, after: projected })),
+  }
+  if (outOfScopeEmissions === undefined) return projection
+  const projectedOutOfScope = outOfScopeEmissions.times(populationFactor)
+  return {
+    ...projection,
+    projectedOutOfScopeEmissions: toOutput(projectedOutOfScope),
+    projectedTotalEmissions: toOutput(projectedEmissions.plus(projectedOutOfScope)),
   }
 }
 

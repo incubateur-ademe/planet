@@ -13,6 +13,7 @@ import { toChangementSystemeAssumptions } from '../levers/residentiel-changement
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 import { decarbonationAt } from './decarbonation-at-year.ts'
+import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -31,8 +32,16 @@ const RENOVATION_NATIONAL_HEATING_SHARES = 'renovationNationalHeatingShares'
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population, aux m² par habitant et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit la surface habitée, produit de l’évolution de la population et de celle des m² par habitant, toutes les consommations variant comme elle, puis les baisses de facteur d’émission de l’électricité, du gaz et des réseaux de chaleur et l’effet rebond saisis ; ceux qui ne sont pas saisis, les bâtiments neufs et le hors périmètre ne sont pas projetés',
+    'Le résultat projeté suit la surface habitée, produit de l’évolution de la population et de celle des m² par habitant, toutes les consommations variant comme elle, puis les baisses de facteur d’émission de l’électricité, du gaz et des réseaux de chaleur et l’effet rebond saisis ; ceux qui ne sont pas saisis et les bâtiments neufs ne sont pas projetés, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
 }
+
+// Source : feuille SG Résidentiel du tableur PlanET, ligne 270 : « il a été choisi de considérer que ces émissions sont proportionnelles à la population » ; émissions hors périmètre après évolution = émissions initiales × (1 + évolution de la population)
+const OUT_OF_SCOPE_SOURCE =
+  'Valeur saisie : émissions résidentielles de l’inventaire hors du périmètre des leviers (fuites de gaz fluorés, produits d’entretien, compost) ; feuille SG Résidentiel, « Identification et variation du hors périmètre » : proportionnelles à la population'
+
+// Source : choix de conception, non validé : limite annoncée du hors périmètre saisi du résidentiel
+const OUT_OF_SCOPE_LIMIT =
+  'Suit la seule population, pas les m² par habitant ni les mix énergétiques, comme le tableur'
 
 // Source : choix de conception, non validé : source annoncée des baisses de facteur d'émission saisies de la projection résidentielle
 function MIX_SOURCE(block: string, how: string): string {
@@ -110,6 +119,11 @@ function toProjectionAssumptions(
         }),
   }
   return {
+    ...toOutOfScopeAssumptions({
+      emissions: projection.emissionsHorsPerimetre,
+      source: OUT_OF_SCOPE_SOURCE,
+      limit: OUT_OF_SCOPE_LIMIT,
+    }),
     ...mixAssumptions,
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
