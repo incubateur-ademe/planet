@@ -58,11 +58,11 @@ const WETLAND_ASSUMPTION = {
 
 // Source : choix de conception, non validé : hypothèse annoncée de la cinétique de l'arrachage des haies
 const HEDGE_ASSUMPTION = {
-  value: 'le stock de la haie, 100 tC par km × 44 ÷ 12, est émis linéairement sur 20 ans : km par an × années × stock ÷ 20',
+  value: 'flux annuel de l’année d’horizon : km arrachés par an × min(années, 20) × 100 tC par km × 44 ÷ 12 ÷ 20',
   source:
-    'Feuille SG UTCATF du tableur PlanET, forme « émissions par l’arrachage des haies » : rythme × FE × 44/12 × facteur à 20 ans ÷ 20 × (année cible − année référence) ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « à linéariser sur 20 ans » ; ADEME, Stocks de bois et de carbone dans les haies bocagères françaises, p. 41',
+    'Documentation fonctionnelle PlanET (juin 2026), 7.7 : bilan d’émissions annuelles sur les flux, non sur les stocks ; 8.2.7 : 100 tC par km de haie, × 44/12, « à linéariser sur 20 ans » ; feuille SG UTCATF du tableur PlanET, forme « émissions par l’arrachage des haies » : rythme × FE × 44/12 × facteur à 20 ans ÷ 20, flux d’une année d’arrachage ; ADEME, Stocks de bois et de carbone dans les haies bocagères françaises, p. 41',
   limit:
-    'Le facteur à 20 ans de la feuille (part de variation de stock au bout de 20 ans, ALDO, Arrouays et al. 2002) n’a pas de valeur écrite : 100 % retenu. La documentation écrit aussi « déstockage total l’année de l’arrache » : le tableur prime. Sans stock cible après arrachage',
+    'La forme du tableur ne multiplie pas par les années : le paquet compte les haies arrachées depuis l’année de référence qui déstockent encore à l’horizon, au plus 20 années, pour donner le flux de l’année d’horizon comme les autres tendances (écart au tableur, à confirmer). Le facteur à 20 ans n’a pas de valeur écrite dans le tableur : 100 % retenu. Sans stock cible après arrachage. Les km arrachés ne doivent pas être déjà déduits des km nets du levier haies, sous peine de double compte',
 } as const
 
 // Source : choix de conception, non validé : hypothèse annoncée de la chute nationale du puits forestier saisie, qui remplace celle de la SNBC3
