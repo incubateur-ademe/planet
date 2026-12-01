@@ -1,6 +1,6 @@
 # Scénario Personnes : combinaison des leviers
 
-Identifiant : `scenario_personnes`. Niveaux : région, département et EPCI, comme les quatre leviers. Fonction : `createCombiner` (`createDefaultCombiner`). Estimation à date, sans projection dans le temps. Périmètre : déplacements domicile-travail de moins de 100 km, voiture et transport collectif.
+Identifiant : `scenario_personnes`. Niveaux : région, département et EPCI, comme les quatre leviers. Fonction : `createCombiner` (`createDefaultCombiner`). Estimation à date, avec une projection de la population en option. Périmètre : déplacements domicile-travail de moins de 100 km, voiture et transport collectif.
 
 ## Principe
 
@@ -19,6 +19,19 @@ réduction = émissions(S0) − émissions(S4)
 
 L'efficacité baisse les trois facteurs (moyen, thermique, électrique), comme « FE VP après efficacité et électrification = FE VP parc électrifié × % baisse des émissions des VP » du tableur : la baisse d'efficacité et la composition du parc se multiplient.
 
+## Projection de la population (en option)
+
+Le bloc `projection` applique, après les leviers, l'évolution de la population aux passagers.km de la voiture et du transport collectif :
+
+```
+S5 = S4 × (1 + evolutionPopulation)
+émissions projetées = émissions(S5)        réduction nette = E0 − émissions(S5)
+```
+
+`evolutionPopulation` est une variation relative saisie (`0.05` pour +5 %, au moins `-1`) ; la documentation propose par défaut la projection de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `projectedEmissions`, `netReduction` ; `reduction` et `steps` ne changent pas.
+
+Le tableur projette les passagers.km domicile-travail par catégorie de flux (résidents, extérieurs, frontaliers) avec l'évolution du nombre d'actifs et de l'emploi ; le paquet n'a pas ces flux et multiplie par la seule population, ce que `limits` annonce. La baisse de consommation, les biocarburants et le mix électrique ne sont pas projetés.
+
 ## Paramètres
 
 `fractionFerroviaireTransportsCollectifs` se saisit **une fois**, au niveau de `parameters`, et vaut pour les quatre leviers (24 % hors Île-de-France, 82 % en Île-de-France par défaut). Un bloc de levier qui le contient est refusé (`unknown_parameter`). Les autres paramètres sont ceux du levier du même nom, dans les blocs `sobrieteDeplacements`, `reportModal`, `efficacite` et `electrification`, tous facultatifs.
@@ -36,6 +49,8 @@ Un territoire à 1 000 000 passagers.km par semaine en voiture (0,14 kgCO2e/véh
 
 Départ : 6 878,8 tCO2e. Total : 4 249,38 tCO2e évitées, contre 5 439,42 en additionnant les quatre leviers seuls. Valeurs recalculées de façon indépendante du code.
 
+Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e (2 629,42 × 1,05), réduction nette 4 117,91.
+
 ## Choix faits
 
 | # | Choix | Source ou statut |
@@ -45,10 +60,11 @@ Départ : 6 878,8 tCO2e. Total : 4 249,38 tCO2e évitées, contre 5 439,42 en ad
 | 3 | La part ferroviaire est saisie une fois pour le scénario | choix de conception, non validé |
 | 4 | Un seul pourcentage de réduction des déplacements pour la voiture et le transport collectif, comme le levier : la documentation (7.3.2.1) parle d'un paramètre global « tous modes de transports confondus », que les formes du scénario global appliquent à chaque mode ; les deux-roues sont hors périmètre | documentation fonctionnelle 7.3.2.1 |
 | 5 | Les deux-roues motorisés restent hors périmètre | documentation fonctionnelle p. 58 |
+| 7 | La projection multiplie les passagers.km par la seule population, sans emploi ni catégories de flux | feuille `Scénario global transport` ; à arbitrer |
 | 6 | Les limites communes (périmètre, part du ferré, deux-roues, facteur des voitures) sont reprises du levier d'efficacité et toujours annoncées | choix de conception, non validé |
 
 ## Limites
 
-- Estimation à date : ni la population, ni l'emploi, ni les hypothèses nationales ne sont projetés.
+- Sans bloc `projection`, estimation à date. Avec le bloc, seule la population est projetée : ni l'emploi, ni la consommation, ni les biocarburants, ni le mix électrique.
 - Domicile-travail seul.
 - Les limites de chaque levier demandé s'appliquent aussi.

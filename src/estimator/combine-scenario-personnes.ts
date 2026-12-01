@@ -6,7 +6,7 @@ import { computedStatusOf, ensureLevelComputed } from '../application/estimate/e
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
-import { LEVER_LIMITS } from '../domain/lever-limits.ts'
+import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { createPassengerState, type PassengerThermalFleet } from '../domain/passenger-transport.ts'
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
@@ -37,6 +37,28 @@ const SHARED_LIMITS = LEVER_LIMITS.transport_personnes_efficacite.filter(({ limi
   SHARED_LIMIT_LABELS.includes(limit),
 )
 
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : les kilomètres.passagers suivent l'évolution de la population, de l'emploi et des consommations, des intensités carbone (mix électrique, biocarburants) ; le hors périmètre suit la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs
+const POPULATION_PROJECTION_LIMIT: LeverLimit = {
+  limit: 'Projection limitée à la population',
+  effect:
+    'Le résultat projeté suit la seule évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif ; l’évolution de l’emploi, des flux domicile-travail des résidents, extérieurs et frontaliers, la baisse de consommation, les biocarburants, le mix électrique et le hors périmètre ne sont pas projetés',
+}
+
+function toPopulationAssumption(
+  projection: ScenarioPersonnesRequest['parameters']['projection'],
+): AppliedAssumptions {
+  if (projection === undefined) return {}
+  return {
+    populationEvolution: {
+      value: projection.evolutionPopulation.toFixed(),
+      source:
+        'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.1.3 et 8.2.3, propose par défaut l’évolution de la population selon l’Insee, absente du paquet',
+      limit:
+        'Les passagers.km domicile-travail suivent aussi l’emploi et la répartition entre résidents, extérieurs et frontaliers : multiplier par la seule population est une approximation',
+    },
+  }
+}
+
 function toPersonnesAssumptions({
   parameters,
   thermalFleet,
@@ -58,7 +80,12 @@ function toPersonnesAssumptions({
           },
           thermalFleet,
         })
-  return { ...sharedAssumptions, ...efficaciteAssumptions, ...electrificationAssumptions }
+  return {
+    ...sharedAssumptions,
+    ...efficaciteAssumptions,
+    ...electrificationAssumptions,
+    ...toPopulationAssumption(parameters.projection),
+  }
 }
 
 function combineScenarioPersonnes({
@@ -97,15 +124,16 @@ function combineScenarioPersonnes({
           railEmissionFactor: railEmissionFactor.emissionFactor,
           thermalFleet,
         })
+        const combination = combinePassengerLevers({ state, parameters })
         return {
-          combination: combinePassengerLevers({ state, parameters }),
+          combination,
           statuses,
           appliedAssumptions: toPersonnesAssumptions({
             parameters,
             thermalFleet,
             sharedAssumptions: toPassengerTransportAssumptions(inputs),
           }),
-          scopeLimit: WITHOUT_PROJECTION_LIMIT,
+          scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
           liftedLimits: [],
           sharedLimits: SHARED_LIMITS,
         }

@@ -4,6 +4,7 @@ import {
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
   createPassengerState,
+  scalePassengerTransport,
   type PassengerState,
 } from './passenger-transport.ts'
 import { quantity } from './units.ts'
@@ -100,3 +101,28 @@ describe('calculatePassengerEmissionsReduction', () => {
     expect(calculatePassengerEmissionsReduction({ before: STATE, after: STATE }).toFixed()).toBe('0')
   })
 })
+
+describe('scalePassengerTransport', () => {
+  it('multiplie les passagers.km de la voiture et du transport collectif : ×1,05 donne 1 050 000 et 525 000', () => {
+    const scaled = scalePassengerTransport({ state: STATE, factor: toBig('1.05') })
+    expect([scaled.carWeeklyPassengerKm.toFixed(), scaled.publicTransportWeeklyPassengerKm.toFixed()]).toEqual([
+      '1050000',
+      '525000',
+    ])
+  })
+
+  it('multiplie les émissions par le même facteur : 6 908,55 deviennent 7 253,9775 à ×1,05', () => {
+    const scaled = scalePassengerTransport({ state: STATE, factor: toBig('1.05') })
+    expect(calculatePassengerEmissions(scaled).toFixed()).toBe('7253.9775')
+  })
+
+  it('garde les facteurs d’émission, le parc et la part ferroviaire', () => {
+    const scaled = scalePassengerTransport({ state: STATE, factor: toBig('0.9') })
+    expect({
+      ...scaled,
+      carWeeklyPassengerKm: STATE.carWeeklyPassengerKm,
+      publicTransportWeeklyPassengerKm: STATE.publicTransportWeeklyPassengerKm,
+    }).toEqual(STATE)
+  })
+})
+

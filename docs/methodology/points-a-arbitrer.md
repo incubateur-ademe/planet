@@ -304,7 +304,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 |---|---|---|---|
 | Réduction des déplacements | un seul pourcentage pour la voiture et le transport collectif, comme le paramètre global de la documentation (7.3.2.1) | les deux-roues, hors périmètre | 1,4 % des passagers.km |
 | Deux-roues motorisés | hors périmètre | un facteur et des passagers.km des deux-roues, hors périmètre selon la documentation (p. 58) | 1,4 % des passagers.km |
-| Projection | absente : estimation à date | population, emploi, consommation, biocarburants et mix électrique par type de véhicule du scénario global | données des flux domicile-travail par catégorie (résidents, extérieurs, frontaliers) absentes du paquet |
+| Projection | la population saisie, appliquée aux passagers.km | emploi, flux domicile-travail par catégorie, consommation, biocarburants et mix électrique par type de véhicule du scénario global | données des flux domicile-travail par catégorie (résidents, extérieurs, frontaliers) absentes du paquet |
 | Part ferroviaire | saisie une fois pour le scénario | une part par levier, comme les leviers seuls | nul quand la part est identique |
 
 ### Agriculture dans la combinaison (`scenario_agriculture`)
