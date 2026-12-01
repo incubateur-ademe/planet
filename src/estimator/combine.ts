@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createEstimationContext } from '../application/estimate/create-estimation-context.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
+import { ensureTerritoryInScope } from '../application/estimate/ensure-territory-in-scope.ts'
 import { recordDatasetReads } from '../application/estimate/record-dataset-reads.ts'
 import type { DataSource, DatasetProvenance } from '../domain/data-source.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
@@ -120,12 +121,14 @@ function toCombinationEstimate({
 function createCombiner(dataSource: DataSource): Combiner {
   const recorder = recordDatasetReads(dataSource)
   const context: EstimationContext = createEstimationContext(recorder.dataSource)
+  const scopeContext: EstimationContext = createEstimationContext(dataSource)
 
   return (request) =>
     parseWithSchema(combinationRequestSchema, request)
       .andThen((parsed) => {
         recorder.takeReadDatasets()
-        return match(parsed)
+        return ensureTerritoryInScope({ territory: parsed.territory, context: scopeContext }).andThen(() =>
+          match(parsed)
           .with({ id: 'scenario_dechets' }, (scenario) => combineScenarioDechets({ request: scenario, context }))
           .with({ id: 'scenario_marchandises' }, (scenario) =>
             combineScenarioMarchandises({ request: scenario, context }),
@@ -140,7 +143,8 @@ function createCombiner(dataSource: DataSource): Combiner {
           .with({ id: 'scenario_residentiel' }, (scenario) =>
             combineScenarioResidentiel({ request: scenario, context }),
           )
-          .exhaustive()
+          .exhaustive(),
+        )
       })
       .andThen((outcome) =>
         readDatasetProvenances({ recorder, dataSource }).map((datasets) =>

@@ -11,12 +11,13 @@ import {
 } from './estimation-error.ts'
 
 describe('ESTIMATION_ERROR_KINDS', () => {
-  it('liste les cinq kind d’EstimationError', () => {
+  it('liste les six kind d’EstimationError', () => {
     expect([...ESTIMATION_ERROR_KINDS].toSorted()).toEqual([
       'invalid_dataset',
       'invalid_request',
       'level_not_computed',
       'missing_data',
+      'territory_out_of_scope',
       'unknown_territory',
     ])
   })
@@ -42,6 +43,7 @@ describe('SOLVE_ERROR_KINDS', () => {
       'level_not_computed',
       'missing_data',
       'non_monotonic_parameter',
+      'territory_out_of_scope',
       'unknown_territory',
       'unreachable_target',
     ])

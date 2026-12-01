@@ -140,11 +140,11 @@ const result = combine({
 ## Règles de la requête
 
 - `id` : l'identifiant du levier. `territory` : `{ level: 'region' | 'departement' | 'epci', code }`, absent pour `haies` et `pratiques_stockantes`.
-- `territory.code` : texte (`'84'`, `'69'`, `'2A'`, SIREN de l'EPCI `'200046977'`).
+- `territory.code` : texte (`'84'`, `'69'`, SIREN de l'EPCI `'200046977'`).
 - Types et bornes des valeurs : voir « Types et bornes » plus bas.
 - Un schéma refuse toute clé inconnue : `wasteReductionFraction` n'existe pas, `dechets_sobriete` prend `fractionReduction`, ou `fractionReductionStockage` et `fractionReductionIncineration` ensemble.
 - `reduction` est un texte décimal en tCO2e par an, arrondi à deux décimales (demi supérieur), sans notation scientifique ni zéro final : `'11.7'`, `'0'`. Aucun type de `bignumber.js` n'est exposé.
-- `level_not_computed`, `missing_data` (territoire sans donnée, par exemple l'outre-mer) et `invalid_request` sont les erreurs de l'estimation. Les types sont exportés (`EstimationError`, `DataSourceError`).
+- `level_not_computed`, `territory_out_of_scope` (la Corse : région 94, départements 2A et 2B et leurs EPCI, hors du périmètre de PlanET V1 selon la documentation fonctionnelle, 3.4), `missing_data` (territoire sans donnée, par exemple l'outre-mer) et `invalid_request` sont les erreurs de l'estimation. Les types sont exportés (`EstimationError`, `DataSourceError`).
 
 ## Catalogue, constantes et types
 

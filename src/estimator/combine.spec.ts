@@ -478,6 +478,7 @@ const TRAJECTORY_ROWS = [
 }))
 
 const freightDataSource = createTemporaryCsvDataSource({
+  'territoires/communes': { keyColumn: 'code_commune', rows: [{ code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' }] },
   'transport-marchandises/regions': FREIGHT_REGIONS,
   'snbc3-poids-lourds/trajectories': { keyColumn: 'trajectory_id', rows: TRAJECTORY_ROWS },
 })

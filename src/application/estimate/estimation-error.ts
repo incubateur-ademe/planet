@@ -33,7 +33,18 @@ type LevelNotComputed = {
   readonly level: Level
 }
 
-type EstimationError = InvalidRequest | LevelNotComputed | UnknownTerritory | DataSourceError
+type TerritoryOutOfScope = {
+  readonly kind: 'territory_out_of_scope'
+  readonly level: Level
+  readonly code: string
+}
+
+type EstimationError =
+  | InvalidRequest
+  | LevelNotComputed
+  | TerritoryOutOfScope
+  | UnknownTerritory
+  | DataSourceError
 
 type UnreachableTarget = {
   readonly kind: 'unreachable_target'
@@ -57,6 +68,7 @@ type SolveErrorKind = SolveError['kind']
 const ESTIMATION_ERROR_KINDS = [
   'invalid_request',
   'level_not_computed',
+  'territory_out_of_scope',
   'unknown_territory',
   'missing_data',
   'invalid_dataset',
@@ -77,7 +89,18 @@ function levelNotComputed({ lever, level }: Pick<LevelNotComputed, 'lever' | 'le
   return { kind: 'level_not_computed', lever, level }
 }
 
-export { ESTIMATION_ERROR_KINDS, invalidRequest, ISSUE_CODES, levelNotComputed, SOLVE_ERROR_KINDS }
+function territoryOutOfScope({ level, code }: Pick<TerritoryOutOfScope, 'level' | 'code'>): TerritoryOutOfScope {
+  return { kind: 'territory_out_of_scope', level, code }
+}
+
+export {
+  ESTIMATION_ERROR_KINDS,
+  invalidRequest,
+  ISSUE_CODES,
+  levelNotComputed,
+  SOLVE_ERROR_KINDS,
+  territoryOutOfScope,
+}
 export type {
   EstimationError,
   EstimationErrorKind,
@@ -87,5 +110,6 @@ export type {
   NonMonotonicParameter,
   SolveError,
   SolveErrorKind,
+  TerritoryOutOfScope,
   UnreachableTarget,
 }

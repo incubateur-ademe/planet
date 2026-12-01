@@ -398,6 +398,7 @@ describe('estimate', () => {
   describe('produits_bois', () => {
     const withWood = createEstimator(
       createTemporaryCsvDataSource({
+        'territoires/communes': { keyColumn: 'code_commune', rows: [{ code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' }] },
         'produits-bois/regions': {
           keyColumn: 'code_region',
           level: 'region',
@@ -1142,6 +1143,7 @@ describe('estimate', () => {
     ])
     const withOccupation = createEstimator(
       createTemporaryCsvDataSource({
+        'territoires/communes': { keyColumn: 'code_commune', rows: [{ code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' }] },
         'occupation-des-sols/epcis-surfaces': { keyColumn: 'code_epci', level: 'epci', rows: [AREAS] },
         'occupation-des-sols/epcis-facteurs': { keyColumn: 'code_epci', level: 'epci', rows: [FACTORS] },
         'occupation-des-sols/departements-surfaces': {
