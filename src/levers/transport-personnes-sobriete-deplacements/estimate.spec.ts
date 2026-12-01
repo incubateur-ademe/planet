@@ -118,14 +118,6 @@ describe('estimate, transport_personnes_sobriete_deplacements', () => {
     )
   })
 
-  it('prend le facteur du train de Corse pour la région 94 : 984,89 tCO2e', () => {
-    const result = estimate(request('region', '94'))._unsafeUnwrap()
-    expect({
-      reduction: result.reduction.toFixed(),
-      railEmissionFactor: result.appliedAssumptions['railEmissionFactor']?.value,
-    }).toEqual({ reduction: '984.89', railEmissionFactor: '0.187' })
-  })
-
   it('renvoie la part ferrée par défaut, mais pas celle de la requête', () => {
     const defaulted = estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions
     const requested = estimate(

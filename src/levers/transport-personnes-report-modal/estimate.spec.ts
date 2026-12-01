@@ -124,14 +124,6 @@ describe('estimate, transport_personnes_report_modal', () => {
     )
   })
 
-  it('prend le facteur du train de Corse pour la région 94 : 99,8 tCO2e', () => {
-    const result = estimate(request('region', '94'))._unsafeUnwrap()
-    expect({
-      reduction: result.reduction.toFixed(),
-      railEmissionFactor: result.appliedAssumptions['railEmissionFactor']?.value,
-    }).toEqual({ reduction: '99.8', railEmissionFactor: '0.187' })
-  })
-
   it('ne compte que les modes actifs quand rien ne va vers les transports en commun : 216,94 tCO2e', () => {
     const parameters = {
       fractionVoitureVersTransportsCollectifs: '0',

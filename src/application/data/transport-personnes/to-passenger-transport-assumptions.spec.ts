@@ -21,11 +21,6 @@ const DEFAULTED: RailShare = { fraction: quantity<'Fraction'>('0.24'), defaulted
 
 const MAINLAND: RailEmissionFactor = {
   emissionFactor: quantity<'KgCo2ePerPassengerKilometre'>('0.0229'),
-  isCorsican: false,
-}
-const CORSICAN: RailEmissionFactor = {
-  emissionFactor: quantity<'KgCo2ePerPassengerKilometre'>('0.187'),
-  isCorsican: true,
 }
 
 describe('toPassengerTransportAssumptions', () => {
@@ -38,16 +33,6 @@ describe('toPassengerTransportAssumptions', () => {
     expect(Object.keys(assumptions)).toEqual(['busEmissionFactor', 'railEmissionFactor'])
     expect(assumptions['railEmissionFactor']?.value).toBe('0.0229')
     expect(assumptions['railEmissionFactor']?.source).toContain('TER moyen 2022')
-  })
-
-  it('cite le train de Corse pour un territoire corse', () => {
-    const assumptions = toPassengerTransportAssumptions({
-      transportInputs: TRANSPORT_INPUTS,
-      railShare: REQUESTED,
-      railEmissionFactor: CORSICAN,
-    })
-    expect(assumptions['railEmissionFactor']?.value).toBe('0.187')
-    expect(assumptions['railEmissionFactor']?.source).toContain('train de voyageurs corse')
   })
 
   it('annonce la part ferrée par défaut, les parts exclues et les moyennes nationales', () => {

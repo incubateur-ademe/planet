@@ -23,7 +23,7 @@ FE_TC = part du ferré × FE_ferré + (1 − part du ferré) × facteur du parc 
 | `PK_voiture` | passagers.km hebdomadaires domicile-travail en voiture, 50 % côté résidence et 50 % côté travail | passagers.km par semaine |
 | `FE_voiture` | facteur du parc de voitures par passager.km | kgCO2e par passager.km |
 | `FE_TC` | facteur du transport en commun, moyenne pondérée du ferré et du bus | kgCO2e par passager.km |
-| `FE_ferré` | 0,0154346 (0,0229 × 67,4 %) en France continentale, 0,187 en Corse | kgCO2e par passager.km |
+| `FE_ferré` | 0,0154346 (0,0229 × 67,4 %) | kgCO2e par passager.km |
 | part du ferré | part des passagers.km de transport en commun en ferré, saisie ou par défaut | fraction |
 
 La formule est lue dans les formes de la feuille `TrsptPers_ReportModal` ; la cellule « Formule » ne contient que « Réduction GES = ». L'écart de la correction 1 de `docs/methodology/formula-corrections.md` s'applique : le facteur est divisé par le taux de remplissage, il n'est pas multiplié. La dernière ligne, dessinée hors de l'accolade avec les passagers.km en voiture, est lue comme le report des transports en commun vers les modes actifs, sur les passagers.km en transport en commun, comme l'indique Laurent (CGDD) : « la première boîte devrait être les passagers.km parcourus en TC ».
@@ -47,7 +47,6 @@ Les trois reports sont obligatoires. Les deux reports depuis la voiture ne dépa
 | Taux de remplissage des voitures | 1,4 passager | Base Carbone (documentation générale v23.11, p. 173) : courte distance, ENTD 2008 ; documentation fonctionnelle PlanET, pp. 58 et 60 ; le tableur donne 1,165 (`DonneesReference!D26`), la documentation l'emporte |
 | Taux de remplissage des bus | 10 passagers | `DonneesReference!D28` |
 | Facteur du ferré, France continentale | 0,0154346 kgCO2e/passager.km | `DonneesReference!D37` et G37 ; Base Empreinte, TER 2022 (élément 43255) : amont de l'électricité 0,0229 × 67,4 % (documentation fonctionnelle PlanET, p. 65), fabrication (0,00479) non comptée, poste combustion nul |
-| Facteur du ferré, Corse | 0,187 kgCO2e/passager.km | Base Empreinte, train de voyageurs de Corse |
 | Part du ferré par défaut | 82 % en Île-de-France, 24 % ailleurs | `ParametreDeterminants` ligne 38 (le tableur donne 84 % et 23 % en 2023, à titre indicatif) ; SDES, Bilan annuel des transports 2024 |
 
 ## Données
@@ -59,12 +58,12 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | # | Choix | Source ou statut |
 |---|---|---|
 | 1 | Le facteur du ferré est l'amont de l'électricité × 67,4 %, sans la fabrication | hypothèse nommée `railElectricityUpstreamShare`, résolue par la documentation fonctionnelle (p. 65) ; le tableur disait « une partie du poste amont à déterminer » ; renvoyé dans `appliedAssumptions.railEmissionFactor` |
-| 2 | Un territoire dont toutes les communes sont en Corse prend le facteur corse, les autres le facteur continental | `DonneesReference!D37` ; un territoire à cheval sur la Corse et une autre région, ou sans commune connue, prend le facteur continental : choix de conception, non validé |
+| 2 | Un seul facteur du ferré, celui de la France continentale : la Corse, hors du périmètre de PlanET V1, est refusée par l'estimateur (`territory_out_of_scope`) | documentation fonctionnelle, 3.4 ; le facteur corse de `DonneesReference!D37` n'est plus utilisé |
 | 3 | La dernière ligne dessinée est le report des transports en commun vers les modes actifs, sur les passagers.km en transport en commun | réponse de Laurent (CGDD) au document du 29 octobre 2026 ; le tableur et la documentation fonctionnelle (p. 60) la dessinent avec les passagers.km en voiture |
 | 4 | Le report des transports en commun vers les modes actifs porte sur les passagers.km en transport en commun initiaux, sans enchaîner avec le report de la voiture vers les transports en commun | choix de conception, non validé |
 | 5 | Un seul facteur de bus : la moyenne du parc, en kgCO2e par véhicule.km ÷ 10, sans distinguer diesel, gaz et électrique | cohérent avec le levier d'efficacité |
 | 6 | Le facteur du transport en commun pondère le ferré et le bus avec la part du ferré, la même qui sert à l'efficacité | `ParametreDeterminants` ligne 38 ; part par défaut renvoyée dans `appliedAssumptions.railShare` |
-| 7 | Le résultat peut être négatif si le transport en commun émet plus que la voiture : en Corse, dès que la part du ferré saisie dépasse 33,8 % (région 94, 100 % vers les transports en commun et 100 % de ferré : −37 359,43 tCO2e) | aucune borne dans le tableur ; aucune alerte renvoyée |
+| 7 | Le résultat peut être négatif si le transport en commun émet plus que la voiture | aucune borne dans le tableur ; aucune alerte renvoyée |
 | 8 | Les passagers.km comptent pour moitié côté résidence et pour moitié côté travail | `TrsptPers_ReportModal!B13` |
 
 ## Cas de test chiffrés
@@ -78,7 +77,6 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | 1 000 passagers.km par semaine en transport en commun à 0,044 kgCO2e/passager.km, tous reportés vers les modes actifs | 2,29416 tCO2e |
 | région 84, jeu de test, 10 % vers les transports en commun et 5 % vers les modes actifs | 314,49 tCO2e |
 | région 11, jeu de test | 509,75 tCO2e |
-| région 94, jeu de test, ferré corse | 99,8 tCO2e |
 | région 84, données réelles | 160 112,86 tCO2e |
 | région 53 (Bretagne) | 76 633,85 tCO2e |
 | région 11 (Île-de-France) | 192 241,31 tCO2e |

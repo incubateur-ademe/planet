@@ -105,4 +105,3 @@ Le facteur de la chaleur est la moyenne des facteurs des réseaux du territoire,
 | Facteur du gazole pour tous les produits pétroliers | appliqué aussi à l'essence ; OMINEA donne 72,48 pour l'essence des engins agricoles, soit 2,7 % de moins, et pas de facteur 2024 pour le fioul domestique de ces engins |
 | Élevage | la fiche élevage (02) n'est pas vérifiée contre le dessin du classeur |
 | Réduction d'électricité sans borne basse | une réduction négative est admise sans plancher : −100 % double la consommation d'électricité, et −300 % la quadruple |
-| Corse | calculée avec les facteurs continentaux, alors que la documentation (3.4) ne la couvre pas en V1 ; électricité corse : 1,9 % du résultat |

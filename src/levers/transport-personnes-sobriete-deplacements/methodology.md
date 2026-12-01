@@ -19,7 +19,7 @@ FE_TC = part du ferré × FE_ferré + (1 − part du ferré) × facteur du parc 
 | `PK_TC` | passagers.km hebdomadaires domicile-travail en transport en commun, ferré et routier ensemble | passagers.km par semaine |
 | `FE_voiture` | facteur du parc de voitures par passager.km | kgCO2e par passager.km |
 | `FE_TC` | facteur du transport en commun, moyenne pondérée du ferré et du bus | kgCO2e par passager.km |
-| `FE_ferré` | 0,0154346 (0,0229 × 67,4 %) en France continentale, 0,187 en Corse | kgCO2e par passager.km |
+| `FE_ferré` | 0,0154346 (0,0229 × 67,4 %) | kgCO2e par passager.km |
 | part du ferré | part des passagers.km de transport en commun en ferré, saisie ou par défaut | fraction |
 
 La formule est lue dans les formes de la feuille `TrsptPers_SobriétéDéplacements` ; la cellule « Formule » ne contient que « Réduction GES = ». Le dessin multiplie les facteurs des voitures par le taux de remplissage ; la cellule `B15` dit de diviser pour les voitures, elle ne dit rien du bus, que la correction 1 divise par analogie (le tableur annonce pourtant ses facteurs de bus en kgCO2e/passager.km, ce qui contredit le dessin) : la correction 1 de `docs/methodology/formula-corrections.md` s'applique. Contrairement au levier d'efficacité, les passagers.km de transport en commun comptent en entier : le facteur du transport en commun porte déjà la part du ferré.
@@ -39,7 +39,6 @@ La formule est lue dans les formes de la feuille `TrsptPers_SobriétéDéplaceme
 | Taux de remplissage des voitures | 1,4 passager | Base Carbone (documentation générale v23.11, p. 173) : courte distance, ENTD 2008 ; documentation fonctionnelle PlanET, pp. 58 et 60 ; le tableur donne 1,165 (`DonneesReference!D26`), la documentation l'emporte |
 | Taux de remplissage des bus | 10 passagers | `DonneesReference!D28` |
 | Facteur du ferré, France continentale | 0,0154346 kgCO2e/passager.km | `DonneesReference!D37` et G37 ; Base Empreinte, TER 2022 (élément 43255) : amont de l'électricité 0,0229 × 67,4 % (documentation fonctionnelle PlanET, p. 65), fabrication (0,00479) non comptée, poste combustion nul |
-| Facteur du ferré, Corse | 0,187 kgCO2e/passager.km | Base Empreinte, train de voyageurs de Corse |
 | Part du ferré par défaut | 82 % en Île-de-France, 24 % ailleurs | `ParametreDeterminants` ligne 38 (le tableur donne 84 % et 23 % en 2023, à titre indicatif) ; SDES, Bilan annuel des transports 2024 |
 
 ## Données
@@ -51,7 +50,7 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | # | Choix | Source ou statut |
 |---|---|---|
 | 1 | Le facteur du ferré est l'amont de l'électricité × 67,4 %, sans la fabrication | hypothèse nommée `railElectricityUpstreamShare`, résolue par la documentation fonctionnelle (p. 65) ; renvoyé dans `appliedAssumptions.railEmissionFactor` |
-| 2 | Un territoire dont toutes les communes sont en Corse prend le facteur corse, les autres le facteur continental | `DonneesReference!D37` ; un territoire à cheval sur la Corse et une autre région, ou sans commune connue, prend le facteur continental : choix de conception, non validé |
+| 2 | Un seul facteur du ferré, celui de la France continentale : la Corse, hors du périmètre de PlanET V1, est refusée par l'estimateur (`territory_out_of_scope`) | documentation fonctionnelle, 3.4 ; le facteur corse de `DonneesReference!D37` n'est plus utilisé |
 | 3 | Un seul facteur de bus : la moyenne du parc, en kgCO2e par véhicule.km ÷ 10, sans distinguer diesel, gaz et électrique | cohérent avec le levier d'efficacité ; choix de conception, non validé |
 | 4 | La réduction porte sur toutes les distances domicile-travail, voiture et transport en commun, à la même fraction | le tableur ne donne qu'un paramètre ; choix de conception, non validé |
 | 5 | Les passagers.km comptent pour moitié côté résidence et pour moitié côté travail | `TrsptPers_SobriétéDéplacements!B13` |
@@ -68,7 +67,6 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | transport en commun seul | 2,29416 tCO2e |
 | région 84, jeu de test, 10 % de distance en moins | 770,2 tCO2e |
 | région 11, jeu de test | 574,95 tCO2e |
-| région 94, jeu de test, ferré corse | 984,89 tCO2e |
 | région 84, données réelles | 176 477,68 tCO2e |
 | région 53 (Bretagne) | 82 058,93 tCO2e |
 | région 11 (Île-de-France) | 181 557,2 tCO2e |
