@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { toBig } from './big-number.ts'
 import {
+  calculateCommuteGrowthFactor,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
   createPassengerState,
+  evolvePassengerState,
   scalePassengerTransport,
   type PassengerState,
 } from './passenger-transport.ts'
@@ -126,3 +128,61 @@ describe('scalePassengerTransport', () => {
   })
 })
 
+
+describe('calculateCommuteGrowthFactor', () => {
+  it('pondère la population et l’emploi par flux : 0,4 × 1,1 × 1,2 + 0,4 × 1,1 + 0,2 × 1,2 = 1,208', () => {
+    const factor = calculateCommuteGrowthFactor({
+      populationFactor: toBig('1.1'),
+      employmentFactor: toBig('1.2'),
+      shares: {
+        residentsWorkingLocally: toBig('0.4'),
+        residentsWorkingElsewhere: toBig('0.4'),
+        nonResidentWorkers: toBig('0.2'),
+      },
+    })
+    expect(factor.toFixed()).toBe('1.208')
+  })
+})
+
+describe('evolvePassengerState', () => {
+  const MIXED_FLEET_STATE = createPassengerState({
+    flows: {
+      ...FLOWS,
+      busEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.518'),
+    },
+    railShare: quantity<'Fraction'>('0'),
+    thermalFleet: {
+      carThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.14'),
+      busThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.8'),
+      carThermalFleetShare: quantity<'Fraction'>('1'),
+      busThermalFleetShare: quantity<'Fraction'>('0.6'),
+    },
+  })
+  const EVOLUTION = {
+    carConsumptionReduction: toBig('0'),
+    publicTransportConsumptionReduction: toBig('0.1'),
+    electricityFactorReduction: toBig('0.5'),
+    thermalFactorReduction: toBig('0.2'),
+  }
+
+  it('applique la consommation, puis le mix électrique à la part électrique et les biocarburants à la part thermique : le bus passe de 0,0518 à 0,03627 par passager.km', () => {
+    const { busEmissionFactor } = evolvePassengerState({ state: MIXED_FLEET_STATE, evolution: EVOLUTION })
+    expect(busEmissionFactor.toFixed()).toBe('0.03627')
+  })
+
+  it('garde le facteur moyen égal à la moyenne pondérée des facteurs thermique et électrique : 0,6 × 0,0576 + 0,4 × 0,004275', () => {
+    const evolved = evolvePassengerState({ state: MIXED_FLEET_STATE, evolution: EVOLUTION })
+    expect([evolved.busThermalEmissionFactor.toFixed(), evolved.busElectricEmissionFactor.toFixed()]).toEqual([
+      '0.0576',
+      '0.004275',
+    ])
+  })
+
+  it('laisse la voiture intacte quand sa consommation ne baisse pas et que son parc est thermique sans biocarburants', () => {
+    const evolved = evolvePassengerState({
+      state: MIXED_FLEET_STATE,
+      evolution: { ...EVOLUTION, thermalFactorReduction: toBig('0') },
+    })
+    expect(evolved.carEmissionFactor.toFixed()).toBe(MIXED_FLEET_STATE.carEmissionFactor.toFixed())
+  })
+})

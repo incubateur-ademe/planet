@@ -30,7 +30,36 @@ S5 = S4 × (1 + evolutionPopulation)
 
 `evolutionPopulation` est une variation relative saisie (`0.05` pour +5 %, au moins `-1`) ; la documentation propose par défaut la projection de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `projectedEmissions`, `netReduction` ; `reduction` et `steps` ne changent pas.
 
-Le tableur projette les passagers.km domicile-travail par catégorie de flux (résidents, extérieurs, frontaliers) avec l'évolution du nombre d'actifs et de l'emploi ; le paquet n'a pas ces flux et multiplie par la seule population, ce que `limits` annonce. La baisse de consommation, les biocarburants et le mix électrique ne sont pas projetés.
+## Évolutions saisies (en option)
+
+Le tableur (feuille `Scénario global transport`, bloc « Evolution structurelle ») et la doc (8.2.3, 8.1.4) projettent aussi l'emploi, la consommation par km des véhicules, les biocarburants et le mix électrique. Sans série nationale publiée ni flux par catégorie dans les données, ils se **saisissent** dans `projection` :
+
+```
+projection: {
+  evolutionPopulation: 0.05,
+  evolutionEmplois: 0.03,
+  repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 },
+  baisseConsommationVoiture: 0.1,
+  baisseConsommationTransportsCollectifs: 0.1,
+  baisseFacteurBiocarburants: 0.05,
+  anneeHorizon: 2030,
+  decarbonationElectricite: { "2030": 0.2, "2035": 0.35, "2040": 0.5, "2045": 0.65, "2050": 0.8 }
+}
+```
+
+```
+facteur des passagers.km = résidents sur place × (1 + population) × (1 + emploi)
+                         + résidents hors du territoire × (1 + population)
+                         + frontaliers × (1 + emploi)
+```
+
+(doc 8.2.3 : la population porte sur les résidents, l'emploi sur ceux qui travaillent sur le territoire ; sans `evolutionEmplois`, le facteur reste `1 + population`). `evolutionEmplois` et `repartitionFluxDomicileTravail` se renseignent ensemble, la répartition (somme 1) étant celle des passagers.km domicile-travail, identique pour la voiture et le transport collectif.
+
+Sur les facteurs d'émission de l'état après les leviers : la consommation baisse les facteurs thermique, électrique et moyen de la voiture (`baisseConsommationVoiture`) et du bus (`baisseConsommationTransportsCollectifs`) ; puis le mix électrique baisse la part électrique du parc de la baisse interpolée à `anneeHorizon` (cinq années 2030 à 2050 obligatoires, à partir de 0 en 2023) ; puis les biocarburants baissent la part thermique de `baisseFacteurBiocarburants`. Le facteur moyen reste la moyenne pondérée des deux. Le ferroviaire ne change pas.
+
+Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,004275, soit un facteur moyen de 0,03627 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 1,208.
+
+Le hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) n'est pas projeté.
 
 ## Paramètres
 
@@ -65,6 +94,6 @@ Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e
 
 ## Limites
 
-- Sans bloc `projection`, estimation à date. Avec le bloc, seule la population est projetée : ni l'emploi, ni la consommation, ni les biocarburants, ni le mix électrique.
+- Sans bloc `projection`, estimation à date. Avec le bloc, la population et les évolutions saisies (emploi, consommation, biocarburants, mix électrique) sont projetées ; les résidents sur place suivent `(1 + population) × (1 + emploi)`, la doc ne disant pas comment combiner les deux ; la répartition des flux est la même pour tous les modes (le tableur la donne par mode).
 - Domicile-travail seul.
 - Les limites de chaque levier demandé s'appliquent aussi.
