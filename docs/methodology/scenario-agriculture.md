@@ -13,7 +13,16 @@ Contrairement à Déchets, Marchandises et Personnes, aucun état n'est enchaîn
 - Les émissions de départ (`baselineEmissions`) ne sont pas renvoyées : les leviers n'exposent pas leurs émissions de départ.
 - Les niveaux ne sont vérifiés que pour les leviers demandés : un EPCI sans élevage durable est calculé.
 - Les hypothèses appliquées des leviers sont réunies ; si deux leviers annoncent la même clé, la valeur du dernier l'emporte.
-## Mix énergétiques (en option)
+## Valeurs par défaut de la SNBC3
+
+Depuis l'année d'horizon, `projection` n'a plus besoin d'aucune évolution saisie : `{ anneeHorizon: 2030 }` suffit. Deux valeurs viennent par défaut des hypothèses de la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`), la saisie les remplaçant :
+
+- **mix gazier** : `baisse du facteur du gaz = part de biométhane à l'horizon − part de 2023` (feuille `SG Agriculture`, bloc « Evolution du mix gazier » : `FE gaz × (1 − (part future − part actuelle))` ; fichier SNBC3, feuille Energie, ligne 100 : 3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045, 95 % en 2050), interpolée linéairement. La part actuelle du facteur de la Base Empreinte est prise égale à celle de 2023 : choix non validé. `decarbonationGaz` la remplace ;
+- **sélection génétique** : 0 en 2030, 5 % en 2050 (fichier SNBC3, feuille Agriculture, ligne 63), interpolée ; non calculée à l'EPCI, faute d'effectifs. `selectionGenetique` la remplace.
+
+Le mix électrique et les réseaux de chaleur n'ont pas de série publiée : ils restent saisis. Cas de test chiffré, région 84 avec le levier bâtiments à −20 % de gaz : 2030, 0,08 × 9 953,34 tCO2e de gaz restant = 796,27 ; 2050, sélection génétique 0,05 × 4 618 859,2 tCO2e entériques = 230 942,96.
+
+## Mix énergétiques saisis (en option)
 
 La feuille `SG Agriculture` et la documentation (8.1.4) prévoient l'évolution du facteur d'émission de l'électricité, du gaz et des réseaux de chaleur. Sans série nationale publiée, elles sont **saisies** :
 

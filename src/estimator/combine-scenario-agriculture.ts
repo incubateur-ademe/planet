@@ -14,9 +14,9 @@ import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 
 // Source : feuille SG Agriculture du tableur PlanET, bloc « Evolution structurelle » : sélection génétique, mix électrique, mix gazier et réseaux de chaleur ; documentation fonctionnelle PlanET (juin 2026), 8.2.1 : « PlanET propose de ne pas modéliser ces influences », qui sont saisies ici par la collectivité
 const AGRICULTURE_EVOLUTION_LIMIT: LeverLimit = {
-  limit: 'Évolutions structurelles saisies, sans série nationale',
+  limit: 'Évolutions structurelles : SNBC3 par défaut, saisies sinon',
   effect:
-    'Les évolutions de la sélection génétique, du mix électrique, du mix gazier et des réseaux de chaleur sont celles saisies par la collectivité et appliquées aux émissions restantes après les leviers ; celles qui ne sont pas saisies ne sont pas calculées, et aucune série nationale par défaut n’est utilisée',
+    'La sélection génétique et le mix gazier suivent par défaut les hypothèses de la SNBC3 (run 3), que la collectivité peut remplacer ; le mix électrique et les réseaux de chaleur sont ceux qu’elle saisit, sans série nationale, et ne sont pas calculés sinon ; la sélection génétique n’est pas calculée à l’EPCI, faute d’effectifs ; tout est appliqué aux émissions restantes après les leviers',
 }
 
 function combineScenarioAgriculture({
