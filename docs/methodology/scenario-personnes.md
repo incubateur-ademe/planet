@@ -47,6 +47,8 @@ projection: {
 }
 ```
 
+`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même sans mix saisi ; elle est renvoyée dans `projection.horizonYear`.
+
 ```
 facteur des passagers.km = résidents sur place × (1 + population) × (1 + emploi)
                          + résidents hors du territoire × (1 + population)

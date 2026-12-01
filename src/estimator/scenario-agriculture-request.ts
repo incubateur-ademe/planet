@@ -21,14 +21,10 @@ const geneticSelectionSchema = fractionSchema.check(
 const EMPTY_PROJECTION_MESSAGE =
   'renseignez au moins une évolution, par exemple { selectionGenetique: 0.03 } ou { anneeHorizon: 2030, decarbonationElectricite: { … } }'
 
-// Source : choix de conception, non validé : message d'erreur d'une décarbonation saisie sans année d'horizon
-const DECARBONATION_WITHOUT_HORIZON_MESSAGE =
-  'exige anneeHorizon pour savoir à quelle année l’appliquer, par exemple anneeHorizon: 2030'
-
 const agricultureProjectionSchema = z
   .strictObject({
     selectionGenetique: geneticSelectionSchema.optional(),
-    anneeHorizon: horizonYearSchema.optional(),
+    anneeHorizon: horizonYearSchema,
     decarbonationElectricite: electricityDecarbonationSchema.optional(),
     decarbonationGaz: gasDecarbonationSchema.optional(),
     reductionFacteurChaleur: fractionSchema.optional(),
@@ -40,16 +36,6 @@ const agricultureProjectionSchema = z
       ),
     { message: EMPTY_PROJECTION_MESSAGE, params: { code: 'invalid_combination' } },
   )
-  .refine(({ anneeHorizon, decarbonationElectricite }) => decarbonationElectricite === undefined || anneeHorizon !== undefined, {
-    path: ['decarbonationElectricite'],
-    message: DECARBONATION_WITHOUT_HORIZON_MESSAGE,
-    params: { code: 'invalid_combination' },
-  })
-  .refine(({ anneeHorizon, decarbonationGaz }) => decarbonationGaz === undefined || anneeHorizon !== undefined, {
-    path: ['decarbonationGaz'],
-    message: DECARBONATION_WITHOUT_HORIZON_MESSAGE,
-    params: { code: 'invalid_combination' },
-  })
 
 const scenarioAgricultureRequestSchema = z.strictObject({
   id: z.literal('scenario_agriculture'),

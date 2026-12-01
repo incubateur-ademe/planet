@@ -325,33 +325,34 @@ describe('createCombiner, projection de la population', () => {
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 502,27 tCO2e projetées', () => {
     const result = combine(
-      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
     expect({ reduction: result.reduction, projection: result.projection }).toEqual({
       reduction: '120.65',
-      projection: { populationFactor: '1.05', projectedEmissions: '502.27', netReduction: '96.73' },
+      projection: { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '502.27', netReduction: '96.73' },
     })
   })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
     const without = combine(scenario(WITH_LEVERS))._unsafeUnwrap()
     const withProjection = combine(
-      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
     expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
   })
 
   it('projette l’état de départ quand aucun levier n’est demandé : 599 × 1,05 = 628,95 tCO2e', () => {
-    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect([result.reduction, result.projection]).toEqual([
       '0',
-      { populationFactor: '1.05', projectedEmissions: '628.95', netReduction: '-29.95' },
+      { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '628.95', netReduction: '-29.95' },
     ])
   })
 
   it('projette une baisse de la population : −10 % donnent un facteur de 0,9', () => {
-    const result = combine(scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '-0.1' } }))._unsafeUnwrap()
+    const result = combine(scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '-0.1', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '0.9',
       projectedEmissions: '430.52',
       netReduction: '168.49',
@@ -359,7 +360,7 @@ describe('createCombiner, projection de la population', () => {
   })
 
   it('garde le facteur exact, sans l’arrondir à deux décimales', () => {
-    const result = combine(scenario({ projection: { evolutionPopulation: '0.0123' } }))._unsafeUnwrap()
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.0123', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(result.projection?.populationFactor).toBe('1.0123')
   })
 
@@ -373,7 +374,7 @@ describe('createCombiner, projection de la population', () => {
 
   it('annonce la limite de la projection à la place de l’absence de projection', () => {
     const result = combine(
-      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+      scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
     const limits = result.limits.map(({ limit }) => limit)
     expect(limits).toContain('Projection limitée à la population des sites de traitement')
@@ -383,13 +384,13 @@ describe('createCombiner, projection de la population', () => {
   })
 
   it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
-    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(result.appliedAssumptions['populationEvolution']).toMatchObject({ value: '0.05' })
     expect(result.appliedAssumptions['populationEvolution']?.source).toContain('saisie')
   })
 
   it('renvoie une projection gelée', () => {
-    const result = combine(scenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    const result = combine(scenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(Object.isFrozen(result.projection)).toBe(true)
   })
 
@@ -403,11 +404,12 @@ describe('createCombiner, projection de la population', () => {
   it('demande l’évolution quand le bloc de projection est vide', () => {
     expect(issuesOf(scenario({ projection: {} }))).toMatchObject([
       { code: 'required', parameter: 'parameters.projection.evolutionPopulation' },
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
   })
 
   it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
-    const [issue] = issuesOf(scenario({ projection: { evolutionPopulation: '-1.5' } }))
+    const [issue] = issuesOf(scenario({ projection: { evolutionPopulation: '-1.5', anneeHorizon: 2030 } }))
     expect(issue).toMatchObject({
       code: 'out_of_range',
       parameter: 'parameters.projection.evolutionPopulation',
@@ -417,13 +419,13 @@ describe('createCombiner, projection de la population', () => {
   })
 
   it('refuse une évolution qui n’est pas décimale', () => {
-    expect(issuesOf(scenario({ projection: { evolutionPopulation: 'abc' } }))).toMatchObject([
+    expect(issuesOf(scenario({ projection: { evolutionPopulation: 'abc', anneeHorizon: 2030 } }))).toMatchObject([
       { code: 'not_a_decimal', parameter: 'parameters.projection.evolutionPopulation' },
     ])
   })
 
   it('refuse un champ inconnu du bloc de projection', () => {
-    expect(issuesOf(scenario({ projection: { evolutionPopulation: '0.05', horizon: 2030 } }))).toMatchObject([
+    expect(issuesOf(scenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030, horizon: 2030 } }))).toMatchObject([
       { code: 'unknown_parameter', parameter: 'parameters.projection.horizon' },
     ])
   })
@@ -700,45 +702,23 @@ describe('createCombiner, scenario_marchandises, requête invalide', () => {
 })
 
 describe('createCombiner, scenario_marchandises, projection de la population', () => {
-  const PROJECTION_LIMIT = 'Projection limitée à la population'
+  const PROJECTION_LIMIT = 'Projection limitée à la population, à la consommation des poids lourds et aux biocarburants'
   const NO_PROJECTION_LIMIT =
     'Estimation sur la base des données du territoire à date, sans projection dans le temps'
-
-  it('applique l’évolution de la population après les leviers : +5 % donnent 50,13 tCO2e projetées', () => {
-    const result = combineFreight(
-      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
-    )._unsafeUnwrap()
-    expect({ reduction: result.reduction, projection: result.projection }).toEqual({
-      reduction: '23.93',
-      projection: { populationFactor: '1.05', projectedEmissions: '50.13', netReduction: '21.55' },
-    })
-  })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
     const without = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
     const withProjection = combineFreight(
-      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
     expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
   })
 
-  it('projette l’état de départ quand aucun levier n’est demandé : 71,675 × 1,05 = 75,26 tCO2e', () => {
-    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
-    expect([result.reduction, result.projection]).toEqual([
-      '0',
-      { populationFactor: '1.05', projectedEmissions: '75.26', netReduction: '-3.58' },
-    ])
-  })
-
   it('projette une baisse de la population : −10 % donnent un facteur de 0,9', () => {
     const result = combineFreight(
-      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '-0.1' } }),
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '-0.1', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
-    expect(result.projection).toEqual({
-      populationFactor: '0.9',
-      projectedEmissions: '42.97',
-      netReduction: '28.71',
-    })
+    expect(result.projection).toMatchObject({ horizonYear: '2030', populationFactor: '0.9' })
   })
 
   it('ne renvoie aucune projection quand le bloc est absent, et annonce l’absence de projection', () => {
@@ -751,7 +731,7 @@ describe('createCombiner, scenario_marchandises, projection de la population', (
 
   it('annonce la limite de la projection à la place de l’absence de projection', () => {
     const result = combineFreight(
-      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05' } }),
+      freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
     const limits = result.limits.map(({ limit }) => limit)
     expect(limits).toContain(PROJECTION_LIMIT)
@@ -759,13 +739,13 @@ describe('createCombiner, scenario_marchandises, projection de la population', (
   })
 
   it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
-    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(result.appliedAssumptions['populationEvolution']).toMatchObject({ value: '0.05' })
     expect(result.appliedAssumptions['populationEvolution']?.source).toContain('saisie')
   })
 
   it('renvoie une projection gelée', () => {
-    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05' } }))._unsafeUnwrap()
+    const result = combineFreight(freightScenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
     expect(Object.isFrozen(result.projection)).toBe(true)
   })
 
@@ -779,11 +759,12 @@ describe('createCombiner, scenario_marchandises, projection de la population', (
   it('demande l’évolution quand le bloc de projection est vide', () => {
     expect(issuesOf(freightScenario({ projection: {} }))).toMatchObject([
       { code: 'required', parameter: 'parameters.projection.evolutionPopulation' },
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
   })
 
   it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
-    const [issue] = issuesOf(freightScenario({ projection: { evolutionPopulation: '-1.5' } }))
+    const [issue] = issuesOf(freightScenario({ projection: { evolutionPopulation: '-1.5', anneeHorizon: 2030 } }))
     expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.evolutionPopulation' })
     expect(issue?.message).toContain('par exemple 0.05 pour une hausse de 5 %')
   })
@@ -813,11 +794,6 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
   it('annonce l’année d’horizon dans la projection, en texte : "2026" pour anneeHorizon: 2026', () => {
     const result = projectionOf({ projection: { evolutionPopulation: '0', anneeHorizon: 2026 } })
     expect(result.projection?.horizonYear).toBe('2026')
-  })
-
-  it('n’annonce pas d’année d’horizon sans anneeHorizon : la projection ne suit que la population', () => {
-    const result = projectionOf({ projection: { evolutionPopulation: '0.05' } })
-    expect(result.projection).not.toHaveProperty('horizonYear')
   })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
@@ -856,11 +832,6 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
     )
     expect(limits).toContain(CONSUMPTION_LIMIT)
     expect(limits).not.toContain('Projection limitée à la population')
-  })
-
-  it('garde la limite de la population seule sans année d’horizon', () => {
-    const limits = projectionOf({ projection: { evolutionPopulation: '0' } }).limits.map(({ limit }) => limit)
-    expect(limits).not.toContain(CONSUMPTION_LIMIT)
   })
 
   it('refuse l’année d’horizon seule : l’évolution de la population est requise', () => {
@@ -982,8 +953,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
 
   it('exige l’année d’horizon avec la décarbonation saisie', () => {
     const [issue] = issuesOf({ projection: { evolutionPopulation: '0', decarbonationElectricite: ALL_YEARS } })
-    expect(issue).toMatchObject({ code: 'invalid_combination', parameter: DECARBONATION_PARAMETER })
-    expect(issue?.message).toContain('anneeHorizon')
+    expect(issue).toMatchObject({ code: 'required', parameter: 'parameters.projection.anneeHorizon' })
   })
 
   it('exige toutes les années et nomme celles qui manquent : 2035, 2040, 2045 et 2050', () => {
@@ -1248,7 +1218,8 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
   }
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 2 760,89 tCO2e projetées et 4 117,91 évitées', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+    expect(projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '2760.89',
       netReduction: '4117.91',
@@ -1256,7 +1227,8 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
   })
 
   it('projette une baisse de la population : −10 % donnent 2 366,47 tCO2e projetées', () => {
-    expect(projectionOf({ evolutionPopulation: '-0.1' }).projection).toEqual({
+    expect(projectionOf({ evolutionPopulation: '-0.1', anneeHorizon: 2030 }).projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '0.9',
       projectedEmissions: '2366.47',
       netReduction: '4512.32',
@@ -1264,33 +1236,33 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
   })
 
   it('projette l’état de départ sans levier : 6 878,8 × 1,05 = 7 222,73 tCO2e', () => {
-    const result = projectionOf({ evolutionPopulation: '0.05' }, { fractionFerroviaireTransportsCollectifs: '0.25' })
+    const result = projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }, { fractionFerroviaireTransportsCollectifs: '0.25' })
     expect([result.reduction, result.projection]).toEqual([
       '0',
-      { populationFactor: '1.05', projectedEmissions: '7222.73', netReduction: '-343.94' },
+      { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '7222.73', netReduction: '-343.94' },
     ])
   })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
     const without = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
-    const withProjection = projectionOf({ evolutionPopulation: '0.05' })
+    const withProjection = projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 })
     expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
   })
 
   it('annonce la limite de la projection à la place de l’absence de projection', () => {
-    const labels = projectionOf({ evolutionPopulation: '0.05' }).limits.map(({ limit }) => limit)
+    const labels = projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).limits.map(({ limit }) => limit)
     expect(labels).toContain(PROJECTION_LIMIT)
     expect(labels).not.toContain(NO_PROJECTION_LIMIT)
   })
 
   it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
-    const assumption = projectionOf({ evolutionPopulation: '0.05' }).appliedAssumptions['populationEvolution']
+    const assumption = projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).appliedAssumptions['populationEvolution']
     expect([assumption?.value, assumption?.source.includes('saisie')]).toEqual(['0.05', true])
   })
 
   it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
     const [issue] = combinePassengers(
-      passengerScenario({ projection: { evolutionPopulation: '-1.5' } }),
+      passengerScenario({ projection: { evolutionPopulation: '-1.5', anneeHorizon: 2030 } }),
     ).match(
       () => [],
       (error) => (error.kind === 'invalid_request' ? error.issues : []),

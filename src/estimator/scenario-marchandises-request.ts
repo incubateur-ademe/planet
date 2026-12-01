@@ -7,21 +7,11 @@ import { transportMarchandisesElectrificationRequestSchema } from '../levers/tra
 import { transportMarchandisesReportModalRequestSchema } from '../levers/transport-marchandises-report-modal/index.ts'
 import { transportMarchandisesSobrieteLogistiqueRequestSchema } from '../levers/transport-marchandises-sobriete-logistique/index.ts'
 
-// Source : choix de conception, non validé : message d'erreur de la décarbonation saisie sans année d'horizon
-const DECARBONATION_WITHOUT_HORIZON_MESSAGE =
-  'exige anneeHorizon pour savoir à quelle année l’appliquer, par exemple anneeHorizon: 2030'
-
-const marchandisesProjectionSchema = z
-  .strictObject({
-    evolutionPopulation: populationEvolutionSchema,
-    anneeHorizon: horizonYearSchema.optional(),
-    decarbonationElectricite: electricityDecarbonationSchema.optional(),
-  })
-  .refine(({ anneeHorizon, decarbonationElectricite }) => decarbonationElectricite === undefined || anneeHorizon !== undefined, {
-    path: ['decarbonationElectricite'],
-    message: DECARBONATION_WITHOUT_HORIZON_MESSAGE,
-    params: { code: 'invalid_combination' },
-  })
+const marchandisesProjectionSchema = z.strictObject({
+  evolutionPopulation: populationEvolutionSchema,
+  anneeHorizon: horizonYearSchema,
+  decarbonationElectricite: electricityDecarbonationSchema.optional(),
+})
 
 const scenarioMarchandisesRequestSchema = z.strictObject({
   id: z.literal('scenario_marchandises'),

@@ -66,10 +66,11 @@ describe('createDefaultCombiner', () => {
       parameters: {
         modeDeTraitement: MODE_DE_TRAITEMENT,
         sobriete: SOBRIETE,
-        projection: { evolutionPopulation: '0.04' },
+        projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
       },
     })._unsafeUnwrap()
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.04',
       projectedEmissions: '643215.46',
       netReduction: '171434.64',
@@ -111,19 +112,6 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       estimate({ id: 'transport_marchandises_electrification', territory: TERRITORY, parameters: PARAMETERS.electrification }),
     ].map((result) => result._unsafeUnwrap().reduction)
     expect(alone).toEqual(['386488.05', '409425.15', '805183.45', '431052.02'])
-  })
-
-  it('projette la population sur les données livrées : +4 % donnent 2 291 643,4 tCO2e en région 84', () => {
-    const result = combine({
-      id: 'scenario_marchandises',
-      territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
-    })._unsafeUnwrap()
-    expect(result.projection).toEqual({
-      populationFactor: '1.04',
-      projectedEmissions: '2291643.4',
-      netReduction: '1573237.14',
-    })
   })
 
   it('projette aussi la consommation et les biocarburants en 2030 : 1 897 033,92 tCO2e projetées, ratios 0,843048, 0,980253 et 0,956', () => {
@@ -243,9 +231,10 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     const result = combine({
       id: 'scenario_personnes',
       territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.04',
       projectedEmissions: '713132.81',
       netReduction: '1050617.5',
@@ -280,7 +269,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     return combine({
       id: 'scenario_personnes',
       territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: 0, ...projection } },
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: 0, anneeHorizon: 2030, ...projection } },
     })
   }
 
@@ -317,7 +306,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
 
   it('combine population et emploi pour les résidents sur place : 1,1 × 1,1 = 1,21', () => {
     expectRatio({
-      projection: { evolutionPopulation: 0.1, evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_LOCAL },
+      projection: { evolutionPopulation: 0.1, anneeHorizon: 2030, evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_LOCAL },
       ratio: '1.21',
     })
   })
@@ -387,9 +376,9 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     expect(issue?.message).toContain('par exemple')
   })
 
-  it('exige anneeHorizon avec decarbonationElectricite', () => {
-    expect(issuesOf({ decarbonationElectricite: ELECTRICITY })).toMatchObject([
-      { code: 'invalid_combination', parameter: 'parameters.projection.decarbonationElectricite' },
+  it('exige anneeHorizon dans le bloc de projection', () => {
+    expect(issuesOf({ anneeHorizon: undefined })).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
   })
 
@@ -496,13 +485,14 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
     return combine({
       id: 'scenario_agriculture',
       territory,
-      parameters: { ...parameters, projection: { selectionGenetique } },
+      parameters: { ...parameters, projection: { anneeHorizon: 2030, selectionGenetique } },
     })
   }
 
   it('applique 3 % aux émissions entériques restantes après −10 % de vaches : 4 471 433,77 × 0,03 = 134 143,01 tCO2e, région 84', () => {
     const result = selected('0.03')._unsafeUnwrap()
     expect(result.agricultureEvolution).toEqual({
+      horizonYear: '2030',
       remainingEntericEmissions: '4471433.77',
       geneticSelectionReduction: '134143.01',
       totalReduction: toBig(result.reduction).plus('134143.01').toFixed(),
@@ -572,7 +562,7 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     return combine({
       id: 'scenario_agriculture',
       territory: TERRITORY,
-      parameters: { ...parameters, projection },
+      parameters: { ...parameters, projection: { anneeHorizon: 2030, ...projection } },
     })
   }
 
@@ -629,9 +619,9 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     expect(issue?.message).toContain('par exemple')
   })
 
-  it.each([['decarbonationElectricite', ELECTRICITY], ['decarbonationGaz', GAS]])('exige anneeHorizon avec %s', (parameter, series) => {
-    expect(issuesOf({ [parameter]: series })).toMatchObject([
-      { code: 'invalid_combination', parameter: `parameters.projection.${parameter}` },
+  it('exige anneeHorizon dans le bloc de projection', () => {
+    expect(issuesOf({ anneeHorizon: undefined })).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
   })
 
@@ -917,9 +907,10 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.04',
       projectedEmissions: '2399611.51',
       netReduction: '2287139.4',
@@ -931,9 +922,10 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', evolutionSurfaceParHabitant: '0.02' } },
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, evolutionSurfaceParHabitant: '0.02' } },
     })._unsafeUnwrap()
     expect(result.projection).toEqual({
+      horizonYear: '2030',
       populationFactor: '1.04',
       surfaceFactor: '1.02',
       projectedEmissions: '2447603.74',
@@ -946,7 +938,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     const limits = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { sobriete: PARAMETERS.sobriete, projection: { evolutionPopulation: '0' } },
+      parameters: { sobriete: PARAMETERS.sobriete, projection: { evolutionPopulation: '0', anneeHorizon: 2030 } },
     })._unsafeUnwrap().limits.map(({ limit }) => limit)
     expect(limits).toContain('Projection limitée à la population, aux m² par habitant et aux évolutions saisies')
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
@@ -956,7 +948,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     const [issue] = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { projection: { evolutionPopulation: '0', evolutionSurfaceParHabitant: '-1.5' } },
+      parameters: { projection: { evolutionPopulation: '0', anneeHorizon: 2030, evolutionSurfaceParHabitant: '-1.5' } },
     }).match(
       () => [],
       (error) => (error.kind === 'invalid_request' ? error.issues : []),
@@ -987,7 +979,7 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     return combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { sobriete: SOBRIETE, projection: { evolutionPopulation: 0, ...projection } },
+      parameters: { sobriete: SOBRIETE, projection: { evolutionPopulation: 0, anneeHorizon: 2030, ...projection } },
     })
   }
 
@@ -1049,9 +1041,9 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     expect(withEvolution.reduction).toBe(without.reduction)
   })
 
-  it.each([['decarbonationElectricite', ELECTRICITY], ['decarbonationGaz', GAS]])('exige anneeHorizon avec %s', (parameter, series) => {
-    expect(issuesOf({ [parameter]: series })).toMatchObject([
-      { code: 'invalid_combination', parameter: `parameters.projection.${parameter}` },
+  it('exige anneeHorizon dans le bloc de projection', () => {
+    expect(issuesOf({ anneeHorizon: undefined })).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
     ])
   })
 

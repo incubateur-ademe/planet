@@ -6,6 +6,7 @@ import { computedStatusOf, ensureLevelComputed } from '../application/estimate/e
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
+import { toBig } from '../domain/big-number.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
@@ -33,12 +34,8 @@ const SCENARIO_MARCHANDISES_LEVERS: readonly LeverId[] = [
 // Source : choix de conception, non validé : les limites de données des quatre leviers sont celles de la sobriété logistique, que les autres leviers citent (« celles de `transport_marchandises_sobriete_logistique` ») ; le scénario les annonce toujours, levier de sobriété demandé ou non
 const DATA_LIMITS_REFERENCE = 'Limites des données'
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : le transport de marchandises suit l'évolution de la population, des consommations et des intensités carbone (mix électrique, biocarburant) ; le hors périmètre, essentiellement le transport non routier, ne suit que la population
-const POPULATION_PROJECTION_LIMIT: LeverLimit = {
-  limit: 'Projection limitée à la population',
-  effect:
-    'Le résultat projeté suit la seule évolution de la population : la baisse de consommation des poids lourds, le mix électrique, les biocarburants et le hors périmètre, notamment le transport non routier, ne sont pas projetés',
-}
+// Source : choix de conception, non validé : sans projection, les facteurs d'émission ne sont pas projetés, ce que les rapports neutres expriment
+const NEUTRAL_RATIOS = { thermal: toBig('1'), electric: toBig('1') }
 
 function toPopulationAssumption(
   projection: ScenarioMarchandisesRequest['parameters']['projection'],
@@ -100,8 +97,7 @@ function scopeLimitOf({
   horizonProjection: HorizonProjection | undefined
 }): LeverLimit {
   if (!hasProjection) return WITHOUT_PROJECTION_LIMIT
-  if (horizonProjection === undefined) return POPULATION_PROJECTION_LIMIT
-  return horizonProjection.electricityDecarbonation === undefined
+  return horizonProjection?.electricityDecarbonation === undefined
     ? CONSUMPTION_PROJECTION_LIMIT
     : ELECTRICITY_PROJECTION_LIMIT
 }
@@ -131,7 +127,7 @@ function combineScenarioMarchandises({
             const combination = combineFreightLevers({
               state: toFreightState(goodsTransport),
               parameters,
-              ...(horizonProjection === undefined ? {} : { emissionFactorRatios: horizonProjection.emissionFactorRatios }),
+              emissionFactorRatios: horizonProjection?.emissionFactorRatios ?? NEUTRAL_RATIOS,
             })
             return {
               combination,
