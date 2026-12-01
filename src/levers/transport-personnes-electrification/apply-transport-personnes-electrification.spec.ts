@@ -32,20 +32,20 @@ function fractions(car: string, bus: string) {
 }
 
 describe('applyTransportPersonnesElectrification', () => {
-  it('électrifie 40 % des bus : 0,08 par passager.km devient 0,08 − 0,4 × (0,085 − 0,0095) = 0,0498', () => {
+  it('électrifie 40 % des bus : 0,08 par passager.km devient 0,08 − 0,4 × (0,085 − 0,006403) = 0,0485612', () => {
     const after = applyTransportPersonnesElectrification({ state: STATE, fractions: fractions('0.5', '0.4') })
-    expect(after.busEmissionFactor.toFixed()).toBe('0.0498')
+    expect(after.busEmissionFactor.toFixed()).toBe('0.0485612')
   })
 
-  it('donne 3 773,35 tCO2e au lieu de 6 908,55', () => {
+  it('donne 3 668,12 tCO2e au lieu de 6 908,55', () => {
     const after = applyTransportPersonnesElectrification({ state: STATE, fractions: fractions('0.5', '0.4') })
-    expect(calculatePassengerEmissions(after).decimalPlaces(2).toFixed()).toBe('3773.35')
+    expect(calculatePassengerEmissions(after).decimalPlaces(2).toFixed()).toBe('3668.12')
   })
 
   it('plafonne à la part thermique du parc : 100 % demandés pour 90 % de voitures thermiques donnent 90 %', () => {
     const after = applyTransportPersonnesElectrification({ state: STATE, fractions: fractions('1', '0') })
     expect(after.carThermalFleetShare.toFixed()).toBe('0')
-    expect(calculatePassengerEmissions(after).decimalPlaces(2).toFixed()).toBe('2328.07')
+    expect(calculatePassengerEmissions(after).decimalPlaces(2).toFixed()).toBe('2182.25')
   })
 
   it('retire la part électrifiée de la part thermique : 0,9 − 0,5 = 0,4 et 0,9 − 0,4 = 0,5', () => {

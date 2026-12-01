@@ -41,8 +41,8 @@ Les deux premières sont obligatoires. La part du ferré est facultative (voir c
 | Semaines par an | 52,14 | formule dessinée dans les formes de la feuille `TrsptPers_Efficacité` ; reprise à l'identique |
 | Taux de remplissage des voitures | 1,4 passager | Base Carbone (documentation générale v23.11, p. 173) : courte distance, ENTD 2008 ; documentation fonctionnelle PlanET, pp. 58 et 60 ; le tableur donne 1,165 (`DonneesReference!D26`), la documentation l'emporte |
 | Taux de remplissage des bus | 10 passagers | `DonneesReference!D28` |
-| Facteur d'une voiture électrique | 0,013345 kgCO2e/véh.km | fiche d'analyse 11, amont seul |
-| Facteur d'un bus électrique | 0,095 kgCO2e/véh.km | 0,0095 kgCO2e/passager.km (Base Empreinte) × 10 passagers, amont seul |
+| Facteur d'une voiture électrique | 0,00899453 kgCO2e/véh.km | Base Empreinte, élément 28007, amont seul (0,013345) × 67,4 %, part « combustion à la centrale » de l'électricité (documentation fonctionnelle, 7.3.1.3 et encadré transverse) |
+| Facteur d'un bus électrique | 0,06403 kgCO2e/véh.km | 0,0095 kgCO2e/passager.km (Base Empreinte) × 10 passagers, amont seul, × 67,4 % |
 | Part du ferré par défaut | 82 % en Île-de-France, 24 % ailleurs | SDES, Bilan annuel des transports 2024, figures F1-4 et F2-1 |
 
 ## Données
@@ -72,20 +72,20 @@ Construction : `pnpm build:data:transport-personnes`. Les voitures thermiques so
 
 | Entrée | Résultat |
 |---|---|
-| bus seuls, 1 000 passagers.km par semaine dont 60 % en ferré, 0,8 contre 0,095 kgCO2e/véh.km, tout le parc | 1,470348 tCO2e |
-| voitures seules, 1 000 passagers.km par semaine, 0,1165 contre 0,013345 kgCO2e/véh.km, tout le parc | 3,841787 tCO2e |
-| voitures et bus ensemble, mêmes données | 5,312135 tCO2e |
+| bus seuls, 1 000 passagers.km par semaine dont 60 % en ferré, 0,8 contre 0,06403 kgCO2e/véh.km, tout le parc | 1,534939 tCO2e |
+| voitures seules, 1 000 passagers.km par semaine, 0,1165 contre 0,00899453 kgCO2e/véh.km, tout le parc | 4,003811 tCO2e |
+| voitures et bus ensemble, mêmes données | 5,53875 tCO2e |
 | tout le transport en commun en ferré | 0 tCO2e |
-| région 84, jeu de test, moitié du parc | 4 313,97 tCO2e |
-| région 84, jeu de test, parc entier demandé, plafonné à 90 % et 80 % | 7 485,78 tCO2e |
-| région 11, jeu de test, moitié du parc | 3 247,97 tCO2e |
-| région 84, données réelles, moitié du parc | 829 754,99 tCO2e |
-| région 53 (Bretagne) | 385 388,18 tCO2e |
-| région 11 (Île-de-France) | 792 057,81 tCO2e |
-| département 69 | 175 358,27 tCO2e |
-| département 75 | 80 881,99 tCO2e |
-| EPCI 200046977 | 120 325,65 tCO2e |
-| région 84, données réelles, parc entier demandé (plafonné à 97,06 % des voitures et 96,50 % des bus) | 1 610 272,35 tCO2e |
+| région 84, jeu de test, moitié du parc | 4 456,34 tCO2e |
+| région 84, jeu de test, parc entier demandé, plafonné à 90 % et 80 % | 7 729,78 tCO2e |
+| région 11, jeu de test, moitié du parc | 3 343,51 tCO2e |
+| région 84, données réelles, moitié du parc | 853 819,83 tCO2e |
+| région 53 (Bretagne) | 396 423,83 tCO2e |
+| région 11 (Île-de-France) | 815 474,8 tCO2e |
+| département 69 | 180 609,38 tCO2e |
+| département 75 | 83 531,52 tCO2e |
+| EPCI 200046977 | 123 988,9 tCO2e |
+| région 84, données réelles, parc entier demandé (plafonné à 97,06 % des voitures et 96,50 % des bus) | 1 656 966,51 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 
@@ -102,4 +102,3 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Périmètre des trajets | seuls les trajets domicile-travail de moins de 100 km comptent, alors que la part saisie porte sur le parc entier |
 | Taux de remplissage des voitures | 1,4 est la valeur « courte distance » de la Base Carbone (ENTD 2008), rapprochée du domicile-travail, valeur validée par l'équipe le 2026-11-19 ; partagé avec l'efficacité |
 | Deux-roues motorisés | sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58) |
-| Coefficient de 67,4 % | non appliqué au facteur de l'électricité, que l'encadré transverse de la documentation y applique : le gain monte de 2,8 % (voiture) à 4,5 % (bus) |

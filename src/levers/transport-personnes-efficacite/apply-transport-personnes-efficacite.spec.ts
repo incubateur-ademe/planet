@@ -31,11 +31,11 @@ describe('applyTransportPersonnesEfficacite', () => {
     expect([after.carEmissionFactor.toFixed(), after.busEmissionFactor.toFixed()]).toEqual(['0.09', '0.064'])
   })
 
-  it('baisse de même les facteurs thermique et électrique du bus : 0,08 devient 0,064 et 0,0095 devient 0,0076', () => {
+  it('baisse de même les facteurs thermique et électrique du bus : 0,08 devient 0,064 et 0,006403 devient 0,0051224', () => {
     const after = applyTransportPersonnesEfficacite({ state: STATE, fractions: FRACTIONS })
     expect([after.busThermalEmissionFactor.toFixed(), after.busElectricEmissionFactor.toFixed()]).toEqual([
       '0.064',
-      '0.0076',
+      '0.0051224',
     ])
   })
 

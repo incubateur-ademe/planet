@@ -100,27 +100,27 @@ const estimate = toEstimator(createTemporaryCsvDataSource(toFixtures({})))
 
 describe('estimate, transport_personnes_electrification', () => {
   it.each([
-    ['la région 84, hors Île-de-France : 24 % de ferré', request('region', '84'), '4313.97'],
-    ['le département 01, hors Île-de-France', request('departement', '01'), '4313.97'],
-    ['l’EPCI 200000001, hors Île-de-France', request('epci', '200000001'), '4313.97'],
-    ['la région 11, Île-de-France : 82 % de ferré', request('region', '11'), '3247.97'],
-    ['le département 75, Île-de-France', request('departement', '75'), '3247.97'],
-    ['l’EPCI 200000002, Île-de-France', request('epci', '200000002'), '3247.97'],
+    ['la région 84, hors Île-de-France : 24 % de ferré', request('region', '84'), '4456.34'],
+    ['le département 01, hors Île-de-France', request('departement', '01'), '4456.34'],
+    ['l’EPCI 200000001, hors Île-de-France', request('epci', '200000001'), '4456.34'],
+    ['la région 11, Île-de-France : 82 % de ferré', request('region', '11'), '3343.51'],
+    ['le département 75, Île-de-France', request('departement', '75'), '3343.51'],
+    ['l’EPCI 200000002, Île-de-France', request('epci', '200000002'), '3343.51'],
   ])('évite pour %s : %s tCO2e par an', (_label, input, expected) => {
     expect(estimate(input)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })
 
-  it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 3 652,31 tCO2e', () => {
+  it('prend la part ferrée de la requête plutôt que celle par défaut : 60 % donnent 3 765,62 tCO2e', () => {
     const parameters = { ...HALF_OF_FLEET, fractionFerroviaireTransportsCollectifs: '0.6' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
-      '3652.31',
+      '3765.62',
     )
   })
 
-  it('plafonne chaque mode à sa part thermique : tout le parc demandé évite 7 485,78 tCO2e', () => {
+  it('plafonne chaque mode à sa part thermique : tout le parc demandé évite 7 729,78 tCO2e', () => {
     const parameters = { fractionElectrificationVoiture: '1', fractionElectrificationBus: '1' }
     expect(estimate(request('region', '84', parameters))._unsafeUnwrap().reduction.toFixed()).toBe(
-      '7485.78',
+      '7729.78',
     )
   })
 
@@ -151,7 +151,7 @@ describe('estimate, transport_personnes_electrification', () => {
     expect({
       car: assumptions['electricCarEmissionFactor']?.value,
       bus: assumptions['electricBusEmissionFactor']?.value,
-    }).toEqual({ car: '0.013345', bus: '0.095' })
+    }).toEqual({ car: '0.00899453', bus: '0.06403' })
   })
 
   it.each([

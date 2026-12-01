@@ -1127,7 +1127,7 @@ function passengerScenario(parameters: object, territory: { level: string; code:
 }
 
 describe('createCombiner, scenario_personnes', () => {
-  it('enchaîne les quatre leviers : 6 878,8 − 2 629,42 = 4 249,38 tCO2e évitées', () => {
+  it('enchaîne les quatre leviers : 6 878,8 − 2 556,2 = 4 322,6 tCO2e évitées', () => {
     const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
     expect({
       baselineEmissions: result.baselineEmissions,
@@ -1135,12 +1135,12 @@ describe('createCombiner, scenario_personnes', () => {
       steps: result.steps,
     }).toEqual({
       baselineEmissions: '6878.8',
-      reduction: '4249.38',
+      reduction: '4322.6',
       steps: [
         { lever: 'transport_personnes_sobriete_deplacements', reduction: '687.88', cumulativeReduction: '687.88' },
         { lever: 'transport_personnes_report_modal', reduction: '703.89', cumulativeReduction: '1391.77' },
         { lever: 'transport_personnes_efficacite', reduction: '680.43', cumulativeReduction: '2072.2' },
-        { lever: 'transport_personnes_electrification', reduction: '2177.18', cumulativeReduction: '4249.38' },
+        { lever: 'transport_personnes_electrification', reduction: '2250.4', cumulativeReduction: '4322.6' },
       ],
     })
   })
@@ -1168,7 +1168,7 @@ describe('createCombiner, scenario_personnes', () => {
         parameters: { ...PASSENGER_ELECTRIFICATION, fractionFerroviaireTransportsCollectifs: '0.25' },
       }),
     ].map((result) => result._unsafeUnwrap().reduction)
-    expect(alone).toEqual(['687.88', '782.1', '834.24', '3135.2'])
+    expect(alone).toEqual(['687.88', '782.1', '834.24', '3240.43'])
   })
 
   it('laisse inactif un levier dont le bloc est absent', () => {
@@ -1292,21 +1292,21 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
     return combinePassengers(passengerScenario({ ...levers, projection }))._unsafeUnwrap()
   }
 
-  it('applique l’évolution de la population après les leviers : +5 % donnent 2 760,89 tCO2e projetées et 4 117,91 évitées', () => {
+  it('applique l’évolution de la population après les leviers : +5 % donnent 2 684,01 tCO2e projetées et 4 194,79 évitées', () => {
     expect(projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
-      projectedEmissions: '2760.89',
-      netReduction: '4117.91',
+      projectedEmissions: '2684.01',
+      netReduction: '4194.79',
     })
   })
 
-  it('projette une baisse de la population : −10 % donnent 2 366,47 tCO2e projetées', () => {
+  it('projette une baisse de la population : −10 % donnent 2 300,58 tCO2e projetées', () => {
     expect(projectionOf({ evolutionPopulation: '-0.1', anneeHorizon: 2030 }).projection).toEqual({
       horizonYear: '2030',
       populationFactor: '0.9',
-      projectedEmissions: '2366.47',
-      netReduction: '4512.32',
+      projectedEmissions: '2300.58',
+      netReduction: '4578.22',
     })
   })
 

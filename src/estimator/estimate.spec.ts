@@ -771,9 +771,9 @@ describe('estimate', () => {
       }
     }
 
-    it('aiguille la région vers son levier : 1 000 passagers.km par semaine électrifiés évitent 3,84 tCO2e', () => {
+    it('aiguille la région vers son levier : 1 000 passagers.km par semaine électrifiés évitent 4 tCO2e', () => {
       const result = withTransport(transportPersonnesElectrificationRequest('1'))
-      expect(result._unsafeUnwrap().reduction).toBe('3.84')
+      expect(result._unsafeUnwrap().reduction).toBe('4')
     })
 
     it('refuse une part électrifiée hors de 0 à 1', () => {

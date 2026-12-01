@@ -19,7 +19,7 @@ function toElectricCarEmissionFactorAssumption(): AppliedAssumptions {
     electricCarEmissionFactor: {
       value: ELECTRIC_CAR_EMISSION_FACTOR.toFixed(),
       source:
-        'Fiche d’analyse 11, calcul d’essai OMINEA v23.1, en kgCO2e par véhicule.km : électricité amont uniquement, aucune émission à l’échappement',
+        'Base Empreinte, élément 28007 (voiture électrique compacte), amont seul 0,013345 kgCO2e par véhicule.km, multiplié par la part « combustion à la centrale » de 67,4 % (documentation fonctionnelle, encadré électricité) ; aucune émission à l’échappement',
       limit:
         'Toute voiture électrifiée est comptée au même facteur, quel que soit le mix électrique du territoire',
     },
@@ -31,7 +31,7 @@ function toElectricBusEmissionFactorAssumption(): AppliedAssumptions {
     electricBusEmissionFactor: {
       value: ELECTRIC_BUS_EMISSION_FACTOR.toFixed(),
       source:
-        'Base Empreinte, 0,0095 kgCO2e par passager.km, multiplié par les 10 passagers du taux d’occupation, en kgCO2e par véhicule.km : électricité amont uniquement, aucune émission à l’échappement',
+        'Base Empreinte, 0,0095 kgCO2e par passager.km d’amont, multiplié par les 10 passagers du taux d’occupation et par la part « combustion à la centrale » de 67,4 % (documentation fonctionnelle, encadré électricité), en kgCO2e par véhicule.km ; aucune émission à l’échappement',
       limit:
         'Tout bus ou car électrifié est compté au même facteur, quel que soit le mix électrique du territoire',
     },
