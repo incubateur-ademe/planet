@@ -33,21 +33,21 @@ function toRequest({
 
 describe('estimate transport_marchandises_report_modal, SDES 2024 et OMINEA 2024', () => {
   it.each([
-    ['84', '409425.15'],
-    ['53', '163364.33'],
-    ['11', '284090.01'],
-    ['94', '2802.81'],
-    ['32', '396077.5'],
+    ['84', '409330.5'],
+    ['53', '163345.89'],
+    ['11', '283858.64'],
+    ['94', '2801.87'],
+    ['32', '395939.29'],
   ])('à 10 %% de ferroviaire et 5 %% de fluvial, la région %s évite %s tCO2e', (code, expected) => {
     expect(estimate(toRequest({ code }), context)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })
 
   it.each([
-    ['84', '398260.92'],
-    ['53', '152164.67'],
-    ['11', '272944.03'],
-    ['94', '-8231.47'],
-    ['32', '384827.77'],
+    ['84', '398168.86'],
+    ['53', '152147.5'],
+    ['11', '272721.74'],
+    ['94', '-8228.71'],
+    ['32', '384693.5'],
   ])(
     'avec un milliard de t.km de cyclologistique, la région %s évite %s tCO2e',
     (code, expected) => {

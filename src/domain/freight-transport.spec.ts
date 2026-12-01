@@ -46,7 +46,7 @@ describe('createFreightState', () => {
       rail: '0',
       waterway: '0',
       thermal: '0.08',
-      electric: '0.0467',
+      electric: '0.0314758',
       zeroEmissionShare: '0.25',
       railFactor: '0.006442462',
       waterwayFactor: '0.0206283',

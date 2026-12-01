@@ -64,7 +64,7 @@ const estimate = toEstimator(createTemporaryCsvDataSource(FIXTURES))
 describe('estimate, transport_marchandises_sobriete_logistique', () => {
   it.each([
     ['la région 84, sans poids lourd électrique : 10 % de 30 milliards de t.km à 0,1 kgCO2e/t.km', '84', '300000'],
-    ['la région 11, un quart électrique : 10 % de 20 milliards de t.km à 0,086675', '11', '173350'],
+    ['la région 11, un quart électrique : 10 % de 20 milliards de t.km à 0,08286895', '11', '165737.9'],
   ])('évite pour %s : %s tCO2e par an', (_label, code, expected) => {
     expect(estimate(request(code))._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })

@@ -1555,11 +1555,11 @@ describe('estimate', () => {
       } as RequestInput
     }
 
-    it('aiguille la région vers son levier : tout le parc électrifié évite 33,3 tCO2e pour 1 000 000 t.km', () => {
+    it('aiguille la région vers son levier : tout le parc électrifié évite 48,52 tCO2e pour 1 000 000 t.km', () => {
       const result = withGoods(
         transportMarchandisesElectrificationRequest({ fractionParcElectrifieSupplementaire: '1' }),
       )
-      expect(result._unsafeUnwrap().reduction).toBe('33.3')
+      expect(result._unsafeUnwrap().reduction).toBe('48.52')
     })
 
     it.each(['departement', 'epci'])('refuse le niveau %s, non calculé', (level) => {

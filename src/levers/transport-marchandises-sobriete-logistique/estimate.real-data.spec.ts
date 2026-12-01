@@ -23,12 +23,12 @@ function toRequest(code: string): TransportMarchandisesSobrieteLogistiqueRequest
 
 describe('estimate transport_marchandises_sobriete_logistique, SDES 2024 et OMINEA 2024', () => {
   it.each([
-    ['84', '386488.05'],
-    ['53', '154149.65'],
-    ['11', '268230.81'],
-    ['94', '2649.78'],
-    ['32', '373523.75'],
-    ['27', '167615.44'],
+    ['84', '386410.17'],
+    ['53', '154134.47'],
+    ['11', '268040.42'],
+    ['94', '2649.01'],
+    ['32', '373410.02'],
+    ['27', '167611.24'],
   ])('à 10 %% de réduction, la région %s évite %s tCO2e', (code, expected) => {
     expect(estimate(toRequest(code), context)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })

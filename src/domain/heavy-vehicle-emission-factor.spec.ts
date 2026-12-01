@@ -36,10 +36,10 @@ describe('calculateHeavyVehicleEmissionFactors', () => {
     })
   })
 
-  it('pondère le thermique et l’électrique par la part du parc : 25 % à 0,0467 et 75 % à 0,1 donnent 0,086675', () => {
+  it('pondère le thermique et l’électrique par la part du parc : 25 % à 0,0314758 et 75 % à 0,1 donnent 0,08286895', () => {
     const factors = factorsOf({ diesel: '0.81', fleet: '100', zeroEmission: '25' })
     expect({ mixed: factors.mixed.toFixed(), share: factors.zeroEmissionShare.toFixed() }).toEqual({
-      mixed: '0.086675',
+      mixed: '0.08286895',
       share: '0.25',
     })
   })
@@ -50,11 +50,11 @@ describe('calculateHeavyVehicleEmissionFactors', () => {
     )
   })
 
-  it('utilise 8,1 t de chargement et 0,0467 kgCO2e/t.km pour l’électrique', () => {
+  it('utilise 8,1 t de chargement et l’amont électrique 0,0467 × 67,4 % = 0,0314758 kgCO2e/t.km (documentation, encadré électricité)', () => {
     expect({
       loading: HEAVY_VEHICLE_LOADING_RATE.toFixed(),
       electric: ELECTRIC_HEAVY_VEHICLE_EMISSION_FACTOR.toFixed(),
-    }).toEqual({ loading: '8.1', electric: '0.0467' })
+    }).toEqual({ loading: '8.1', electric: '0.0314758' })
   })
 })
 

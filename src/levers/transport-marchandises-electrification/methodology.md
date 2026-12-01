@@ -16,7 +16,7 @@ FE_thermique = FE diesel par véhicule.km ÷ taux de chargement
 | `t.km` | « Tonne.km de TM rapportées à la région » (avec l'étranger) | tonnes.kilomètres par an |
 | `% de nouveaux TRM électrifiés` | « Pourcentage du parc de véhicules de transport marchandises routier électrifiés additionnels », saisi | fraction du parc |
 | `FE_thermique` | « FE TRM thermique », diesel pondéré par le parc Crit'Air de la région, divisé par le taux de chargement de 8,1 t | kgCO2e par t.km |
-| `FE_électrique` | « FE TRM électrique » | 0,0467 kgCO2e par t.km |
+| `FE_électrique` | « FE TRM électrique » | 0,0314758 kgCO2e par t.km (amont 0,0467 × 67,4 %) |
 
 La formule est lue dans les formes de la feuille `TrsptMarch_Electrification` : « Émissions évitées = Tonne.km de TM rapportées à la région × % de nouveaux TRM électrifiés × (FE TRM thermique × Tx de chargement TRM − FE TRM électrique) » ; la cellule « Formule » ne contient que « Réduction GES = ». Le résultat du tableur est en kgCO2e ; il est divisé par 1 000.
 
@@ -34,7 +34,7 @@ Obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`ParametreDetermina
 
 ## Constantes
 
-Taux de chargement (8,1 t), facteur électrique (0,0467 kgCO2e/t.km), facteur diesel par région : voir `transport_marchandises_sobriete_logistique`. Avec les valeurs nationales, un t.km passé du thermique à l'électrique évite environ 0,059 kgCO2e (−56 %).
+Taux de chargement (8,1 t), facteur électrique (0,0467 kgCO2e/t.km d'amont × 67,4 % = 0,0314758), facteur diesel par région : voir `transport_marchandises_sobriete_logistique`. Avec les valeurs nationales, un t.km passé du thermique à l'électrique évite environ 0,074 kgCO2e (−70 %).
 
 ## Choix faits
 
@@ -55,15 +55,15 @@ Taux de chargement (8,1 t), facteur électrique (0,0467 kgCO2e/t.km), facteur di
 | 1 000 000 t.km, thermique à 0,08, électrique à 0,0467, 20 % du parc | 6,66 tCO2e |
 | idem, 100 % du parc | 33,3 tCO2e |
 | idem, facteur électrique au-dessus du thermique | −6,66 tCO2e |
-| région 84, jeu de test, 20 % | 6,66 tCO2e |
+| région 84, jeu de test, 20 % (électrique à 0,0314758) | 9,7 tCO2e |
 | région tout zéro émission, 20 % demandés (rien à électrifier) | 0 tCO2e |
-| région à 90 % de zéro émission, 20 % demandés (plafonnés à 10 %) | 3,33 tCO2e |
-| région 84, données réelles, 20 % | 431 052,02 tCO2e |
-| région 53 (Bretagne) | 172 178,63 tCO2e |
-| région 11 (Île-de-France) | 299 874,14 tCO2e |
-| région 94 (Corse) | 2 932,99 tCO2e |
-| région 32 (Hauts-de-France) | 419 096,25 tCO2e |
-| région 84, 100 % demandés, plafonnés à 99,86 % | 2 152 253,63 tCO2e |
+| région à 90 % de zéro émission, 20 % demandés (plafonnés à 10 %) | 4,85 tCO2e |
+| région 84, données réelles, 20 % | 542 715,29 tCO2e |
+| région 53 (Bretagne) | 216 592,32 tCO2e |
+| région 11 (Île-de-France) | 377 481,33 tCO2e |
+| région 94 (Corse) | 3 706,41 tCO2e |
+| région 32 (Hauts-de-France) | 526 298,24 tCO2e |
+| région 84, 100 % demandés, plafonnés à 99,86 % | 2 709 791,18 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

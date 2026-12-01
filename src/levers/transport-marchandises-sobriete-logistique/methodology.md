@@ -18,7 +18,7 @@ FE_thermique = FE diesel par véhicule.km ÷ taux de chargement
 | `FE_TRM` | « FE TRM » de la région, moyenne pondérée par le parc de poids lourds | kgCO2e par t.km |
 | `FE diesel` | CO2 des poids lourds diesel, OMINEA 2024, type de trajet par défaut du tableur (route et ville), pondéré par le parc Crit'Air de la région | kg par véhicule.km |
 | taux de chargement | 8,1 t | tonnes par véhicule |
-| `FE_électrique` | 0,0467 | kgCO2e par t.km |
+| `FE_électrique` | 0,0314758 | kgCO2e par t.km |
 
 La formule est lue dans les formes de la feuille `TrsptMarch_SobriétéLogistique` : « Émissions évitées = % de réduction du transport de marchandises routier × Tonne.km de TM rapportées à la région × FE TRM » ; la cellule « Formule » ne contient que « Réduction GES = ». Le résultat du tableur est en kgCO2e ; il est divisé par 1 000. La correction 1 de `docs/methodology/formula-corrections.md` s'applique : le facteur par véhicule.km est divisé par le taux de chargement.
 
@@ -35,7 +35,7 @@ Aucune valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H29:I29
 | Constante | Valeur | Source |
 |---|---|---|
 | Taux de chargement | 8,1 t | hypothèse nommée `heavyVehicleLoadFactor` : guide SGPE du 16/02/2024, p. 37, « de 8,1 t à 8,7 t » (8,1 t en 2019, 8,7 t en cible 2030) ; `DonneesReference!D43` demande « la valeur SNBC3 » sans la donner |
-| `FE_électrique` | 0,0467 kgCO2e/t.km | Base Empreinte, élément 28030 « Rigide, 3,5 à 7,5 tonnes, Electrique », poste Amont seul ; total 0,058, fabrication 0,0113 exclue ; validité avril 2021, incertitude 70 % |
+| `FE_électrique` | 0,0314758 kgCO2e/t.km | Base Empreinte, élément 28030 « Rigide, 3,5 à 7,5 tonnes, Electrique », poste Amont seul (0,0467) × 67,4 %, part « combustion à la centrale » de l'électricité (documentation fonctionnelle, encadré électricité) ; total 0,058, fabrication 0,0113 exclue ; validité avril 2021, incertitude 70 % |
 
 Facteur indicatif : la moyenne nationale du CO2 des poids lourds diesel, pondérée par le parc, vaut 854,4 g par véhicule.km (OMINEA 2024, SNAP 070302PL et 070303PL, Euro III à VI selon la vignette Crit'Air), soit 0,1055 kgCO2e par t.km avec le taux de chargement de 8,1 t. Chaque région a son propre facteur, entre 846 et 860 g.
 
@@ -63,15 +63,15 @@ Jeu `transport-marchandises/regions`, construit par `pnpm build:data:transport-m
 | 10 % de 1 000 000 t.km à 0,08 kgCO2e/t.km | 8 tCO2e |
 | 100 % de 1 000 000 t.km à 0,08 kgCO2e/t.km | 80 tCO2e |
 | facteur diesel de 0,81 kg/véh.km, taux de chargement de 8,1 t | 0,1 kgCO2e/t.km |
-| un quart de poids lourds électriques, thermique à 0,1 | 0,086675 kgCO2e/t.km |
+| un quart de poids lourds électriques, thermique à 0,1 | 0,08286895 kgCO2e/t.km |
 | région 84, jeu de test (30 milliards de t.km, aucun électrique), 10 % | 300 000 tCO2e |
-| région 11, jeu de test (20 milliards de t.km, un quart électrique), 10 % | 173 350 tCO2e |
-| région 84, données réelles, 10 % | 386 488,05 tCO2e |
-| région 53 (Bretagne), 10 % | 154 149,65 tCO2e |
-| région 11 (Île-de-France), 10 % | 268 230,81 tCO2e |
-| région 94 (Corse), 10 % | 2 649,78 tCO2e |
-| région 32 (Hauts-de-France), 10 % | 373 523,75 tCO2e |
-| région 27 (Bourgogne-Franche-Comté), 10 % | 167 615,44 tCO2e |
+| région 11, jeu de test (20 milliards de t.km, un quart électrique), 10 % | 165 737,9 tCO2e |
+| région 84, données réelles, 10 % | 386 410,17 tCO2e |
+| région 53 (Bretagne), 10 % | 154 134,47 tCO2e |
+| région 11 (Île-de-France), 10 % | 268 040,42 tCO2e |
+| région 94 (Corse), 10 % | 2 649,01 tCO2e |
+| région 32 (Hauts-de-France), 10 % | 373 410,02 tCO2e |
+| région 27 (Bourgogne-Franche-Comté), 10 % | 167 611,24 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 
