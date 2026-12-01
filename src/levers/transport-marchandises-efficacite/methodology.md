@@ -58,11 +58,11 @@ Aucune valeur par défaut ni valeur de la SNBC 3 (`ParametreDeterminants!H26:I27
 | idem, 20 % de chargement en plus seul | 13,333333 tCO2e (16,67 %) |
 | idem, 100 % d'écoconduite seule | 12 tCO2e (15 %) |
 | région 84, jeu de test, 50 % et 20 % | 18,33 tCO2e |
-| région 84, données réelles, 50 % et 20 % | 885 701,79 tCO2e |
-| région 53 (Bretagne) | 353 259,61 tCO2e |
-| région 11 (Île-de-France) | 614 695,61 tCO2e |
-| région 94 (Corse) | 6 072,42 tCO2e |
-| région 32 (Hauts-de-France) | 855 991,92 tCO2e |
+| région 84, données réelles, 50 % et 20 % | 885 523,31 tCO2e |
+| région 53 (Bretagne) | 353 224,84 tCO2e |
+| région 11 (Île-de-France) | 614 259,29 tCO2e |
+| région 94 (Corse) | 6 070,64 tCO2e |
+| région 32 (Hauts-de-France) | 855 731,29 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

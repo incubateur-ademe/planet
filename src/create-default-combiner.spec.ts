@@ -94,13 +94,13 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       baselineEmissions: result.baselineEmissions,
       steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
     }).toEqual({
-      reduction: '1717937.58',
-      baselineEmissions: '3864880.54',
+      reduction: '1785686.09',
+      baselineEmissions: '3864101.72',
       steps: [
-        ['386488.05', '386488.05'],
-        ['368482.63', '754970.69'],
-        ['700264.18', '1455234.86'],
-        ['262702.71', '1717937.58'],
+        ['386410.17', '386410.17'],
+        ['368397.45', '754807.63'],
+        ['700123.07', '1454930.69'],
+        ['330755.39', '1785686.09'],
       ],
     })
   })
@@ -112,10 +112,10 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       estimate({ id: 'transport_marchandises_efficacite', territory: TERRITORY, parameters: PARAMETERS.efficacite }),
       estimate({ id: 'transport_marchandises_electrification', territory: TERRITORY, parameters: PARAMETERS.electrification }),
     ].map((result) => result._unsafeUnwrap().reduction)
-    expect(alone).toEqual(['386488.05', '409425.15', '885701.79', '431052.02'])
+    expect(alone).toEqual(['386410.17', '409330.5', '885523.31', '542715.29'])
   })
 
-  it('projette aussi la consommation et les biocarburants en 2030 : 1 848 595,66 tCO2e projetées, ratios 0,843048, 0,980253 et 0,956', () => {
+  it('projette aussi la consommation et les biocarburants en 2030 : 1 778 734,6 tCO2e projetées, ratios 0,843048, 0,980253 et 0,956', () => {
     const result = combine({
       id: 'scenario_marchandises',
       territory: TERRITORY,
@@ -133,15 +133,15 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       projection: {
         horizonYear: '2030',
         populationFactor: '1.04',
-        projectedEmissions: '1848595.66',
-        netReduction: '2016284.88',
+        projectedEmissions: '1778734.6',
+        netReduction: '2085367.12',
       },
       ratios: ['0.843048', '0.980253', '0.956'],
       datasets: ['transport-marchandises/regions', 'snbc3-poids-lourds/trajectories'],
     })
   })
 
-  it('projette l’électricité saisie à 20 % de baisse en 2030 : 1 805 736,11 tCO2e projetées', () => {
+  it('projette l’électricité saisie à 20 % de baisse en 2030 : 1 749 847,27 tCO2e projetées', () => {
     const result = combine({
       id: 'scenario_marchandises',
       territory: TERRITORY,
@@ -158,8 +158,8 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       {
         horizonYear: '2030',
         populationFactor: '1.04',
-        projectedEmissions: '1805736.11',
-        netReduction: '2059144.42',
+        projectedEmissions: '1749847.27',
+        netReduction: '2114254.45',
       },
       '0.2',
     ])

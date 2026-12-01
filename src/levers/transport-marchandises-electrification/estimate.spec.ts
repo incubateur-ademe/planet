@@ -54,18 +54,18 @@ function request(code: string, fractionParcElectrifieSupplementaire = '0.2'): Tr
 const estimate = toEstimator(createTemporaryCsvDataSource(FIXTURES))
 
 describe('estimate, transport_marchandises_electrification', () => {
-  it('évite 6,66 tCO2e : 20 % de 1 000 000 t.km, du thermique à 0,08 à l’électrique à 0,0467', () => {
-    expect(estimate(request('84'))._unsafeUnwrap().reduction.toFixed()).toBe('6.66')
+  it('évite 9,7 tCO2e : 20 % de 1 000 000 t.km, du thermique à 0,08 à l’électrique à 0,0314758', () => {
+    expect(estimate(request('84'))._unsafeUnwrap().reduction.toFixed()).toBe('9.7')
   })
 
-  it('plafonne la part demandée à la part thermique : 90 % de zéro émission laissent 10 %, soit 3,33 tCO2e en région 11', () => {
+  it('plafonne la part demandée à la part thermique : 90 % de zéro émission laissent 10 %, soit 4,85 tCO2e en région 11', () => {
     const result = estimate(request('11'))._unsafeUnwrap()
     expect({
       reduction: result.reduction.toFixed(),
       share: result.appliedAssumptions['additionalElectrifiedFleetFraction']?.value,
       limit: result.appliedAssumptions['additionalElectrifiedFleetFraction']?.limit,
     }).toEqual({
-      reduction: '3.33',
+      reduction: '4.85',
       share: '0.1',
       limit: expect.stringContaining('plafonnée') as string,
     })

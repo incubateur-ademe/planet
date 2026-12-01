@@ -137,10 +137,10 @@ describe('solve', () => {
   })
 
   it('trouve une fraction sur un levier territorial et renvoie la valeur la plus courte', () => {
-    const solution = solve({ request: freightRequest, solveFor: 'fractionReductionTransportRoutier', targetReductionTco2e: '386488.05' })._unsafeUnwrap()
+    const solution = solve({ request: freightRequest, solveFor: 'fractionReductionTransportRoutier', targetReductionTco2e: '386410.17' })._unsafeUnwrap()
 
     expect(solution.value).toBe('0.1')
-    expect(solution.estimate.reduction).toBe('386488.05')
+    expect(solution.estimate.reduction).toBe('386410.17')
     expect(solution.estimate.datasets.length).toBeGreaterThan(0)
   })
 
@@ -163,7 +163,7 @@ describe('solve', () => {
       kind: 'unreachable_target',
       solveFor: 'fractionReductionTransportRoutier',
       minReduction: '0',
-      maxReduction: '3864880.54',
+      maxReduction: '3864101.72',
     })
   })
 

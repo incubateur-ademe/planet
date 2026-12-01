@@ -36,10 +36,10 @@ describe('calculateHeavyVehicleEmissionFactors', () => {
     })
   })
 
-  it('pondère le thermique et l’électrique par la part du parc : 25 % à 0,0467 et 75 % à 0,1 donnent 0,086675', () => {
+  it('pondère le thermique et l’électrique par la part du parc : 25 % à 0,0314758 et 75 % à 0,1 donnent 0,08286895', () => {
     const factors = factorsOf({ diesel: '0.81', fleet: '100', zeroEmission: '25' })
     expect({ mixed: factors.mixed.toFixed(), share: factors.zeroEmissionShare.toFixed() }).toEqual({
-      mixed: '0.086675',
+      mixed: '0.08286895',
       share: '0.25',
     })
   })

@@ -1,5 +1,6 @@
 import type BigNumber from 'bignumber.js'
 import { toBig } from './big-number.ts'
+import { ELECTRICITY_EMISSION_FACTOR_SHARE } from './emission-factors.ts'
 import { quantity } from './units.ts'
 import type {
   Fraction,
@@ -19,8 +20,13 @@ type HeavyVehicleEmissionFactors = {
 const HEAVY_VEHICLE_LOADING_RATE: Tonnes = quantity<'Tonnes'>('8.1')
 
 // Source : Base Empreinte de l'ADEME, élément 28030 « Rigide, 3,5 à 7,5 tonnes, Electrique », poste Amont (carburant) seul, validité avril 2021, incertitude 70 % : 0,0467 kgCO2e par tonne.kilomètre ; total 0,058 dont fabrication 0,0113 exclue
-const ELECTRIC_HEAVY_VEHICLE_EMISSION_FACTOR: KgCo2ePerTonneKilometre =
+const ELECTRIC_HEAVY_VEHICLE_UPSTREAM_EMISSION_FACTOR: KgCo2ePerTonneKilometre =
   quantity<'KgCo2ePerTonneKilometre'>('0.0467')
+
+// Source : documentation fonctionnelle PlanET (juin 2026), encadré « Zoom sur les facteurs d'émission des différents vecteurs énergétiques » : la part « combustion à la centrale » de 67,4 % de l'électricité « est mobilisée dans les différentes équations » ; PlanET V1, FE_transports!A19 : les poids lourds électriques sont traités « au même titre que les consommations d'électricité dans tous les secteurs »
+const ELECTRIC_HEAVY_VEHICLE_EMISSION_FACTOR: KgCo2ePerTonneKilometre = quantity<'KgCo2ePerTonneKilometre'>(
+  ELECTRIC_HEAVY_VEHICLE_UPSTREAM_EMISSION_FACTOR.times(ELECTRICITY_EMISSION_FACTOR_SHARE).toFixed(),
+)
 
 // Source : élément neutre de la multiplication
 const ONE: BigNumber = toBig('1')

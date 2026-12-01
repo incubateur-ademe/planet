@@ -47,7 +47,8 @@ function toEmissionFactorAssumptions({ inputs, emissionFactors }: GoodsTransport
     },
     electricHeavyVehicleEmissionFactor: {
       value: ELECTRIC_HEAVY_VEHICLE_EMISSION_FACTOR.toFixed(),
-      source: 'Base Empreinte, élément 28030 (porteur de 3,5 à 7,5 t, électrique), amont uniquement',
+      source:
+        'Base Empreinte, élément 28030 (porteur de 3,5 à 7,5 t, électrique), amont uniquement (0,0467), multiplié par la part « combustion à la centrale » de 67,4 % de la documentation fonctionnelle (encadré électricité)',
       limit:
         'Un seul facteur électrique pour tous les poids lourds, y compris ceux de plus de 7,5 t ; l’hydrogène est traité comme l’électrique ; validité avril 2021, incertitude 70 %',
     },
