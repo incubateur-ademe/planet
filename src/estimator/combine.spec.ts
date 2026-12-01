@@ -504,20 +504,20 @@ function freightScenario(parameters: object, territory: { level: string; code: s
 }
 
 describe('createCombiner, scenario_marchandises', () => {
-  it('enchaîne les quatre leviers : 71,675 − 47,74 = 23,93 tCO2e', () => {
+  it('enchaîne les quatre leviers : 26,5 tCO2e évitées sur 71,68', () => {
     const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
     expect({
       reduction: result.reduction,
       baselineEmissions: result.baselineEmissions,
       steps: result.steps,
     }).toEqual({
-      reduction: '23.93',
+      reduction: '26.5',
       baselineEmissions: '71.68',
       steps: [
         { lever: 'transport_marchandises_sobriete_logistique', reduction: '7.17', cumulativeReduction: '7.17' },
         { lever: 'transport_marchandises_report_modal', reduction: '6.36', cumulativeReduction: '13.53' },
-        { lever: 'transport_marchandises_efficacite', reduction: '5.67', cumulativeReduction: '19.2' },
-        { lever: 'transport_marchandises_electrification', reduction: '4.74', cumulativeReduction: '23.93' },
+        { lever: 'transport_marchandises_efficacite', reduction: '8.5', cumulativeReduction: '22.03' },
+        { lever: 'transport_marchandises_electrification', reduction: '4.48', cumulativeReduction: '26.5' },
       ],
     })
   })
@@ -539,7 +539,7 @@ describe('createCombiner, scenario_marchandises', () => {
     ])
   })
 
-  it('retire moins que la somme des quatre leviers seuls : 23,93 tCO2e contre 28,06', () => {
+  it('retire moins que la somme des quatre leviers seuls : 26,5 tCO2e contre 31,65', () => {
     const alone = [
       estimateFreight({
         id: 'transport_marchandises_sobriete_logistique',
@@ -554,7 +554,7 @@ describe('createCombiner, scenario_marchandises', () => {
         parameters: ELECTRIFICATION,
       }),
     ].map((result) => result._unsafeUnwrap().reduction)
-    expect(alone).toEqual(['7.17', '7.07', '7.17', '6.66'])
+    expect(alone).toEqual(['7.17', '7.07', '10.75', '6.66'])
   })
 
   it('donne le résultat du levier seul pour le premier levier de la chaîne', () => {
@@ -793,7 +793,7 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
     return combineFreight(freightScenario(parameters))._unsafeUnwrap()
   }
 
-  it('applique les ratios de consommation 0,9 et de biocarburant 0,95 après la population : 43,79 tCO2e projetées et 27,88 évitées', () => {
+  it('applique les ratios de consommation 0,9 et de biocarburant 0,95 après la population : 41,44 tCO2e projetées et 30,23 évitées', () => {
     const result = projectionOf({
       ...ALL_FREIGHT_LEVERS,
       projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
@@ -801,8 +801,8 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
-      projectedEmissions: '43.79',
-      netReduction: '27.88',
+      projectedEmissions: '41.44',
+      netReduction: '30.23',
     })
   })
 
@@ -829,16 +829,16 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
       )
     }
 
-    it('redonne le résultat de la SNBC3 avec les mêmes valeurs saisies : 43,79 tCO2e projetées et 27,88 évitées', () => {
+    it('redonne le résultat de la SNBC3 avec les mêmes valeurs saisies : 41,44 tCO2e projetées et 30,23 évitées', () => {
       expect(enteredProjection(SAME_AS_DATASET).projection).toMatchObject({
-        projectedEmissions: '43.79',
-        netReduction: '27.88',
+        projectedEmissions: '41.44',
+        netReduction: '30.23',
       })
     })
 
     it('applique une consommation saisie : −20 % du diesel au lieu de −10 % baisse les émissions projetées', () => {
       const lower = toBig(enteredProjection({ ...SAME_AS_DATASET, baisseConsommationPoidsLourdsThermiques: '0.2' }).projection?.projectedEmissions ?? '')
-      expect(lower.isLessThan('43.79')).toBe(true)
+      expect(lower.isLessThan('41.44')).toBe(true)
     })
 
     it('annonce chaque valeur saisie et sa source : ratio 0,8, 0,9 et 0,96', () => {
@@ -982,7 +982,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
     return { evolutionPopulation: '0', anneeHorizon, decarbonationElectricite }
   }
 
-  it('applique 1 − 50 % au facteur électrique : 43,79 devient 36,73 tCO2e projetées et 34,95 évitées', () => {
+  it('applique 1 − 50 % au facteur électrique : 41,44 devient 34,77 tCO2e projetées et 36,9 évitées', () => {
     const result = projectionOf({
       ...ALL_FREIGHT_LEVERS,
       projection: { ...withMix({ anneeHorizon: 2030 }), evolutionPopulation: '0.05' },
@@ -990,8 +990,8 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
-      projectedEmissions: '36.73',
-      netReduction: '34.95',
+      projectedEmissions: '34.77',
+      netReduction: '36.9',
     })
   })
 

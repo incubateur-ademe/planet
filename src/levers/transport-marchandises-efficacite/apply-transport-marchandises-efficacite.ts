@@ -11,8 +11,8 @@ import {
 // Source : élément neutre de la multiplication
 const ONE: BigNumber = toBig('1')
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 7.3.9, p. 66 : le potentiel d'écoconduite des poids lourds est celui du transport de personnes, soit 10 % par défaut (7.3.4.3, p. 61) ; la documentation écrit aussi « 15 % » à la p. 66, contradiction tranchée par l'équipe le 2026-11-19 en faveur de 10 % ; remplace le « ~15% » de DonneesReference!D29
-const ECODRIVING_POTENTIAL: Fraction = quantity<'Fraction'>('0.1')
+// Source : documentation fonctionnelle PlanET (juin 2026), 7.3.9.4, p. 66 : « Le potentiel de réduction d'émission dues à l'application de l'écoconduite est fixé à 15 % » ; DonneesReference!D29, « ~15% »
+const ECODRIVING_POTENTIAL: Fraction = quantity<'Fraction'>('0.15')
 
 function calculateReductionFraction({
   ecodrivingApplication,

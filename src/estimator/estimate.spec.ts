@@ -1488,14 +1488,14 @@ describe('estimate', () => {
       } as RequestInput
     }
 
-    it('aiguille la région vers son levier : 100 % d’écoconduite évitent 8 tCO2e pour 1 000 000 t.km à 0,08', () => {
+    it('aiguille la région vers son levier : 100 % d’écoconduite évitent 12 tCO2e pour 1 000 000 t.km à 0,08', () => {
       const result = withGoods(
         transportMarchandisesEfficaciteRequest({
           fractionApplicationEcoconduite: '1',
           augmentationTauxChargement: '0',
         }),
       )
-      expect(result._unsafeUnwrap().reduction).toBe('8')
+      expect(result._unsafeUnwrap().reduction).toBe('12')
     })
 
     it.each(['departement', 'epci'])('refuse le niveau %s, non calculé', (level) => {

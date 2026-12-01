@@ -59,17 +59,17 @@ La valeur est la baisse du facteur d'émission de l'électricité à l'année d'
 
 ## Cas de test chiffré
 
-Une région à 1 000 000 t.km routières, un parc à 25 % de véhicules à zéro émission, un facteur thermique de 0,08 et un facteur électrique de 0,0467 kgCO2e/t.km, soit un facteur moyen de 0,071675. Sobriété 10 %, report 10 % vers le ferroviaire et 5 % vers le fluvial, écoconduite à 100 % sans hausse du chargement (baisse de 10 %), électrification de 20 points.
+Une région à 1 000 000 t.km routières, un parc à 25 % de véhicules à zéro émission, un facteur thermique de 0,08 et un facteur électrique de 0,0467 kgCO2e/t.km, soit un facteur moyen de 0,071675. Sobriété 10 %, report 10 % vers le ferroviaire et 5 % vers le fluvial, écoconduite à 100 % sans hausse du chargement (baisse de 15 %), électrification de 20 points.
 
 | Étape | Émissions | Réduction de l'étape | Cumul |
 |---|---|---|---|
 | Départ | 71,675 | | |
 | Sobriété logistique | 64,5075 | 7,17 | 7,17 |
 | Report modal | 58,1468 | 6,36 | 13,53 |
-| Efficacité | 52,4799 | 5,67 | 19,2 |
-| Électrification | 47,7409 | 4,74 | 23,93 |
+| Efficacité | 49,65 | 8,5 | 22,03 |
+| Électrification | 45,18 | 4,48 | 26,5 |
 
-Total : 23,93 tCO2e évitées, contre 28,06 en additionnant les quatre leviers seuls (7,17 + 7,07 + 7,17 + 6,66). Les 4,13 tCO2e d'écart sont les t.km et les facteurs que les premiers leviers ont déjà réduits.
+Total : 26,5 tCO2e évitées, contre 31,65 en additionnant les quatre leviers seuls (7,17 + 7,07 + 10,75 + 6,66). Les 5,15 tCO2e d'écart sont les t.km et les facteurs que les premiers leviers ont déjà réduits.
 
 Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 tCO2e, réduction nette 21,55 tCO2e.
 

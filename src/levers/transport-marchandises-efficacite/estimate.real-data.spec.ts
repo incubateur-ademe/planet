@@ -23,11 +23,11 @@ function toRequest(code: string): TransportMarchandisesEfficaciteRequest {
 
 describe('estimate transport_marchandises_efficacite, SDES 2024 et OMINEA 2024', () => {
   it.each([
-    ['84', '805183.45'],
-    ['53', '321145.1'],
-    ['11', '558814.19'],
-    ['94', '5520.38'],
-    ['32', '778174.48'],
+    ['84', '885701.79'],
+    ['53', '353259.61'],
+    ['11', '614695.61'],
+    ['94', '6072.42'],
+    ['32', '855991.92'],
   ])(
     'à 50 %% d’écoconduite et 20 %% de chargement en plus, la région %s évite %s tCO2e',
     (code, expected) => {
