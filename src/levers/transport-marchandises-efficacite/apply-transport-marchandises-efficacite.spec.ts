@@ -36,12 +36,12 @@ function factorsAfter({
 }
 
 describe('applyTransportMarchandisesEfficacite', () => {
-  it('baisse de 10 % les deux facteurs à 100 % d’écoconduite : 0,08 devient 0,072 et 0,0467 devient 0,04203', () => {
-    expect(factorsAfter({ ecodriving: '1' })).toEqual({ thermal: '0.072', electric: '0.04203' })
+  it('baisse de 15 % les deux facteurs à 100 % d’écoconduite : 0,08 devient 0,068 et 0,0467 devient 0,039695', () => {
+    expect(factorsAfter({ ecodriving: '1' })).toEqual({ thermal: '0.068', electric: '0.039695' })
   })
 
-  it('baisse de 5 % les deux facteurs à 50 % d’écoconduite : 0,076 et 0,044365', () => {
-    expect(factorsAfter({ ecodriving: '0.5' })).toEqual({ thermal: '0.076', electric: '0.044365' })
+  it('baisse de 7,5 % les deux facteurs à 50 % d’écoconduite : 0,074 et 0,0431975', () => {
+    expect(factorsAfter({ ecodriving: '0.5' })).toEqual({ thermal: '0.074', electric: '0.0431975' })
   })
 
   it('baisse les deux facteurs d’un sixième quand le chargement augmente de 20 %', () => {
@@ -66,7 +66,7 @@ describe('applyTransportMarchandisesEfficacite', () => {
     }).toEqual(STATE)
   })
 
-  it('utilise un potentiel d’écoconduite de 10 %', () => {
-    expect(ECODRIVING_POTENTIAL.toFixed()).toBe('0.1')
+  it('utilise un potentiel d’écoconduite de 15 %, celui de la documentation (7.3.9.4) et du tableur', () => {
+    expect(ECODRIVING_POTENTIAL.toFixed()).toBe('0.15')
   })
 })

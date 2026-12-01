@@ -578,7 +578,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
   "transport_marchandises_efficacite": [
     {
       "limit": "Potentiel moyen",
-      "effect": "le guide EVE de l'ADEME pour le transport de marchandises donne un gain initial de 5 à 15 % (10 % en moyenne, comme la valeur retenue), qui s'estompe : 6 % la première année, 2 % les deux suivantes, 3 % en moyenne sur trois ans"
+      "effect": "le guide EVE de l'ADEME pour le transport de marchandises donne un gain initial de 5 à 15 % (10 % en moyenne, en dessous des 15 % retenus), qui s'estompe : 6 % la première année, 2 % les deux suivantes, 3 % en moyenne sur trois ans"
     },
     {
       "limit": "Un seul potentiel pour tous les poids lourds",
@@ -591,10 +591,6 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Limites des données",
       "effect": "celles de `transport_marchandises_sobriete_logistique`"
-    },
-    {
-      "limit": "Écoconduite à 10 %",
-      "effect": "la documentation (p. 66) et le tableur donnent 15 % pour le fret : +10 % de résultat en région 84 à 50 % d'application et +20 % de chargement"
     },
     {
       "limit": "Chargement sans plafond",
