@@ -50,9 +50,17 @@ function MIX_SOURCE(block: string, how: string): string {
   return `Valeur saisie : feuille SG Résidentiel, bloc « ${block} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 ; ${how}`
 }
 
-// Source : choix de conception, non validé : limite annoncée des baisses de facteur d'émission saisies de la projection résidentielle
-const MIX_LIMIT =
-  'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (mix électrique du CITEPA, part de biogaz) ne sont pas publiées'
+// Source : choix de conception, non validé : limite annoncée de la décarbonation de l'électricité saisie de la projection résidentielle
+const ELECTRICITY_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : la série du mix électrique, calculée par le CITEPA sur le mix de la SNBC, n’est pas publiée'
+
+// Source : choix de conception, non validé : limite annoncée du mix gazier saisi, qui remplace la valeur par défaut
+const ENTERED_GAS_LIMIT =
+  'Valeur saisie par la collectivité, qui remplace la valeur par défaut de la SNBC3 (part de biométhane du réseau de gaz)'
+
+// Source : choix de conception, non validé : limite annoncée de la baisse du facteur des réseaux de chaleur saisie
+const HEAT_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : le tableur la rattache au levier de décarbonation des réseaux de chaleur, qui dépend du territoire'
 
 function toProjectionAssumptions({
   projection,
@@ -83,7 +91,7 @@ function toProjectionAssumptions({
           electricityDecarbonation: {
             value: decarbonationElectricite.toFixed(),
             source: MIX_SOURCE('Evolution du mix électrique', 'baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023'),
-            limit: MIX_LIMIT,
+            limit: ELECTRICITY_LIMIT,
           },
         }),
     gasDecarbonation:
@@ -92,7 +100,7 @@ function toProjectionAssumptions({
         : {
             value: gasShare.toFixed(),
             source: MIX_SOURCE('Evolution du mix gazier', 'baisse du facteur d’émission du gaz à l’année d’horizon par rapport à 2023, appliquée directement au facteur sans passer par la part de biogaz'),
-            limit: MIX_LIMIT,
+            limit: ENTERED_GAS_LIMIT,
           },
     ...(reductionFacteurChaleur === undefined
       ? {}
@@ -100,7 +108,7 @@ function toProjectionAssumptions({
           heatDecarbonation: {
             value: reductionFacteurChaleur.toFixed(),
             source: MIX_SOURCE('Levier décarbonation des réseaux de chaleur', 'pourcentage de réduction du facteur d’émission moyen des réseaux du territoire'),
-            limit: MIX_LIMIT,
+            limit: HEAT_LIMIT,
           },
         }),
     ...(effetRebond === undefined

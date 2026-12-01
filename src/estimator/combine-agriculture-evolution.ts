@@ -52,9 +52,17 @@ const GENETIC_SELECTION_ASSUMPTION = {
     'Le pourcentage est saisi par la collectivité, la SNBC ne le donnant pas par territoire ; les effluents (méthane et protoxyde d’azote) ne sont pas touchés',
 } as const
 
-// Source : choix de conception, non validé : limite annoncée des évolutions des mix énergétiques saisies
-const SHARED_ENERGY_LIMIT =
-  'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (mix électrique du CITEPA, part de biogaz) ne sont pas publiées'
+// Source : choix de conception, non validé : limite annoncée de la décarbonation de l'électricité saisie
+const ELECTRICITY_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : la série du mix électrique, calculée par le CITEPA sur le mix de la SNBC, n’est pas publiée'
+
+// Source : choix de conception, non validé : limite annoncée du mix gazier saisi, qui remplace la valeur par défaut
+const ENTERED_GAS_LIMIT =
+  'Valeur saisie par la collectivité, qui remplace la valeur par défaut de la SNBC3 (part de biométhane du réseau de gaz)'
+
+// Source : choix de conception, non validé : limite annoncée de la baisse du facteur des réseaux de chaleur saisie
+const HEAT_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : le tableur la rattache au levier de décarbonation des réseaux de chaleur, qui dépend du territoire'
 
 // Source : feuille SG Agriculture du tableur PlanET, ligne 68, et fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Agriculture, ligne 63 : « sélection génétique », 0 en 2030 et −5 % en 2050, interpolée linéairement à l'horizon ; choix de conception, non validé : hypothèse annoncée de la sélection génétique par défaut
 const DEFAULT_GENETIC_SELECTION_SOURCE =
@@ -64,8 +72,8 @@ const DEFAULT_GENETIC_SELECTION_SOURCE =
 const DEFAULT_GENETIC_SELECTION_LIMIT =
   'Valeur nationale appliquée à tous les territoires ; le fichier de la SNBC3 n’indique pas sa licence ; non calculée à l’EPCI, faute d’effectifs ; remplacée par la valeur saisie dans selectionGenetique'
 
-function decarbonationAssumption({ share, source }: { share: BigNumber; source: string }) {
-  return { value: share.toFixed(), source, limit: SHARED_ENERGY_LIMIT }
+function decarbonationAssumption({ share, source, limit }: { share: BigNumber; source: string; limit: string }) {
+  return { value: share.toFixed(), source, limit }
 }
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse electricity
@@ -151,16 +159,16 @@ function toEnergyEvolution({
       ...(electricityShare === undefined
         ? {}
         : {
-            electricityDecarbonation: decarbonationAssumption({ share: electricityShare, source: ELECTRICITY_SOURCE }),
+            electricityDecarbonation: decarbonationAssumption({ share: electricityShare, source: ELECTRICITY_SOURCE, limit: ELECTRICITY_LIMIT }),
           }),
       gasDecarbonation:
         decarbonationGaz === undefined
           ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Agriculture' })
-          : decarbonationAssumption({ share: gasShare, source: GAS_SOURCE }),
+          : decarbonationAssumption({ share: gasShare, source: GAS_SOURCE, limit: ENTERED_GAS_LIMIT }),
       ...(reductionFacteurChaleur === undefined
         ? {}
         : {
-            heatDecarbonation: decarbonationAssumption({ share: reductionFacteurChaleur, source: HEAT_SOURCE }),
+            heatDecarbonation: decarbonationAssumption({ share: reductionFacteurChaleur, source: HEAT_SOURCE, limit: HEAT_LIMIT }),
           }),
     },
   }
