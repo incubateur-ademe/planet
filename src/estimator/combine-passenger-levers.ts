@@ -127,7 +127,7 @@ function combinePassengerLevers({
   const { projection } = parameters
   if (projection === undefined) return combination
   const { anneeHorizon, decarbonationElectricite, evolutionEmplois, repartitionFluxDomicileTravail } = projection
-  const employmentFactor = ONE.plus(evolutionEmplois ?? NO_EVOLUTION)
+  const employmentFactor = ONE.plus(evolutionEmplois ?? projection.evolutionPopulation)
   const shares =
     repartitionFluxDomicileTravail === undefined
       ? undefined

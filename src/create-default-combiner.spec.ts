@@ -311,10 +311,17 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     })
   })
 
-  it('combine population et emploi pour les résidents sur place : 1,1 × 1,1 = 1,21', () => {
+  it('additionne population et emploi pour les résidents sur place, comme le tableur : 1 + 0,1 + 0,2 = 1,3', () => {
     expectRatio({
-      projection: { evolutionPopulation: 0.1, anneeHorizon: 2030, evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_LOCAL },
-      ratio: '1.21',
+      projection: { evolutionPopulation: 0.1, anneeHorizon: 2030, evolutionEmplois: 0.2, repartitionFluxDomicileTravail: ALL_LOCAL },
+      ratio: '1.3',
+    })
+  })
+
+  it('prend par défaut l’évolution de l’emploi égale à celle de la population (doc 8.2.3) : frontaliers à +10 %', () => {
+    expectRatio({
+      projection: { evolutionPopulation: 0.1, anneeHorizon: 2030, repartitionFluxDomicileTravail: ALL_INCOMING },
+      ratio: '1.1',
     })
   })
 
@@ -382,13 +389,14 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     expect(withEvolution.reduction).toBe(without.reduction)
   })
 
-  it('exige la répartition des flux avec l’emploi, et inversement', () => {
+  it('exige la répartition des flux avec l’emploi', () => {
     expect(issuesOf({ evolutionEmplois: 0.1 })).toMatchObject([
       { code: 'invalid_combination', parameter: 'parameters.projection.evolutionEmplois' },
     ])
-    expect(issuesOf({ repartitionFluxDomicileTravail: ALL_LOCAL })).toMatchObject([
-      { code: 'invalid_combination', parameter: 'parameters.projection.evolutionEmplois' },
-    ])
+  })
+
+  it('accepte la répartition des flux sans emploi saisi', () => {
+    expect(issuesOf({ repartitionFluxDomicileTravail: ALL_LOCAL })).toEqual([])
   })
 
   it('refuse une répartition des flux dont la somme n’est pas 1, avec un exemple', () => {

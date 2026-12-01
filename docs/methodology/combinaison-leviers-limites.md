@@ -30,7 +30,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Formes sans « 1 − » | Correction 4 de `formula-corrections.md` à vérifier sur les ajouts |
 | Mix électrique par filière | La production future n'est pas dans le fichier ; saisie seule |
 | Facteur à 20 ans des haies | Valeur non écrite dans le tableur ; 100 % retenu |
-| Résidents sur place | `(1 + population) × (1 + emploi)`, la doc ne dit pas comment combiner |
+| Résidents sur place | `1 + population + emploi`, comme la forme du tableur ; à emploi égal à la population (défaut de la doc), croissance comptée deux fois |
 | Licence du fichier Run3 | Non indiquée ; voir `data/LICENSES.md` |
 | Plusieurs horizons | Un horizon par requête ; une trajectoire annuelle demanderait `horizons: [...]` |
 | Enveloppe de la requête | `id`, `territory`, `level`, `code`, `parameters` restent en anglais |
