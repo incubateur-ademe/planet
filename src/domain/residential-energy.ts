@@ -1,5 +1,5 @@
 import type BigNumber from 'bignumber.js'
-import { sum } from './big-number.ts'
+import { sum, toBig } from './big-number.ts'
 import {
   convertToKgPerKwh,
   ELECTRICITY_APPLIED_EMISSION_FACTOR,
@@ -82,6 +82,47 @@ function calculateResidentialEmissionsReduction({
   return quantity<'TonnesCo2ePerYear'>(reduction.toFixed())
 }
 
+type ResidentialEvolution = {
+  readonly electricityFactorReduction: BigNumber
+  readonly naturalGasFactorReduction: BigNumber
+  readonly heatFactorReduction: BigNumber
+  readonly reboundIncrease: BigNumber
+}
+
+// Source : élément neutre de la soustraction « 1 − baisse » et de l'addition « 1 + hausse », pour les facteurs d'émission et la consommation qui évoluent
+const ONE: BigNumber = toBig('1')
+
+function evolveEmissionFactor({ factor, reduction }: { factor: KgCo2ePerKwh; reduction: BigNumber }): KgCo2ePerKwh {
+  const remainingShare = ONE.minus(reduction)
+  return quantity<'KgCo2ePerKwh'>(factor.times(remainingShare).toFixed())
+}
+
+function evolveResidentialState({
+  state,
+  evolution,
+}: {
+  state: ResidentialState
+  evolution: ResidentialEvolution
+}): ResidentialState {
+  const reboundFactor = ONE.plus(evolution.reboundIncrease)
+  const rebound = scaleResidentialConsumption({ state, factor: reboundFactor })
+  return {
+    ...rebound,
+    emissionFactors: {
+      ...rebound.emissionFactors,
+      electricity: evolveEmissionFactor({
+        factor: rebound.emissionFactors.electricity,
+        reduction: evolution.electricityFactorReduction,
+      }),
+      naturalGas: evolveEmissionFactor({
+        factor: rebound.emissionFactors.naturalGas,
+        reduction: evolution.naturalGasFactorReduction,
+      }),
+      heat: evolveEmissionFactor({ factor: rebound.emissionFactors.heat, reduction: evolution.heatFactorReduction }),
+    },
+  }
+}
+
 function withConsumption({
   state,
   consumption,
@@ -112,10 +153,11 @@ export {
   calculateResidentialEmissions,
   calculateResidentialEmissionsReduction,
   createResidentialState,
+  evolveResidentialState,
   NO_WOOD_CONSUMPTION,
   RESIDENTIAL_VECTORS,
   scaleResidentialConsumption,
   toResidentialConsumption,
   withConsumption,
 }
-export type { ResidentialState, ResidentialVector }
+export type { ResidentialEvolution, ResidentialState, ResidentialVector }

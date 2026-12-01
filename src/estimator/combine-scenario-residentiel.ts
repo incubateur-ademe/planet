@@ -12,6 +12,7 @@ import { createResidentialState } from '../domain/residential-energy.ts'
 import { toChangementSystemeAssumptions } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
+import { decarbonationAt } from './decarbonation-at-year.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -28,10 +29,19 @@ const RENOVATION_NATIONAL_HEATING_SHARES = 'renovationNationalHeatingShares'
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille `SG Résidentiel` : les consommations suivent l'évolution de la surface habitée, de la population et des m² par habitant, des facteurs d'émission (mix électrique, mix gazier, réseaux de chaleur) et de l'effet rebond
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
-  limit: 'Projection limitée à la population et aux m² par habitant',
+  limit: 'Projection limitée à la population, aux m² par habitant et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit la surface habitée, produit de l’évolution de la population et de celle des m² par habitant, toutes les consommations variant comme elle ; le mix électrique, le mix gazier, la décarbonation des réseaux de chaleur, l’effet rebond et le hors périmètre ne sont pas projetés',
+    'Le résultat projeté suit la surface habitée, produit de l’évolution de la population et de celle des m² par habitant, toutes les consommations variant comme elle, puis les baisses de facteur d’émission de l’électricité, du gaz et des réseaux de chaleur et l’effet rebond saisis ; ceux qui ne sont pas saisis, les bâtiments neufs et le hors périmètre ne sont pas projetés',
 }
+
+// Source : choix de conception, non validé : source annoncée des baisses de facteur d'émission saisies de la projection résidentielle
+function MIX_SOURCE(block: string, how: string): string {
+  return `Valeur saisie : feuille SG Résidentiel, bloc « ${block} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 ; ${how}`
+}
+
+// Source : choix de conception, non validé : limite annoncée des baisses de facteur d'émission saisies de la projection résidentielle
+const MIX_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (mix électrique du CITEPA, part de biogaz) ne sont pas publiées'
 
 function toProjectionAssumptions(
   projection: ScenarioResidentielRequest['parameters']['projection'],
@@ -49,7 +59,58 @@ function toProjectionAssumptions(
               'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée',
           },
         }
+  const { anneeHorizon, decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } =
+    projection
+  const electricityShare =
+    anneeHorizon === undefined || decarbonationElectricite === undefined
+      ? undefined
+      : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
+  const gasShare =
+    anneeHorizon === undefined || decarbonationGaz === undefined
+      ? undefined
+      : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
+  const mixAssumptions = {
+    ...(electricityShare === undefined
+      ? {}
+      : {
+          electricityDecarbonation: {
+            value: electricityShare.toFixed(),
+            source: MIX_SOURCE('Evolution du mix électrique', 'saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023'),
+            limit: MIX_LIMIT,
+          },
+        }),
+    ...(gasShare === undefined
+      ? {}
+      : {
+          gasDecarbonation: {
+            value: gasShare.toFixed(),
+            source: MIX_SOURCE('Evolution du mix gazier', 'saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023, appliquée directement au facteur sans passer par la part de biogaz'),
+            limit: MIX_LIMIT,
+          },
+        }),
+    ...(reductionFacteurChaleur === undefined
+      ? {}
+      : {
+          heatDecarbonation: {
+            value: reductionFacteurChaleur.toFixed(),
+            source: MIX_SOURCE('Levier décarbonation des réseaux de chaleur', 'pourcentage de réduction du facteur d’émission moyen des réseaux du territoire'),
+            limit: MIX_LIMIT,
+          },
+        }),
+    ...(effetRebond === undefined
+      ? {}
+      : {
+          reboundEffect: {
+            value: effetRebond.toFixed(),
+            source:
+              'Valeur saisie : feuille SG Résidentiel, « % d’augmentation de la consommation par effet rebond » (consommation des logements après rénovation) ; documentation fonctionnelle PlanET (juin 2026), 4.3.2 : l’effet rebond est une hypothèse d’évolution du territoire',
+            limit:
+              'Appliqué à toute la consommation restante après les leviers, et non aux seuls logements rénovés, que le paquet ne distingue pas après la chaîne des leviers',
+          },
+        }),
+  }
   return {
+    ...mixAssumptions,
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:

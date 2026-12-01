@@ -16,7 +16,7 @@
 | Personnes | population saisie | emploi et catégories de flux (résidents, extérieurs, frontaliers), consommation, biocarburants, mix électrique |
 | Agriculture | sélection génétique, mix électrique, mix gazier et réseaux de chaleur saisis | séries nationales par défaut |
 | UTCATF | rythmes saisis et chute du puits forestier de la SNBC3 | nouvelles forêts en tCO2e par an, zones humides vers cultures |
-| Résidentiel | population et m² par habitant saisis | mix électrique et gazier, réseaux de chaleur, effet rebond |
+| Résidentiel | population, m² par habitant, mix électrique et gazier, réseaux de chaleur et effet rebond saisis | séries nationales par défaut, bâtiments neufs, hors périmètre |
 
 **À challenger** : l'UTCATF et l'agriculture ne livrent que des réductions de leviers, sans les évolutions structurelles qui peuvent les dépasser (la chute du puits forestier national, par exemple). Un résultat sans ces évolutions peut donner une image trop favorable.
 
@@ -25,7 +25,7 @@
 | Donnée | État | Conséquence |
 |---|---|---|
 | Série de décarbonation de l'électricité | calculée par le CITEPA sur le mix de la SNBC, non publiée | saisie obligatoire des cinq années 2030 à 2050, sans défaut ; à demander à l'ADEME ou à la DGEC |
-| Série du mix gazier (part de biogaz) | PPE/SNBC, non intégrée | agriculture et résidentiel sans évolution du facteur du gaz |
+| Série du mix gazier (part de biogaz) | PPE/SNBC, non intégrée | agriculture et résidentiel : baisse du facteur du gaz saisie |
 | Projection de population de l'Insee | absente du paquet | population saisie partout |
 | Flux domicile-travail par catégorie | absents | pas de projection du transport de personnes |
 | Licence des hypothèses SNBC3 | le jeu publié sur data.gouv.fr (« Scénarios prospectifs énergie-climat-air », Ministère de la Transition écologique) est sous Licence Ouverte 2.0, mais ses fichiers sont l'AMS 2024 à l'horizon 2030 et l'AME 2024 ; le fichier `SNBC3_Hypotheses_AMS_Run3.xlsx` utilisé (jusqu'en 2050) a des valeurs différentes et aucune licence affichée | le jeu `snbc3-poids-lourds` est livré sans licence confirmée |

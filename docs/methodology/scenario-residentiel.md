@@ -27,7 +27,22 @@ S4 = S3 × (1 + evolutionPopulation) × (1 + evolutionSurfaceParHabitant)
 
 `evolutionPopulation` est requise (variation relative, au moins `-1`) ; `evolutionSurfaceParHabitant` est facultative et vaut 0 par défaut. Elles sont saisies : la documentation propose par défaut l'évolution de la population de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `surfaceFactor` (si saisi), `projectedEmissions` et `netReduction`. `reduction` et `steps` ne changent pas.
 
-Les facteurs d'émission (mix électrique, mix gazier, réseaux de chaleur) et l'effet rebond que le tableur projette aussi ne le sont pas : `limits` l'annonce.
+Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`, sans série nationale par défaut (CITEPA et PPE non publiées) :
+
+```
+projection: {
+  evolutionPopulation: 0.05,
+  anneeHorizon: 2030,
+  decarbonationElectricite: { "2030": 0.2, "2035": 0.35, "2040": 0.5, "2045": 0.65, "2050": 0.8 },
+  decarbonationGaz: { "2030": 0.1, "2035": 0.15, "2040": 0.2, "2045": 0.25, "2050": 0.3 },
+  reductionFacteurChaleur: 0.1,
+  effetRebond: 0.05
+}
+```
+
+Dans l'ordre du tableur (surface, mix électrique, mix gazier, réseaux de chaleur, effet rebond) : la consommation restante après les leviers est mise à l'échelle de la surface, majorée de l'effet rebond (`× (1 + effetRebond)`), et les facteurs de l'électricité, du gaz et de la chaleur sont multipliés par `1 − baisse` ; les facteurs du fioul, du GPL et du bois ne changent pas. Les baisses de l'électricité et du gaz sont interpolées à `anneeHorizon` à partir de 0 en 2023, les cinq années 2030 à 2050 étant obligatoires.
+
+Cas de test chiffré, région 84 avec la sobriété à 0,9 : électricité à 2032 (0,26) retranche 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e ; gaz (0,12) 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e ; un effet rebond de 10 % multiplie les émissions projetées par 1,1. Les bâtiments neufs (consommation RE2020, part des vecteurs) du tableur ne sont pas modélisés.
 
 ## Cas de test chiffré
 
@@ -58,6 +73,6 @@ Avec une projection de +5 % de population : émissions projetées 224,54 tCO2e (
 
 ## Limites
 
-- Projection limitée à la surface habitée : le tableur prévoit aussi le mix électrique, le mix gazier, la décarbonation des réseaux de chaleur et l'effet rebond.
+- Projection : surface habitée et évolutions saisies (mix électrique, mix gazier, réseaux de chaleur, effet rebond) ; **l'effet rebond s'applique à toute la consommation restante**, alors que le tableur le rattache aux logements rénovés ; les bâtiments neufs et le hors périmètre ne sont pas projetés.
 - Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas renvoyé.
 - Les limites de chaque levier s'appliquent aussi.
