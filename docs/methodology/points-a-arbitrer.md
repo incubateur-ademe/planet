@@ -8,7 +8,7 @@ Le tableur fait foi : toute interprétation nouvelle se signale. Ce document dit
 
 | Secteur | Levier | Région | Département | EPCI |
 |---|---|---|---|---|
-| Agriculture et bois | Bâtiments et machines agricoles (`batiments_machines_agricoles`) | ✅ | ✅ | ✅ |
+| Agriculture et bois | Bâtiments et machines agricoles (`batiments_machines_agricoles`) | ✅ | ❓ | ❓ |
 |   | Fertilisation azotée (`fertilisation_azotee`) | ❓ | ❓ | ❓ |
 |   | Élevage durable (`elevage_durable`) | ❓ | ❓ | ❌ |
 |   | Haies (`haies`) | ✅ | ✅ | ✅ |
@@ -73,6 +73,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
+| Département et EPCI « LIMITEE » | `workaround` depuis le 2026-12-01, comme le tableau 1 de la documentation (p. 16) | des consommations agricoles publiées à ces mailles | la documentation ne détaille pas la limite ; les consommations infrarégionales du paquet sont reconstituées (voir les lignes suivantes) |
 | Pêche comprise dans les produits pétroliers | comprise, comme le tableur | la part agricole seule | 9,0 % des produits pétroliers de métropole, 22 % en Bretagne |
 | Facteur de l'électricité : millésime | mix moyen 2024 × 67,4 % | la valeur de l'année du calcul | 0,0519 (2024) à 0,058 (2023) avant le coefficient de 67,4 % |
 | Facteur du gazole non routier pour tous les produits pétroliers | gazole des engins agricoles (74,52), comme la documentation (p. 51) ; le tableur donne le fioul lourd (78) | une pondération par produit (gazole, essence) | OMINEA : l'essence vaut 72,48, soit 2,7 % de moins |

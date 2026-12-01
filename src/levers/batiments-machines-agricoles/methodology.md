@@ -1,6 +1,6 @@
 # Bâtiments et machines agricoles
 
-Identifiant : `batiments_machines_agricoles`. Niveaux : région, département, EPCI. Aucune question ouverte ; les interprétations ci-dessous sont encodées dans les données et le code. Métropole seule : l'outre-mer est absent des données énergétiques et renvoie `missing_data`.
+Identifiant : `batiments_machines_agricoles`. Niveaux : région (`no_open_question`), département et EPCI (`workaround`, la documentation classe ces deux mailles « LIMITEE », tableau 1, p. 16). Les interprétations ci-dessous sont encodées dans les données et le code. Métropole seule : l'outre-mer est absent des données énergétiques et renvoie `missing_data`.
 
 ## Formule
 

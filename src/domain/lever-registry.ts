@@ -18,8 +18,8 @@ const LEVERS = {
   elevage_durable: { region: 'workaround', departement: 'workaround', epci: 'not_computed' },
   batiments_machines_agricoles: {
     region: 'no_open_question',
-    departement: 'no_open_question',
-    epci: 'no_open_question',
+    departement: 'workaround',
+    epci: 'workaround',
   },
   haies: { region: 'no_open_question', departement: 'no_open_question', epci: 'no_open_question' },
   pratiques_stockantes: { region: 'workaround', departement: 'workaround', epci: 'workaround' },
