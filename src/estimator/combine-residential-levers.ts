@@ -1,9 +1,12 @@
+import type BigNumber from 'bignumber.js'
 import { ok, type Result } from 'neverthrow'
+import { toBig } from '../domain/big-number.ts'
 import type { InvalidRequest } from '../application/estimate/estimation-error.ts'
 import type { HousingSurface } from '../domain/housing-surface.ts'
 import {
   calculateResidentialEmissions,
   calculateResidentialEmissionsReduction,
+  scaleResidentialConsumption,
   toResidentialConsumption,
   type ResidentialState,
 } from '../domain/residential-energy.ts'
@@ -17,7 +20,14 @@ import { applyResidentielRenovation } from '../levers/residentiel-renovation/ind
 import { applyResidentielSobriete } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
+
+// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » des m² par habitant
+const ONE: BigNumber = toBig('1')
+
+// Source : choix de conception, non validé : sans évolution saisie des m² par habitant, la surface par habitant reste constante
+const NO_SURFACE_EVOLUTION: BigNumber = toBig('0')
 
 type ResidentialStage = Stage<ResidentialState>
 
@@ -111,10 +121,28 @@ function combineResidentialLevers({
       stages: [...renovation, ...changement, ...sobrieteStages(parameters)],
       calculateReduction: calculateResidentialEmissionsReduction,
     })
-    return {
+    const combination: LeverCombination = {
       baselineEmissions: toOutput(calculateResidentialEmissions(state)),
       reduction: toOutput(calculateResidentialEmissionsReduction({ before: state, after: chain.final })),
       steps: chain.steps,
+    }
+    const { projection } = parameters
+    if (projection === undefined) return combination
+    const surfaceFactor = ONE.plus(projection.evolutionSurfaceParHabitant ?? NO_SURFACE_EVOLUTION)
+    return {
+      ...combination,
+      projection: {
+        ...projectPopulation({
+          initial: state,
+          final: chain.final,
+          evolution: projection.evolutionPopulation,
+          scale: ({ state: toScale, factor }) =>
+            scaleResidentialConsumption({ state: toScale, factor: factor.times(surfaceFactor) }),
+          calculateEmissions: calculateResidentialEmissions,
+          calculateReduction: calculateResidentialEmissionsReduction,
+        }),
+        ...(projection.evolutionSurfaceParHabitant === undefined ? {} : { surfaceFactor: surfaceFactor.toFixed() }),
+      },
     }
   })
 }

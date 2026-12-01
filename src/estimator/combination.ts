@@ -12,6 +12,7 @@ type CombinationStep = {
 type PopulationProjection = {
   readonly horizonYear?: string
   readonly populationFactor: string
+  readonly surfaceFactor?: string
   readonly projectedEmissions: string
   readonly netReduction: string
 }

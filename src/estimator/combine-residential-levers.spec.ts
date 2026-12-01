@@ -153,3 +153,66 @@ describe('combineResidentialLevers', () => {
     expect(error).toMatchObject({ kind: 'invalid_request', issues: [{ code: 'invalid_combination' }] })
   })
 })
+
+describe('combineResidentialLevers, projection', () => {
+  const ALL_LEVERS = { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT, sobriete: SOBRIETE }
+
+  function projectionOf(projection: { evolutionPopulation: string; evolutionSurfaceParHabitant?: string }) {
+    const quantities = {
+      evolutionPopulation: quantity<'RelativeChange'>(projection.evolutionPopulation),
+      ...(projection.evolutionSurfaceParHabitant === undefined
+        ? {}
+        : { evolutionSurfaceParHabitant: quantity<'RelativeChange'>(projection.evolutionSurfaceParHabitant) }),
+    }
+    return combineResidentialLevers({
+      state: STATE,
+      housingSurfaces: SURFACES,
+      parameters: { ...ALL_LEVERS, projection: quantities },
+    })._unsafeUnwrap()
+  }
+
+  it('applique l’évolution de la population après les leviers : +5 % donnent 224,54 tCO2e projetées et 399,63 évitées', () => {
+    expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+      populationFactor: '1.05',
+      projectedEmissions: '224.54',
+      netReduction: '399.63',
+    })
+  })
+
+  it('multiplie par l’évolution des m² par habitant : +5 % de population et +2 % de surface donnent 229,03 tCO2e', () => {
+    expect(projectionOf({ evolutionPopulation: '0.05', evolutionSurfaceParHabitant: '0.02' }).projection).toEqual({
+      populationFactor: '1.05',
+      surfaceFactor: '1.02',
+      projectedEmissions: '229.03',
+      netReduction: '395.14',
+    })
+  })
+
+  it('projette une baisse de population : −10 % donnent 192,46 tCO2e', () => {
+    expect(projectionOf({ evolutionPopulation: '-0.1' }).projection).toMatchObject({
+      populationFactor: '0.9',
+      projectedEmissions: '192.46',
+      netReduction: '431.71',
+    })
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combineResidentialLevers({
+      state: STATE,
+      housingSurfaces: SURFACES,
+      parameters: ALL_LEVERS,
+    })._unsafeUnwrap()
+    const withProjection = projectionOf({ evolutionPopulation: '0.05' })
+    expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('projette l’état de départ sans levier : 624,17 × 1,05 = 655,38 tCO2e', () => {
+    const result = combineResidentialLevers({
+      state: STATE,
+      housingSurfaces: undefined,
+      parameters: { projection: { evolutionPopulation: quantity<'RelativeChange'>('0.05') } },
+    })._unsafeUnwrap()
+    expect(result.projection).toMatchObject({ projectedEmissions: '655.38', netReduction: '-31.21' })
+  })
+})
+
