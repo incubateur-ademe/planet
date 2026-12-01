@@ -57,11 +57,11 @@ const WETLAND_ASSUMPTION = {
 
 // Source : choix de conception, non validé : hypothèse annoncée de la cinétique de l'arrachage des haies
 const HEDGE_ASSUMPTION = {
-  value: 'tout le stock de la haie est émis l’année de l’arrachage : 100 tC par km × 44 ÷ 12',
+  value: 'le stock de la haie, 100 tC par km × 44 ÷ 12, est émis linéairement sur 20 ans : km par an × années × stock ÷ 20',
   source:
-    'Documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « l’arrachage peut être modélisé par une cinétique rapide, conduisant à un déstockage total l’année de l’arrache » ; ADEME, Stocks de bois et de carbone dans les haies bocagères françaises, p. 41',
+    'Feuille SG UTCATF du tableur PlanET, forme « émissions par l’arrachage des haies » : rythme × FE × 44/12 × facteur à 20 ans ÷ 20 × (année cible − année référence) ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « à linéariser sur 20 ans » ; ADEME, Stocks de bois et de carbone dans les haies bocagères françaises, p. 41',
   limit:
-    'La même page parle de « linéariser sur 20 ans » : les deux lectures donnent des émissions d’un facteur 20 d’écart ; la lecture rapide est retenue, sans stock cible après arrachage',
+    'Le facteur à 20 ans de la feuille (part de variation de stock au bout de 20 ans, ALDO, Arrouays et al. 2002) n’a pas de valeur écrite : 100 % retenu. La documentation écrit aussi « déstockage total l’année de l’arrache » : le tableur prime. Sans stock cible après arrachage',
 } as const
 
 function toEmissionTonnes(value: BigNumber): string {
@@ -95,7 +95,10 @@ function combineUtcatfEvolution({
       const cumulatedHectares = (rate ?? NO_RATE).times(years)
       return cumulatedHectares.times(factor)
     }
-    const hedgeRemoval = calculateHedgeRemovalEmissions(projection.kilometresHaiesArrachesParAn ?? NO_RATE)
+    const hedgeRemoval = calculateHedgeRemovalEmissions({
+      removedKilometresPerYear: projection.kilometresHaiesArrachesParAn ?? NO_RATE,
+      years,
+    })
     const artificialisation = emissionsOf({ rate: projection.hectaresArtificialisesParAn, factor: artificialisationFactor })
     const artificialisationAvoided = emissionsOf({
       rate: projection.hectaresArtificialisationEviteeParAn,

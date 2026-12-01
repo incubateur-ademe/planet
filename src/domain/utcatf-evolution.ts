@@ -43,6 +43,12 @@ const NO_EMISSION_FACTOR: BigNumber = toBig('0')
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.2.7 : le stock de carbone d'une haie est de 100 tC par km (ADEME, « Stocks de bois et de carbone dans les haies bocagères françaises », p. 41), à multiplier par 44/12 pour l'exprimer en tCO2e
 const HEDGE_CARBON_STOCK_TC_PER_KM: BigNumber = toBig('100')
 
+// Source : feuille SG UTCATF du tableur PlanET, ligne 124 : « part de variation de stock au bout de 20 ans utilisé dans ALDO et issu de Arrouays et al. 2002 » ; la valeur n'est pas écrite dans la feuille, 100 % retenu (choix de conception, non validé)
+const HEDGE_STOCK_SHARE_AT_TWENTY_YEARS: BigNumber = toBig('1')
+
+// Source : feuille SG UTCATF du tableur PlanET, forme « émissions par l'arrachage des haies » : le facteur à 20 ans est divisé par 20 pour donner une part annuelle
+const HEDGE_KINETICS_YEARS: BigNumber = toBig('20')
+
 // Source : masses molaires : 44 g/mol pour le CO2 et 12 g/mol pour le carbone
 const CO2_PER_CARBON_NUMERATOR: BigNumber = toBig('44')
 
@@ -107,10 +113,19 @@ function calculateGrasslandConversionEmissionFactor({
   ])
 }
 
-function calculateHedgeRemovalEmissions(removedKilometresPerYear: BigNumber): BigNumber {
-  const carbon = removedKilometresPerYear.times(HEDGE_CARBON_STOCK_TC_PER_KM)
+function calculateHedgeRemovalEmissions({
+  removedKilometresPerYear,
+  years,
+}: {
+  removedKilometresPerYear: BigNumber
+  years: BigNumber
+}): BigNumber {
+  const removedKilometres = removedKilometresPerYear.times(years)
+  const carbon = removedKilometres.times(HEDGE_CARBON_STOCK_TC_PER_KM)
   const carbonDioxideMass = carbon.times(CO2_PER_CARBON_NUMERATOR)
-  return carbonDioxideMass.dividedBy(CO2_PER_CARBON_DENOMINATOR)
+  const carbonDioxide = carbonDioxideMass.dividedBy(CO2_PER_CARBON_DENOMINATOR)
+  const releasedAtTwentyYears = carbonDioxide.times(HEDGE_STOCK_SHARE_AT_TWENTY_YEARS)
+  return releasedAtTwentyYears.dividedBy(HEDGE_KINETICS_YEARS)
 }
 
 function calculateForestSinkDecline({
