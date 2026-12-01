@@ -27,6 +27,8 @@ netBalance = reduction des leviers − netEmissions
 
 `anneeHorizon` est requise (2024 à 2050) ; `anneeReference` vaut 2024 par défaut. Les rythmes non saisis valent 0.
 
+**Remplacer la chute nationale** : `chutePuitsForestierNationaleTonnesCo2eParAn` (tCO2e par an, ≥ 0) remplace `(puits de l'horizon − puits de la référence) − (hausse des prélèvements)` de la SNBC3 ; la trajectoire SNBC3 n'est alors pas lue et l'horizon peut sortir de 2024 à 2050 du jeu (reste borné par le schéma). La hausse des prélèvements du levier `produits_bois` doit être déjà déduite de la valeur saisie. Les nouvelles forêts se déduisent ensuite, comme avec la SNBC3 : `(12 000 000 − 1 000 000) t × 60 ÷ 6 000 000 = 110 tCO2e` dans le cas de test à une région.
+
 **Chute du puits forestier** : `(puits de l'horizon − puits de la référence) − (hausse des prélèvements) − nouvelles forêts`, en MtCO2 convertis en tonnes, multipliée par la part de forêt du territoire dans la forêt nationale. Le puits est celui des « Forêts (hors sols) » de la feuille UTCATF des hypothèses SNBC3 (jeu `snbc3-foret`, 13 lignes), interpolé entre deux années données. La hausse des prélèvements est déduite parce que le levier `produits_bois` la compte déjà (feuille `SG UTCATF`, lignes 125 à 127). La forêt nationale est la somme des forêts ALDO des 13 régions.
 
 Cas de test chiffré (fixture à une région) : 6 ans, 100 ha de culture, 40 ha de prairie, 60 ha de forêt, facteur d'artificialisation 112,5 tCO2e/ha : 5 ha/an artificialisés donnent 3 375 tCO2e ; 10 km/an de haies arrachés, 3 666,67 ; un puits de −64 à −35 Mt avec des prélèvements de 80 à 85 Mt sur 60 ha de forêt nationale de 6 000 000 ha, 240 tCO2e. Valeurs recalculées de façon indépendante.
