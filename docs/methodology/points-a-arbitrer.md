@@ -59,6 +59,10 @@ Aucun niveau n'est dans ce cas aujourd'hui.
 | `transport_marchandises_efficacite` | département, EPCI | idem | idem |
 | `transport_marchandises_electrification` | département, EPCI | idem | idem |
 
+### 1.4 Hors périmètre selon la documentation : la Corse (tous les leviers)
+
+La documentation fonctionnelle (3.4) écrit que « PlanET dans sa première version ne couvre pas la Corse et les Outre-Mer ». Depuis le 2026-12-01, l'estimateur, le solveur et le combineur refusent la région 94, les départements 2A et 2B et tout EPCI dont toutes les communes sont en Corse, avec l'erreur `territory_out_of_scope`, avant tout calcul. Aucun arbitrage du CGDD ne portait sur ce point ; les leviers calculaient auparavant la Corse avec des données ou des facteurs approchés. L'outre-mer reste refusé par l'absence de données (`missing_data`).
+
 ---
 
 ## 2. Ce qui affinerait les calculs existants

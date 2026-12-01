@@ -10,6 +10,11 @@ describe('describeEstimationError', () => {
       'Le levier transport_marchandises_report_modal n’est pas calculé au niveau département.',
     ],
     [
+      'territory_out_of_scope',
+      { kind: 'territory_out_of_scope', level: 'departement', code: '2A' },
+      'Territoire hors du périmètre de PlanET V1 : département « 2A ». La première version ne couvre pas la Corse (documentation fonctionnelle, 3.4).',
+    ],
+    [
       'unknown_territory',
       { kind: 'unknown_territory', level: 'epci', code: '000000000' },
       'Territoire inconnu : EPCI « 000000000 ».',

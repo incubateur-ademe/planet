@@ -57,6 +57,11 @@ function describeEstimationError(error: SolveError): string {
       ({ lever, level }) => `Le levier ${lever} n’est pas calculé au niveau ${LEVEL_NAMES[level]}.`,
     )
     .with(
+      { kind: 'territory_out_of_scope' },
+      ({ level, code }) =>
+        `Territoire hors du périmètre de PlanET V1 : ${LEVEL_NAMES[level]} « ${code} ». La première version ne couvre pas la Corse (documentation fonctionnelle, 3.4).`,
+    )
+    .with(
       { kind: 'unknown_territory' },
       ({ level, code }) => `Territoire inconnu : ${LEVEL_NAMES[level]} « ${code} ».`,
     )

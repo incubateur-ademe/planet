@@ -1,6 +1,7 @@
 import { ok, type Result } from 'neverthrow'
 import { match } from 'ts-pattern'
 import { computedStatusOf } from '../application/estimate/ensure-level-computed.ts'
+import { ensureTerritoryInScope } from '../application/estimate/ensure-territory-in-scope.ts'
 import { recordDatasetReads } from '../application/estimate/record-dataset-reads.ts'
 import { createEstimationContext } from '../application/estimate/create-estimation-context.ts'
 import type { EstimateResult } from '../application/estimate/estimate-result.ts'
@@ -143,25 +144,34 @@ function levelOf(request: ParsedRequest): Level {
 function createEstimator(dataSource: DataSource): Estimator {
   const recorder = recordDatasetReads(dataSource)
   const context = createEstimationContext(recorder.dataSource)
+  const scopeContext = createEstimationContext(dataSource)
 
   function estimate<E extends RequestInput>(input: E): Result<Estimate<E['id']>, EstimationError>
   function estimate(input: RequestInput): Result<Estimate, EstimationError> {
     return parseRequest(input).andThen((request) => {
       recorder.takeReadDatasets()
-      return estimateLever(request).andThen((leverEstimate) =>
-        computedStatusOf({ lever: request.id, level: levelOf(request) }).andThen((status) =>
-          readDatasetProvenances({ recorder, dataSource }).map((datasets) =>
-            freezeEstimate({
-              ...leverEstimate,
-              reduction: leverEstimate.reduction.toFixed(),
-              status,
-              limits: LEVER_LIMITS[request.id],
-              datasets,
-            }),
+      return computedStatusOf({ lever: request.id, level: levelOf(request) }).andThen((status) =>
+        ensureInScope(request)
+          .andThen(() => estimateLever(request))
+          .andThen((leverEstimate) =>
+            readDatasetProvenances({ recorder, dataSource }).map((datasets) =>
+              freezeEstimate({
+                ...leverEstimate,
+                reduction: leverEstimate.reduction.toFixed(),
+                status,
+                limits: LEVER_LIMITS[request.id],
+                datasets,
+              }),
+            ),
           ),
-        ),
       )
     })
+  }
+
+  function ensureInScope(request: ParsedRequest): Result<void, EstimationError> {
+    return 'territory' in request
+      ? ensureTerritoryInScope({ territory: request.territory, context: scopeContext })
+      : ok(undefined)
   }
 
   function estimateLever(request: ParsedRequest): Result<EstimateResult, EstimationError> {
