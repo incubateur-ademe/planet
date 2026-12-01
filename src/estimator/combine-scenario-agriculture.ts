@@ -7,16 +7,16 @@ import { estimate as estimateFertilisationAzotee } from '../levers/fertilisation
 import type { LeverLimit } from '../domain/lever-limits.ts'
 import { toBig } from '../domain/big-number.ts'
 import type { ScenarioOutcome } from './combination.ts'
-import { combineGeneticSelection } from './combine-genetic-selection.ts'
+import { combineAgricultureEvolution } from './combine-agriculture-evolution.ts'
 import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.ts'
 import { requestedLever, sumLevers } from './sum-levers.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 
-// Source : feuille SG Agriculture du tableur PlanET, bloc « Sélection génétique » : le facteur d'émission du méthane de fermentation baisse d'un pourcentage saisi de 0 à 5 %, valable à l'horizon de 50 ans ; seule l'évolution structurelle de la sélection génétique est calculée, celles du mix électrique, du mix gazier et des réseaux de chaleur ne le sont pas
-const GENETIC_SELECTION_LIMIT: LeverLimit = {
-  limit: 'Sélection génétique saisie, sans évolution des mix énergétiques',
+// Source : feuille SG Agriculture du tableur PlanET, bloc « Evolution structurelle » : sélection génétique, mix électrique, mix gazier et réseaux de chaleur ; documentation fonctionnelle PlanET (juin 2026), 8.2.1 : « PlanET propose de ne pas modéliser ces influences », qui sont saisies ici par la collectivité
+const AGRICULTURE_EVOLUTION_LIMIT: LeverLimit = {
+  limit: 'Évolutions structurelles saisies, sans série nationale',
   effect:
-    'La sélection génétique réduit les émissions de fermentation entérique restantes après les leviers du pourcentage saisi ; les évolutions du mix électrique, du mix gazier et des réseaux de chaleur ne sont pas calculées',
+    'Les évolutions de la sélection génétique, du mix électrique, du mix gazier et des réseaux de chaleur sont celles saisies par la collectivité et appliquées aux émissions restantes après les leviers ; celles qui ne sont pas saisies ne sont pas calculées, et aucune série nationale par défaut n’est utilisée',
 }
 
 function combineScenarioAgriculture({
@@ -79,17 +79,17 @@ function combineScenarioAgriculture({
         sharedLimits: [],
       })
     }
-    return combineGeneticSelection({
+    return combineAgricultureEvolution({
       territory,
-      animals: parameters.elevageDurable?.animaux,
-      selection: projection.selectionGenetique,
+      parameters,
+      projection,
       reduction: toBig(combination.reduction),
       context,
-    }).map(({ evolution, appliedAssumptions: selectionAssumptions }) => ({
+    }).map(({ evolution, appliedAssumptions: evolutionAssumptions }) => ({
       combination: { ...combination, agricultureEvolution: evolution },
       statuses,
-      appliedAssumptions: { ...appliedAssumptions, ...selectionAssumptions },
-      scopeLimit: GENETIC_SELECTION_LIMIT,
+      appliedAssumptions: { ...appliedAssumptions, ...evolutionAssumptions },
+      scopeLimit: AGRICULTURE_EVOLUTION_LIMIT,
       liftedLimits: [],
       sharedLimits: [],
     }))

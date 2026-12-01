@@ -313,7 +313,8 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 |---|---|---|---|
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Émissions de départ | absentes | les émissions du périmètre de chaque levier | le résultat ne se rapporte pas à un total |
-| Projection | sélection génétique saisie (0 à 5 %), appliquée aux émissions entériques restantes après les leviers ; le reste est à date | mix électrique, mix gazier et réseau de chaleur du scénario global | séries nationales du CITEPA non publiées pour l'électricité et le gaz |
+| Projection | sélection génétique, mix électrique, mix gazier et réseaux de chaleur saisis, appliqués aux émissions restantes après les leviers ; le reste est à date | les séries nationales (mix électrique du CITEPA, part de biogaz de la PPE) par défaut | séries non publiées : la collectivité saisit |
+| Doc 8.2.1 et tableur | la doc dit de ne pas modéliser ces influences, le tableur les modélise (SG Agriculture) : le paquet suit le tableur | décision de l'ADEME | non chiffré |
 | Sélection génétique | pourcentage saisi, sur la fermentation entérique seule, régions et départements | une valeur par défaut de la SNBC ; les effluents | le tableur ne donne que la plage de 0 à 5 % |
 
 ### UTCATF dans la combinaison (`scenario_utcatf`)
