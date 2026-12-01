@@ -66,7 +66,7 @@ describe('applyTransportMarchandisesEfficacite', () => {
     }).toEqual(STATE)
   })
 
-  it('utilise un potentiel d’écoconduite de 10 %', () => {
-    expect(ECODRIVING_POTENTIAL.toFixed()).toBe('0.1')
+  it('utilise un potentiel d’écoconduite de 15 %, celui de la documentation (7.3.9.4) et du tableur', () => {
+    expect(ECODRIVING_POTENTIAL.toFixed()).toBe('0.15')
   })
 })
