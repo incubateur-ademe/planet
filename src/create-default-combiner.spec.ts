@@ -467,6 +467,11 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect([Object.isFrozen(structuralEvolution), Object.isFrozen(structuralEvolution?.emissions)]).toEqual([true, true])
   })
 
+  it('déduit les nouvelles forêts saisies de la chute du puits : 1 MtCO2e par an de nouvelles forêts donnent 150 930,86 tCO2e de moins en région 84', () => {
+    const result = projected({ ...PROJECTION, tonnesCo2eNouvellesForetsParAn: 1000000 })._unsafeUnwrap()
+    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('3644668.25')
+  })
+
   it('calcule aussi un département : Rhône', () => {
     const result = combine({
       id: 'scenario_utcatf',
