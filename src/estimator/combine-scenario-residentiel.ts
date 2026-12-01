@@ -5,7 +5,9 @@ import { computedStatusOf } from '../application/estimate/ensure-level-computed.
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
-import type { DataSourceError } from '../domain/data-source.ts'
+import type BigNumber from 'bignumber.js'
+import { toBig } from '../domain/big-number.ts'
+import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import type { LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { createResidentialState } from '../domain/residential-energy.ts'
@@ -13,6 +15,7 @@ import { toChangementSystemeAssumptions } from '../levers/residentiel-changement
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 import { decarbonationAt } from './decarbonation-at-year.ts'
+import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -52,9 +55,13 @@ function MIX_SOURCE(block: string, how: string): string {
 const MIX_LIMIT =
   'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (mix électrique du CITEPA, part de biogaz) ne sont pas publiées'
 
-function toProjectionAssumptions(
-  projection: ScenarioResidentielRequest['parameters']['projection'],
-): AppliedAssumptions {
+function toProjectionAssumptions({
+  projection,
+  defaultGasShare,
+}: {
+  projection: ScenarioResidentielRequest['parameters']['projection']
+  defaultGasShare: BigNumber
+}): AppliedAssumptions {
   if (projection === undefined) return {}
   const surfaceAssumption =
     projection.evolutionSurfaceParHabitant === undefined
@@ -75,9 +82,7 @@ function toProjectionAssumptions(
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   const gasShare =
-    decarbonationGaz === undefined
-      ? undefined
-      : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
+    decarbonationGaz === undefined ? defaultGasShare : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon })
   const mixAssumptions = {
     ...(electricityShare === undefined
       ? {}
@@ -88,15 +93,14 @@ function toProjectionAssumptions(
             limit: MIX_LIMIT,
           },
         }),
-    ...(gasShare === undefined
-      ? {}
-      : {
-          gasDecarbonation: {
+    gasDecarbonation:
+      decarbonationGaz === undefined
+        ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Résidentiel' })
+        : {
             value: gasShare.toFixed(),
             source: MIX_SOURCE('Evolution du mix gazier', 'saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023, appliquée directement au facteur sans passer par la part de biogaz'),
             limit: MIX_LIMIT,
           },
-        }),
     ...(reductionFacteurChaleur === undefined
       ? {}
       : {
@@ -136,7 +140,13 @@ function toProjectionAssumptions(
   }
 }
 
-function toResidentielAssumptions(parameters: ScenarioResidentielRequest['parameters']): AppliedAssumptions {
+function toResidentielAssumptions({
+  parameters,
+  defaultGasShare,
+}: {
+  parameters: ScenarioResidentielRequest['parameters']
+  defaultGasShare: BigNumber
+}): AppliedAssumptions {
   const { renovation, changementSystemeChauffage } = parameters
   const changementAssumptions =
     changementSystemeChauffage === undefined
@@ -150,7 +160,7 @@ function toResidentielAssumptions(parameters: ScenarioResidentielRequest['parame
             changementSystemeChauffage.fractionCibleReseauChaleur,
           ].some((share) => share === undefined),
         })
-  const projectionAssumptions = toProjectionAssumptions(parameters.projection)
+  const projectionAssumptions = toProjectionAssumptions({ projection: parameters.projection, defaultGasShare })
   if (renovation === undefined) return { ...changementAssumptions, ...projectionAssumptions }
   const renovationAssumptions = Object.fromEntries(
     Object.entries(toRenovationAssumptions()).map(([name, assumption]) => [
@@ -161,6 +171,21 @@ function toResidentielAssumptions(parameters: ScenarioResidentielRequest['parame
     ]),
   )
   return { ...renovationAssumptions, ...changementAssumptions, ...projectionAssumptions }
+}
+
+// Source : choix de conception, non validé : sans projection, le facteur du gaz n'évolue pas
+const NO_GAS_REDUCTION: BigNumber = toBig('0')
+
+function readDefaultGas({
+  dataSource,
+  projection,
+}: {
+  dataSource: DataSource
+  projection: ScenarioResidentielRequest['parameters']['projection']
+}): Result<BigNumber, DataSourceError> {
+  return projection === undefined
+    ? ok(NO_GAS_REDUCTION)
+    : readDefaultGasDecarbonation({ dataSource, year: projection.anneeHorizon })
 }
 
 function combineScenarioResidentiel({
@@ -186,16 +211,19 @@ function combineScenarioResidentiel({
         ),
       )
       .andThen(({ inputs, housingSurfaces }) =>
-        combineResidentialLevers({
-          state: createResidentialState(inputs),
-          parameters,
-          housingSurfaces,
-        }),
+        readDefaultGas({ dataSource, projection: parameters.projection }).andThen((defaultGasShare) =>
+          combineResidentialLevers({
+            state: createResidentialState(inputs),
+            parameters,
+            housingSurfaces,
+            defaultGasFactorReduction: defaultGasShare,
+          }).map((combination) => ({ combination, defaultGasShare })),
+        ),
       )
-      .map((combination) => ({
+      .map(({ combination, defaultGasShare }) => ({
         combination,
         statuses,
-        appliedAssumptions: toResidentielAssumptions(parameters),
+        appliedAssumptions: toResidentielAssumptions({ parameters, defaultGasShare }),
         scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
         liftedLimits: [],
         sharedLimits: [],

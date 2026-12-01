@@ -1076,8 +1076,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '2399611.51',
-      netReduction: '2287139.4',
+      projectedEmissions: '2326644.21',
+      netReduction: '2360106.7',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('populationEvolution')
   })
@@ -1092,8 +1092,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       horizonYear: '2030',
       populationFactor: '1.04',
       surfaceFactor: '1.02',
-      projectedEmissions: '2447603.74',
-      netReduction: '2239147.17',
+      projectedEmissions: '2373177.09',
+      netReduction: '2313573.82',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('surfacePerInhabitantEvolution')
   })
@@ -1147,7 +1147,15 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     })
   }
 
+  const ZERO_GAS = { '2030': 0, '2035': 0, '2040': 0, '2045': 0, '2050': 0 }
+  const GAS_SERIES = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
+  const BIOMETHANE_GAIN = { '2030': 0.08, '2035': 0.17, '2040': 0.32, '2045': 0.51, '2050': 0.92 }
+
   function emissionsOf(projection: object) {
+    return toBig(projected({ decarbonationGaz: ZERO_GAS, ...projection })._unsafeUnwrap().projection?.projectedEmissions ?? '')
+  }
+
+  function emissionsWithDefaultGas(projection: object) {
     return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
   }
 
@@ -1159,6 +1167,25 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
   }
 
   const WITHOUT_EVOLUTION = emissionsOf({})
+
+  it('lit le mix gazier de la SNBC3 par défaut : 0,08 en 2030 × 0,9 × 11 549 396 MWh × 0,201168 = 167 282,56 tCO2e retranchés, région 84', () => {
+    expect(WITHOUT_EVOLUTION.minus(emissionsWithDefaultGas({})).toFixed(2)).toBe('167282.56')
+  })
+
+  it('donne avec la valeur par défaut le même résultat que la série du biométhane saisie : 0,08, 0,17, 0,32, 0,51, 0,92', () => {
+    expect(emissionsWithDefaultGas({ anneeHorizon: 2038 }).toFixed(2)).toBe(
+      emissionsOf({ anneeHorizon: 2038, decarbonationGaz: BIOMETHANE_GAIN }).toFixed(2),
+    )
+  })
+
+  it('annonce l’origine SNBC3 du mix gazier par défaut, et la valeur saisie quand elle existe', () => {
+    const byDefault = projected({})._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
+    const entered = projected({ decarbonationGaz: GAS_SERIES })._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
+    expect([byDefault?.source, entered?.source]).toEqual([
+      expect.stringContaining('run 3'),
+      expect.stringContaining('Valeur saisie'),
+    ])
+  })
 
   it('retranche la décarbonation de l’électricité de 2032, 0,26, de la consommation restante : 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e, région 84', () => {
     const saved = WITHOUT_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY }))

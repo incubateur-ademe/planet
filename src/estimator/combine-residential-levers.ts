@@ -110,10 +110,12 @@ function combineResidentialLevers({
   state,
   parameters,
   housingSurfaces,
+  defaultGasFactorReduction,
 }: {
   state: ResidentialState
   parameters: ResidentialParameters
   housingSurfaces: HousingSurfaces | undefined
+  defaultGasFactorReduction: BigNumber
 }): Result<LeverCombination, InvalidRequest> {
   const renovation = renovationStages({ parameters, housingSurfaces })
   const stateBeforeChange = renovation.reduce((current, stage) => stage.apply(current), state)
@@ -139,7 +141,7 @@ function combineResidentialLevers({
           : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
       naturalGasFactorReduction:
         decarbonationGaz === undefined
-          ? NO_DECARBONATION
+          ? defaultGasFactorReduction
           : decarbonationAt({ decarbonation: decarbonationGaz, year: anneeHorizon }),
       heatFactorReduction: projection.reductionFacteurChaleur ?? NO_DECARBONATION,
       reboundIncrease: projection.effetRebond ?? NO_DECARBONATION,
