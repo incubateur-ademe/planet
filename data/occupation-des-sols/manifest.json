@@ -10,19 +10,58 @@
       "level": "epci",
       "keyColumn": "code_epci",
       "columns": [
-        { "name": "code_epci", "unit": "code SIREN de l'EPCI" },
-        { "name": "cropland_ha", "unit": "hectares" },
-        { "name": "wooded_grassland_ha", "unit": "hectares" },
-        { "name": "herbaceous_grassland_ha", "unit": "hectares" },
-        { "name": "shrub_grassland_ha", "unit": "hectares" },
-        { "name": "wetland_ha", "unit": "hectares" },
-        { "name": "artificial_shrub_ha", "unit": "hectares" },
-        { "name": "artificial_impervious_ha", "unit": "hectares" },
-        { "name": "artificial_wooded_ha", "unit": "hectares" },
-        { "name": "forest_mixed_ha", "unit": "hectares" },
-        { "name": "forest_broadleaf_ha", "unit": "hectares" },
-        { "name": "forest_conifer_ha", "unit": "hectares" },
-        { "name": "forest_poplar_ha", "unit": "hectares" }
+        {
+          "name": "code_epci",
+          "unit": "code SIREN de l'EPCI"
+        },
+        {
+          "name": "cropland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wooded_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "herbaceous_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "shrub_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wetland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_shrub_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_impervious_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_wooded_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_mixed_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_broadleaf_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_conifer_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_poplar_ha",
+          "unit": "hectares"
+        }
       ],
       "controlTotals": {
         "cropland_ha": "19427350.5",
@@ -50,41 +89,154 @@
     },
     {
       "file": "epcis-facteurs.csv",
-      "source": "Facteurs de conversion d'un type de sol à un autre (tCO2e par ha, flux annuel selon la réponse du CGDD), par EPCI, ALDO Flux 2 : réservoirs sol, biomasse et litière additionnés ; une colonne absente du jeu n'a pas de flux. Positif : stockage. Construit par pnpm build:data:occupation-des-sols",
+      "source": "Facteurs de conversion d'un type de sol à un autre (tCO2e par ha, flux annuel selon la réponse du CGDD), par EPCI, ALDO Flux 2 : réservoirs sol, biomasse et litière additionnés ; une colonne absente du jeu n'a pas de flux. Positif : stockage. Les 14 conversions inverses (vers l'artificialisation, zones humides vers prairies, prairies vers cultures) servent à la projection de l'UTCATF ; « sol artificialisé » est lu comme « sols artificiels imperméabilisés ». Construit par pnpm build:data:occupation-des-sols",
       "link": "https://data.ademe.fr/datasets/flux2-epci",
       "vintage": "ALDO, Flux 2",
-      "retrievedOn": "2026-11-19",
-      "checksum": "19afbeabc0cc9a11447d1381d6e912fba7294fb2a2bef6459d3dc66b7600b5ed",
+      "retrievedOn": "2026-12-01",
+      "checksum": "dea383b4c7e5ba2f262d72cdbebbd956e94e5ea5a7367ac6daea45600fca8dd8",
       "level": "epci",
       "keyColumn": "code_epci",
       "columns": [
-        { "name": "code_epci", "unit": "code SIREN de l'EPCI" },
-        { "name": "wooded_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "cropland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_shrub", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_wooded", "unit": "tCO2e par hectare" }
+        {
+          "name": "code_epci",
+          "unit": "code SIREN de l'EPCI"
+        },
+        {
+          "name": "wooded_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_shrub",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_wooded",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_mixed_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_broadleaf_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_conifer_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_poplar_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_wooded_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_herbaceous_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_shrub_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        }
       ],
       "sources": [
         {
           "file": "sources/aldo-flux2-epci-facteurs.csv",
-          "source": "ADEME, ALDO, « flux 2 - unitaire - EPCI » : colonne insee (code de l'EPCI) et 34 colonnes de flux sol, biomasse et litière de l'export brut (1 241 EPCI)",
+          "source": "ADEME, ALDO, « flux 2 - unitaire - EPCI » : colonne insee (code de l'EPCI) et 62 colonnes de flux (34 des leviers et 28 des conversions inverses) sol, biomasse et litière de l'export brut (1 241 EPCI)",
           "link": "https://data.ademe.fr/datasets/flux2-epci",
-          "retrievedOn": "2026-11-19",
-          "checksum": "b370f6cec8cf745a85c20feaf1d17605d1b87cbfb8921472a188cee9e66e6372"
+          "retrievedOn": "2026-12-01",
+          "checksum": "891882885cfb69c91b021f4712a9bd55d346493ed3c3a5d9c0f55ebbfac4ac3c"
         }
       ]
     },
@@ -98,19 +250,58 @@
       "level": "departement",
       "keyColumn": "code_departement",
       "columns": [
-        { "name": "code_departement", "unit": "code INSEE du département" },
-        { "name": "cropland_ha", "unit": "hectares" },
-        { "name": "wooded_grassland_ha", "unit": "hectares" },
-        { "name": "herbaceous_grassland_ha", "unit": "hectares" },
-        { "name": "shrub_grassland_ha", "unit": "hectares" },
-        { "name": "wetland_ha", "unit": "hectares" },
-        { "name": "artificial_shrub_ha", "unit": "hectares" },
-        { "name": "artificial_impervious_ha", "unit": "hectares" },
-        { "name": "artificial_wooded_ha", "unit": "hectares" },
-        { "name": "forest_mixed_ha", "unit": "hectares" },
-        { "name": "forest_broadleaf_ha", "unit": "hectares" },
-        { "name": "forest_conifer_ha", "unit": "hectares" },
-        { "name": "forest_poplar_ha", "unit": "hectares" }
+        {
+          "name": "code_departement",
+          "unit": "code INSEE du département"
+        },
+        {
+          "name": "cropland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wooded_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "herbaceous_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "shrub_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wetland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_shrub_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_impervious_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_wooded_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_mixed_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_broadleaf_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_conifer_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_poplar_ha",
+          "unit": "hectares"
+        }
       ],
       "controlTotals": {
         "cropland_ha": "19427625.25",
@@ -141,38 +332,151 @@
       "source": "Facteurs de conversion (tCO2e par ha, flux annuel) par département : moyenne des facteurs des communes, pondérée par la surface du type de sol de départ (prairie de chaque type, cultures ou sols imperméabilisés) ; moyenne simple si cette surface est nulle. Réservoirs sol, biomasse et litière additionnés. Interprétation de « la zone pédoclimatique majoritaire du territoire » (documentation, p. 74), non validée. Construit par pnpm build:data:occupation-des-sols",
       "link": "https://data.ademe.fr/datasets/flux2-communes",
       "vintage": "ALDO, Flux 2",
-      "retrievedOn": "2026-11-19",
-      "checksum": "a3c59583ec3fd25f50350e81ea84a81dbb7a4bbff9b371672204f07fca77312e",
+      "retrievedOn": "2026-12-01",
+      "checksum": "ba016ea1dbd7a2cbe7105c7c044166b75aed60522db16cb76cd10cadfa63a8b6",
       "level": "departement",
       "keyColumn": "code_departement",
       "columns": [
-        { "name": "code_departement", "unit": "code INSEE du département" },
-        { "name": "wooded_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "cropland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_shrub", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_wooded", "unit": "tCO2e par hectare" }
+        {
+          "name": "code_departement",
+          "unit": "code INSEE du département"
+        },
+        {
+          "name": "wooded_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_shrub",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_wooded",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_mixed_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_broadleaf_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_conifer_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_poplar_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_wooded_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_herbaceous_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_shrub_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        }
       ],
       "sources": [
         {
           "file": "sources/aldo-flux2-communes-jeux-de-facteurs.csv",
-          "source": "ADEME, ALDO, « flux 2 - unitaire - communes » : les 34 colonnes de flux utilisées (sol, biomasse, litière) des 48 jeux de valeurs distincts des 35 066 communes, numérotés J01 à J48 dans l'ordre croissant (texte) du code de la première commune qui le porte ; chaque commune du fichier des surfaces porte le numéro de son jeu (colonne jeu). Extrait à la main, sans calcul",
+          "source": "ADEME, ALDO, « flux 2 - unitaire - communes » : les 62 colonnes de flux utilisées (34 des leviers et 28 des conversions inverses) (sol, biomasse, litière) des 48 jeux de valeurs distincts des 35 066 communes, numérotés J01 à J48 dans l'ordre croissant (texte) du code de la première commune qui le porte ; chaque commune du fichier des surfaces porte le numéro de son jeu (colonne jeu). Extrait à la main, sans calcul ; quatre colonnes de biomasse (forêt vers sol artificiel imperméabilisé) varient d'une commune à l'autre d'un même jeu : la valeur du jeu est leur moyenne pondérée par la surface de la forêt concernée, calculée à l'extraction",
           "link": "https://data.ademe.fr/datasets/flux2-communes",
-          "retrievedOn": "2026-11-23",
-          "checksum": "bfaddd1072668bfc069a56eb4b2668f4333338151573734363e671ea259df2e1"
+          "retrievedOn": "2026-12-01",
+          "checksum": "870a7d6d5589a08179b08bf4045b5715905c3b9f3c7d459c767eb958b0ff7186"
         },
         {
           "file": "sources/aldo-stocks-carbone-communes-surfaces.csv",
@@ -193,19 +497,58 @@
       "level": "region",
       "keyColumn": "code_region",
       "columns": [
-        { "name": "code_region", "unit": "code INSEE de la région" },
-        { "name": "cropland_ha", "unit": "hectares" },
-        { "name": "wooded_grassland_ha", "unit": "hectares" },
-        { "name": "herbaceous_grassland_ha", "unit": "hectares" },
-        { "name": "shrub_grassland_ha", "unit": "hectares" },
-        { "name": "wetland_ha", "unit": "hectares" },
-        { "name": "artificial_shrub_ha", "unit": "hectares" },
-        { "name": "artificial_impervious_ha", "unit": "hectares" },
-        { "name": "artificial_wooded_ha", "unit": "hectares" },
-        { "name": "forest_mixed_ha", "unit": "hectares" },
-        { "name": "forest_broadleaf_ha", "unit": "hectares" },
-        { "name": "forest_conifer_ha", "unit": "hectares" },
-        { "name": "forest_poplar_ha", "unit": "hectares" }
+        {
+          "name": "code_region",
+          "unit": "code INSEE de la région"
+        },
+        {
+          "name": "cropland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wooded_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "herbaceous_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "shrub_grassland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "wetland_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_shrub_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_impervious_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "artificial_wooded_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_mixed_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_broadleaf_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_conifer_ha",
+          "unit": "hectares"
+        },
+        {
+          "name": "forest_poplar_ha",
+          "unit": "hectares"
+        }
       ],
       "controlTotals": {
         "cropland_ha": "19427625.25",
@@ -236,38 +579,151 @@
       "source": "Facteurs de conversion (tCO2e par ha, flux annuel) par région : moyenne des facteurs des communes, pondérée par la surface du type de sol de départ (prairie de chaque type, cultures ou sols imperméabilisés) ; moyenne simple si cette surface est nulle. Réservoirs sol, biomasse et litière additionnés. Interprétation de « la zone pédoclimatique majoritaire du territoire » (documentation, p. 74), non validée. Construit par pnpm build:data:occupation-des-sols",
       "link": "https://data.ademe.fr/datasets/flux2-communes",
       "vintage": "ALDO, Flux 2",
-      "retrievedOn": "2026-11-19",
-      "checksum": "16c9535b9972dcd90ea59d799d29fb2373fddf53606446c773f0f856f6d1db29",
+      "retrievedOn": "2026-12-01",
+      "checksum": "7cb98ac6a34d7935db5006d5557e46eaa27557b6e8a3cd12d9b41d2500942e46",
       "level": "region",
       "keyColumn": "code_region",
       "columns": [
-        { "name": "code_region", "unit": "code INSEE de la région" },
-        { "name": "wooded_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_mixed", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_broadleaf", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_conifer", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_forest_poplar", "unit": "tCO2e par hectare" },
-        { "name": "cropland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "wooded_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "herbaceous_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "shrub_grassland_to_wetland", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_shrub", "unit": "tCO2e par hectare" },
-        { "name": "impervious_to_artificial_wooded", "unit": "tCO2e par hectare" }
+        {
+          "name": "code_region",
+          "unit": "code INSEE de la région"
+        },
+        {
+          "name": "wooded_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_mixed",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_broadleaf",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_conifer",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_forest_poplar",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_wetland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_shrub",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "impervious_to_artificial_wooded",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "cropland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_mixed_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_broadleaf_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_conifer_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "forest_poplar_to_artificial_impervious",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_wooded_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_herbaceous_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wetland_to_shrub_grassland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "wooded_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "herbaceous_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        },
+        {
+          "name": "shrub_grassland_to_cropland",
+          "unit": "tCO2e par hectare"
+        }
       ],
       "sources": [
         {
           "file": "sources/aldo-flux2-communes-jeux-de-facteurs.csv",
-          "source": "ADEME, ALDO, « flux 2 - unitaire - communes » : les 34 colonnes de flux utilisées (sol, biomasse, litière) des 48 jeux de valeurs distincts des 35 066 communes, numérotés J01 à J48 dans l'ordre croissant (texte) du code de la première commune qui le porte ; chaque commune du fichier des surfaces porte le numéro de son jeu (colonne jeu). Extrait à la main, sans calcul",
+          "source": "ADEME, ALDO, « flux 2 - unitaire - communes » : les 62 colonnes de flux utilisées (34 des leviers et 28 des conversions inverses) (sol, biomasse, litière) des 48 jeux de valeurs distincts des 35 066 communes, numérotés J01 à J48 dans l'ordre croissant (texte) du code de la première commune qui le porte ; chaque commune du fichier des surfaces porte le numéro de son jeu (colonne jeu). Extrait à la main, sans calcul ; quatre colonnes de biomasse (forêt vers sol artificiel imperméabilisé) varient d'une commune à l'autre d'un même jeu : la valeur du jeu est leur moyenne pondérée par la surface de la forêt concernée, calculée à l'extraction",
           "link": "https://data.ademe.fr/datasets/flux2-communes",
-          "retrievedOn": "2026-11-23",
-          "checksum": "bfaddd1072668bfc069a56eb4b2668f4333338151573734363e671ea259df2e1"
+          "retrievedOn": "2026-12-01",
+          "checksum": "870a7d6d5589a08179b08bf4045b5715905c3b9f3c7d459c767eb958b0ff7186"
         },
         {
           "file": "sources/aldo-stocks-carbone-communes-surfaces.csv",
