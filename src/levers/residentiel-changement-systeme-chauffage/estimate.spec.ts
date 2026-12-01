@@ -208,12 +208,14 @@ describe('residentielChangementSystemeChauffageRequestSchema', () => {
     expect(parse(TARGET).success).toBe(true)
   })
 
-  it('refuse cinq parts qui ne font pas 100 %', () => {
-    const result = parse({ ...TARGET, fractionCibleBois: '0' })
-    expect(result.error?.issues[0]).toMatchObject({
-      path: ['parameters', 'fractionCibleReseauChaleur'],
-      message: 'les cinq parts cibles doivent faire exactement 1, par exemple 0.5, 0.2, 0.1, 0.1 et 0.1',
-    })
+  it('accepte cinq parts dont le total est inférieur à 100 % : l’autoconsommation efface une part de la consommation (doc 8.2.5)', () => {
+    expect(parse({ ...TARGET, fractionCibleBois: '0' }).success).toBe(true)
+  })
+
+  it('évite davantage avec un mix cible de 90 % sans gaz qu’avec 10 % de gaz : les 10 % effacés ne consomment plus', () => {
+    const whole = estimate(request('departement', '01'), context)._unsafeUnwrap().reduction
+    const partial = estimate(requestWith('departement', '01', { ...TARGET, fractionCibleGazNaturel: '0' }), context)._unsafeUnwrap().reduction
+    expect(partial.isGreaterThan(whole)).toBe(true)
   })
 
   it('accepte des parts partielles dont la somme ne dépasse pas 100 %', () => {
