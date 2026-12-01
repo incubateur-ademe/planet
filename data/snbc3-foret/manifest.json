@@ -1,0 +1,42 @@
+{
+  "datasets": [
+    {
+      "file": "trajectories.csv",
+      "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille UTCATF (périmètre Hexagone) : émissions des forêts hors sols, négatives quand la forêt stocke (ligne 119, MtCO2e par an, 2024 à 2050), prélèvements (ligne 30, MtCO2 par an, 2021, 2030, 2040 et 2050) et surface totale de forêt (ligne 41, kha, 2020, 2030 et 2050). Les années vides de la feuille sont absentes et s'interpolent à la lecture. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-foret",
+      "link": "https://www.ecologie.gouv.fr/",
+      "vintage": "SNBC3, scénario AMS, run 3",
+      "retrievedOn": "2026-12-01",
+      "checksum": "c51c9b0f630e2202b042bba7ae5960dbb848952d5b56fe1e3efda960ac16d8cb",
+      "keyColumn": "trajectory_id",
+      "columns": [
+        {
+          "name": "trajectory_id",
+          "unit": "série:année"
+        },
+        {
+          "name": "series",
+          "unit": "code de la série"
+        },
+        {
+          "name": "year",
+          "unit": "année"
+        },
+        {
+          "name": "value",
+          "unit": "MtCO2e par an (forest_sink_mtco2e), MtCO2 par an (harvest_mtco2) ou milliers d'hectares (forest_area_kha) selon la série"
+        }
+      ],
+      "sources": [
+        {
+          "file": "sources/snbc3-hypotheses-run3-foret.csv",
+          "source": "Extraction des lignes utiles de la feuille UTCATF du fichier SNBC3_Hypotheses_AMS_Run3.xlsx (empreinte sha256 du fichier d'origine : 6c1955cb5e7e44813e410608b7a59a718244dba59e5c5755cbd0a801048dffed), valeurs sans modification, avec la ligne de la feuille",
+          "retrievedOn": "2026-12-01",
+          "checksum": "18c80417f9a3ef31296e26069dea742df7d2893cefbfcc6663c541f58fcf2ef4"
+        }
+      ],
+      "controlTotals": {
+        "value": "56887.860664294404"
+      }
+    }
+  ]
+}

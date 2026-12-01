@@ -1,0 +1,14 @@
+trajectory_id,series,year,value
+forest_sink_mtco2e:2024,forest_sink_mtco2e,2024,-64.510982514242
+forest_sink_mtco2e:2030,forest_sink_mtco2e,2030,-35.069970426989
+forest_sink_mtco2e:2035,forest_sink_mtco2e,2035,-31.553732899139
+forest_sink_mtco2e:2040,forest_sink_mtco2e,2040,-26.219266450772
+forest_sink_mtco2e:2045,forest_sink_mtco2e,2045,-20.730443291057
+forest_sink_mtco2e:2050,forest_sink_mtco2e,2050,-16.640210785825
+harvest_mtco2:2021,harvest_mtco2,2021,78.88
+harvest_mtco2:2030,harvest_mtco2,2030,85.319620253165
+harvest_mtco2:2040,harvest_mtco2,2040,86.741613924051
+harvest_mtco2:2050,harvest_mtco2,2050,88.163607594937
+forest_area_kha:2020,forest_area_kha,2020,18459.551558846048
+forest_area_kha:2030,forest_area_kha,2030,18814.998565850969
+forest_area_kha:2050,forest_area_kha,2050,19468.930304193258

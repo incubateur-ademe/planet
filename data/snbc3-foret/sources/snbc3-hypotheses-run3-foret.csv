@@ -1,0 +1,14 @@
+serie,annee,valeur,unite,ligne_feuille_utcatf
+forest_sink_mtco2e,2024,-64.510982514242073,MtCO2e_par_an,119
+forest_sink_mtco2e,2030,-35.069970426989109,MtCO2e_par_an,119
+forest_sink_mtco2e,2035,-31.553732899139145,MtCO2e_par_an,119
+forest_sink_mtco2e,2040,-26.219266450771663,MtCO2e_par_an,119
+forest_sink_mtco2e,2045,-20.730443291057405,MtCO2e_par_an,119
+forest_sink_mtco2e,2050,-16.640210785824838,MtCO2e_par_an,119
+harvest_mtco2,2021,78.88,MtCO2_par_an,30
+harvest_mtco2,2030,85.319620253164544,MtCO2_par_an,30
+harvest_mtco2,2040,86.741613924050611,MtCO2_par_an,30
+harvest_mtco2,2050,88.163607594936693,MtCO2_par_an,30
+forest_area_kha,2020,18459.551558846048,kha,41
+forest_area_kha,2030,18814.998565850969,kha,41
+forest_area_kha,2050,19468.930304193258,kha,41
