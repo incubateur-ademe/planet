@@ -7,6 +7,7 @@ import { createEstimator } from './estimate.ts'
 const COMMUNES = [
   { code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' },
   { code_commune: '75056', code_epci: '200000003', code_departement: '75', code_region: '11' },
+  { code_commune: '2A004', code_epci: '200000004', code_departement: '2A', code_region: '94' },
 ]
 
 function flow(commune: string, wasteCode: string, mode: string, tonnes: string) {
@@ -62,6 +63,18 @@ function scenario(parameters: object, territory: { level: string; code: string }
 }
 
 describe('createCombiner, scenario_dechets', () => {
+  it.each([
+    ['region', '94'],
+    ['departement', '2B'],
+    ['epci', '200000004'],
+  ] as const)('refuse le territoire corse %s %s, hors du périmètre de PlanET V1', (level, code) => {
+    expect(combine(scenario({ sobriete: { fractionReduction: '0.1' } }, { level, code }))._unsafeUnwrapErr()).toEqual({
+      kind: 'territory_out_of_scope',
+      level,
+      code,
+    })
+  })
+
   it('enchaîne le changement de mode puis la sobriété : 599 − 478,35 = 120,65 tCO2e', () => {
     const result = combine(
       scenario({ modeDeTraitement: MODE_DE_TRAITEMENT, sobriete: { fractionReduction: '0.1' } }),

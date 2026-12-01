@@ -143,6 +143,41 @@ describe('estimate', () => {
     })
   })
 
+  describe('Corse, hors du périmètre de PlanET V1 (documentation fonctionnelle, 3.4)', () => {
+    const withCorsica = createEstimator(
+      dataSourceFromDatasets({
+        'territoires/communes': [
+          { code_commune: '01001', code_epci: '200000001', code_departement: '01', code_region: '84' },
+          { code_commune: '2A004', code_epci: '200000002', code_departement: '2A', code_region: '94' },
+        ],
+        'reseaux-chaleur/networks': [],
+      }),
+    )
+
+    it.each([
+      ['region', '94'],
+      ['departement', '2A'],
+      ['departement', '2B'],
+      ['epci', '200000002'],
+    ] as const)('refuse le territoire %s %s', (level, code) => {
+      const result = withCorsica({
+        id: 'reseaux_chaleur',
+        territory: { level, code },
+        parameters: { fractionReductionFacteurEmission: '0.5' },
+      })
+      expect(result._unsafeUnwrapErr()).toEqual({ kind: 'territory_out_of_scope', level, code })
+    })
+
+    it('calcule un EPCI hors de Corse', () => {
+      const result = withCorsica({
+        id: 'reseaux_chaleur',
+        territory: { level: 'epci', code: '200000001' },
+        parameters: { fractionReductionFacteurEmission: '0.5' },
+      })
+      expect(result._unsafeUnwrap().reduction).toBe('0')
+    })
+  })
+
   describe('reseaux_chaleur', () => {
     const withNetworks = createEstimator(
       dataSourceFromDatasets({
