@@ -1,3 +1,4 @@
+import type BigNumber from 'bignumber.js'
 import { sum } from './big-number.ts'
 import {
   convertToKgPerKwh,
@@ -91,12 +92,29 @@ function withConsumption({
   return { ...state, consumption }
 }
 
+function scaleResidentialConsumption({
+  state,
+  factor,
+}: {
+  state: ResidentialState
+  factor: BigNumber
+}): ResidentialState {
+  const consumption = Object.fromEntries(
+    RESIDENTIAL_VECTORS.map((vector) => [
+      vector,
+      quantity<'MegawattHours'>(state.consumption[vector].times(factor).toFixed()),
+    ]),
+  ) as Record<ResidentialVector, MegawattHours>
+  return withConsumption({ state, consumption })
+}
+
 export {
   calculateResidentialEmissions,
   calculateResidentialEmissionsReduction,
   createResidentialState,
   NO_WOOD_CONSUMPTION,
   RESIDENTIAL_VECTORS,
+  scaleResidentialConsumption,
   toResidentialConsumption,
   withConsumption,
 }

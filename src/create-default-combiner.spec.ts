@@ -470,6 +470,61 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(Object.keys(result.appliedAssumptions)).toContain('unspecifiedTargetShares')
   })
 
+  it('projette la population sur les données livrées : +4 % donnent 2 399 611,51 tCO2e en région 84', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
+    })._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '1.04',
+      projectedEmissions: '2399611.51',
+      netReduction: '2287139.4',
+    })
+    expect(Object.keys(result.appliedAssumptions)).toContain('populationEvolution')
+  })
+
+  it('multiplie par l’évolution des m² par habitant : +4 % et +2 % donnent 2 447 603,74 tCO2e', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', evolutionSurfaceParHabitant: '0.02' } },
+    })._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '1.04',
+      surfaceFactor: '1.02',
+      projectedEmissions: '2447603.74',
+      netReduction: '2239147.17',
+    })
+    expect(Object.keys(result.appliedAssumptions)).toContain('surfacePerInhabitantEvolution')
+  })
+
+  it('remplace la limite d’absence de projection par celle de la population et des m² par habitant', () => {
+    const limits = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { sobriete: PARAMETERS.sobriete, projection: { evolutionPopulation: '0' } },
+    })._unsafeUnwrap().limits.map(({ limit }) => limit)
+    expect(limits).toContain('Projection limitée à la population et aux m² par habitant')
+    expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
+  })
+
+  it('refuse des m² par habitant à moins de −100 %, avec un exemple', () => {
+    const [issue] = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { projection: { evolutionPopulation: '0', evolutionSurfaceParHabitant: '-1.5' } },
+    }).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+    expect(issue).toMatchObject({
+      code: 'out_of_range',
+      parameter: 'parameters.projection.evolutionSurfaceParHabitant',
+    })
+    expect(issue?.message).toContain('par exemple 0.02')
+  })
+
   it('calcule aussi un département : Rhône', () => {
     const result = combine({
       id: 'scenario_residentiel',
