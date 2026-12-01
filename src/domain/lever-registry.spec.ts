@@ -36,12 +36,20 @@ describe('lever-registry', () => {
     },
   )
 
-  it('compte 17 no_open_question, 37 workaround et 9 not_computed', () => {
+  it('suit le tableau 1 de la documentation : bâtiments et machines agricoles limités au département et à l’EPCI', () => {
+    expect({
+      region: getStatus({ lever: 'batiments_machines_agricoles', level: 'region' }),
+      departement: getStatus({ lever: 'batiments_machines_agricoles', level: 'departement' }),
+      epci: getStatus({ lever: 'batiments_machines_agricoles', level: 'epci' }),
+    }).toEqual({ region: 'no_open_question', departement: 'workaround', epci: 'workaround' })
+  })
+
+  it('compte 15 no_open_question, 39 workaround et 9 not_computed', () => {
     expect({
       noOpenQuestion: countOf('no_open_question'),
       workaround: countOf('workaround'),
       notComputed: countOf('not_computed'),
-    }).toEqual({ noOpenQuestion: 17, workaround: 37, notComputed: 9 })
+    }).toEqual({ noOpenQuestion: 15, workaround: 39, notComputed: 9 })
   })
 
   it('compte 21 leviers calculables sur au moins un niveau', () => {
