@@ -70,7 +70,7 @@ La somme des deux reports ne dépasse pas 100 % : le tableur n'en pose pas, la r
 | région 94 (Corse) | 2 801,87 tCO2e |
 | région 32 (Hauts-de-France) | 395 939,29 tCO2e |
 | région 84, un milliard de t.km de cyclologistique | 335 292,59 tCO2e |
-| région 94, un milliard de t.km de cyclologistique (plus que ses 0,235 milliard) | −8 370,9 tCO2e |
+| région 94, un milliard de t.km de cyclologistique (plus que ses 0,235 milliard) | −8 228,71 tCO2e |
 
 Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `Decimal`) à partir des CSV.
 

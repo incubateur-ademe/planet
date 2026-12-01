@@ -57,7 +57,7 @@ Deux jeux de surface bio, lus par le levier à l'EPCI, construits par le même s
 | `fertilisation-azotee/organic-epci-departements` | hectares bio et en conversion 2024 par couple EPCI-département, 1 248 lignes ; un EPCI à cheval a une ligne par département |
 | `fertilisation-azotee/organic-departements` | hectares bio et en conversion 2024 par département, 96 lignes (2 713 507,61 ha) |
 
-Les 50 couples EPCI-département sous secret statistique (1 ou 2 exploitations) et les lignes sans EPCI (`NA`, `ZZZZZZZZZ`, `992367730`) sont absents : le levier renverra `missing_data` pour ces EPCI. La somme des EPCI vaut 2 710 987,80 ha, 2 519,82 de moins que les départements : 247,23 ha portés par deux lignes sans code EPCI exploitable (`ZZZZZZZZZ` en Vendée, 101,34 ha ; `992367730` en Moselle, 145,90 ha, qui ressemble à un EPCI dont le code n'a pas le préfixe 2) et le reste sous secret statistique. Les totaux régionaux recoupent ceux de l'observatoire de l'Agence Bio à moins de 0,1 % près. Millésime 2024 pour la bio, 2020 pour la SAU du recensement : aucun EPCI n'a plus de bio que de SAU.
+Les 50 couples EPCI-département sous secret statistique (1 ou 2 exploitations), les 32 couples absents du fichier de l'Agence Bio et les lignes sans EPCI (`NA`, `ZZZZZZZZZ`, `992367730`) sont absents : le levier renverra `missing_data` pour ces EPCI. La somme des EPCI vaut 2 710 987,80 ha, 2 519,82 de moins que les départements : 247,23 ha portés par deux lignes sans code EPCI exploitable (`ZZZZZZZZZ` en Vendée, 101,34 ha ; `992367730` en Moselle, 145,90 ha, qui ressemble à un EPCI dont le code n'a pas le préfixe 2) et le reste sous secret statistique. Les totaux régionaux recoupent ceux de l'observatoire de l'Agence Bio à moins de 0,1 % près. Millésime 2024 pour la bio, 2020 pour la SAU du recensement : aucun EPCI n'a plus de bio que de SAU.
 
 ## Choix faits
 
@@ -109,6 +109,6 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Somme des départements et des régions | 1 807 072 t (94 départements) contre 1 807 283 t pour les 13 régions, moyenne des deux campagnes ; la Corse départementale et le code 99 sont écartés |
 | Incertitude du facteur | 400 % dans la Base Empreinte |
 | Ventilation à l'EPCI | proxy : l'azote du département réparti par la SAU hors bio, alors qu'il est livré où est le distributeur ; SAU de 2020 contre bio de 2024 ; Paris et Hauts-de-Seine (bio supérieure à la SAU) ne reçoivent aucune part à l'EPCI |
-| EPCI sans résultat | 50 couples EPCI-département sous secret statistique, dont celui de la Métropole du Grand Paris dans le département 91 ; la Corse (2A, 2B) n'a pas de livraison |
+| EPCI sans résultat | 82 couples EPCI-département : 50 sous secret statistique, dont celui de la Métropole du Grand Paris dans le département 91, et 32 absents du fichier de l'Agence Bio ; la Corse (2A, 2B) n'a pas de livraison |
 | Métropole seulement | pas de calcul pour les départements d'outre-mer |
 | Leviers du secteur | les leviers de l'agriculture s'additionnent sans interaction (feuille `SG Agriculture`) |

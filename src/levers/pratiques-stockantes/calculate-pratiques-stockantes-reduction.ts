@@ -14,7 +14,7 @@ type StockingPractice = keyof StockingPracticeSurfaces
 
 // Source : documentation fonctionnelle PlanET (juin 2026), p. 73, étude « A marginal abatement cost curve for climate change
 // mitigation by additional carbon storage in French agricultural land » (Bamière et al. 2023) : cultures intermédiaires,
-// -0,753 tCO2e/ha/an (émissions nettes, valeur absolue retenue pour exprimer le stockage). PlanET V1, DonneesReference!C19
+// -0,753 tCO2e/ha/an (émissions nettes, valeur absolue retenue pour exprimer le stockage). PlanET V1, DonneesReference!K19
 const INTERMEDIATE_CROPS_STORAGE_FACTOR: TCo2ePerHectarePerYear = quantity<'TCo2ePerHectarePerYear'>('0.753')
 
 // Source : documentation fonctionnelle PlanET, p. 73, même étude : enherbement permanent d'un inter-rang sur deux,

@@ -37,7 +37,7 @@ Les cinq sont obligatoires, sans valeur par défaut : une pratique non appliqué
 
 | Constante | Valeur | Source |
 |---|---|---|
-| Cultures intermédiaires | 0,753 tCO2e/ha/an | documentation fonctionnelle, p. 73, étude Bamière et al. 2023 (« A marginal abatement cost curve… ») ; `DonneesReference!C19` |
+| Cultures intermédiaires | 0,753 tCO2e/ha/an | documentation fonctionnelle, p. 73, étude Bamière et al. 2023 (« A marginal abatement cost curve… ») ; `DonneesReference!K19` (« p.6 Table 3 colonne "Net GHG budget" ») |
 | Enherbement permanent d'un inter-rang sur deux, dans certains vignobles | 1,534 tCO2e/ha/an | idem |
 | Cultures intercalaires temporaires hivernales, dans certains vignobles | 1,087 tCO2e/ha/an | idem |
 | Agroforesterie | 4,078 tCO2e/ha/an | idem |

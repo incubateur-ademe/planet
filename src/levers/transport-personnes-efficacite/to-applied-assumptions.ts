@@ -18,7 +18,7 @@ function toEcodrivingPotentialAssumption(): AppliedAssumptions {
       source:
         'Documentation fonctionnelle (juin 2026), 7.3.4.3, p. 61 : le potentiel est le même pour les transports en commun routiers et les voitures, 10 % par défaut (enquête IPSOS) ; le tableur donne environ 15 % (DonneesReference!D29), la documentation prévaut ; confirmé par l’équipe le 19/11/2026',
       limit:
-        'Un potentiel moyen unique pour les voitures et pour les bus : le résultat lui est proportionnel. La documentation indique un maximum de 23 % de carburant pour une citadine essence et environ la moitié des gestes d’écoconduite déjà appliqués',
+        'Un potentiel moyen unique pour les voitures et pour les bus : le résultat lui est proportionnel. La documentation indique un maximum de 23 % de carburant pour une citadine essence et environ la moitié des gestes d’écoconduite déjà appliqués ; elle dit aussi (7.8.4) que ce pourcentage n’est pas sourcé',
     },
   }
 }

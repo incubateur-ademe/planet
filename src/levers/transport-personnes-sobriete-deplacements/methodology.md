@@ -61,7 +61,7 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 
 | Entrée | Résultat |
 |---|---|
-| 1 000 passagers.km par semaine en voiture à 0,1 kgCO2e/passager.km et 1 000 en transport en commun à 0,044 (60 % de ferré à 0,02, bus à 0,08), tous supprimés | 6,632953 tCO2e |
+| 1 000 passagers.km par semaine en voiture à 0,0832 kgCO2e/passager.km (0,1165 ÷ 1,4) et 1 000 en transport en commun à 0,044 (60 % de ferré à 0,02, bus à 0,08), tous supprimés | 6,632953 tCO2e |
 | idem, la moitié supprimée | 3,316476 tCO2e |
 | voitures seules | 4,338793 tCO2e |
 | transport en commun seul | 2,29416 tCO2e |
