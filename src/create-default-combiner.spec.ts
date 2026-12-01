@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toBig } from './domain/big-number.ts'
+import type { CombinationRequestInput } from './estimator/combine.ts'
 import { createDefaultCombiner } from './create-default-combiner.ts'
 import { createDefaultEstimator } from './create-default-estimator.ts'
 
@@ -479,3 +480,13 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
   })
 })
 
+describe('CombinationRequestInput', () => {
+  it('type une requête de scénario avant son envoi : un scénario de déchets sans levier', () => {
+    const request: CombinationRequestInput = {
+      id: 'scenario_dechets',
+      territory: { level: 'region', code: '84' },
+      parameters: {},
+    }
+    expect(combine(request)._unsafeUnwrap().reduction).toBe('0')
+  })
+})
