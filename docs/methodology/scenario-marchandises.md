@@ -42,7 +42,11 @@ S5 = population(S4), puis facteur thermique × ratio thermique × ratio biocarbu
 
 Entre deux années données (2023, 2030, 2035, 2040, 2045, 2050), la consommation est interpolée linéairement. Les ratios sont annoncés dans `appliedAssumptions` (`thermalConsumptionRatio`, `electricConsumptionRatio`, `biofuelEmissionFactorRatio`) ; `reduction` et `steps` ne changent pas. Région 84, horizon 2030 : ratios 0,843048, 0,980253 et 0,956 (incorporation de 8,6 % en 2023, 13 % en 2030).
 
-Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). ### Mix électrique (`decarbonationElectricite`)
+Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). #### Remplacer les valeurs de la SNBC3
+
+Trois paramètres facultatifs remplacent les valeurs lues dans la SNBC3, de 0 à 1 : `baisseConsommationPoidsLourdsThermiques` (ratio thermique = `1 − valeur`), `baisseConsommationPoidsLourdsElectriques` (ratio électrique = `1 − valeur`) et `hausseIncorporationBiocarburants` (ratio biocarburant = `1 − valeur`). Chacun remplace sa valeur seule ; les autres restent celles de la SNBC3. `appliedAssumptions` annonce « Valeur saisie » pour chaque valeur remplacée. Cas de test : les valeurs 0,1, 0,1 et 0,05, celles de la SNBC3 dans le jeu de test, redonnent 43,79 tCO2e projetées ; 0,2, 0,1 et 0,04 donnent des ratios de 0,8, 0,9 et 0,96.
+
+### Mix électrique (`decarbonationElectricite`)
 
 La documentation (8.1.3) prend par défaut les hypothèses de la SNBC pour l'évolution du facteur d'émission de l'électricité, et le tableur (feuille `Scénario global transport`, ligne 239) précise que « le calcul de l'intensité carbone de l'électricité est réalisé par le Citepa sur la base des hypothèses SNBC de mix électrique ». Cette série n'est pas publiée : le paquet ne propose pas de valeur par défaut et demande à l'utilisateur de la saisir.
 

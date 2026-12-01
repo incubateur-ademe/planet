@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toBig } from '../domain/big-number.ts'
 import { createTemporaryCsvDataSource, type DatasetFixture } from '../testing/temporary-csv-data-source.ts'
 import { createCombiner } from './combine.ts'
 import { createEstimator } from './estimate.ts'
@@ -788,6 +789,75 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
       populationFactor: '1.05',
       projectedEmissions: '43.79',
       netReduction: '27.88',
+    })
+  })
+
+  describe('valeurs saisies à la place de la SNBC3', () => {
+    const SAME_AS_DATASET = {
+      baisseConsommationPoidsLourdsThermiques: '0.1',
+      baisseConsommationPoidsLourdsElectriques: '0.1',
+      hausseIncorporationBiocarburants: '0.05',
+    }
+
+    function enteredProjection(entered: object) {
+      return projectionOf({
+        ...ALL_FREIGHT_LEVERS,
+        projection: { evolutionPopulation: '0.05', anneeHorizon: 2030, ...entered },
+      })
+    }
+
+    function enteredIssues(entered: object) {
+      return combineFreight(
+        freightScenario({ ...ALL_FREIGHT_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030, ...entered } }),
+      ).match(
+        () => [],
+        (error) => (error.kind === 'invalid_request' ? error.issues : []),
+      )
+    }
+
+    it('redonne le résultat de la SNBC3 avec les mêmes valeurs saisies : 43,79 tCO2e projetées et 27,88 évitées', () => {
+      expect(enteredProjection(SAME_AS_DATASET).projection).toMatchObject({
+        projectedEmissions: '43.79',
+        netReduction: '27.88',
+      })
+    })
+
+    it('applique une consommation saisie : −20 % du diesel au lieu de −10 % baisse les émissions projetées', () => {
+      const lower = toBig(enteredProjection({ ...SAME_AS_DATASET, baisseConsommationPoidsLourdsThermiques: '0.2' }).projection?.projectedEmissions ?? '')
+      expect(lower.isLessThan('43.79')).toBe(true)
+    })
+
+    it('annonce chaque valeur saisie et sa source : ratio 0,8, 0,9 et 0,96', () => {
+      const { appliedAssumptions } = enteredProjection({
+        baisseConsommationPoidsLourdsThermiques: '0.2',
+        baisseConsommationPoidsLourdsElectriques: '0.1',
+        hausseIncorporationBiocarburants: '0.04',
+      })
+      expect([
+        appliedAssumptions['thermalConsumptionRatio']?.value,
+        appliedAssumptions['electricConsumptionRatio']?.value,
+        appliedAssumptions['biofuelEmissionFactorRatio']?.value,
+      ]).toEqual(['0.8', '0.9', '0.96'])
+      expect(appliedAssumptions['thermalConsumptionRatio']?.source).toContain('Valeur saisie')
+      expect(appliedAssumptions['biofuelEmissionFactorRatio']?.source).toContain('Valeur saisie')
+    })
+
+    it('garde l’origine SNBC3 d’une valeur non saisie', () => {
+      const { appliedAssumptions } = enteredProjection({ baisseConsommationPoidsLourdsThermiques: '0.2' })
+      expect([
+        appliedAssumptions['thermalConsumptionRatio']?.source.includes('Valeur saisie'),
+        appliedAssumptions['electricConsumptionRatio']?.source.includes('run 3'),
+      ]).toEqual([true, true])
+    })
+
+    it.each([
+      ['baisseConsommationPoidsLourdsThermiques'],
+      ['baisseConsommationPoidsLourdsElectriques'],
+      ['hausseIncorporationBiocarburants'],
+    ])('refuse %s hors de 0 à 1, avec un exemple', (parameter) => {
+      const [issue] = enteredIssues({ [parameter]: '1.5' })
+      expect(issue).toMatchObject({ code: 'out_of_range', parameter: `parameters.projection.${parameter}` })
+      expect(issue?.message).toContain('par exemple')
     })
   })
 
