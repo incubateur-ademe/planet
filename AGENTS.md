@@ -41,7 +41,7 @@ Une PR passe les quatre premières.
 | `src/testing/` | aides de test, dont `createTemporaryCsvDataSource` |
 | `data/<jeu>/` | CSV et `manifest.json` (source, empreinte, unités, totaux de contrôle) |
 | `eslint-rules/` | règle locale `constant-has-source` et son test |
-| `docs/methodology/` | ce qui concerne plusieurs leviers : `conventions.md`, `assumptions.md`, `formula-corrections.md`, `points-a-arbitrer.md` |
+| `docs/methodology/` | ce qui concerne plusieurs leviers : `conventions.md`, `assumptions.md`, `formula-corrections.md`, `points-a-arbitrer.md`, `combinaison-leviers-limites.md` (combinaison et projection, état d'avancement) ; les licences des données sont dans `data/LICENSES.md` |
 | `docs/revue-de-code.md` | ce que le relecteur juge et que le lint ne vérifie pas |
 
 ## Les leviers
