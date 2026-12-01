@@ -56,6 +56,7 @@ Les jeux `transport-personnes/regions`, `departements` et `epcis` du levier d'ef
 | 4 | La réduction porte sur toutes les distances domicile-travail, voiture et transport en commun, à la même fraction | le tableur ne donne qu'un paramètre ; choix de conception, non validé |
 | 5 | Les passagers.km comptent pour moitié côté résidence et pour moitié côté travail | `TrsptPers_SobriétéDéplacements!B13` |
 | 6 | La part du ferré a une valeur par défaut | `ParametreDeterminants` ligne 38 ; renvoyée dans `appliedAssumptions.railShare` quand elle n'est pas saisie |
+| 7 | Les onze établissements publics territoriaux de la Métropole du Grand Paris, sous lesquels la source Insee range les communes hors Paris, sont rattachés à l'EPCI 200054781 ; vaut pour les quatre leviers du transport de personnes | constructeur `pnpm build:data:transport-personnes` ; sans ce rattachement, l'EPCI ne comptait que Paris (19,9 M de passagers.km hebdomadaires en voiture au lieu de 92,3 M) |
 
 ## Cas de test chiffrés
 

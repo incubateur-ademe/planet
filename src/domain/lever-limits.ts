@@ -450,7 +450,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Parc de bus et cars immatriculé au siège",
-      "effect": "trois communes portent 17,7 % du parc métropolitain ; 276 des 1 243 EPCI n'ont aucun bus ni car classé et 11 aucune voiture : ils prennent la moyenne nationale"
+      "effect": "trois communes portent 17,7 % du parc métropolitain ; 265 des 1 232 EPCI n'ont aucun bus ni car classé : ils prennent la moyenne nationale"
     },
     {
       "limit": "Part du ferré par défaut",
@@ -492,7 +492,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Territoire sans parc",
-      "effect": "276 des 1 243 EPCI n'ont aucun bus ni car immatriculé, 11 aucune voiture : leur part thermique est nulle et le résultat de ce mode est nul, signalé dans `appliedAssumptions` par une limite propre"
+      "effect": "265 des 1 232 EPCI n'ont aucun bus ni car immatriculé : leur part thermique est nulle et le résultat de ce mode est nul, signalé dans `appliedAssumptions` par une limite propre"
     },
     {
       "limit": "Périmètre des trajets",

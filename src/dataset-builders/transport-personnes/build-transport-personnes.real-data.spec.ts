@@ -22,12 +22,12 @@ describe('buildTransportPersonnes, sources versionnées Insee-SDES 2022 et parc 
     expect(csv).toBe(committed(file))
   })
 
-  it('compte 13 régions, 96 départements et 1 243 EPCI', () => {
+  it('compte 13 régions, 96 départements et 1 232 EPCI', () => {
     expect({
       regions: build.regions.territoryCount,
       departements: build.departements.territoryCount,
       epcis: build.epcis.territoryCount,
-    }).toEqual({ regions: 13, departements: 96, epcis: 1243 })
+    }).toEqual({ regions: 13, departements: 96, epcis: 1232 })
   })
 
   it('les régions et les départements retrouvent 2,12 milliards de passagers.km de voiture par semaine à 0,02 près', () => {
@@ -47,6 +47,6 @@ describe('buildTransportPersonnes, sources versionnées Insee-SDES 2022 et parc 
       regions: dataSource.rows('transport-personnes/regions')._unsafeUnwrap().length,
       departements: dataSource.rows('transport-personnes/departements')._unsafeUnwrap().length,
       epcis: dataSource.rows('transport-personnes/epcis')._unsafeUnwrap().length,
-    }).toEqual({ regions: 13, departements: 96, epcis: 1243 })
+    }).toEqual({ regions: 13, departements: 96, epcis: 1232 })
   })
 })
