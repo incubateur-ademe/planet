@@ -130,6 +130,44 @@ describe('combineUtcatfEvolution', () => {
     })
   })
 
+  it('remplace la chute nationale de la SNBC3 par la valeur saisie : 12 000 000 t × 60 ÷ 6 000 000 = 120 tCO2e', () => {
+    const { evolution } = evolutionOf({
+      anneeHorizon: toBig('2030'),
+      chutePuitsForestierNationaleTonnesCo2eParAn: quantity<'TonnesCo2ePerYear'>('12000000'),
+    })
+    expect(evolution.emissions.forestSinkDecline).toBe('120')
+  })
+
+  it('déduit les nouvelles forêts de la chute saisie : (12 000 000 − 1 000 000) t × 60 ÷ 6 000 000 = 110 tCO2e', () => {
+    const { evolution } = evolutionOf({
+      anneeHorizon: toBig('2030'),
+      chutePuitsForestierNationaleTonnesCo2eParAn: quantity<'TonnesCo2ePerYear'>('12000000'),
+      tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('1000000'),
+    })
+    expect(evolution.emissions.forestSinkDecline).toBe('110')
+  })
+
+  it('ne lit pas la trajectoire de la SNBC3 quand la chute est saisie : un horizon hors du jeu est accepté', () => {
+    const result = combineUtcatfEvolution({
+      dataSource,
+      territory: TERRITORY,
+      projection: {
+        anneeHorizon: toBig('2060'),
+        chutePuitsForestierNationaleTonnesCo2eParAn: quantity<'TonnesCo2ePerYear'>('12000000'),
+      },
+      reduction: toBig('0'),
+    })
+    expect(result.isOk()).toBe(true)
+  })
+
+  it('annonce la valeur saisie à la place de celle de la SNBC3', () => {
+    const { appliedAssumptions } = evolutionOf({
+      anneeHorizon: toBig('2030'),
+      chutePuitsForestierNationaleTonnesCo2eParAn: quantity<'TonnesCo2ePerYear'>('12000000'),
+    })
+    expect(appliedAssumptions['forestSinkDecline']?.source).toContain('Valeur saisie')
+  })
+
   it('annonce les hypothèses de la projection, dont la source SNBC du puits et l’année de référence', () => {
     const { appliedAssumptions } = evolutionOf(ALL_RATES)
     expect(Object.keys(appliedAssumptions)).toEqual([

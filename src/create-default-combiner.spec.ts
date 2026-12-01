@@ -907,7 +907,12 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect(issue?.message).toContain('anneeReference')
   })
 
-  it.each([['kilometresHaiesArrachesParAn'], ['hectaresArtificialisesParAn'], ['tonnesCo2eNouvellesForetsParAn']])(
+  it.each([
+    ['kilometresHaiesArrachesParAn'],
+    ['hectaresArtificialisesParAn'],
+    ['tonnesCo2eNouvellesForetsParAn'],
+    ['chutePuitsForestierNationaleTonnesCo2eParAn'],
+  ])(
     'refuse un rythme négatif pour %s, avec un exemple',
     (parameter) => {
       const [issue] = issuesOf({ anneeHorizon: 2030, [parameter]: -1 })

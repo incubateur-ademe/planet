@@ -5,6 +5,7 @@ import {
   calculateForestSinkDecline,
   calculateGrasslandConversionEmissionFactor,
   calculateHedgeRemovalEmissions,
+  calculateNationalSinkDecline,
   calculateWetlandDestructionEmissionFactor,
   type ConversionAreas,
   type InverseConversionFactors,
@@ -83,30 +84,41 @@ describe('calculateHedgeRemovalEmissions', () => {
   })
 })
 
-describe('calculateForestSinkDecline', () => {
+describe('calculateNationalSinkDecline', () => {
   const INPUT = {
     sinkReference: toBig('-64'),
     sinkHorizon: toBig('-35'),
     harvestReference: toBig('80'),
     harvestHorizon: toBig('85'),
+  }
+
+  it('retranche la hausse des prélèvements de la chute du puits, en tonnes : (29 − 5) Mt = 24 000 000 t', () => {
+    expect(calculateNationalSinkDecline(INPUT).toFixed()).toBe('24000000')
+  })
+
+  it('donne une valeur négative quand le puits se renforce : de −35 à −64 Mt, prélèvements stables', () => {
+    expect(
+      calculateNationalSinkDecline({ ...INPUT, sinkReference: toBig('-35'), sinkHorizon: toBig('-64'), harvestHorizon: toBig('80') }).toFixed(),
+    ).toBe('-29000000')
+  })
+})
+
+describe('calculateForestSinkDecline', () => {
+  const INPUT = {
+    nationalDecline: toBig('24000000'),
     newForests: toBig('1000000'),
     territoryForestHectares: toBig('60'),
     nationalForestHectares: toBig('6000000'),
   }
 
-  it('déduit les prélèvements et les nouvelles forêts de la chute nationale puis la ramène au territoire : (29 − 5) Mt − 1 Mt = 23 Mt × 60 ÷ 6 000 000 = 230 t', () => {
+  it('déduit les nouvelles forêts de la chute nationale puis la ramène au territoire : (24 Mt − 1 Mt) × 60 ÷ 6 000 000 = 230 t', () => {
     expect(calculateForestSinkDecline(INPUT).toFixed()).toBe('230')
   })
 
-  it('donne une émission négative quand le puits se renforce : de −35 à −64 Mt, sans prélèvements ni nouvelles forêts', () => {
-    const strengthening = {
-      ...INPUT,
-      sinkReference: toBig('-35'),
-      sinkHorizon: toBig('-64'),
-      harvestHorizon: toBig('80'),
-      newForests: toBig('0'),
-    }
-    expect(calculateForestSinkDecline(strengthening).toFixed()).toBe('-290')
+  it('donne une émission négative quand le puits se renforce : −29 Mt sans nouvelles forêts', () => {
+    expect(calculateForestSinkDecline({ ...INPUT, nationalDecline: toBig('-29000000'), newForests: toBig('0') }).toFixed()).toBe(
+      '-290',
+    )
   })
 
   it('est nul sans forêt nationale, plutôt qu’une division par zéro', () => {

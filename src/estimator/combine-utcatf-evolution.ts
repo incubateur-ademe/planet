@@ -1,5 +1,5 @@
 import type BigNumber from 'bignumber.js'
-import { Result } from 'neverthrow'
+import { Result, ok } from 'neverthrow'
 import { readForestTrajectories } from '../application/data/snbc3-foret/read-forest-trajectories.ts'
 import {
   readNationalForestHectares,
@@ -14,6 +14,7 @@ import {
   calculateForestSinkDecline,
   calculateGrasslandConversionEmissionFactor,
   calculateHedgeRemovalEmissions,
+  calculateNationalSinkDecline,
   calculateWetlandDestructionEmissionFactor,
 } from '../domain/utcatf-evolution.ts'
 import { toOutput } from './chain-stages.ts'
@@ -64,6 +65,30 @@ const HEDGE_ASSUMPTION = {
     'Le facteur à 20 ans de la feuille (part de variation de stock au bout de 20 ans, ALDO, Arrouays et al. 2002) n’a pas de valeur écrite : 100 % retenu. La documentation écrit aussi « déstockage total l’année de l’arrache » : le tableur prime. Sans stock cible après arrachage',
 } as const
 
+// Source : choix de conception, non validé : hypothèse annoncée de la chute nationale du puits forestier saisie, qui remplace celle de la SNBC3
+const ENTERED_FOREST_SINK_ASSUMPTION = {
+  value: 'chute nationale du puits forestier saisie, hors nouvelles forêts, ramenée au territoire par sa part de la forêt nationale',
+  source:
+    'Valeur saisie dans chutePuitsForestierNationaleTonnesCo2eParAn, qui remplace la chute nette de la SNBC3 (run 3, feuille UTCATF) ; feuille SG UTCATF du tableur PlanET : (chute du puits forestier national − nouvelles forêts) × surface de forêt du territoire ÷ nationale',
+  limit:
+    'La hausse des prélèvements du levier produits_bois doit être déjà déduite de la valeur saisie pour ne pas être comptée deux fois ; la répartition au prorata de la surface de forêt ne tient pas compte de l’âge ni de l’essence des peuplements',
+} as const
+
+function readNationalSinkDecline({
+  dataSource,
+  referenceYear,
+  horizonYear,
+  entered,
+}: {
+  dataSource: DataSource
+  referenceYear: BigNumber
+  horizonYear: BigNumber
+  entered: BigNumber | undefined
+}): Result<BigNumber, DataSourceError> {
+  if (entered !== undefined) return ok(entered)
+  return readForestTrajectories({ dataSource, referenceYear, horizonYear }).map(calculateNationalSinkDecline)
+}
+
 function toEmissionTonnes(value: BigNumber): string {
   return toOutput(value)
 }
@@ -84,8 +109,8 @@ function combineUtcatfEvolution({
   return Result.combine([
     readStructuralOccupation({ dataSource, territory }),
     readNationalForestHectares(dataSource),
-    readForestTrajectories({ dataSource, referenceYear, horizonYear }),
-  ]).map(([occupation, nationalForestHectares, trajectories]) => {
+    readNationalSinkDecline({ dataSource, referenceYear, horizonYear, entered: projection.chutePuitsForestierNationaleTonnesCo2eParAn }),
+  ]).map(([occupation, nationalForestHectares, nationalDecline]) => {
     const years = horizonYear.minus(referenceYear)
     const { areas, factors } = occupation
     const artificialisationFactor = calculateArtificialisationEmissionFactor({ areas, factors })
@@ -111,7 +136,7 @@ function combineUtcatfEvolution({
       factor: grasslandFactor,
     }).negated()
     const forestSinkDecline = calculateForestSinkDecline({
-      ...trajectories,
+      nationalDecline,
       newForests: projection.tonnesCo2eNouvellesForetsParAn ?? NO_NEW_FORESTS,
       territoryForestHectares: occupation.forestHectares,
       nationalForestHectares,
@@ -142,7 +167,10 @@ function combineUtcatfEvolution({
         netBalance: toOutput(reduction.minus(netEmissions)),
       },
       appliedAssumptions: {
-        forestSinkDecline: FOREST_SINK_ASSUMPTION,
+        forestSinkDecline:
+          projection.chutePuitsForestierNationaleTonnesCo2eParAn === undefined
+            ? FOREST_SINK_ASSUMPTION
+            : ENTERED_FOREST_SINK_ASSUMPTION,
         artificialSoilType: ARTIFICIAL_SOIL_ASSUMPTION,
         wetlandToCropland: WETLAND_ASSUMPTION,
         hedgeRemovalKinetics: HEDGE_ASSUMPTION,

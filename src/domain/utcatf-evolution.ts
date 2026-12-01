@@ -128,29 +128,36 @@ function calculateHedgeRemovalEmissions({
   return releasedAtTwentyYears.dividedBy(HEDGE_KINETICS_YEARS)
 }
 
-function calculateForestSinkDecline({
+function calculateNationalSinkDecline({
   sinkReference,
   sinkHorizon,
   harvestReference,
   harvestHorizon,
-  newForests,
-  territoryForestHectares,
-  nationalForestHectares,
 }: {
   sinkReference: BigNumber
   sinkHorizon: BigNumber
   harvestReference: BigNumber
   harvestHorizon: BigNumber
+}): BigNumber {
+  const nationalDeclineMegatonnes = sinkHorizon.minus(sinkReference)
+  const harvestIncreaseMegatonnes = harvestHorizon.minus(harvestReference)
+  const netDeclineMegatonnes = nationalDeclineMegatonnes.minus(harvestIncreaseMegatonnes)
+  return netDeclineMegatonnes.times(TONNES_PER_MEGATONNE)
+}
+
+function calculateForestSinkDecline({
+  nationalDecline,
+  newForests,
+  territoryForestHectares,
+  nationalForestHectares,
+}: {
+  nationalDecline: BigNumber
   newForests: BigNumber
   territoryForestHectares: BigNumber
   nationalForestHectares: BigNumber
 }): BigNumber {
   if (nationalForestHectares.isZero()) return NO_EMISSION_FACTOR
-  const nationalDeclineMegatonnes = sinkHorizon.minus(sinkReference)
-  const harvestIncreaseMegatonnes = harvestHorizon.minus(harvestReference)
-  const netDeclineMegatonnes = nationalDeclineMegatonnes.minus(harvestIncreaseMegatonnes)
-  const netDeclineBeforeNewForests = netDeclineMegatonnes.times(TONNES_PER_MEGATONNE)
-  const netDeclineTonnes = netDeclineBeforeNewForests.minus(newForests)
+  const netDeclineTonnes = nationalDecline.minus(newForests)
   const territoryShare = territoryForestHectares.dividedBy(nationalForestHectares)
   return netDeclineTonnes.times(territoryShare)
 }
@@ -160,6 +167,7 @@ export {
   calculateForestSinkDecline,
   calculateGrasslandConversionEmissionFactor,
   calculateHedgeRemovalEmissions,
+  calculateNationalSinkDecline,
   calculateWetlandDestructionEmissionFactor,
 }
 export type { ConversionAreas, InverseConversionFactors }
