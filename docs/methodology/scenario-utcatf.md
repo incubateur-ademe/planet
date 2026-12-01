@@ -48,5 +48,5 @@ Région 84, données livrées, horizon 2030 : la chute du puits forestier, 3,80 
 - **Nouvelles forêts** : 0 sauf saisie ; la SNBC3 en donne les surfaces (kha par an), pas un puits en tCO2e par an.
 - **Forêt nationale** : somme des forêts ALDO des régions métropolitaines, pas la surface SNBC3 (18 460 à 19 469 kha), pour garder la même source que le territoire.
 - Quatre facteurs d'artificialisation (biomasse forestière) sont des moyennes pondérées par jeu de facteurs au niveau département et région.
-- Le tableur linéarise le bilan sur 20 ans (part du stock atteint par le réservoir) ; le levier `occupation_des_sols` porte déjà son horizon.
+- Le tableur linéarise le bilan sur 20 ans (part du stock atteint par le réservoir) ; le levier `occupation_des_sols` porte son horizon, `anneesHorizon`, qui est la durée de la projection : avec `projection`, il vaut `anneeHorizon − anneeReference` (2024 par défaut) et peut être omis ; saisi avec une autre valeur, il est refusé (`invalid_combination`, avec la valeur attendue) ; sans `projection`, il reste obligatoire (`required`).
 - Les limites de chaque levier demandé s'appliquent aussi.

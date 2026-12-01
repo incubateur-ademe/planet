@@ -3,9 +3,11 @@ import {
   nonNegativeHectaresPerYearSchema,
   nonNegativeKilometresPerYearSchema,
   nonNegativeTonnesCo2ePerYearSchema,
+  positiveYearsSchema,
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
 import { parseBig, toBig } from '../domain/big-number.ts'
+import { quantity } from '../domain/units.ts'
 import { haiesRequestSchema } from '../levers/haies/index.ts'
 import { occupationDesSolsRequestSchema } from '../levers/occupation-des-sols/index.ts'
 import { pratiquesStockantesRequestSchema } from '../levers/pratiques-stockantes/index.ts'
@@ -66,16 +68,64 @@ const utcatfProjectionSchema = z
     { path: ['anneeHorizon'], message: HORIZON_BEFORE_REFERENCE_MESSAGE, params: { code: 'invalid_combination' } },
   )
 
-const scenarioUtcatfRequestSchema = z.strictObject({
-  id: z.literal('scenario_utcatf'),
-  territory: territorySchema,
-  parameters: z.strictObject({
+// Source : choix de conception, non validé : message d'erreur d'une durée de l'occupation des sols absente sans projection
+const OCCUPATION_YEARS_REQUIRED_MESSAGE =
+  'obligatoire sans bloc projection : saisissez anneesHorizon, par exemple anneesHorizon: 6, ou ajoutez projection avec anneeHorizon'
+
+// Source : choix de conception, non validé : message d'erreur d'une durée de l'occupation des sols qui diffère de celle de la projection
+function occupationYearsMismatchMessage(expectedYears: string): string {
+  return `doit valoir anneeHorizon − anneeReference de la projection, soit ${expectedYears}, par exemple anneesHorizon: ${expectedYears}, ou être omis`
+}
+
+const occupationDesSolsBlockSchema = occupationDesSolsRequestSchema.shape.parameters.extend({
+  anneesHorizon: positiveYearsSchema.optional(),
+})
+
+const utcatfParametersSchema = z
+  .strictObject({
     haies: haiesRequestSchema.shape.parameters.optional(),
-    occupationDesSols: occupationDesSolsRequestSchema.shape.parameters.optional(),
+    occupationDesSols: occupationDesSolsBlockSchema.optional(),
     produitsBois: produitsBoisRequestSchema.shape.parameters.optional(),
     pratiquesStockantes: pratiquesStockantesRequestSchema.shape.parameters.optional(),
     projection: utcatfProjectionSchema.optional(),
-  }),
+  })
+  .transform((parameters, context) => {
+    const { occupationDesSols, projection } = parameters
+    if (occupationDesSols === undefined) return { ...parameters, occupationDesSols: undefined }
+    const issuePath = ['occupationDesSols', 'anneesHorizon']
+    const derivedYears =
+      projection === undefined
+        ? undefined
+        : quantity<'Years'>(projection.anneeHorizon.minus(projection.anneeReference ?? DEFAULT_REFERENCE_YEAR).toFixed())
+    const enteredYears = occupationDesSols.anneesHorizon
+    const years = enteredYears ?? derivedYears
+    if (years === undefined) {
+      context.addIssue({
+        code: 'custom',
+        message: OCCUPATION_YEARS_REQUIRED_MESSAGE,
+        path: issuePath,
+        input: occupationDesSols,
+        params: { code: 'required' },
+      })
+      return z.NEVER
+    }
+    if (derivedYears !== undefined && !years.isEqualTo(derivedYears)) {
+      context.addIssue({
+        code: 'custom',
+        message: occupationYearsMismatchMessage(derivedYears.toFixed()),
+        path: issuePath,
+        input: occupationDesSols,
+        params: { code: 'invalid_combination' },
+      })
+      return z.NEVER
+    }
+    return { ...parameters, occupationDesSols: { ...occupationDesSols, anneesHorizon: years } }
+  })
+
+const scenarioUtcatfRequestSchema = z.strictObject({
+  id: z.literal('scenario_utcatf'),
+  territory: territorySchema,
+  parameters: utcatfParametersSchema,
 })
 
 type ScenarioUtcatfRequestInput = z.input<typeof scenarioUtcatfRequestSchema>

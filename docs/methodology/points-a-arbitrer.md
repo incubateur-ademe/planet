@@ -312,6 +312,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
+| Durée de l'occupation des sols (UTCATF) | `anneesHorizon` du levier = `anneeHorizon − anneeReference` de la projection, omis ou égal | la linéarisation sur 20 ans de la part du stock atteint (doc 8.1.6), dont la formule du tableur n'est pas lisible pour ce levier | nul : le tableur porte déjà `H` dans le levier |
 | Année d'horizon | obligatoire dans tout bloc `projection` (2023 à 2050 ; 2024 à 2050 pour l'UTCATF), renvoyée dans la réponse | les horizons par défaut de la doc 8.1.6 (2030, 2050, 2031, 2036) proposés par l'interface, ou plusieurs horizons dans une requête | changement de contrat : une projection sans `anneeHorizon` est refusée ; avec elle, les marchandises appliquent toujours la consommation et les biocarburants SNBC3 |
 
 ### Agriculture dans la combinaison (`scenario_agriculture`)
