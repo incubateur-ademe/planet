@@ -1,3 +1,4 @@
+import { omit } from 'es-toolkit'
 import { describe, expect, it } from 'vitest'
 import { toBig } from './domain/big-number.ts'
 import type { CombinationRequestInput } from './estimator/combine.ts'
@@ -818,6 +819,81 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect(
       combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { foret: {} } })._unsafeUnwrapErr(),
     ).toMatchObject({ kind: 'invalid_request' })
+  })
+
+  describe('durée de l’occupation des sols', () => {
+    const WITHOUT_YEARS = omit(OCCUPATION, ['anneesHorizon'])
+    const SIX_YEARS = { ...WITHOUT_YEARS, anneesHorizon: '6' }
+
+    function occupationReduction(parameters: object) {
+      return combine({
+        id: 'scenario_utcatf',
+        territory: TERRITORY,
+        parameters,
+      }).map(({ steps }) => steps.find(({ lever }) => lever === 'occupation_des_sols')?.reduction)
+    }
+
+    const ALONE_OVER_SIX_YEARS = estimate({
+      id: 'occupation_des_sols',
+      territory: TERRITORY,
+      parameters: SIX_YEARS,
+    })._unsafeUnwrap().reduction
+
+    it('déduit anneesHorizon de la projection, 2030 − 2024 = 6 ans : même réduction que le levier seul sur 6 ans', () => {
+      expect(
+        occupationReduction({ occupationDesSols: WITHOUT_YEARS, projection: { anneeHorizon: 2030 } })._unsafeUnwrap(),
+      ).toBe(ALONE_OVER_SIX_YEARS)
+    })
+
+    it('déduit anneesHorizon de l’année de référence saisie : 2030 − 2026 = 4 ans', () => {
+      const alone = estimate({
+        id: 'occupation_des_sols',
+        territory: TERRITORY,
+        parameters: { ...WITHOUT_YEARS, anneesHorizon: '4' },
+      })._unsafeUnwrap().reduction
+      expect(
+        occupationReduction({
+          occupationDesSols: WITHOUT_YEARS,
+          projection: { anneeHorizon: 2030, anneeReference: 2026 },
+        })._unsafeUnwrap(),
+      ).toBe(alone)
+    })
+
+    it('accepte anneesHorizon quand il vaut la durée de la projection', () => {
+      expect(
+        occupationReduction({ occupationDesSols: SIX_YEARS, projection: { anneeHorizon: 2030 } })._unsafeUnwrap(),
+      ).toBe(ALONE_OVER_SIX_YEARS)
+    })
+
+    it('refuse anneesHorizon quand il diffère de la durée de la projection, en donnant la valeur attendue', () => {
+      const error = occupationReduction({
+        occupationDesSols: OCCUPATION,
+        projection: { anneeHorizon: 2030 },
+      })._unsafeUnwrapErr()
+      const [issue] = error.kind === 'invalid_request' ? error.issues : []
+      expect(issue).toMatchObject({
+        code: 'invalid_combination',
+        parameter: 'parameters.occupationDesSols.anneesHorizon',
+      })
+      expect(issue?.message).toContain('6')
+      expect(issue?.message).toContain('par exemple')
+    })
+
+    it('exige anneesHorizon sans projection', () => {
+      const error = occupationReduction({ occupationDesSols: WITHOUT_YEARS })._unsafeUnwrapErr()
+      const [issue] = error.kind === 'invalid_request' ? error.issues : []
+      expect(issue).toMatchObject({ code: 'required', parameter: 'parameters.occupationDesSols.anneesHorizon' })
+      expect(issue?.message).toContain('par exemple')
+    })
+
+    it('accepte une durée nulle quand l’horizon égale la référence', () => {
+      expect(
+        occupationReduction({
+          occupationDesSols: WITHOUT_YEARS,
+          projection: { anneeHorizon: 2030, anneeReference: 2030 },
+        }).isOk(),
+      ).toBe(true)
+    })
   })
 })
 
