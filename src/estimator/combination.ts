@@ -36,8 +36,11 @@ type StructuralEvolution = {
 }
 
 type AgricultureEvolution = {
-  readonly remainingEntericEmissions: string
-  readonly geneticSelectionReduction: string
+  readonly remainingEntericEmissions?: string
+  readonly geneticSelectionReduction?: string
+  readonly electricityDecarbonationReduction?: string
+  readonly gasDecarbonationReduction?: string
+  readonly heatDecarbonationReduction?: string
   readonly totalReduction: string
 }
 

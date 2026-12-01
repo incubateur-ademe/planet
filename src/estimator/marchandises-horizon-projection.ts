@@ -12,7 +12,7 @@ import type { AppliedAssumptions } from '../application/estimate/estimate-result
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import { toBig } from '../domain/big-number.ts'
 import type { LeverLimit } from '../domain/lever-limits.ts'
-import { interpolateAtYear } from '../domain/trajectory.ts'
+import { decarbonationAt, NO_DECARBONATION } from './decarbonation-at-year.ts'
 import type { DecarbonationPoint } from './electricity-decarbonation-schema.ts'
 
 type HorizonProjection = {
@@ -36,9 +36,6 @@ const ELECTRICITY_PROJECTION_LIMIT: LeverLimit = {
     'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, l’incorporation de biocarburants dans le diesel et la baisse du facteur d’émission de l’électricité saisie par l’utilisateur ; le hors périmètre, notamment le transport non routier, n’est pas projeté',
 }
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : la décarbonation de l'électricité est mesurée par rapport à l'année de référence 2023 des hypothèses SNBC3, où elle vaut 0
-const REFERENCE_DECARBONATION: DecarbonationPoint = { year: toBig('2023'), share: toBig('0') }
-
 // Source : choix de conception, non validé : les ratios sont annoncés à six décimales
 const RATIO_DECIMAL_PLACES = 6
 
@@ -47,23 +44,6 @@ const PERCENT = 100
 
 // Source : élément neutre de la multiplication, pour le facteur « 1 − décarbonation »
 const ONE: BigNumber = toBig('1')
-
-// Source : choix de conception, non validé : sans décarbonation saisie, le facteur d'émission de l'électricité reste constant
-const NO_DECARBONATION: BigNumber = toBig('0')
-
-function decarbonationAt({
-  decarbonation,
-  year,
-}: {
-  decarbonation: readonly DecarbonationPoint[]
-  year: BigNumber
-}): BigNumber {
-  const points = [REFERENCE_DECARBONATION, ...decarbonation].map(({ year: pointYear, share }) => ({
-    year: pointYear,
-    value: share,
-  }))
-  return interpolateAtYear({ points, year }).unwrapOr(NO_DECARBONATION)
-}
 
 function readHorizonProjection({
   dataSource,

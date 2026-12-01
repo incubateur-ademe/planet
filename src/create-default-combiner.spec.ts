@@ -387,7 +387,7 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
     const result = selected('0.03')._unsafeUnwrap()
     const limits = result.limits.map(({ limit }) => limit)
     expect(Object.keys(result.appliedAssumptions)).toContain('geneticSelection')
-    expect(limits).toContain('Sélection génétique saisie, sans évolution des mix énergétiques')
+    expect(limits).toContain('Évolutions structurelles saisies, sans série nationale')
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 
@@ -419,13 +419,104 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
     expect(issue?.message).toContain('par exemple')
   })
 
-  it('demande la sélection génétique', () => {
-    const error = combine({
+})
+
+describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis', () => {
+  const BATIMENTS = {
+    fractionReductionElectricite: '0.1',
+    fractionReductionGazNaturel: '0.2',
+    fractionReductionProduitsPetroliers: '0',
+    fractionReductionChaleur: '0.4',
+  }
+  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
+  const GAS = { '2030': 0.1, '2035': 0.15, '2040': 0.2, '2045': 0.25, '2050': 0.3 }
+
+  function evolved(projection: object, parameters: object = { batimentsMachinesAgricoles: BATIMENTS }) {
+    return combine({
       id: 'scenario_agriculture',
       territory: TERRITORY,
-      parameters: { elevageDurable: ELEVAGE, projection: {} },
-    })._unsafeUnwrapErr()
-    expect(error).toMatchObject({ kind: 'invalid_request', issues: [{ code: 'required' }] })
+      parameters: { ...parameters, projection },
+    })
+  }
+
+  function issuesOf(projection: object) {
+    return evolved(projection).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  it('applique la décarbonation de l’électricité de 2032, 0,26 interpolé, aux 90 % de consommation restants : 4 831,11 tCO2e, région 84', () => {
+    const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })._unsafeUnwrap()
+    expect(result.agricultureEvolution).toMatchObject({ electricityDecarbonationReduction: '4831.11' })
+    expect(result.agricultureEvolution).not.toHaveProperty('gasDecarbonationReduction')
+  })
+
+  it('applique la décarbonation du gaz de 2032, 0,12, aux 80 % de consommation restants : 1 194,4 tCO2e', () => {
+    const result = evolved({ anneeHorizon: 2032, decarbonationGaz: GAS })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.gasDecarbonationReduction).toBe('1194.4')
+  })
+
+  it('applique la réduction du facteur des réseaux de chaleur aux 60 % de chaleur restants : 0,5 × 0,6 des émissions de la chaleur du territoire', () => {
+    const allHeat = estimate({
+      id: 'batiments_machines_agricoles',
+      territory: TERRITORY,
+      parameters: {
+        fractionReductionElectricite: '0',
+        fractionReductionGazNaturel: '0',
+        fractionReductionProduitsPetroliers: '0',
+        fractionReductionChaleur: '1',
+      },
+    })._unsafeUnwrap().reduction
+    const result = evolved({ reductionFacteurChaleur: 0.5 })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.heatDecarbonationReduction).toBe(toBig(allHeat).times('0.3').toFixed(2))
+  })
+
+  it('part de la consommation actuelle sans le levier bâtiments : 590 206,45 MWh × 0,0349806 × 0,26 = 5 367,9 tCO2e', () => {
+    const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY }, { fertilisationAzotee: { fractionReductionAzote: '0.1' } })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.electricityDecarbonationReduction).toBe('5367.9')
+  })
+
+  it('additionne les évolutions saisies à la réduction des leviers dans totalReduction, et annonce chaque hypothèse', () => {
+    const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY, decarbonationGaz: GAS })._unsafeUnwrap()
+    const { electricityDecarbonationReduction, gasDecarbonationReduction, totalReduction } = result.agricultureEvolution ?? {}
+    expect(totalReduction).toBe(
+      toBig(result.reduction).plus(electricityDecarbonationReduction ?? '').plus(gasDecarbonationReduction ?? '').toFixed(2),
+    )
+    expect(Object.keys(result.appliedAssumptions)).toEqual(expect.arrayContaining(['electricityDecarbonation', 'gasDecarbonation']))
+  })
+
+  it('refuse une projection vide, avec un exemple', () => {
+    const [issue] = issuesOf({})
+    expect(issue).toMatchObject({ code: 'invalid_combination', parameter: 'parameters.projection' })
+    expect(issue?.message).toContain('par exemple')
+  })
+
+  it.each([['decarbonationElectricite', ELECTRICITY], ['decarbonationGaz', GAS]])('exige anneeHorizon avec %s', (parameter, series) => {
+    expect(issuesOf({ [parameter]: series })).toMatchObject([
+      { code: 'invalid_combination', parameter: `parameters.projection.${parameter}` },
+    ])
+  })
+
+  it('exige toutes les années de la décarbonation du gaz', () => {
+    const [issue] = issuesOf({ anneeHorizon: 2030, decarbonationGaz: { '2030': 0.1 } })
+    expect(issue).toMatchObject({ code: 'required', parameter: 'parameters.projection.decarbonationGaz' })
+    expect(issue?.message).toContain('2035')
+  })
+
+  it('refuse une réduction du facteur de chaleur hors de 0 à 1', () => {
+    expect(issuesOf({ reductionFacteurChaleur: 1.5 })).toMatchObject([
+      { code: 'out_of_range', parameter: 'parameters.projection.reductionFacteurChaleur' },
+    ])
+  })
+
+  it('calcule aussi une EPCI : Métropole de Lyon n’a pas besoin des effectifs', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: { level: 'epci', code: '200000172' },
+      parameters: { batimentsMachinesAgricoles: BATIMENTS, projection: { anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY } },
+    })._unsafeUnwrap()
+    expect(Number(result.agricultureEvolution?.electricityDecarbonationReduction)).toBeGreaterThan(0)
   })
 })
 

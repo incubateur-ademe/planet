@@ -14,7 +14,7 @@
 | Déchets | population saisie | facteurs d'émission des sites, déchets hors ménagers, eaux usées, méthane |
 | Marchandises | population saisie, consommation et biocarburants (SNBC3), mix électrique saisi | transport non routier (hors périmètre), pondération par motorisation |
 | Personnes | population saisie | emploi et catégories de flux (résidents, extérieurs, frontaliers), consommation, biocarburants, mix électrique |
-| Agriculture | sélection génétique saisie (facteur méthane) | mix électrique, mix gazier, réseau de chaleur |
+| Agriculture | sélection génétique, mix électrique, mix gazier et réseaux de chaleur saisis | séries nationales par défaut |
 | UTCATF | rythmes saisis et chute du puits forestier de la SNBC3 | nouvelles forêts en tCO2e par an, zones humides vers cultures |
 | Résidentiel | population et m² par habitant saisis | mix électrique et gazier, réseaux de chaleur, effet rebond |
 
