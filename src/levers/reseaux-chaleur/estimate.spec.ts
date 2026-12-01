@@ -104,7 +104,7 @@ describe('estimate, reseaux_chaleur', () => {
       kind: 'invalid_dataset',
       dataset: 'reseaux-chaleur/networks',
       reason: 'unreadable',
-      detail: 'delivered_mwh=beaucoup is not a decimal number',
+      detail: 'delivered_mwh=beaucoup n’est pas un nombre décimal',
     })
   })
 

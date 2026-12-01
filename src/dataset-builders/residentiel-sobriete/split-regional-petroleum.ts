@@ -33,7 +33,7 @@ function calculateFuelShares({
   const liquefiedPetroleumGasConsumptionTwh = toBig(liquefiedPetroleumGasTwh)
   const petroleumTwh = fuelOilConsumptionTwh.plus(liquefiedPetroleumGasConsumptionTwh)
   if (petroleumTwh.isZero()) {
-    return err(toEmptyFuelSharesError('CEREN fuel oil and LPG consumption sum to 0'))
+    return err(toEmptyFuelSharesError('la consommation de fioul et de GPL du CEREN somme à 0'))
   }
   return ok({
     fuelOilShare: fuelOilConsumptionTwh.dividedBy(petroleumTwh),

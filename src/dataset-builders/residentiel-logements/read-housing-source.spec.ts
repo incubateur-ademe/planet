@@ -89,7 +89,7 @@ describe('readHousingCommunes', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-logements/sources/insee-rp2022-logements-communes.csv',
       reason: 'unreadable',
-      detail: 'housing_m2_house_heat_network_before_1971=abc is not a decimal number',
+      detail: 'housing_m2_house_heat_network_before_1971=abc n’est pas un nombre décimal',
     })
   })
 

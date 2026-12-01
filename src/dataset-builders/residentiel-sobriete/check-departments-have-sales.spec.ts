@@ -37,7 +37,7 @@ describe('checkDepartmentsHaveSales', () => {
         kind: 'invalid_dataset',
         dataset: 'residentiel-sobriete/departements.csv',
         reason: 'missing_key_column',
-        detail: `department ${departementCode} has consumption but no oil sales`,
+        detail: `le département ${departementCode} a une consommation mais aucune vente de produits pétroliers`,
       })
     },
   )

@@ -83,7 +83,7 @@ describe('buildWoodProduction', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/sources/agreste-exfnr00-recolte-bois-2018-2022.csv',
       reason: 'unreadable',
-      detail: 'geographie=XX is neither a department, a region nor METRO',
+      detail: 'geographie=XX n’est ni un département, ni une région, ni METRO',
     })
   })
 
@@ -101,7 +101,7 @@ describe('buildWoodProduction', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/sources/agreste-exfnr00-recolte-bois-2018-2022.csv',
       reason: 'unreadable',
-      detail: 'valeur_milliers_m3=beaucoup is not a decimal number',
+      detail: 'valeur_milliers_m3=beaucoup n’est pas un nombre décimal',
     })
   })
 

@@ -44,7 +44,7 @@ function findFactor({
       invalidDataset({
         dataset,
         reason: 'unreadable',
-        detail: `valeur_2024=${text} is not a decimal number`,
+        detail: `valeur_2024=${text} n’est pas un nombre décimal`,
       }),
     ),
   )

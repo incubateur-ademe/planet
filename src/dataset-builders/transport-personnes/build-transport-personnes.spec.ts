@@ -118,7 +118,7 @@ describe('buildTransportPersonnes', () => {
       kind: 'invalid_dataset',
       dataset: fleetDataset,
       reason: 'empty_dataset',
-      detail: 'national VP fleet',
+      detail: 'parc national VP',
     })
   })
 
@@ -131,7 +131,7 @@ describe('buildTransportPersonnes', () => {
     ).toMatchObject({
       dataset: fleetDataset,
       reason: 'empty_dataset',
-      detail: 'national TC_routier fleet',
+      detail: 'parc national TC_routier',
     })
   })
 

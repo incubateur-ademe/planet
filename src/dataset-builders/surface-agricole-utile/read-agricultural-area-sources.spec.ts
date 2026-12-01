@@ -46,7 +46,7 @@ describe('readAgriculturalAreaSources', { timeout: SOURCE_READING_TIMEOUT_MS }, 
       kind: 'invalid_dataset',
       dataset,
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining(`${file}: expected `) as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

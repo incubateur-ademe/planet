@@ -211,7 +211,7 @@ describe('estimate, transport_personnes_electrification', () => {
     expect(broken(request(level, code))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'car_thermal_fleet_share=beaucoup is not a decimal number',
+      detail: 'car_thermal_fleet_share=beaucoup n’est pas un nombre décimal',
     })
   })
 })

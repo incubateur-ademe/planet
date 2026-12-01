@@ -61,7 +61,7 @@ describe('buildEpciConsumption', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/sources/sdes-electricite-epci-2024-residentiel.csv',
       reason: 'unreadable',
-      detail: 'conso_mwh=abc is not a decimal number',
+      detail: 'conso_mwh=abc n’est pas un nombre décimal',
     })
   })
 

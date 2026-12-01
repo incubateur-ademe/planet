@@ -133,7 +133,7 @@ describe('estimate, occupation_des_sols', () => {
       kind: 'invalid_dataset',
       dataset: 'occupation-des-sols/epcis-surfaces',
       reason: 'unreadable',
-      detail: 'forest_mixed_ha=beaucoup is not a decimal number',
+      detail: 'forest_mixed_ha=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -143,7 +143,7 @@ describe('estimate, occupation_des_sols', () => {
       kind: 'invalid_dataset',
       dataset: 'occupation-des-sols/epcis-facteurs',
       reason: 'unreadable',
-      detail: 'cropland_to_wetland=beaucoup is not a decimal number',
+      detail: 'cropland_to_wetland=beaucoup n’est pas un nombre décimal',
     })
   })
 

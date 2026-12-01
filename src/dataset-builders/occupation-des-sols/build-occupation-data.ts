@@ -119,7 +119,7 @@ function requireEpcis(surfaces: readonly EpciValues[]): Result<readonly EpciValu
         invalidDataset({
           dataset: surfacesDataset,
           reason: 'empty_dataset',
-          detail: 'no commune with an EPCI',
+          detail: 'aucune commune rattachée à un EPCI',
         }),
       )
     : ok(surfaces)

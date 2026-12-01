@@ -48,7 +48,7 @@ describe('groupLocalConsumption', () => {
       kind: 'invalid_dataset',
       dataset: 'local',
       reason: 'unreadable',
-      detail: 'CONSO=beaucoup is not a decimal number',
+      detail: 'CONSO=beaucoup n’est pas un nombre décimal',
     })
   })
 

@@ -49,7 +49,7 @@ function requireEmissionFactor({
         invalidDataset({
           dataset: fleetDataset,
           reason: 'empty_dataset',
-          detail: `national ${group} fleet`,
+          detail: `parc national ${group}`,
         }),
       )
     : ok(factor.emissionFactor)

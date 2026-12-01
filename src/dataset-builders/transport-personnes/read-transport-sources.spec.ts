@@ -35,7 +35,7 @@ describe('readTransportSources', () => {
       kind: 'invalid_dataset',
       dataset: commutingDataset,
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining(`${commutingFile}: expected `) as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

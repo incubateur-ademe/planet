@@ -44,7 +44,7 @@ function toTrajectory(row: DataRow): Result<Trajectory, InvalidDataset> {
           year,
           value,
         }))
-      : err(invalidDataset({ dataset: sourceDataset, reason: 'unreadable', detail: `series ${series} is unknown` })),
+      : err(invalidDataset({ dataset: sourceDataset, reason: 'unreadable', detail: `série ${series} inconnue` })),
   )
 }
 
@@ -56,8 +56,8 @@ function checkCompleteness(trajectories: readonly Trajectory[]): Result<readonly
   const unexpected = trajectories.filter(({ series, year }) => !expected.includes(`${series}:${year}`))
   const missing = expected.filter((key) => !present.has(key))
   const problems = [
-    ...missing.map((key) => `missing ${key}`),
-    ...unexpected.map(({ series, year }) => `unexpected ${series}:${year}`),
+    ...missing.map((key) => `manque ${key}`),
+    ...unexpected.map(({ series, year }) => `inattendu ${series}:${year}`),
   ]
   return problems.length === 0
     ? ok(trajectories)

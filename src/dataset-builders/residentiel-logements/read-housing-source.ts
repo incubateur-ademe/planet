@@ -57,7 +57,7 @@ function toSquareMetres({
           invalidDataset({
             dataset,
             reason: 'unreadable',
-            detail: `${column}=${text} is not a decimal number`,
+            detail: `${column}=${text} n’est pas un nombre décimal`,
           }),
         ),
     ),

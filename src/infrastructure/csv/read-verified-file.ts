@@ -23,7 +23,7 @@ function verifyChecksum({
   const actual = createHash('sha256').update(bytes).digest('hex')
   return actual === expectedChecksum
     ? ok(bytes)
-    : err(violation('checksum_mismatch', `expected ${expectedChecksum}, got ${actual}`))
+    : err(violation('checksum_mismatch', `${expectedChecksum} attendue, ${actual} obtenue`))
 }
 
 type VerifiedFileReference = {

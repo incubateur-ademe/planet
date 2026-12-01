@@ -129,7 +129,7 @@ describe('buildOccupationData', () => {
       kind: 'invalid_dataset',
       dataset: 'occupation-des-sols/epcis-surfaces',
       reason: 'empty_dataset',
-      detail: 'no commune with an EPCI',
+      detail: 'aucune commune rattachée à un EPCI',
     })
   })
 
@@ -139,7 +139,7 @@ describe('buildOccupationData', () => {
       kind: 'invalid_dataset',
       dataset: 'occupation-des-sols/epcis-surfaces',
       reason: 'unreadable',
-      detail: 'cultures_surface_ha=beaucoup is not a decimal number',
+      detail: 'cultures_surface_ha=beaucoup n’est pas un nombre décimal',
     })
   })
 

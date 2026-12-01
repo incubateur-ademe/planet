@@ -100,7 +100,7 @@ function toContribution({
           invalidDataset({
             dataset: epciHousingDataset,
             reason: 'control_total_mismatch',
-            detail: `${departement}: ${vector} surface ${epciSurface.toFixed()} exceeds the department's ${departementSurface.toFixed()}`,
+            detail: `${departement} : surface ${vector} ${epciSurface.toFixed()} supérieure à celle du département, ${departementSurface.toFixed()}`,
           }),
         )
       : ok({ epciSurface, departementSurface, departementConsumption: consumption }),

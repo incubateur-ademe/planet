@@ -231,7 +231,7 @@ describe('estimate, transport_personnes_efficacite', () => {
     expect(broken(request(level, code))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'bus_emission_factor_kg_per_km=beaucoup is not a decimal number',
+      detail: 'bus_emission_factor_kg_per_km=beaucoup n’est pas un nombre décimal',
     })
   })
 })

@@ -32,7 +32,7 @@ describe('readWasteSources', () => {
       kind: 'invalid_dataset',
       dataset: 'dechets/treatment-flows',
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining('sources/fe-dechets-tableur.csv: expected ') as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

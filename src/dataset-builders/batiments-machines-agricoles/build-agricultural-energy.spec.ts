@@ -201,7 +201,7 @@ describe('buildAgriculturalEnergy', () => {
         kind: 'invalid_dataset',
         dataset: 'batiments-machines-agricoles/sources/sdes-gaz-iris-2024-agriculture.csv',
         reason: 'columns_mismatch',
-        detail: 'key 99 is not in territoires/communes',
+        detail: 'la clé 99 est absente de territoires/communes',
       })
     })
 
@@ -213,7 +213,7 @@ describe('buildAgriculturalEnergy', () => {
         kind: 'invalid_dataset',
         dataset: 'batiments-machines-agricoles/sources/sdes-gaz-epci-2024-agriculture.csv',
         reason: 'columns_mismatch',
-        detail: 'key 299999999 is not in territoires/communes',
+        detail: 'la clé 299999999 est absente de territoires/communes',
       })
     })
 
@@ -250,7 +250,7 @@ describe('buildAgriculturalEnergy', () => {
         kind: 'invalid_dataset',
         dataset: 'sdes-energie-regional',
         reason: 'columns_mismatch',
-        detail: 'region 99 is not in territoires/communes',
+        detail: 'la région 99 est absente de territoires/communes',
       })
     })
 
@@ -321,7 +321,7 @@ describe('buildAgriculturalEnergy', () => {
         kind: 'invalid_dataset',
         dataset: 'epcis',
         reason: 'malformed_csv',
-        detail: 'field "x needs CSV quoting',
+        detail: 'le champ "x doit être entouré de guillemets CSV',
       })
     })
   })

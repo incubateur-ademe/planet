@@ -65,7 +65,7 @@ describe('buildForestAreas', () => {
       kind: 'invalid_dataset',
       dataset: 'produits-bois/foret-departement',
       reason: 'unreadable',
-      detail: 'foret_mixte_surface_ha=abc is not a decimal number',
+      detail: 'foret_mixte_surface_ha=abc n’est pas un nombre décimal',
     })
   })
 

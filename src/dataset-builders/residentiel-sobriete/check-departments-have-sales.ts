@@ -25,7 +25,7 @@ function checkDepartmentsHaveSales({
         invalidDataset({
           dataset: checkedDataset,
           reason: 'missing_key_column',
-          detail: `department ${departmentWithoutSales} has consumption but no oil sales`,
+          detail: `le département ${departmentWithoutSales} a une consommation mais aucune vente de produits pétroliers`,
         }),
       )
 }

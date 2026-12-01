@@ -33,7 +33,7 @@ function toLocalLine({
         invalidDataset({
           dataset,
           reason: 'unreadable',
-          detail: `CONSO=${consumption} is not a decimal number`,
+          detail: `CONSO=${consumption} n’est pas un nombre décimal`,
         }),
       ),
   )

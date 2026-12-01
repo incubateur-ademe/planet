@@ -74,7 +74,7 @@ function toRevisedPreviousCampaign({
       const relativeChange = percent.dividedBy(PERCENT)
       const growth = UNIT_GROWTH_FACTOR.plus(relativeChange)
       return growth.isLessThanOrEqualTo(0)
-        ? err(invalidDataset({ dataset, reason: 'unreadable', detail: `evolution ${evolutionPercent} % cancels or reverses the previous campaign` }))
+        ? err(invalidDataset({ dataset, reason: 'unreadable', detail: `l’évolution de ${evolutionPercent} % annule ou inverse la campagne précédente` }))
         : roundToLoaderPrecision({
             dataset,
             column: 'azote_2022_2023_t',

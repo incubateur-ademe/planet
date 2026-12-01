@@ -263,7 +263,7 @@ describe('buildAgriculturalArea', () => {
         kind: 'invalid_dataset',
         dataset: 'surface-agricole-utile/sources/sau-commune.csv',
         reason: 'columns_mismatch',
-        detail: 'commune 12218 is not in territoires/communes',
+        detail: 'la commune 12218 est absente de territoires/communes',
       })
     })
 
@@ -279,7 +279,7 @@ describe('buildAgriculturalArea', () => {
         kind: 'invalid_dataset',
         dataset,
         reason: 'empty_dataset',
-        detail: 'no line dated 2020-',
+        detail: 'aucune ligne datée 2020-',
       })
     })
 
@@ -312,7 +312,7 @@ describe('buildAgriculturalArea', () => {
         kind: 'invalid_dataset',
         dataset: 'surface-agricole-utile/sources/sau-commune.csv',
         reason: 'columns_mismatch',
-        detail: 'commune 99999 is not in territoires/communes',
+        detail: 'la commune 99999 est absente de territoires/communes',
       })
     })
 
@@ -324,7 +324,7 @@ describe('buildAgriculturalArea', () => {
         kind: 'invalid_dataset',
         dataset: 'surface-agricole-utile/sources/sau-commune.csv',
         reason: 'unreadable',
-        detail: 'valeur=beaucoup is not a decimal number',
+        detail: 'valeur=beaucoup n’est pas un nombre décimal',
       })
     })
 
@@ -378,7 +378,7 @@ describe('buildAgriculturalArea', () => {
         kind: 'invalid_dataset',
         dataset: 'surface-agricole-utile/sources/sau-commune.csv',
         reason: 'malformed_csv',
-        detail: 'field a,b needs CSV quoting',
+        detail: 'le champ a,b doit être entouré de guillemets CSV',
       })
     })
   })

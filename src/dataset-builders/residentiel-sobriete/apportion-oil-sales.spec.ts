@@ -74,7 +74,7 @@ describe('apportionOilSales', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/departements.csv',
       reason: 'missing_key_column',
-      detail: 'region 84',
+      detail: 'région 84',
     })
   })
 
@@ -91,7 +91,7 @@ describe('apportionOilSales', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/departements.csv',
       reason: 'empty_dataset',
-      detail: 'no oil sales in region 11',
+      detail: 'aucune vente de produits pétroliers dans la région 11',
     })
   })
 
@@ -108,7 +108,7 @@ describe('apportionOilSales', () => {
       kind: 'invalid_dataset',
       dataset: 'residentiel-sobriete/departements.csv',
       reason: 'empty_dataset',
-      detail: 'no oil sales in region 84',
+      detail: 'aucune vente de produits pétroliers dans la région 84',
     })
   })
 })

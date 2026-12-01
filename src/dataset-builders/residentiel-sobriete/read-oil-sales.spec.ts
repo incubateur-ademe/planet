@@ -30,7 +30,7 @@ describe('readOilSales', () => {
     expect(readOilSales(toSalesCsv('"01";"Ain";"84";"2024";;5'))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'unreadable',
-      detail: 'FOD= is not a decimal number',
+      detail: 'FOD= n’est pas un nombre décimal',
     })
   })
 

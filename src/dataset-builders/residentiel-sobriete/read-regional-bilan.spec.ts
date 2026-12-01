@@ -92,7 +92,7 @@ describe('readRegionalBilan', () => {
       readRegionalBilan(toBilanCsv(toLine({ code: '84', heat: 'secret' })))._unsafeUnwrapErr(),
     ).toMatchObject({
       reason: 'unreadable',
-      detail: 'CR8_chaleur_commercialisee_gwh=secret is not a decimal number',
+      detail: 'CR8_chaleur_commercialisee_gwh=secret n’est pas un nombre décimal',
     })
   })
 

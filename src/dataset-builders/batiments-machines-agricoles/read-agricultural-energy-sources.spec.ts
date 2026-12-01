@@ -56,7 +56,7 @@ describe('readAgriculturalEnergySources', { timeout: WORKBOOK_READING_TIMEOUT_MS
     expect((await readAgriculturalEnergySources(directory))._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
       reason: 'checksum_mismatch',
-      detail: expect.stringContaining(`${file}: expected `) as string,
+      detail: expect.stringContaining(' attendue, ') as string,
     })
   })
 

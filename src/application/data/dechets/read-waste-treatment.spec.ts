@@ -111,7 +111,7 @@ describe('readWasteTreatment', () => {
       kind: 'invalid_dataset',
       dataset: 'dechets/treatment-flows',
       reason: 'unreadable',
-      detail: 'treatment_mode=burning is neither storage nor incineration',
+      detail: 'treatment_mode=burning n’est ni du stockage ni de l’incinération',
     })
   })
 
@@ -119,7 +119,7 @@ describe('readWasteTreatment', () => {
     const dataSource = toDataSource({ flows: [flow('01001', '20 03 01', 'storage', 'beaucoup')] })
     expect(readWasteTreatment({ dataSource, communes: ['01001'] })._unsafeUnwrapErr()).toMatchObject({
       reason: 'unreadable',
-      detail: 'tonnes_per_year=beaucoup is not a decimal number',
+      detail: 'tonnes_per_year=beaucoup n’est pas un nombre décimal',
     })
   })
 
@@ -131,7 +131,7 @@ describe('readWasteTreatment', () => {
     expect(readWasteTreatment({ dataSource, communes: ['01001'] })._unsafeUnwrapErr()).toMatchObject({
       dataset: 'dechets/emission-factors',
       reason: 'unreadable',
-      detail: 'storage_emission_factor_kg_per_tonne=beaucoup is not a decimal number',
+      detail: 'storage_emission_factor_kg_per_tonne=beaucoup n’est pas un nombre décimal',
     })
   })
 
