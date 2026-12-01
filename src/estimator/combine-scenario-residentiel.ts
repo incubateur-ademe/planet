@@ -13,6 +13,7 @@ import type { LeverId } from '../domain/lever-registry.ts'
 import { createResidentialState } from '../domain/residential-energy.ts'
 import { toChangementSystemeAssumptions } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
+import { toConsumptionReductionAssumption } from '../levers/residentiel-sobriete/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
@@ -148,7 +149,7 @@ function toResidentielAssumptions({
   parameters: ScenarioResidentielRequest['parameters']
   defaultGasShare: BigNumber
 }): AppliedAssumptions {
-  const { renovation, changementSystemeChauffage } = parameters
+  const { renovation, changementSystemeChauffage, sobriete } = parameters
   const changementAssumptions =
     changementSystemeChauffage === undefined
       ? {}
@@ -162,7 +163,9 @@ function toResidentielAssumptions({
           ].some((share) => share === undefined),
         })
   const projectionAssumptions = toProjectionAssumptions({ projection: parameters.projection, defaultGasShare })
-  if (renovation === undefined) return { ...changementAssumptions, ...projectionAssumptions }
+  const sobrieteAssumptions =
+    sobriete === undefined ? {} : toConsumptionReductionAssumption(sobriete.fractionReductionConsommation)
+  if (renovation === undefined) return { ...changementAssumptions, ...sobrieteAssumptions, ...projectionAssumptions }
   const renovationAssumptions = Object.fromEntries(
     Object.entries(toRenovationAssumptions()).map(([name, assumption]) => [
       name === 'nationalHeatingShares' && changementSystemeChauffage !== undefined
@@ -171,7 +174,7 @@ function toResidentielAssumptions({
       assumption,
     ]),
   )
-  return { ...renovationAssumptions, ...changementAssumptions, ...projectionAssumptions }
+  return { ...renovationAssumptions, ...changementAssumptions, ...sobrieteAssumptions, ...projectionAssumptions }
 }
 
 // Source : choix de conception, non validé : sans projection, le facteur du gaz n'évolue pas

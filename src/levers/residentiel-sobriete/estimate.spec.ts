@@ -19,7 +19,7 @@ type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
   readonly fractionMenagesSobres: string
-  readonly fractionReductionConsommation: string
+  readonly fractionReductionConsommation?: string
 }
 
 const COMMUNES: readonly DataRow[] = [

@@ -25,9 +25,9 @@ FE_électricité = 0,0519 × 67,4 %
 | Entrée | Unité | Bornes |
 |---|---|---|
 | `fractionMenagesSobres` | fraction | 0 à 1 |
-| `fractionReductionConsommation` | fraction | 0 à 1 |
+| `fractionReductionConsommation` | fraction | 0 à 1, facultative : 12 % par défaut |
 
-Les deux sont obligatoires. Le tableur donne une valeur par défaut à la baisse seule, 0,1 (`Residentiel_Sobriete!F20`) ; elle n'est pas reprise (voir choix 14). La colonne « valeur de référence de la SNBC 3 » est vide.
+La part des foyers est obligatoire. La baisse vaut 12 % par défaut, valeur de la documentation (7.2.4.2, projet Déclics) ; le tableur propose 0,1 (`Residentiel_Sobriete!F20`), non repris (voir choix 14). La colonne « valeur de référence de la SNBC 3 » est vide.
 
 ## Constantes
 
@@ -81,7 +81,7 @@ Construction des jeux : `pnpm build:data:residentiel-sobriete`, depuis les six s
 | 11 | Coefficient de 67,4 % sur l'électricité | part « combustion à la centrale » du facteur 2024, documentation fonctionnelle PlanET, pp. 43, 50, 52 et 56 |
 | 12 | FE du fioul : valeur PCI d'OMINEA | une alerte des fiches d'analyse note que le jeu ouvert n'a le fioul domestique qu'en PCI et que le tableur annonce du PCS |
 | 13 | Formule appliquée à la consommation initiale du territoire | dans le scénario, `SG Résidentiel!E13` l'applique à la consommation restante après les deux premiers leviers résidentiels |
-| 14 | Les deux fractions sont obligatoires, la baisse n'a pas de valeur par défaut | le tableur donne 0,1 (`F20`) ; les autres leviers n'ont pas de défaut et `appliedAssumptions` reste vide |
+| 14 | La part des foyers est obligatoire ; la baisse vaut 12 % par défaut, renvoyée dans `appliedAssumptions.consumptionReduction` quand elle n'est pas saisie | documentation fonctionnelle, 7.2.4.2 (12 %, moyenne Déclics 2008-2018) ; le tableur donne 10 % (`Residentiel_Sobriete!F20`), la documentation l'emporte |
 | 15 | Territoire sans réseau : facteur de chaleur nul | choix de conception, non validé, comme `batiments_machines_agricoles` |
 | 16 | Année 2024 pour toutes les données | le tableur ne fixe pas l'année des facteurs OMINEA |
 | 17 | Facteurs OMINEA du gaz et du fioul arrondis à deux décimales (55,88 et 74,52 au lieu de 55,8796 et 74,5229) | choix de conception, non validé ; le GPL (63,1) n'est pas arrondi |

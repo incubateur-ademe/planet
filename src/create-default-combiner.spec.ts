@@ -1002,6 +1002,24 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' },
   }
 
+  it('prend et annonce la baisse de 12 % par défaut de la sobriété', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { sobriete: { fractionMenagesSobres: '0.5' } },
+    })._unsafeUnwrap()
+    const withTwelve = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.12' } },
+    })._unsafeUnwrap()
+    expect({
+      reduction: result.reduction,
+      consumptionReduction: result.appliedAssumptions['consumptionReduction']?.value,
+      announcedWhenGiven: Object.keys(withTwelve.appliedAssumptions).includes('consumptionReduction'),
+    }).toEqual({ reduction: withTwelve.reduction, consumptionReduction: '0.12', announcedWhenGiven: false })
+  })
+
   it('enchaîne les trois leviers sur les données livrées, région 84', () => {
     const result = combine({ id: 'scenario_residentiel', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     expect({

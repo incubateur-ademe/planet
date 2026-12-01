@@ -9,6 +9,10 @@ import type { UnknownTerritory } from '../../domain/territory-index.ts'
 import { calculateResidentielSobrieteReduction } from './calculate-residentiel-sobriete-reduction.ts'
 import { getResidentialInputs } from '../../application/residential-consumption/get-residential-inputs.ts'
 import type { ResidentielSobrieteRequest } from './residentiel-sobriete-request.ts'
+import {
+  resolveConsumptionReduction,
+  toConsumptionReductionAssumption,
+} from './resolve-consumption-reduction.ts'
 
 function estimate(
   { territory, parameters }: ResidentielSobrieteRequest,
@@ -21,11 +25,12 @@ function estimate(
         calculateResidentielSobrieteReduction({
           sobrietyFractions: {
             households: parameters.fractionMenagesSobres,
-            consumptionReduction: parameters.fractionReductionConsommation,
+            consumptionReduction: resolveConsumptionReduction(parameters.fractionReductionConsommation),
           },
           consumption,
           heatEmissionFactor,
         }),
+        toConsumptionReductionAssumption(parameters.fractionReductionConsommation),
       ),
     )
 }

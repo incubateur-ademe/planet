@@ -188,7 +188,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Répartition fioul 80 % / GPL 20 % | part nationale du CEREN 2024 | un CEREN par région ou une autre clé | change les deux vecteurs |
 | Fioul et GPL départementaux | ventes 2024 de FOD et GPL | les consommations | ventes tous clients, unité non publiée : la Haute-Corse vend 27 fois la Corse-du-Sud |
 | Bois non compté | non compté | sa consommation | effet nul sur ce levier : le facteur du bois vaut 0 (documentation, 7.2.1.2) |
-| Baisse de consommation par défaut | obligatoire, sans défaut | la documentation (7.2.4.2) donne 12 % (Déclics 2008-2018) ; le tableur donne 10 % (`F20`, `ParametreDeterminants!I49`) | un défaut de 12 % contre 10 % change le résultat de 20 % |
+| Baisse de consommation par défaut | 12 % depuis le 2026-12-01, valeur de la documentation (7.2.4.2, Déclics 2008-2018), annoncée dans `appliedAssumptions` | le tableur donne 10 % (`F20`, `ParametreDeterminants!I49`) | un défaut de 12 % contre 10 % change le résultat de 20 % |
 | Facteurs du gaz et du fioul | OMINEA, comme le tableur (`Residentiel_Sobriete!A29:G31`) | la Base Empreinte, que cite la documentation (7.2.1.2) | valeurs Base Empreinte non vérifiées ; demander la source retenue à l'ADEME |
 | Secret statistique | lignes secrètes à 0 | les valeurs | électricité 2,6 %, gaz 5,3 % des lignes, 14 % des réseaux |
 | Formule appliquée à la consommation initiale | consommation initiale | la consommation restante après les deux autres leviers résidentiels | non chiffré |
