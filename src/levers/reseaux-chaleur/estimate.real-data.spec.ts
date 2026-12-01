@@ -45,7 +45,7 @@ function reductionAtFull(level: Level, code: string): string {
   const request = reseauxChaleurRequestSchema.parse({
     id: 'reseaux_chaleur',
     territory: { level, code },
-    parameters: { emissionFactorReductionFraction: '1' },
+    parameters: { fractionReductionFacteurEmission: '1' },
   })
   return estimate(request, context)._unsafeUnwrap().reduction.toFixed()
 }
