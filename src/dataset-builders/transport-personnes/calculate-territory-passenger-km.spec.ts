@@ -60,6 +60,21 @@ describe('calculateTerritoryPassengerKm', () => {
     ])
   })
 
+  it('rattache les établissements publics territoriaux à la Métropole du Grand Paris, absents de l’index des territoires', () => {
+    const territories = calculateTerritoryPassengerKm([
+      row({ level: 'EPCI', code: '200054781', mode: '5', weeklyPassengerKm: '100' }),
+      row({ level: 'EPCI', code: '200057867', mode: '5', weeklyPassengerKm: '40' }),
+      row({ level: 'EPCI', code: '200058790', mode: '6', weeklyPassengerKm: '20' }),
+    ])
+    expect(
+      territories.map(({ level, code, carWeeklyPassengerKm, publicTransportWeeklyPassengerKm }) => [
+        `${level}|${code}`,
+        carWeeklyPassengerKm.toFixed(),
+        publicTransportWeeklyPassengerKm.toFixed(),
+      ]),
+    ).toEqual([['EPCI|200054781', '70', '10']])
+  })
+
   it('ne renvoie aucun territoire sans ligne', () => {
     expect(calculateTerritoryPassengerKm([])).toEqual([])
   })
