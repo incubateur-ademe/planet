@@ -1239,7 +1239,7 @@ describe('createCombiner, scenario_personnes', () => {
 })
 
 describe('createCombiner, scenario_personnes, projection de la population', () => {
-  const PROJECTION_LIMIT = 'Projection limitée à la population'
+  const PROJECTION_LIMIT = 'Projection limitée à la population et aux évolutions saisies'
   const NO_PROJECTION_LIMIT =
     'Estimation sur la base des données du territoire à date, sans projection dans le temps'
 
