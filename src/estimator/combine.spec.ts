@@ -1238,3 +1238,65 @@ describe('createCombiner, scenario_personnes', () => {
   })
 })
 
+describe('createCombiner, scenario_personnes, projection de la population', () => {
+  const PROJECTION_LIMIT = 'Projection limitée à la population'
+  const NO_PROJECTION_LIMIT =
+    'Estimation sur la base des données du territoire à date, sans projection dans le temps'
+
+  function projectionOf(projection: object, levers: object = ALL_PASSENGER_LEVERS) {
+    return combinePassengers(passengerScenario({ ...levers, projection }))._unsafeUnwrap()
+  }
+
+  it('applique l’évolution de la population après les leviers : +5 % donnent 2 760,89 tCO2e projetées et 4 117,91 évitées', () => {
+    expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+      populationFactor: '1.05',
+      projectedEmissions: '2760.89',
+      netReduction: '4117.91',
+    })
+  })
+
+  it('projette une baisse de la population : −10 % donnent 2 366,47 tCO2e projetées', () => {
+    expect(projectionOf({ evolutionPopulation: '-0.1' }).projection).toEqual({
+      populationFactor: '0.9',
+      projectedEmissions: '2366.47',
+      netReduction: '4512.32',
+    })
+  })
+
+  it('projette l’état de départ sans levier : 6 878,8 × 1,05 = 7 222,73 tCO2e', () => {
+    const result = projectionOf({ evolutionPopulation: '0.05' }, { fractionFerroviaireTransportsCollectifs: '0.25' })
+    expect([result.reduction, result.projection]).toEqual([
+      '0',
+      { populationFactor: '1.05', projectedEmissions: '7222.73', netReduction: '-343.94' },
+    ])
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
+    const withProjection = projectionOf({ evolutionPopulation: '0.05' })
+    expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('annonce la limite de la projection à la place de l’absence de projection', () => {
+    const labels = projectionOf({ evolutionPopulation: '0.05' }).limits.map(({ limit }) => limit)
+    expect(labels).toContain(PROJECTION_LIMIT)
+    expect(labels).not.toContain(NO_PROJECTION_LIMIT)
+  })
+
+  it('annonce la valeur saisie et sa source parmi les hypothèses appliquées', () => {
+    const assumption = projectionOf({ evolutionPopulation: '0.05' }).appliedAssumptions['populationEvolution']
+    expect([assumption?.value, assumption?.source.includes('saisie')]).toEqual(['0.05', true])
+  })
+
+  it('refuse une baisse de plus de 100 %, avec un message qui donne des exemples', () => {
+    const [issue] = combinePassengers(
+      passengerScenario({ projection: { evolutionPopulation: '-1.5' } }),
+    ).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.evolutionPopulation' })
+    expect(issue?.message).toContain('par exemple 0.05')
+  })
+})
+

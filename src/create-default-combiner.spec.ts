@@ -239,6 +239,19 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     expect(alone).toEqual(['176375.03', '181502.43', '185351.12', '820497.19'])
   })
 
+  it('projette la population sur les données livrées : +4 % donnent 713 132,81 tCO2e en région 84', () => {
+    const result = combine({
+      id: 'scenario_personnes',
+      territory: TERRITORY,
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04' } },
+    })._unsafeUnwrap()
+    expect(result.projection).toEqual({
+      populationFactor: '1.04',
+      projectedEmissions: '713132.81',
+      netReduction: '1050617.5',
+    })
+  })
+
   it('calcule aussi un département : Rhône, 372 537,3 tCO2e au départ', () => {
     const result = combine({
       id: 'scenario_personnes',

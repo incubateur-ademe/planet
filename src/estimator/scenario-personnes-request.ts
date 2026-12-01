@@ -1,6 +1,6 @@
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
-import { fractionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
+import { fractionSchema, populationProjectionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
 import { transportPersonnesEfficaciteRequestSchema } from '../levers/transport-personnes-efficacite/index.ts'
 import { transportPersonnesElectrificationRequestSchema } from '../levers/transport-personnes-electrification/index.ts'
 import {
@@ -37,6 +37,7 @@ const scenarioPersonnesRequestSchema = z.strictObject({
     reportModal: reportModalBlockSchema.optional(),
     efficacite: efficaciteBlockSchema.optional(),
     electrification: electrificationBlockSchema.optional(),
+    projection: populationProjectionSchema.optional(),
   }),
 })
 

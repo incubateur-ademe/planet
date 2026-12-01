@@ -1,6 +1,7 @@
 import {
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
+  scalePassengerTransport,
   type PassengerState,
 } from '../domain/passenger-transport.ts'
 import { applyTransportPersonnesEfficacite } from '../levers/transport-personnes-efficacite/index.ts'
@@ -9,6 +10,7 @@ import { applyTransportPersonnesReportModal } from '../levers/transport-personne
 import { applyTransportPersonnesSobrieteDeplacements } from '../levers/transport-personnes-sobriete-deplacements/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { projectPopulation } from './project-population.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 
 type PassengerStage = Stage<PassengerState>
@@ -105,10 +107,23 @@ function combinePassengerLevers({
     calculateReduction: calculatePassengerEmissionsReduction,
   })
   const totalReduction = calculatePassengerEmissionsReduction({ before: state, after: chain.final })
-  return {
+  const combination: LeverCombination = {
     baselineEmissions: toOutput(calculatePassengerEmissions(state)),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
+  }
+  const { projection } = parameters
+  if (projection === undefined) return combination
+  return {
+    ...combination,
+    projection: projectPopulation({
+      initial: state,
+      final: chain.final,
+      evolution: projection.evolutionPopulation,
+      scale: scalePassengerTransport,
+      calculateEmissions: calculatePassengerEmissions,
+      calculateReduction: calculatePassengerEmissionsReduction,
+    }),
   }
 }
 

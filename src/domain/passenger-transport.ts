@@ -129,9 +129,28 @@ function calculatePassengerEmissionsReduction({
   return quantity<'TonnesCo2ePerYear'>(reductionKg.dividedBy(KILOGRAMS_PER_TONNE).toFixed())
 }
 
+function scalePassengerTransport({
+  state,
+  factor,
+}: {
+  state: PassengerState
+  factor: BigNumber
+}): PassengerState {
+  const carWeeklyPassengerKm = state.carWeeklyPassengerKm.times(factor)
+  const publicTransportWeeklyPassengerKm = state.publicTransportWeeklyPassengerKm.times(factor)
+  return {
+    ...state,
+    carWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>(carWeeklyPassengerKm.toFixed()),
+    publicTransportWeeklyPassengerKm: quantity<'PassengerKilometresPerWeek'>(
+      publicTransportWeeklyPassengerKm.toFixed(),
+    ),
+  }
+}
+
 export {
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
   createPassengerState,
+  scalePassengerTransport,
 }
 export type { PassengerFlows, PassengerState, PassengerThermalFleet }
