@@ -15,7 +15,7 @@
 | Marchandises | population saisie, consommation et biocarburants (SNBC3), mix électrique saisi | transport non routier (hors périmètre), pondération par motorisation |
 | Personnes | population saisie | emploi et catégories de flux (résidents, extérieurs, frontaliers), consommation, biocarburants, mix électrique |
 | Agriculture | aucune | mix électrique, mix gazier, réseau de chaleur, sélection génétique (facteur méthane) |
-| UTCATF | aucune | arrachage des haies, artificialisation, zones humides, prairies, chute du puits forestier |
+| UTCATF | rythmes saisis et chute du puits forestier de la SNBC3 | nouvelles forêts en tCO2e par an, zones humides vers cultures |
 | Résidentiel | population et m² par habitant saisis | mix électrique et gazier, réseaux de chaleur, effet rebond |
 
 **À challenger** : l'UTCATF et l'agriculture ne livrent que des réductions de leviers, sans les évolutions structurelles qui peuvent les dépasser (la chute du puits forestier national, par exemple). Un résultat sans ces évolutions peut donner une image trop favorable.

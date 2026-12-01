@@ -45,9 +45,9 @@ function interpolateAtYear({
   const span = after.year.minus(before.year)
   if (span.isZero()) return ok(before.value)
   const elapsed = year.minus(before.year)
-  const elapsedShare = elapsed.dividedBy(span)
   const change = after.value.minus(before.value)
-  const shareOfChange = change.times(elapsedShare)
+  const changeSoFar = change.times(elapsed)
+  const shareOfChange = changeSoFar.dividedBy(span)
   return ok(before.value.plus(shareOfChange))
 }
 

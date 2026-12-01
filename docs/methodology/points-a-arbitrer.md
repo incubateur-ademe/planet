@@ -320,7 +320,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
-| Évolution structurelle | absente : arrachage des haies, artificialisation, zones humides, prairies, puits forestier | les rythmes saisis par la collectivité et la chute nationale du puits forestier de la SNBC, avec déduction des prélèvements et des nouvelles forêts | à chiffrer : les émissions de ces évolutions peuvent dépasser les réductions des leviers |
+| Évolution structurelle | rythmes saisis et chute du puits forestier de la SNBC3, à l'horizon | les nouvelles forêts en tCO2e par an, la conversion zones humides vers cultures, le choix du sol artificiel, la cinétique de l'arrachage des haies | la chute du puits forestier dépasse de plusieurs ordres de grandeur les réductions des leviers : région 84, 3,8 MtCO2e par an contre 0,18 |
 | Territoire | seul `occupation_des_sols` et `produits_bois` lisent des données du territoire | aucune : `haies` et `pratiques_stockantes` sont des quantités absolues | nul |
 
 ### Résidentiel dans la combinaison (`scenario_residentiel`)

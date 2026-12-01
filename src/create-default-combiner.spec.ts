@@ -394,6 +394,119 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect([result.reduction, result.steps.map(({ lever }) => lever)]).toEqual([alone()[2], ['produits_bois']])
   })
 
+  const PROJECTION = {
+    anneeHorizon: 2030,
+    kilometresHaiesArrachesParAn: 5,
+    hectaresArtificialisesParAn: 20,
+    hectaresArtificialisationEviteeParAn: 5,
+    hectaresZonesHumidesDetruitesParAn: 2,
+    hectaresPrairiesRetourneesParAn: 10,
+    hectaresPrairiesPreserveesParAn: 3,
+  }
+
+  function projected(projection: object, parameters: object = { haies: HAIES, produitsBois: BOIS }) {
+    return combine({
+      id: 'scenario_utcatf',
+      territory: TERRITORY,
+      parameters: { ...parameters, projection },
+    })
+  }
+
+  function issuesOf(projection: object) {
+    return projected(projection).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  it('calcule l’évolution structurelle sur les données livrées, région 84, 2024 à 2030', () => {
+    const result = projected(PROJECTION)._unsafeUnwrap()
+    expect(result.structuralEvolution).toEqual({
+      referenceYear: '2024',
+      horizonYear: '2030',
+      emissions: {
+        hedgeRemoval: '1833.33',
+        artificialisation: '42796.03',
+        artificialisationAvoided: '-10699.01',
+        wetlandDestruction: '1939.07',
+        grasslandConversion: '5886.35',
+        grasslandPreservation: '-1765.9',
+        forestSinkDecline: '3795599.11',
+      },
+      netEmissions: '3835588.98',
+      netBalance: '-3656518.52',
+    })
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { haies: HAIES, produitsBois: BOIS } })._unsafeUnwrap()
+    const withEvolution = projected(PROJECTION)._unsafeUnwrap()
+    expect([withEvolution.reduction, withEvolution.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('n’annonce pas d’évolution structurelle sans bloc projection', () => {
+    const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { haies: HAIES } })._unsafeUnwrap()
+    expect(result).not.toHaveProperty('structuralEvolution')
+  })
+
+  it('remplace la limite d’absence de projection par celle des évolutions structurelles', () => {
+    const limits = projected(PROJECTION)._unsafeUnwrap().limits.map(({ limit }) => limit)
+    expect(limits).toContain('Évolutions structurelles saisies et puits forestier de la SNBC3')
+    expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
+  })
+
+  it('annonce les jeux de la projection : les surfaces et facteurs du sol et les séries SNBC3 de la forêt', () => {
+    const datasets = projected(PROJECTION)._unsafeUnwrap().datasets.map(({ dataset }) => dataset)
+    expect(datasets).toEqual(
+      expect.arrayContaining(['occupation-des-sols/regions-facteurs', 'snbc3-foret/trajectories']),
+    )
+  })
+
+  it('renvoie une évolution structurelle gelée', () => {
+    const { structuralEvolution } = projected(PROJECTION)._unsafeUnwrap()
+    expect([Object.isFrozen(structuralEvolution), Object.isFrozen(structuralEvolution?.emissions)]).toEqual([true, true])
+  })
+
+  it('calcule aussi un département : Rhône', () => {
+    const result = combine({
+      id: 'scenario_utcatf',
+      territory: { level: 'departement', code: '69' },
+      parameters: { haies: HAIES, produitsBois: BOIS, projection: PROJECTION },
+    })._unsafeUnwrap()
+    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('122273.04')
+  })
+
+  it('demande l’année d’horizon', () => {
+    expect(issuesOf({ hectaresArtificialisesParAn: 1 })).toMatchObject([
+      { code: 'required', parameter: 'parameters.projection.anneeHorizon' },
+    ])
+  })
+
+  it.each([['2060'], ['2023'], ['bientôt'], ['2030.5']])('refuse l’année d’horizon %s, avec un exemple', (year) => {
+    const [issue] = issuesOf({ anneeHorizon: year })
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.anneeHorizon' })
+    expect(issue?.message).toContain('par exemple 2024')
+  })
+
+  it('refuse un horizon antérieur à la référence', () => {
+    const [issue] = issuesOf({ anneeHorizon: 2026, anneeReference: 2030 })
+    expect(issue).toMatchObject({ code: 'invalid_combination', parameter: 'parameters.projection.anneeHorizon' })
+    expect(issue?.message).toContain('anneeReference')
+  })
+
+  it.each([['kilometresHaiesArrachesParAn'], ['hectaresArtificialisesParAn'], ['tonnesCo2eNouvellesForetsParAn']])(
+    'refuse un rythme négatif pour %s, avec un exemple',
+    (parameter) => {
+      const [issue] = issuesOf({ anneeHorizon: 2030, [parameter]: -1 })
+      expect(issue).toMatchObject({ code: 'out_of_range', parameter: `parameters.projection.${parameter}` })
+      expect(issue?.message).toContain('par exemple')
+    },
+  )
+
+  it('refuse un paramètre de projection inconnu', () => {
+    expect(issuesOf({ anneeHorizon: 2030, hectaresBoises: 1 })).toMatchObject([{ code: 'unknown_parameter' }])
+  })
+
   it('refuse un bloc inconnu', () => {
     expect(
       combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: { foret: {} } })._unsafeUnwrapErr(),

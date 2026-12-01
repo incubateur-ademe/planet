@@ -17,11 +17,30 @@ type PopulationProjection = {
   readonly netReduction: string
 }
 
+type StructuralEvolutionEmissions = {
+  readonly hedgeRemoval: string
+  readonly artificialisation: string
+  readonly artificialisationAvoided: string
+  readonly wetlandDestruction: string
+  readonly grasslandConversion: string
+  readonly grasslandPreservation: string
+  readonly forestSinkDecline: string
+}
+
+type StructuralEvolution = {
+  readonly referenceYear: string
+  readonly horizonYear: string
+  readonly emissions: StructuralEvolutionEmissions
+  readonly netEmissions: string
+  readonly netBalance: string
+}
+
 type LeverCombination = {
   readonly baselineEmissions?: string
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
+  readonly structuralEvolution?: StructuralEvolution
 }
 
 type ScenarioOutcome = {
@@ -38,6 +57,7 @@ type CombinationEstimate = {
   readonly baselineEmissions?: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
+  readonly structuralEvolution?: StructuralEvolution
   readonly appliedAssumptions: AppliedAssumptions
   readonly status: ComputedStatus
   readonly limits: readonly LeverLimit[]
@@ -50,4 +70,6 @@ export type {
   LeverCombination,
   PopulationProjection,
   ScenarioOutcome,
+  StructuralEvolution,
+  StructuralEvolutionEmissions,
 }

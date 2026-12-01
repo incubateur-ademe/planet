@@ -1,10 +1,37 @@
 # Scénario UTCATF : combinaison des leviers
 
-Identifiant : `scenario_utcatf`. Niveaux : région, département et EPCI. Estimation à date, sans évolution structurelle.
+Identifiant : `scenario_utcatf`. Niveaux : région, département et EPCI. Estimation à date, avec les évolutions structurelles en option.
 
 ## Principe
 
 La feuille `SG UTCATF` du tableur dit : « Les leviers du secteur UTCATF n'ont aucune interdépendance, ainsi la combinaison des leviers est une simple somme. » Le scénario somme les réductions de `haies`, `occupation_des_sols`, `produits_bois` et `pratiques_stockantes`. Chaque étape de `steps` est la réduction du levier seul. Comme pour l'agriculture, aucun état n'est enchaîné et les émissions de départ ne sont pas renvoyées.
+
+## Évolutions structurelles (en option)
+
+Le bloc `projection` ajoute au résultat `structuralEvolution`, les émissions des tendances que la documentation (8.2.7) et la feuille `SG UTCATF` modélisent à côté des leviers. Elles sont annoncées **à l'horizon, en tCO2e par an**, et comparées à la réduction des leviers (à date) :
+
+```
+émissions = rythme (ha ou km par an) × (anneeHorizon − anneeReference) × facteur moyen du territoire
+netBalance = reduction des leviers − netEmissions
+```
+
+| Composante | Entrée (saisie) | Facteur |
+|---|---|---|
+| `hedgeRemoval` | `kilometresHaiesArrachesParAn` | 100 tC par km × 44/12, tout le stock l'année de l'arrachage |
+| `artificialisation` | `hectaresArtificialisesParAn` | flux ALDO des cultures, prairies et forêts vers les sols artificiels imperméabilisés, pondéré par leurs surfaces |
+| `artificialisationAvoided` | `hectaresArtificialisationEviteeParAn` | le même facteur, en émissions évitées (négatif) |
+| `wetlandDestruction` | `hectaresZonesHumidesDetruitesParAn` | flux ALDO des zones humides vers les prairies, pondéré par les surfaces de prairie |
+| `grasslandConversion` | `hectaresPrairiesRetourneesParAn` | flux ALDO des prairies vers les cultures, pondéré par les surfaces de prairie |
+| `grasslandPreservation` | `hectaresPrairiesPreserveesParAn` | le même facteur, en émissions évitées (négatif) |
+| `forestSinkDecline` | aucune : SNBC3 ; `tonnesCo2eNouvellesForetsParAn` facultatif | chute nette du puits ramenée au territoire |
+
+`anneeHorizon` est requise (2024 à 2050) ; `anneeReference` vaut 2024 par défaut. Les rythmes non saisis valent 0.
+
+**Chute du puits forestier** : `(puits de l'horizon − puits de la référence) − (hausse des prélèvements) − nouvelles forêts`, en MtCO2 convertis en tonnes, multipliée par la part de forêt du territoire dans la forêt nationale. Le puits est celui des « Forêts (hors sols) » de la feuille UTCATF des hypothèses SNBC3 (jeu `snbc3-foret`, 13 lignes), interpolé entre deux années données. La hausse des prélèvements est déduite parce que le levier `produits_bois` la compte déjà (feuille `SG UTCATF`, lignes 125 à 127). La forêt nationale est la somme des forêts ALDO des 13 régions.
+
+Cas de test chiffré (fixture à une région) : 6 ans, 100 ha de culture, 40 ha de prairie, 60 ha de forêt, facteur d'artificialisation 112,5 tCO2e/ha : 5 ha/an artificialisés donnent 3 375 tCO2e ; 10 km/an de haies arrachés, 3 666,67 ; un puits de −64 à −35 Mt avec des prélèvements de 80 à 85 Mt sur 60 ha de forêt nationale de 6 000 000 ha, 240 tCO2e. Valeurs recalculées de façon indépendante.
+
+Région 84, données livrées, horizon 2030 : la chute du puits forestier, 3,80 MtCO2e par an, dépasse largement les réductions des leviers de l'exemple (179 070 tCO2e) : `netBalance` est négatif. C'est l'enseignement principal du tableur sur ce secteur.
 
 ## Particularités
 
@@ -14,6 +41,12 @@ La feuille `SG UTCATF` du tableur dit : « Les leviers du secteur UTCATF n'ont a
 
 ## Limites
 
-- Pas d'évolution structurelle : le tableur prévoit à l'échelle du territoire l'arrachage des haies, l'artificialisation et sa limitation, la destruction des zones humides, la mise en culture et la préservation des prairies (rythmes en ha/an ou km/an saisis par la collectivité, multipliés par un facteur d'émission de conversion du stock de carbone et par l'écart d'années), et à l'échelle nationale la chute du puits forestier, dont il faut déduire la hausse des prélèvements du levier `produits_bois` et les nouvelles forêts du levier `occupation_des_sols` pour éviter un double compte.
+- Sans bloc `projection`, estimation à date : aucune évolution structurelle.
+- **Sol artificialisé** lu comme « sols artificiels imperméabilisés » (ALDO en a trois types) : choix conservateur, non validé.
+- **Zones humides vers cultures** : ALDO n'a pas cette conversion, que la documentation pondère par la surface de culture ; seule la part prairie est calculée.
+- **Arrachage des haies** : la documentation écrit à la fois « déstockage total l'année de l'arrache » et « linéariser sur 20 ans » ; la lecture rapide est retenue, un facteur 20 d'écart.
+- **Nouvelles forêts** : 0 sauf saisie ; la SNBC3 en donne les surfaces (kha par an), pas un puits en tCO2e par an.
+- **Forêt nationale** : somme des forêts ALDO des régions métropolitaines, pas la surface SNBC3 (18 460 à 19 469 kha), pour garder la même source que le territoire.
+- Quatre facteurs d'artificialisation (biomasse forestière) sont des moyennes pondérées par jeu de facteurs au niveau département et région.
 - Le tableur linéarise le bilan sur 20 ans (part du stock atteint par le réservoir) ; le levier `occupation_des_sols` porte déjà son horizon.
 - Les limites de chaque levier demandé s'appliquent aussi.
