@@ -1,6 +1,8 @@
 import {
+  calculateCommuteGrowthFactor,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
+  evolvePassengerState,
   scalePassengerTransport,
   type PassengerState,
 } from '../domain/passenger-transport.ts'
@@ -8,10 +10,18 @@ import { applyTransportPersonnesEfficacite } from '../levers/transport-personnes
 import { applyTransportPersonnesElectrification } from '../levers/transport-personnes-electrification/index.ts'
 import { applyTransportPersonnesReportModal } from '../levers/transport-personnes-report-modal/index.ts'
 import { applyTransportPersonnesSobrieteDeplacements } from '../levers/transport-personnes-sobriete-deplacements/index.ts'
+import { toBig } from '../domain/big-number.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { decarbonationAt } from './decarbonation-at-year.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
+
+// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » de l'emploi
+const ONE = toBig('1')
+
+// Source : choix de conception, non validé : une évolution, une baisse de consommation ou de facteur non saisie vaut 0
+const NO_EVOLUTION = toBig('0')
 
 type PassengerStage = Stage<PassengerState>
 
@@ -114,16 +124,48 @@ function combinePassengerLevers({
   }
   const { projection } = parameters
   if (projection === undefined) return combination
+  const { anneeHorizon, decarbonationElectricite, evolutionEmplois, repartitionFluxDomicileTravail } = projection
+  const employmentFactor = ONE.plus(evolutionEmplois ?? NO_EVOLUTION)
+  const shares =
+    repartitionFluxDomicileTravail === undefined
+      ? undefined
+      : {
+          residentsWorkingLocally: repartitionFluxDomicileTravail.residentsSurPlace,
+          residentsWorkingElsewhere: repartitionFluxDomicileTravail.residentsHorsTerritoire,
+          nonResidentWorkers: repartitionFluxDomicileTravail.frontaliers,
+        }
+  const evolution = {
+    carConsumptionReduction: projection.baisseConsommationVoiture ?? NO_EVOLUTION,
+    publicTransportConsumptionReduction: projection.baisseConsommationTransportsCollectifs ?? NO_EVOLUTION,
+    electricityFactorReduction:
+      anneeHorizon === undefined || decarbonationElectricite === undefined
+        ? NO_EVOLUTION
+        : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
+    thermalFactorReduction: projection.baisseFacteurBiocarburants ?? NO_EVOLUTION,
+  }
   return {
     ...combination,
-    projection: projectPopulation({
+    projection: {
+      ...projectPopulation({
       initial: state,
       final: chain.final,
       evolution: projection.evolutionPopulation,
-      scale: scalePassengerTransport,
+      scale: ({ state: toScale, factor }) =>
+        evolvePassengerState({
+          state: scalePassengerTransport({
+            state: toScale,
+            factor:
+              shares === undefined
+                ? factor
+                : calculateCommuteGrowthFactor({ populationFactor: factor, employmentFactor, shares }),
+          }),
+          evolution,
+        }),
       calculateEmissions: calculatePassengerEmissions,
       calculateReduction: calculatePassengerEmissionsReduction,
     }),
+      ...(anneeHorizon === undefined ? {} : { horizonYear: anneeHorizon.toFixed() }),
+    },
   }
 }
 

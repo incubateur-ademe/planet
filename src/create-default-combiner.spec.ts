@@ -266,6 +266,143 @@ describe('createDefaultCombiner, scenario_personnes', () => {
   })
 })
 
+describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () => {
+  const ELECTRICITY = { '2030': 0.2, '2035': 0.35, '2040': 0.5, '2045': 0.65, '2050': 0.8 }
+  const PARAMETERS = {
+    fractionFerroviaireTransportsCollectifs: '0',
+    sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: '0.1' },
+  }
+  const ALL_LOCAL = { residentsSurPlace: 1, residentsHorsTerritoire: 0, frontaliers: 0 }
+  const ALL_OUTGOING = { residentsSurPlace: 0, residentsHorsTerritoire: 1, frontaliers: 0 }
+  const ALL_INCOMING = { residentsSurPlace: 0, residentsHorsTerritoire: 0, frontaliers: 1 }
+
+  function projected(projection: object) {
+    return combine({
+      id: 'scenario_personnes',
+      territory: TERRITORY,
+      parameters: { ...PARAMETERS, projection: { evolutionPopulation: 0, ...projection } },
+    })
+  }
+
+  function emissionsOf(projection: object) {
+    return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
+  }
+
+  function issuesOf(projection: object) {
+    return projected(projection).match(
+      () => [],
+      (error) => (error.kind === 'invalid_request' ? error.issues : []),
+    )
+  }
+
+  const WITHOUT_EVOLUTION = emissionsOf({})
+
+  function expectRatio({ projection, ratio }: { projection: object; ratio: string }) {
+    expect(emissionsOf(projection).minus(WITHOUT_EVOLUTION.times(ratio)).abs().isLessThanOrEqualTo('0.02')).toBe(true)
+  }
+
+  it('applique l’emploi aux seuls non-résidents qui travaillent sur place : +10 % d’emplois multiplient les émissions par 1,1', () => {
+    expectRatio({
+      projection: { evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_INCOMING },
+      ratio: '1.1',
+    })
+  })
+
+  it('ne répercute pas l’emploi sur les résidents qui travaillent à l’extérieur : le facteur reste 1', () => {
+    expectRatio({
+      projection: { evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_OUTGOING },
+      ratio: '1',
+    })
+  })
+
+  it('combine population et emploi pour les résidents sur place : 1,1 × 1,1 = 1,21', () => {
+    expectRatio({
+      projection: { evolutionPopulation: 0.1, evolutionEmplois: 0.1, repartitionFluxDomicileTravail: ALL_LOCAL },
+      ratio: '1.21',
+    })
+  })
+
+  it('baisse de 10 % la consommation de la voiture et des transports collectifs : les émissions sont multipliées par 0,9', () => {
+    expectRatio({
+      projection: { baisseConsommationVoiture: 0.1, baisseConsommationTransportsCollectifs: 0.1 },
+      ratio: '0.9',
+    })
+  })
+
+  it('baisse le facteur thermique des biocarburants : moins d’émissions, mais pas plus de 20 %', () => {
+    const emissions = emissionsOf({ baisseFacteurBiocarburants: 0.2 })
+    expect(emissions.isLessThan(WITHOUT_EVOLUTION)).toBe(true)
+    expect(emissions.isGreaterThanOrEqualTo(WITHOUT_EVOLUTION.times('0.8'))).toBe(true)
+  })
+
+  it('décarbone l’électricité de 2032 : moins d’émissions sans dépasser la part électrique du parc', () => {
+    const emissions = emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })
+    expect(emissions.isLessThanOrEqualTo(WITHOUT_EVOLUTION)).toBe(true)
+  })
+
+  it('annonce l’année d’horizon, les hypothèses saisies et la limite des évolutions saisies', () => {
+    const result = projected({
+      anneeHorizon: 2032,
+      decarbonationElectricite: ELECTRICITY,
+      baisseConsommationVoiture: 0.05,
+      baisseConsommationTransportsCollectifs: 0.05,
+      baisseFacteurBiocarburants: 0.1,
+      evolutionEmplois: 0.02,
+      repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 },
+    })._unsafeUnwrap()
+    expect(result.projection?.horizonYear).toBe('2032')
+    expect(Object.keys(result.appliedAssumptions)).toEqual(
+      expect.arrayContaining([
+        'employmentEvolution',
+        'carConsumptionReduction',
+        'publicTransportConsumptionReduction',
+        'electricityDecarbonation',
+        'biofuelFactorReduction',
+      ]),
+    )
+    expect(result.limits.map(({ limit }) => limit)).toContain('Projection limitée à la population et aux évolutions saisies')
+  })
+
+  it('ne change pas la réduction des leviers', () => {
+    const without = projected({})._unsafeUnwrap()
+    const withEvolution = projected({ baisseConsommationVoiture: 0.1 })._unsafeUnwrap()
+    expect(withEvolution.reduction).toBe(without.reduction)
+  })
+
+  it('exige la répartition des flux avec l’emploi, et inversement', () => {
+    expect(issuesOf({ evolutionEmplois: 0.1 })).toMatchObject([
+      { code: 'invalid_combination', parameter: 'parameters.projection.evolutionEmplois' },
+    ])
+    expect(issuesOf({ repartitionFluxDomicileTravail: ALL_LOCAL })).toMatchObject([
+      { code: 'invalid_combination', parameter: 'parameters.projection.evolutionEmplois' },
+    ])
+  })
+
+  it('refuse une répartition des flux dont la somme n’est pas 1, avec un exemple', () => {
+    const [issue] = issuesOf({
+      evolutionEmplois: 0.1,
+      repartitionFluxDomicileTravail: { residentsSurPlace: 0.5, residentsHorsTerritoire: 0.4, frontaliers: 0.2 },
+    })
+    expect(issue).toMatchObject({ code: 'invalid_combination' })
+    expect(issue?.message).toContain('par exemple')
+  })
+
+  it('exige anneeHorizon avec decarbonationElectricite', () => {
+    expect(issuesOf({ decarbonationElectricite: ELECTRICITY })).toMatchObject([
+      { code: 'invalid_combination', parameter: 'parameters.projection.decarbonationElectricite' },
+    ])
+  })
+
+  it.each([['baisseConsommationVoiture'], ['baisseConsommationTransportsCollectifs'], ['baisseFacteurBiocarburants']])(
+    'refuse %s hors de 0 à 1',
+    (parameter) => {
+      expect(issuesOf({ [parameter]: 1.5 })).toMatchObject([
+        { code: 'out_of_range', parameter: `parameters.projection.${parameter}` },
+      ])
+    },
+  )
+})
+
 describe('createDefaultCombiner, scenario_agriculture', () => {
   const FERTILISATION = { fractionReductionAzote: '0.1' }
   const ELEVAGE = {

@@ -147,10 +147,111 @@ function scalePassengerTransport({
   }
 }
 
+type CommuteFlowShares = {
+  readonly residentsWorkingLocally: BigNumber
+  readonly residentsWorkingElsewhere: BigNumber
+  readonly nonResidentWorkers: BigNumber
+}
+
+type PassengerEvolution = {
+  readonly carConsumptionReduction: BigNumber
+  readonly publicTransportConsumptionReduction: BigNumber
+  readonly electricityFactorReduction: BigNumber
+  readonly thermalFactorReduction: BigNumber
+}
+
+function calculateCommuteGrowthFactor({
+  populationFactor,
+  employmentFactor,
+  shares,
+}: {
+  populationFactor: BigNumber
+  employmentFactor: BigNumber
+  shares: CommuteFlowShares
+}): BigNumber {
+  const localResidentsGrowth = populationFactor.times(employmentFactor)
+  const localResidents = shares.residentsWorkingLocally.times(localResidentsGrowth)
+  const outgoingResidents = shares.residentsWorkingElsewhere.times(populationFactor)
+  const incomingWorkers = shares.nonResidentWorkers.times(employmentFactor)
+  return sum([localResidents, outgoingResidents, incomingWorkers])
+}
+
+function evolveFactors({
+  average,
+  thermal,
+  electric,
+  thermalShare,
+  consumptionReduction,
+  evolution,
+}: {
+  average: KgCo2ePerPassengerKilometre
+  thermal: KgCo2ePerPassengerKilometre
+  electric: KgCo2ePerPassengerKilometre
+  thermalShare: Fraction
+  consumptionReduction: BigNumber
+  evolution: PassengerEvolution
+}) {
+  const remainingConsumption = ONE.minus(consumptionReduction)
+  const electricShare = ONE.minus(thermalShare)
+  const thermalAfterConsumption = thermal.times(remainingConsumption)
+  const electricAfterConsumption = electric.times(remainingConsumption)
+  const averageAfterConsumption = average.times(remainingConsumption)
+  const electricShareOfFactor = electricAfterConsumption.times(electricShare)
+  const electricityGain = electricShareOfFactor.times(evolution.electricityFactorReduction)
+  const thermalShareOfFactor = thermalAfterConsumption.times(thermalShare)
+  const thermalGain = thermalShareOfFactor.times(evolution.thermalFactorReduction)
+  const remainingThermal = ONE.minus(evolution.thermalFactorReduction)
+  const remainingElectricity = ONE.minus(evolution.electricityFactorReduction)
+  const averageAfterElectricity = averageAfterConsumption.minus(electricityGain)
+  const thermalAfterBiofuels = thermalAfterConsumption.times(remainingThermal)
+  const electricAfterMix = electricAfterConsumption.times(remainingElectricity)
+  return {
+    average: quantity<'KgCo2ePerPassengerKilometre'>(averageAfterElectricity.minus(thermalGain).toFixed()),
+    thermal: quantity<'KgCo2ePerPassengerKilometre'>(thermalAfterBiofuels.toFixed()),
+    electric: quantity<'KgCo2ePerPassengerKilometre'>(electricAfterMix.toFixed()),
+  }
+}
+
+function evolvePassengerState({
+  state,
+  evolution,
+}: {
+  state: PassengerState
+  evolution: PassengerEvolution
+}): PassengerState {
+  const car = evolveFactors({
+    average: state.carEmissionFactor,
+    thermal: state.carThermalEmissionFactor,
+    electric: state.carElectricEmissionFactor,
+    thermalShare: state.carThermalFleetShare,
+    consumptionReduction: evolution.carConsumptionReduction,
+    evolution,
+  })
+  const bus = evolveFactors({
+    average: state.busEmissionFactor,
+    thermal: state.busThermalEmissionFactor,
+    electric: state.busElectricEmissionFactor,
+    thermalShare: state.busThermalFleetShare,
+    consumptionReduction: evolution.publicTransportConsumptionReduction,
+    evolution,
+  })
+  return {
+    ...state,
+    carEmissionFactor: car.average,
+    carThermalEmissionFactor: car.thermal,
+    carElectricEmissionFactor: car.electric,
+    busEmissionFactor: bus.average,
+    busThermalEmissionFactor: bus.thermal,
+    busElectricEmissionFactor: bus.electric,
+  }
+}
+
 export {
+  calculateCommuteGrowthFactor,
+  evolvePassengerState,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
   createPassengerState,
   scalePassengerTransport,
 }
-export type { PassengerFlows, PassengerState, PassengerThermalFleet }
+export type { CommuteFlowShares, PassengerEvolution, PassengerFlows, PassengerState, PassengerThermalFleet }

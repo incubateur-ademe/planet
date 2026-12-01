@@ -12,6 +12,7 @@ import { createPassengerState, type PassengerThermalFleet } from '../domain/pass
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
+import { decarbonationAt } from './decarbonation-at-year.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -39,9 +40,85 @@ const SHARED_LIMITS = LEVER_LIMITS.transport_personnes_efficacite.filter(({ limi
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : les kilomètres.passagers suivent l'évolution de la population, de l'emploi et des consommations, des intensités carbone (mix électrique, biocarburants) ; le hors périmètre suit la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
-  limit: 'Projection limitée à la population',
+  limit: 'Projection limitée à la population et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit la seule évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif ; l’évolution de l’emploi, des flux domicile-travail des résidents, extérieurs et frontaliers, la baisse de consommation, les biocarburants, le mix électrique et le hors périmètre ne sont pas projetés',
+    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, baisse de consommation, baisse du facteur thermique par les biocarburants et mix électrique ; ce qui n’est pas saisi et le hors périmètre ne sont pas projetés',
+}
+
+// Source : choix de conception, non validé : limite annoncée des évolutions nationales saisies de la projection des personnes
+const NATIONAL_EVOLUTION_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (consommation des véhicules, biocarburants, mix électrique du CITEPA) ne sont pas publiées sous cette forme'
+
+// Source : choix de conception, non validé : source annoncée d'une évolution nationale saisie de la projection des personnes
+function nationalEvolutionSource(parameter: string): string {
+  return `Valeur saisie : feuille Scénario global transport, évolution structurelle « ${parameter} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 et 8.2.3`
+}
+
+function toNationalEvolutionAssumptions(
+  projection: NonNullable<ScenarioPersonnesRequest['parameters']['projection']>,
+): AppliedAssumptions {
+  const {
+    anneeHorizon,
+    decarbonationElectricite,
+    baisseConsommationVoiture,
+    baisseConsommationTransportsCollectifs,
+    baisseFacteurBiocarburants,
+    evolutionEmplois,
+    repartitionFluxDomicileTravail,
+  } = projection
+  const electricityShare =
+    anneeHorizon === undefined || decarbonationElectricite === undefined
+      ? undefined
+      : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
+  return {
+    ...(evolutionEmplois === undefined || repartitionFluxDomicileTravail === undefined
+      ? {}
+      : {
+          employmentEvolution: {
+            value: evolutionEmplois.toFixed(),
+            source:
+              'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : la population porte sur les résidents, l’emploi sur ceux qui travaillent sur le territoire ; feuille Scénario global transport, « Evolution du nombre d’emplois »',
+            limit:
+              'La répartition saisie vaut pour la voiture et le transport collectif ; le tableur la donne par mode ; les résidents travaillant sur place suivent le produit (1 + population) × (1 + emploi), la documentation ne disant pas comment combiner les deux',
+          },
+        }),
+    ...(baisseConsommationVoiture === undefined
+      ? {}
+      : {
+          carConsumptionReduction: {
+            value: baisseConsommationVoiture.toFixed(),
+            source: nationalEvolutionSource('Baisse de la consommation par kilomètre des véhicules'),
+            limit: NATIONAL_EVOLUTION_LIMIT,
+          },
+        }),
+    ...(baisseConsommationTransportsCollectifs === undefined
+      ? {}
+      : {
+          publicTransportConsumptionReduction: {
+            value: baisseConsommationTransportsCollectifs.toFixed(),
+            source: nationalEvolutionSource('Baisse de la consommation par kilomètre des PL (TC compris)'),
+            limit: NATIONAL_EVOLUTION_LIMIT,
+          },
+        }),
+    ...(electricityShare === undefined
+      ? {}
+      : {
+          electricityDecarbonation: {
+            value: electricityShare.toFixed(),
+            source: `${nationalEvolutionSource('Evolution du mix électrique')} ; saisie interpolée linéairement à l’année d’horizon à partir de 0 en 2023, appliquée au facteur de la part électrique du parc`,
+            limit: NATIONAL_EVOLUTION_LIMIT,
+          },
+        }),
+    ...(baisseFacteurBiocarburants === undefined
+      ? {}
+      : {
+          biofuelFactorReduction: {
+            value: baisseFacteurBiocarburants.toFixed(),
+            source: nationalEvolutionSource('Augmentation de la part de biocarburant'),
+            limit: `${NATIONAL_EVOLUTION_LIMIT} ; appliquée au facteur de la part thermique du parc`,
+          },
+        }),
+  }
 }
 
 function toPopulationAssumption(
@@ -49,6 +126,7 @@ function toPopulationAssumption(
 ): AppliedAssumptions {
   if (projection === undefined) return {}
   return {
+    ...toNationalEvolutionAssumptions(projection),
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:
