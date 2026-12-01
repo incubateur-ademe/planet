@@ -50,11 +50,11 @@ describe('calculateHeavyVehicleEmissionFactors', () => {
     )
   })
 
-  it('utilise 8,1 t de chargement et 0,0467 kgCO2e/t.km pour l’électrique', () => {
+  it('utilise 8,1 t de chargement et l’amont électrique 0,0467 × 67,4 % = 0,0314758 kgCO2e/t.km (documentation, encadré électricité)', () => {
     expect({
       loading: HEAVY_VEHICLE_LOADING_RATE.toFixed(),
       electric: ELECTRIC_HEAVY_VEHICLE_EMISSION_FACTOR.toFixed(),
-    }).toEqual({ loading: '8.1', electric: '0.0467' })
+    }).toEqual({ loading: '8.1', electric: '0.0314758' })
   })
 })
 
