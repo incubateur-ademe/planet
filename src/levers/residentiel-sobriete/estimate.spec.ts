@@ -225,6 +225,20 @@ describe('estimate, residentiel_sobriete', () => {
     expect(estimate(input)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
   })
 
+  it('prend 12 % de baisse par défaut, valeur Déclics de la documentation (7.2.4), et l’annonce', () => {
+    const result = estimate(request('region', '84', { fractionMenagesSobres: '1' }))._unsafeUnwrap()
+    expect({
+      reduction: result.reduction.toFixed(),
+      consumptionReduction: result.appliedAssumptions['consumptionReduction']?.value,
+    }).toEqual({ reduction: '982.69', consumptionReduction: '0.12' })
+  })
+
+  it('n’annonce pas la baisse saisie', () => {
+    expect(Object.keys(estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions)).not.toContain(
+      'consumptionReduction',
+    )
+  })
+
   it('applique la part des foyers puis la baisse : 50 % × 10 % de la région 84', () => {
     const parameters = {
       fractionMenagesSobres: '0.5',
