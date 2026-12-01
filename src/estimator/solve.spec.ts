@@ -218,11 +218,11 @@ describe('solve', () => {
   })
 
   it('remonte les paramètres obligatoires manquants du levier', () => {
-    const failure = solve({ request: { id: 'residentiel_sobriete', territory: { level: 'region', code: '84' }, parameters: {} }, solveFor: 'fractionMenagesSobres', targetReductionTco2e: '1' })._unsafeUnwrapErr()
+    const failure = solve({ request: { id: 'transport_marchandises_efficacite', territory: { level: 'region', code: '84' }, parameters: {} }, solveFor: 'fractionApplicationEcoconduite', targetReductionTco2e: '1' })._unsafeUnwrapErr()
 
     expect(failure).toMatchObject({
       kind: 'invalid_request',
-      issues: [{ parameter: 'parameters.fractionReductionConsommation', code: 'required' }],
+      issues: [{ parameter: 'parameters.augmentationTauxChargement', code: 'required' }],
     })
   })
 

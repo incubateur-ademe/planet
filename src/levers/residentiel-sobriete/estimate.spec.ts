@@ -19,7 +19,7 @@ type Fixtures = Readonly<Record<string, DatasetFixture>>
 
 type Parameters = {
   readonly fractionMenagesSobres: string
-  readonly fractionReductionConsommation: string
+  readonly fractionReductionConsommation?: string
 }
 
 const COMMUNES: readonly DataRow[] = [
@@ -223,6 +223,20 @@ describe('estimate, residentiel_sobriete', () => {
     ['le département 75, sans réseau de chaleur', request('departement', '75'), '17.37'],
   ])('évite pour %s : %s tCO2e par an', (_label, input, expected) => {
     expect(estimate(input)._unsafeUnwrap().reduction.toFixed()).toBe(expected)
+  })
+
+  it('prend 12 % de baisse par défaut, valeur Déclics de la documentation (7.2.4), et l’annonce', () => {
+    const result = estimate(request('region', '84', { fractionMenagesSobres: '1' }))._unsafeUnwrap()
+    expect({
+      reduction: result.reduction.toFixed(),
+      consumptionReduction: result.appliedAssumptions['consumptionReduction']?.value,
+    }).toEqual({ reduction: '982.69', consumptionReduction: '0.12' })
+  })
+
+  it('n’annonce pas la baisse saisie', () => {
+    expect(Object.keys(estimate(request('region', '84'))._unsafeUnwrap().appliedAssumptions)).not.toContain(
+      'consumptionReduction',
+    )
   })
 
   it('applique la part des foyers puis la baisse : 50 % × 10 % de la région 84', () => {

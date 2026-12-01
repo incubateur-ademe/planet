@@ -18,7 +18,7 @@ import {
   resolveTargetShares,
 } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { applyResidentielRenovation } from '../levers/residentiel-renovation/index.ts'
-import { applyResidentielSobriete } from '../levers/residentiel-sobriete/index.ts'
+import { applyResidentielSobriete, resolveConsumptionReduction } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
@@ -99,7 +99,7 @@ function sobrieteStages({ sobriete }: ResidentialParameters): readonly Residenti
           state,
           sobrietyFractions: {
             households: sobriete.fractionMenagesSobres,
-            consumptionReduction: sobriete.fractionReductionConsommation,
+            consumptionReduction: resolveConsumptionReduction(sobriete.fractionReductionConsommation),
           },
         }),
     },

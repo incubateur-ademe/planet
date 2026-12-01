@@ -7,7 +7,7 @@ const residentielSobrieteRequestSchema = z.strictObject({
   territory: territorySchema,
   parameters: z.strictObject({
     fractionMenagesSobres: fractionSchema,
-    fractionReductionConsommation: fractionSchema,
+    fractionReductionConsommation: fractionSchema.optional(),
   }),
 })
 
