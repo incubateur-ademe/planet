@@ -90,6 +90,7 @@ Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur él
 
 ## Limites
 
+- `emissionsHorsPerimetre` (tCO2e par an, ≥ 0, facultatif) saisit les émissions hors périmètre, essentiellement le transport non routier, que la doc (8.2.3) projette avec la population seule : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation)` et `projectedTotalEmissions` les additionne à `projectedEmissions` ; `netReduction` ne change pas.
 - Sans bloc `projection`, l'estimation est à date. Avec le bloc, qui exige `anneeHorizon`, seules la population, la consommation des poids lourds, les biocarburants et, si elle est saisie, la décarbonation de l'électricité sont projetées : le hors périmètre (transport non routier) restent constants.
 - Niveau région seulement.
 - Les limites de chaque levier demandé s'appliquent aussi.

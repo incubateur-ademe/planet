@@ -2,6 +2,7 @@ import { omit } from 'es-toolkit'
 import { z } from 'zod'
 import {
   fractionSchema,
+  nonNegativeTonnesCo2ePerYearSchema,
   populationEvolutionSchema,
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
@@ -65,6 +66,7 @@ const personnesProjectionSchema = z
     anneeHorizon: horizonYearSchema,
     decarbonationElectricite: electricityDecarbonationSchema.optional(),
     baisseFacteurBiocarburants: fractionSchema.optional(),
+    emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
   })
   .refine(
     ({ evolutionEmplois, repartitionFluxDomicileTravail }) =>

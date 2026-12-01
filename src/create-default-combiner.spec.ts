@@ -648,6 +648,57 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
   })
 })
 
+describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
+  const SCENARIOS = [
+    { id: 'scenario_personnes', parameters: { fractionFerroviaireTransportsCollectifs: '0' } },
+    { id: 'scenario_marchandises', parameters: {} },
+    { id: 'scenario_residentiel', parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } } },
+  ]
+
+  function projectionOf({ id, parameters }: (typeof SCENARIOS)[number], extra: object) {
+    return combine({
+      id,
+      territory: TERRITORY,
+      parameters: { ...parameters, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, ...extra } },
+    })
+  }
+
+  it.each(SCENARIOS)('projette les émissions hors périmètre avec la population : 1 000 × 1,04 = 1 040 tCO2e pour $id', (scenario) => {
+    const { projection } = projectionOf(scenario, { emissionsHorsPerimetre: 1000 })._unsafeUnwrap()
+    expect(projection?.projectedOutOfScopeEmissions).toBe('1040')
+    expect(projection?.projectedTotalEmissions).toBe(
+      toBig(projection?.projectedEmissions ?? '').plus('1040').toFixed(2),
+    )
+  })
+
+  it.each(SCENARIOS)('n’annonce pas de hors périmètre sans saisie pour $id', (scenario) => {
+    const { projection } = projectionOf(scenario, {})._unsafeUnwrap()
+    expect(projection).not.toHaveProperty('projectedOutOfScopeEmissions')
+    expect(projection).not.toHaveProperty('projectedTotalEmissions')
+  })
+
+  it.each(SCENARIOS)('annonce la valeur saisie parmi les hypothèses pour $id', (scenario) => {
+    const result = projectionOf(scenario, { emissionsHorsPerimetre: 1000 })._unsafeUnwrap()
+    expect(result.appliedAssumptions['outOfScopeEmissions']).toMatchObject({ value: '1000' })
+  })
+
+  it.each(SCENARIOS)('ne change pas netReduction : le hors périmètre n’est pas dans le périmètre des leviers pour $id', (scenario) => {
+    const without = projectionOf(scenario, {})._unsafeUnwrap().projection
+    const withOutOfScope = projectionOf(scenario, { emissionsHorsPerimetre: 1000 })._unsafeUnwrap().projection
+    expect([withOutOfScope?.projectedEmissions, withOutOfScope?.netReduction]).toEqual([
+      without?.projectedEmissions,
+      without?.netReduction,
+    ])
+  })
+
+  it.each(SCENARIOS)('refuse des émissions hors périmètre négatives, avec un exemple pour $id', (scenario) => {
+    const error = projectionOf(scenario, { emissionsHorsPerimetre: -1 })._unsafeUnwrapErr()
+    const [issue] = error.kind === 'invalid_request' ? error.issues : []
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.emissionsHorsPerimetre' })
+    expect(issue?.message).toContain('par exemple')
+  })
+})
+
 describe('createDefaultCombiner, scenario_utcatf', () => {
   const HAIES = { kilometresHaiesCreesParAn: '10' }
   const OCCUPATION = {

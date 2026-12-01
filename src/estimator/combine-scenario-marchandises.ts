@@ -12,6 +12,7 @@ import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
 import { combineFreightLevers } from './combine-freight-levers.ts'
+import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
   CONSUMPTION_PROJECTION_LIMIT,
@@ -37,11 +38,24 @@ const DATA_LIMITS_REFERENCE = 'Limites des données'
 // Source : choix de conception, non validé : sans projection, les facteurs d'émission ne sont pas projetés, ce que les rapports neutres expriment
 const NEUTRAL_RATIOS = { thermal: toBig('1'), electric: toBig('1') }
 
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : « pour l'évolution des émissions hors périmètre, uniquement l'évolution de la population » (transport non routier)
+const OUT_OF_SCOPE_SOURCE =
+  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers, essentiellement le transport de marchandises non routier ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : projetées avec la population seule'
+
+// Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des marchandises
+const OUT_OF_SCOPE_LIMIT =
+  'Suit la seule population, ni l’efficacité des moyens de transport ni l’intensité carbone des vecteurs'
+
 function toPopulationAssumption(
   projection: ScenarioMarchandisesRequest['parameters']['projection'],
 ): AppliedAssumptions {
   if (projection === undefined) return {}
   return {
+    ...toOutOfScopeAssumptions({
+      emissions: projection.emissionsHorsPerimetre,
+      source: OUT_OF_SCOPE_SOURCE,
+      limit: OUT_OF_SCOPE_LIMIT,
+    }),
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:

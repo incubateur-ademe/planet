@@ -1,7 +1,11 @@
 import { horizonYearSchema } from './horizon-year-schema.ts'
 import { electricityDecarbonationSchema } from './electricity-decarbonation-schema.ts'
 import { z } from 'zod'
-import { populationEvolutionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
+import {
+  nonNegativeTonnesCo2ePerYearSchema,
+  populationEvolutionSchema,
+  territorySchema,
+} from '../application/estimate/shared-schemas.ts'
 import { transportMarchandisesEfficaciteRequestSchema } from '../levers/transport-marchandises-efficacite/index.ts'
 import { transportMarchandisesElectrificationRequestSchema } from '../levers/transport-marchandises-electrification/index.ts'
 import { transportMarchandisesReportModalRequestSchema } from '../levers/transport-marchandises-report-modal/index.ts'
@@ -11,6 +15,7 @@ const marchandisesProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
   anneeHorizon: horizonYearSchema,
   decarbonationElectricite: electricityDecarbonationSchema.optional(),
+  emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
 })
 
 const scenarioMarchandisesRequestSchema = z.strictObject({

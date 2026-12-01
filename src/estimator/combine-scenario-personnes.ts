@@ -13,6 +13,7 @@ import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-e
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
 import { decarbonationAt } from './decarbonation-at-year.ts'
+import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -42,7 +43,7 @@ const SHARED_LIMITS = LEVER_LIMITS.transport_personnes_efficacite.filter(({ limi
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, baisse de consommation, baisse du facteur thermique par les biocarburants et mix électrique ; ce qui n’est pas saisi et le hors périmètre ne sont pas projetés',
+    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, baisse de consommation, baisse du facteur thermique par les biocarburants et mix électrique ; ce qui n’est pas saisi n’est pas projeté, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
 }
 
 // Source : choix de conception, non validé : limite annoncée des évolutions nationales saisies de la projection des personnes
@@ -53,6 +54,14 @@ const NATIONAL_EVOLUTION_LIMIT =
 function nationalEvolutionSource(parameter: string): string {
   return `Valeur saisie : feuille Scénario global transport, évolution structurelle « ${parameter} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 et 8.2.3`
 }
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : les émissions hors périmètre du transport de personnes, hors domicile-travail, évoluent avec la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs ; feuille Scénario global transport, « Identification et variation du hors périmètre »
+const OUT_OF_SCOPE_SOURCE =
+  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers (déplacements hors domicile-travail, deux-roues motorisés, transports non routiers) ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 ; projetée avec la population'
+
+// Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des personnes
+const OUT_OF_SCOPE_LIMIT =
+  'Le paquet n’applique que la population ; la documentation y ajoute l’efficacité des véhicules particuliers et l’intensité carbone des vecteurs, qui ne sont pas projetées'
 
 function toNationalEvolutionAssumptions(
   projection: NonNullable<ScenarioPersonnesRequest['parameters']['projection']>,
@@ -71,6 +80,11 @@ function toNationalEvolutionAssumptions(
       ? undefined
       : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon })
   return {
+    ...toOutOfScopeAssumptions({
+      emissions: projection.emissionsHorsPerimetre,
+      source: OUT_OF_SCOPE_SOURCE,
+      limit: OUT_OF_SCOPE_LIMIT,
+    }),
     ...(evolutionEmplois === undefined || repartitionFluxDomicileTravail === undefined
       ? {}
       : {

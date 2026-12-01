@@ -123,6 +123,7 @@ function combineFreightLevers({
         initial: state,
         final: chain.final,
         evolution: projection.evolutionPopulation,
+        ...(projection.emissionsHorsPerimetre === undefined ? {} : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
         scale: ({ state: toScale, factor }) =>
           scaleFreightEmissionFactors({
             state: scaleFreightTransport({ state: toScale, factor }),

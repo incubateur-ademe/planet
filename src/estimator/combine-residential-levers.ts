@@ -151,6 +151,9 @@ function combineResidentialLevers({
           initial: state,
           final: chain.final,
           evolution: projection.evolutionPopulation,
+          ...(projection.emissionsHorsPerimetre === undefined
+            ? {}
+            : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
           scale: ({ state: toScale, factor }) =>
             evolveResidentialState({
               state: scaleResidentialConsumption({ state: toScale, factor: factor.times(surfaceFactor) }),
