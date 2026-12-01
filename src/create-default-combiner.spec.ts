@@ -670,6 +670,23 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     ])
   })
 
+  it('annonce que le gaz saisi remplace la valeur de la SNBC3, et que l’électricité et la chaleur n’ont pas de défaut', () => {
+    const { appliedAssumptions } = evolved({
+      decarbonationElectricite: ELECTRICITY,
+      decarbonationGaz: GAS,
+      reductionFacteurChaleur: 0.5,
+    })._unsafeUnwrap()
+    expect([
+      appliedAssumptions['gasDecarbonation']?.limit,
+      appliedAssumptions['electricityDecarbonation']?.limit,
+      appliedAssumptions['heatDecarbonation']?.limit,
+    ]).toEqual([
+      expect.stringContaining('remplace la valeur par défaut de la SNBC3'),
+      expect.stringContaining('CITEPA'),
+      expect.stringContaining('levier de décarbonation des réseaux de chaleur'),
+    ])
+  })
+
   it('ne calcule pas la sélection génétique par défaut à l’EPCI, faute d’effectifs, mais calcule le gaz', () => {
     const result = combine({
       id: 'scenario_agriculture',
@@ -1198,6 +1215,11 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     expect(emissionsWithDefaultGas({ anneeHorizon: 2038 }).toFixed(2)).toBe(
       emissionsOf({ anneeHorizon: 2038, decarbonationGaz: BIOMETHANE_GAIN }).toFixed(2),
     )
+  })
+
+  it('annonce que le gaz saisi remplace la valeur de la SNBC3', () => {
+    const entered = projected({ decarbonationGaz: GAS_SERIES })._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
+    expect(entered?.limit).toContain('remplace la valeur par défaut de la SNBC3')
   })
 
   it('annonce l’origine SNBC3 du mix gazier par défaut, et la valeur saisie quand elle existe', () => {
