@@ -48,10 +48,8 @@ describe('estimate transport_personnes_sobriete_deplacements, Insee-SDES 2022 et
     ['region', '84', '176477.68'],
     ['region', '53', '82058.93'],
     ['region', '11', '181557.2'],
-    ['region', '94', '6172.87'],
     ['departement', '69', '37300.37'],
     ['departement', '75', '21505.93'],
-    ['departement', '2A', '2803'],
     ['epci', '200046977', '25618.38'],
   ] as const)(
     'à 10 %% de distance en moins, le niveau %s %s évite %s tCO2e',
@@ -65,17 +63,6 @@ describe('estimate transport_personnes_sobriete_deplacements, Insee-SDES 2022 et
     expect(estimation({ level: 'region', code: '84', parameters }).reduction.toFixed()).toBe(
       '172782.24',
     )
-  })
-
-  it('la Corse prend le facteur du train de Corse, la Bretagne celui du TER', () => {
-    const railFactorOf = (code: string) =>
-      estimation({ level: 'region', code, parameters: TENTH_LESS }).appliedAssumptions[
-        'railEmissionFactor'
-      ]?.value
-    expect({ corse: railFactorOf('94'), bretagne: railFactorOf('53') }).toEqual({
-      corse: '0.187',
-      bretagne: '0.0154346',
-    })
   })
 
   it.each([

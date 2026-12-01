@@ -1,6 +1,6 @@
 import { Result } from 'neverthrow'
 import type { RailEmissionFactor } from './rail-emission-factor.ts'
-import { resolveRailEmissionFactor } from './resolve-rail-emission-factor.ts'
+import { RAIL_EMISSION_FACTOR } from './resolve-rail-emission-factor.ts'
 import { readTransportInputs } from './read-transport-inputs.ts'
 import {
   resolveRailShare,
@@ -34,11 +34,10 @@ function getPassengerTransportInputs({
   return Result.combine([
     readTransportInputs({ dataSource, territory }),
     resolveRailShare({ requested: requestedRailShare, communes, getRegionByCommune }),
-    resolveRailEmissionFactor({ communes, getRegionByCommune }),
-  ]).map(([transportInputs, railShare, railEmissionFactor]) => ({
+  ]).map(([transportInputs, railShare]) => ({
     transportInputs,
     railShare,
-    railEmissionFactor,
+    railEmissionFactor: RAIL_EMISSION_FACTOR,
   }))
 }
 

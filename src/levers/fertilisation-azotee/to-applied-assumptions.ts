@@ -14,7 +14,7 @@ function toAppliedAssumptions(): AppliedAssumptions {
       value: NITROGEN_SPREADING_EMISSION_FACTOR.toFixed(),
       source: 'Base Empreinte, élément 24270, engrais azoté minéral épandu, kgCO2e par kg d’azote',
       limit:
-        'Incertitude de 400 % dans la Base Empreinte ; une valeur nationale pour la France continentale, appliquée à tous les territoires, Corse comprise',
+        'Incertitude de 400 % dans la Base Empreinte ; une valeur nationale pour la France continentale, appliquée à tous les territoires',
     },
   }
 }

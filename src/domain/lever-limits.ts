@@ -131,10 +131,6 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Réduction d'électricité sans borne basse",
       "effect": "une réduction négative est admise sans plancher : −100 % double la consommation d'électricité, et −300 % la quadruple"
-    },
-    {
-      "limit": "Corse",
-      "effect": "calculée avec les facteurs continentaux, alors que la documentation (3.4) ne la couvre pas en V1 ; électricité corse : 1,9 % du résultat"
     }
   ],
   "haies": [

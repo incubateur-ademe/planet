@@ -67,7 +67,7 @@ Les 50 couples EPCI-département sous secret statistique (1 ou 2 exploitations) 
 | 2 | La masse du territoire est la masse livrée à la région ou au département, sans ventilation | `ChgtPratiques!B13` : « à la maille régionale (à utiliser pour les régions) » ; aucune formule départementale n'est dessinée |
 | 3 | Les livraisons tiennent lieu d'épandage | proxy du tableur ; `B13` signale le problème des ports et entrepôts d'engrais |
 | 4 | Les départements 2A et 2B n'ont pas de livraison : le levier renvoie `missing_data` | la Corse est publiée sous le code 20 sans distinguer 2A et 2B ; choix de conception, non validé |
-| 5 | Le facteur d'émission est celui de la France continentale, y compris pour la Corse | Base Empreinte ; renvoyé dans `appliedAssumptions.nitrogenSpreadingEmissionFactor` |
+| 5 | Le facteur d'émission est celui de la France continentale | Base Empreinte ; renvoyé dans `appliedAssumptions.nitrogenSpreadingEmissionFactor` |
 | 6 | À l'EPCI, la masse est la somme des parts de chaque département, la part étant la SAU hors bio de l'EPCI dans le département sur celle du département | `ChgtPratiques!B13` ; documentation, p. 45 ; renvoyé dans `appliedAssumptions.nitrogenCampaigns` (moyenne de deux campagnes) |
 | 7 | La part d'un EPCI est plafonnée à 1, et vaut 0 quand la SAU hors bio du département n'est pas positive (Paris, Hauts-de-Seine) | choix de conception, non validé |
 | 8 | Un EPCI sous secret statistique (1 ou 2 fermes bio), ou dont un département n'a pas de livraison (Corse), renvoie `missing_data` ; un EPCI sans SAU renvoie 0 | choix de conception, non validé |
