@@ -11,6 +11,7 @@ import { applyTransportPersonnesElectrification } from '../levers/transport-pers
 import { applyTransportPersonnesReportModal } from '../levers/transport-personnes-report-modal/index.ts'
 import { applyTransportPersonnesSobrieteDeplacements } from '../levers/transport-personnes-sobriete-deplacements/index.ts'
 import { toBig } from '../domain/big-number.ts'
+import type { PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { decarbonationAt } from './decarbonation-at-year.ts'
@@ -107,9 +108,11 @@ function toStages(parameters: PassengerParameters): readonly PassengerStage[] {
 function combinePassengerLevers({
   state,
   parameters,
+  nationalDefaults,
 }: {
   state: PassengerState
   parameters: PassengerParameters
+  nationalDefaults: PassengerNationalDefaults
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -135,13 +138,20 @@ function combinePassengerLevers({
           nonResidentWorkers: repartitionFluxDomicileTravail.frontaliers,
         }
   const evolution = {
-    carConsumptionReduction: projection.baisseConsommationVoiture ?? NO_EVOLUTION,
-    publicTransportConsumptionReduction: projection.baisseConsommationTransportsCollectifs ?? NO_EVOLUTION,
+    carThermalConsumptionReduction:
+      projection.baisseConsommationVoiture ?? nationalDefaults.carThermalConsumptionReduction,
+    carElectricConsumptionReduction:
+      projection.baisseConsommationVoiture ?? nationalDefaults.carElectricConsumptionReduction,
+    busThermalConsumptionReduction:
+      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busThermalConsumptionReduction,
+    busElectricConsumptionReduction:
+      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busElectricConsumptionReduction,
+    carBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.carBiofuelReduction,
+    busBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.busBiofuelReduction,
     electricityFactorReduction:
       decarbonationElectricite === undefined
         ? NO_EVOLUTION
         : decarbonationAt({ decarbonation: decarbonationElectricite, year: anneeHorizon }),
-    thermalFactorReduction: projection.baisseFacteurBiocarburants ?? NO_EVOLUTION,
   }
   return {
     ...combination,

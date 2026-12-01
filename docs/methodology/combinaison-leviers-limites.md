@@ -23,7 +23,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 
 | Point | Détail |
 |---|---|
-| Valeurs par défaut SNBC | Le fichier Run3 donne le biométhane (3 % en 2023, 11 % en 2030, 35 % en 2040, 95 % en 2050), la sélection génétique (0 puis −5 % en 2050), la consommation par km des véhicules et les biocarburants : aujourd'hui saisis, pas embarqués. Le tableur écrit `FE gaz × (1 − (part future − part actuelle))` ; le paquet reçoit directement la baisse du facteur |
+| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel), la sélection génétique (agriculture) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
 | Surcharge | Les séries embarquées (poids lourds, biocarburants, puits forestier) ne peuvent pas être remplacées par une saisie |
 | Bâtiments neufs | Consommations RE2020 par typologie et par vecteur du résidentiel, non modélisées |
 | Effet rebond | Appliqué à toute la consommation restante, le tableur le rattache aux logements rénovés |

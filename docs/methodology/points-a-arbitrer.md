@@ -304,7 +304,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 |---|---|---|---|
 | Réduction des déplacements | un seul pourcentage pour la voiture et le transport collectif, comme le paramètre global de la documentation (7.3.2.1) | les deux-roues, hors périmètre | 1,4 % des passagers.km |
 | Deux-roues motorisés | hors périmètre | un facteur et des passagers.km des deux-roues, hors périmètre selon la documentation (p. 58) | 1,4 % des passagers.km |
-| Projection | population, emploi avec répartition des flux domicile-travail, baisse de consommation, biocarburants et mix électrique saisis | les séries nationales par défaut, la répartition des flux par mode et par catégorie, la consommation par type de véhicule | flux par catégorie (résidents, extérieurs, frontaliers) absents du paquet, séries SNBC non publiées sous cette forme |
+| Projection | population, emploi avec répartition des flux domicile-travail saisis ; consommation et biocarburants de la SNBC3 par défaut (saisie qui les remplace), mix électrique saisi | les séries nationales par défaut, la répartition des flux par mode et par catégorie, la consommation par type de véhicule | flux par catégorie (résidents, extérieurs, frontaliers) absents du paquet, séries SNBC non publiées sous cette forme |
 | Résidents sur place | `(1 + population) × (1 + emploi)` | la formule du tableur, dessinée et non extraite | la documentation (8.2.3) ne dit pas comment combiner les deux évolutions |
 | Part ferroviaire | saisie une fois pour le scénario | une part par levier, comme les leviers seuls | nul quand la part est identique |
 

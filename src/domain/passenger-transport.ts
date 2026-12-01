@@ -57,6 +57,9 @@ const FULLY_THERMAL_FLEET_SHARE: Fraction = quantity<'Fraction'>('1')
 // Source : élément neutre de la multiplication
 const ONE: BigNumber = toBig('1')
 
+// Source : choix de conception, non validé : un facteur moyen nul ne baisse pas avec la consommation
+const NO_REDUCTION: BigNumber = toBig('0')
+
 function toCarPassengerKmFactor(factor: KgCo2ePerVehicleKilometre): KgCo2ePerPassengerKilometre {
   return quantity<'KgCo2ePerPassengerKilometre'>(calculateCarEmissionFactorPerPassengerKm(factor).toFixed())
 }
@@ -154,10 +157,13 @@ type CommuteFlowShares = {
 }
 
 type PassengerEvolution = {
-  readonly carConsumptionReduction: BigNumber
-  readonly publicTransportConsumptionReduction: BigNumber
+  readonly carThermalConsumptionReduction: BigNumber
+  readonly carElectricConsumptionReduction: BigNumber
+  readonly busThermalConsumptionReduction: BigNumber
+  readonly busElectricConsumptionReduction: BigNumber
+  readonly carBiofuelReduction: BigNumber
+  readonly busBiofuelReduction: BigNumber
   readonly electricityFactorReduction: BigNumber
-  readonly thermalFactorReduction: BigNumber
 }
 
 function calculateCommuteGrowthFactor({
@@ -181,32 +187,45 @@ function evolveFactors({
   thermal,
   electric,
   thermalShare,
-  consumptionReduction,
-  evolution,
+  thermalConsumptionReduction,
+  electricConsumptionReduction,
+  biofuelReduction,
+  electricityFactorReduction,
 }: {
   average: KgCo2ePerPassengerKilometre
   thermal: KgCo2ePerPassengerKilometre
   electric: KgCo2ePerPassengerKilometre
   thermalShare: Fraction
-  consumptionReduction: BigNumber
-  evolution: PassengerEvolution
+  thermalConsumptionReduction: BigNumber
+  electricConsumptionReduction: BigNumber
+  biofuelReduction: BigNumber
+  electricityFactorReduction: BigNumber
 }) {
-  const remainingConsumption = ONE.minus(consumptionReduction)
   const electricShare = ONE.minus(thermalShare)
-  const thermalAfterConsumption = thermal.times(remainingConsumption)
-  const electricAfterConsumption = electric.times(remainingConsumption)
-  const averageAfterConsumption = average.times(remainingConsumption)
+  const remainingThermalConsumption = ONE.minus(thermalConsumptionReduction)
+  const remainingElectricConsumption = ONE.minus(electricConsumptionReduction)
+  const thermalAfterConsumption = thermal.times(remainingThermalConsumption)
+  const electricAfterConsumption = electric.times(remainingElectricConsumption)
+  const thermalWeighted = thermal.times(thermalShare)
+  const electricWeighted = electric.times(electricShare)
+  const thermalConsumptionGain = thermalWeighted.times(thermalConsumptionReduction)
+  const electricConsumptionGain = electricWeighted.times(electricConsumptionReduction)
+  const modelledAverage = thermalWeighted.plus(electricWeighted)
+  const consumptionGain = thermalConsumptionGain.plus(electricConsumptionGain)
+  const weightedConsumptionReduction = modelledAverage.isZero() ? NO_REDUCTION : consumptionGain.dividedBy(modelledAverage)
+  const remainingAverageShare = ONE.minus(weightedConsumptionReduction)
+  const averageAfterConsumption = average.times(remainingAverageShare)
   const electricShareOfFactor = electricAfterConsumption.times(electricShare)
-  const electricityGain = electricShareOfFactor.times(evolution.electricityFactorReduction)
+  const electricityGain = electricShareOfFactor.times(electricityFactorReduction)
   const thermalShareOfFactor = thermalAfterConsumption.times(thermalShare)
-  const thermalGain = thermalShareOfFactor.times(evolution.thermalFactorReduction)
-  const remainingThermal = ONE.minus(evolution.thermalFactorReduction)
-  const remainingElectricity = ONE.minus(evolution.electricityFactorReduction)
+  const biofuelGain = thermalShareOfFactor.times(biofuelReduction)
+  const remainingThermal = ONE.minus(biofuelReduction)
+  const remainingElectricity = ONE.minus(electricityFactorReduction)
   const averageAfterElectricity = averageAfterConsumption.minus(electricityGain)
   const thermalAfterBiofuels = thermalAfterConsumption.times(remainingThermal)
   const electricAfterMix = electricAfterConsumption.times(remainingElectricity)
   return {
-    average: quantity<'KgCo2ePerPassengerKilometre'>(averageAfterElectricity.minus(thermalGain).toFixed()),
+    average: quantity<'KgCo2ePerPassengerKilometre'>(averageAfterElectricity.minus(biofuelGain).toFixed()),
     thermal: quantity<'KgCo2ePerPassengerKilometre'>(thermalAfterBiofuels.toFixed()),
     electric: quantity<'KgCo2ePerPassengerKilometre'>(electricAfterMix.toFixed()),
   }
@@ -224,16 +243,20 @@ function evolvePassengerState({
     thermal: state.carThermalEmissionFactor,
     electric: state.carElectricEmissionFactor,
     thermalShare: state.carThermalFleetShare,
-    consumptionReduction: evolution.carConsumptionReduction,
-    evolution,
+    thermalConsumptionReduction: evolution.carThermalConsumptionReduction,
+    electricConsumptionReduction: evolution.carElectricConsumptionReduction,
+    biofuelReduction: evolution.carBiofuelReduction,
+    electricityFactorReduction: evolution.electricityFactorReduction,
   })
   const bus = evolveFactors({
     average: state.busEmissionFactor,
     thermal: state.busThermalEmissionFactor,
     electric: state.busElectricEmissionFactor,
     thermalShare: state.busThermalFleetShare,
-    consumptionReduction: evolution.publicTransportConsumptionReduction,
-    evolution,
+    thermalConsumptionReduction: evolution.busThermalConsumptionReduction,
+    electricConsumptionReduction: evolution.busElectricConsumptionReduction,
+    biofuelReduction: evolution.busBiofuelReduction,
+    electricityFactorReduction: evolution.electricityFactorReduction,
   })
   return {
     ...state,

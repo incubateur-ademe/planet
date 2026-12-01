@@ -4,8 +4,7 @@ import { buildNationalTrajectories } from './build-national-trajectories.ts'
 const SIX_YEARS = ['2023', '2030', '2035', '2040', '2045', '2050']
 
 const VALID_ROWS = [
-  ...SIX_YEARS.map((year) => `vp_gasoline_l_per_100km,${year},6,L_par_100km,Transports,129`),
-  ...SIX_YEARS.map((year) => `vp_diesel_l_per_100km,${year},5,L_par_100km,Transports,130`),
+  ...SIX_YEARS.map((year) => `vp_thermal_kwh_per_100km,${year},55,kWh_par_100km,Transports,132`),
   ...SIX_YEARS.map((year) => `vp_electric_kwh_per_100km,${year},17,kWh_par_100km,Transports,131`),
   ...SIX_YEARS.map((year) => `biofuel_gasoline_share,${year},0.1,part,Transports,233`),
   ...SIX_YEARS.map((year) => `biomethane_share,${year},0.03,part,Energie,100`),
@@ -21,13 +20,13 @@ describe('buildNationalTrajectories', () => {
     const lines = buildNationalTrajectories(source())._unsafeUnwrap().csv.trim().split('\n')
     expect([lines[0], lines[1], lines.length]).toEqual([
       'trajectory_id,series,year,value',
-      'vp_gasoline_l_per_100km:2023,vp_gasoline_l_per_100km,2023,6',
-      34,
+      'vp_thermal_kwh_per_100km:2023,vp_thermal_kwh_per_100km,2023,55',
+      28,
     ])
   })
 
-  it('compte 33 lignes : cinq séries de six années et une de trois', () => {
-    expect(buildNationalTrajectories(source())._unsafeUnwrap().rowCount).toBe(33)
+  it('compte 27 lignes : quatre séries de six années et une de trois', () => {
+    expect(buildNationalTrajectories(source())._unsafeUnwrap().rowCount).toBe(27)
   })
 
   it('refuse une année absente d’une série', () => {

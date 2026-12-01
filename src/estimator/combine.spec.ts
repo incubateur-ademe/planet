@@ -1015,12 +1015,32 @@ const PASSENGER_REGIONS: DatasetFixture = {
   ],
 }
 
+function constantTrajectory(series: string, value: string) {
+  return ['2023', '2030'].map((year) => ({ trajectory_id: `${series}:${year}`, series, year, value }))
+}
+
 const passengerDataSource = createTemporaryCsvDataSource({
   'territoires/communes': {
     keyColumn: 'code_commune',
     rows: [{ code_commune: '01001', code_epci: '', code_departement: '01', code_region: '84' }],
   },
   'transport-personnes/regions': PASSENGER_REGIONS,
+  'snbc3-hypotheses-nationales/trajectories': {
+    keyColumn: 'trajectory_id',
+    rows: [
+      ...constantTrajectory('vp_thermal_kwh_per_100km', '50'),
+      ...constantTrajectory('vp_electric_kwh_per_100km', '20'),
+      ...constantTrajectory('biofuel_gasoline_share', '0.1'),
+    ],
+  },
+  'snbc3-poids-lourds/trajectories': {
+    keyColumn: 'trajectory_id',
+    rows: [
+      ...constantTrajectory('consumption_diesel', '30'),
+      ...constantTrajectory('consumption_electric', '100'),
+      ...constantTrajectory('biofuel_incorporation_diesel', '0.1'),
+    ],
+  },
 })
 const combinePassengers = createCombiner(passengerDataSource)
 const estimatePassengers = createEstimator(passengerDataSource)
