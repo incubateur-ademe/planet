@@ -4,7 +4,7 @@ import { fractionSchema, territorySchema } from '../../application/estimate/shar
 const reseauxChaleurRequestSchema = z.strictObject({
   id: z.literal('reseaux_chaleur'),
   territory: territorySchema,
-  parameters: z.strictObject({ emissionFactorReductionFraction: fractionSchema }),
+  parameters: z.strictObject({ fractionReductionFacteurEmission: fractionSchema }),
 })
 
 type ReseauxChaleurRequestInput = z.input<typeof reseauxChaleurRequestSchema>
