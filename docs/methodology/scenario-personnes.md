@@ -73,7 +73,22 @@ Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 4
 
 ### Hors périmètre (facultatif)
 
-Les émissions hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) ne sont pas dans les données du paquet. `emissionsHorsPerimetre` (tCO2e par an, ≥ 0, tirées de l'inventaire du territoire) les saisit ; comme le dit la doc (8.2.3), elles suivent la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs, mais pas l'électrification des leviers : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation) × facteur des voitures après évolution ÷ facteur actuel`, où l'évolution du facteur moyen des voitures du territoire, sans les leviers, applique la baisse de consommation, les biocarburants et le mix électrique de la projection (valeurs saisies ou SNBC3). `projectedTotalEmissions = projectedEmissions + projectedOutOfScopeEmissions`. `netReduction` ne change pas. La composition des émissions saisies n'étant pas connue, elles sont supposées suivre les voitures du territoire : 10 % de consommation en moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e.
+Les émissions hors périmètre (déplacements hors domicile-travail en voiture, deux-roues motorisés, bus et cars) ne sont pas dans les données du paquet ; la collectivité les tire de son inventaire. Elle les saisit de deux façons, exclusives :
+
+- `emissionsHorsPerimetreParVehicule: { voitures, deuxRoues, busCars }` (tCO2e par an, ≥ 0), comme la feuille `Scénario global transport` (« Identification et variation du hors périmètre », lignes 244 à 253) ;
+- `emissionsHorsPerimetre` (un total, tCO2e par an, ≥ 0), réparti avec la clé nationale des émissions hors domicile-travail de la SNBC3 en 2023 (jeu `snbc3-emissions-transport`) : voitures 89,32 %, bus et cars 7,30 %, deux-roues 3,38 %. La doc (8.3) propose cette répartition nationale par défaut.
+
+Chaque type suit la chaîne du tableur, sans le mix électrique :
+
+| Type | Électrification des leviers | Population | Consommation | Biocarburants |
+|---|---|---|---|---|
+| Voitures | oui | oui | oui | oui |
+| Deux-roues | non | oui | non | oui, de l'essence |
+| Bus et cars | oui | oui | non | oui |
+
+`projectedOutOfScopeEmissions = Σ saisie du type × (1 + evolutionPopulation) × facteur du type après évolutions ÷ facteur actuel`, et `projectedTotalEmissions = projectedEmissions + projectedOutOfScopeEmissions`. `netReduction` ne change pas. Cas de test, région 84 : 1 000 tCO2e de voitures, +4 % d'habitants et 10 % de consommation en moins donnent 936 ; avec 50 % de voitures électrifiées dans les leviers, 533,82 ; un total de 1 000 en 2030, population constante et valeurs SNBC3 par défaut, 885,07.
+
+Limites : les bus et cars saisis comprennent la part du domicile-travail déjà comptée par les leviers si la collectivité la reprend de son inventaire ; l'emploi n'est pas appliqué au hors périmètre ; la doc (8.2.3) applique le mix électrique et n'applique pas l'électrification des leviers, à l'inverse du tableur, que le paquet suit pour les scénarios globaux.
 
 ## Paramètres
 

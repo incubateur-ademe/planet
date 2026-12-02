@@ -1,10 +1,13 @@
+import type BigNumber from 'bignumber.js'
+import { sum } from '../domain/big-number.ts'
 import {
-  calculateCarEmissionFactorEvolution,
+  calculateEmissionFactorRatio,
   calculateCommuteGrowthFactor,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
   evolvePassengerState,
   scalePassengerTransport,
+  type PassengerEvolution,
   type PassengerState,
 } from '../domain/passenger-transport.ts'
 import { applyTransportPersonnesEfficacite } from '../levers/transport-personnes-efficacite/index.ts'
@@ -27,6 +30,12 @@ const NO_EVOLUTION = toBig('0')
 type PassengerStage = Stage<PassengerState>
 
 type PassengerParameters = ScenarioPersonnesRequest['parameters']
+
+type PassengerOutOfScope = {
+  readonly cars: BigNumber
+  readonly twoWheelers: BigNumber
+  readonly buses: BigNumber
+}
 
 function sobrieteDeplacementsStages({ sobrieteDeplacements }: PassengerParameters): readonly PassengerStage[] {
   if (sobrieteDeplacements === undefined) return []
@@ -105,14 +114,48 @@ function toStages(parameters: PassengerParameters): readonly PassengerStage[] {
   ]
 }
 
+function projectOutOfScope({
+  state,
+  parameters,
+  evolution,
+  outOfScope,
+  twoWheelerBiofuelReduction,
+}: {
+  state: PassengerState
+  parameters: PassengerParameters
+  evolution: PassengerEvolution
+  outOfScope: PassengerOutOfScope
+  twoWheelerBiofuelReduction: BigNumber
+}): BigNumber {
+  const electrified = electrificationStages(parameters).reduce((current, stage) => stage.apply(current), state)
+  const withoutMix = { ...evolution, electricityFactorReduction: NO_EVOLUTION }
+  const withoutBusConsumption = {
+    ...withoutMix,
+    busThermalConsumptionReduction: NO_EVOLUTION,
+    busElectricConsumptionReduction: NO_EVOLUTION,
+  }
+  const cars = evolvePassengerState({ state: electrified, evolution: withoutMix })
+  const buses = evolvePassengerState({ state: electrified, evolution: withoutBusConsumption })
+  const carRatio = calculateEmissionFactorRatio({ before: state.carEmissionFactor, after: cars.carEmissionFactor })
+  const busRatio = calculateEmissionFactorRatio({ before: state.busEmissionFactor, after: buses.busEmissionFactor })
+  const twoWheelerRatio = ONE.minus(twoWheelerBiofuelReduction)
+  return sum([
+    outOfScope.cars.times(carRatio),
+    outOfScope.twoWheelers.times(twoWheelerRatio),
+    outOfScope.buses.times(busRatio),
+  ])
+}
+
 function combinePassengerLevers({
   state,
   parameters,
   nationalDefaults,
+  outOfScope,
 }: {
   state: PassengerState
   parameters: PassengerParameters
   nationalDefaults: PassengerNationalDefaults
+  outOfScope: PassengerOutOfScope | undefined
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -158,12 +201,17 @@ function combinePassengerLevers({
       initial: state,
       final: chain.final,
       evolution: projection.evolutionPopulation,
-      ...(projection.emissionsHorsPerimetre === undefined
+      ...(outOfScope === undefined
         ? {}
         : {
-            outOfScopeEmissions: projection.emissionsHorsPerimetre.times(
-              calculateCarEmissionFactorEvolution({ state, evolution }),
-            ),
+            outOfScopeEmissions: projectOutOfScope({
+              state,
+              parameters,
+              evolution,
+              outOfScope,
+              twoWheelerBiofuelReduction:
+                projection.baisseFacteurBiocarburants ?? nationalDefaults.twoWheelerBiofuelReduction,
+            }),
           }),
       scale: ({ state: toScale, factor }) =>
         evolvePassengerState({
@@ -185,3 +233,4 @@ function combinePassengerLevers({
 }
 
 export { combinePassengerLevers }
+export type { PassengerOutOfScope }

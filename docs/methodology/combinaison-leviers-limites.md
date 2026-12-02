@@ -16,7 +16,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
 | Agriculture | Mix électrique et réseaux de chaleur saisis, mix gazier SNBC3 par défaut, sélection génétique SNBC3, comme la feuille `SG Agriculture` |
 | UTCATF | Six tendances saisies, puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
-| Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) ; pour les personnes, aussi avec l'évolution du facteur moyen des voitures du territoire sans les leviers |
+| Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) ; pour les personnes, par type de véhicule (voitures, deux-roues, bus et cars) comme le tableur, saisi ou réparti avec la clé nationale de la SNBC3 |
 | Messages d'erreur | En français, avec exemples ; détails des jeux de données en français |
 
 ### Ouvert
@@ -252,4 +252,3 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 | Zones humides | part culture à 0, surface de culture au dénominateur | ALDO n'a pas de facteur zones humides vers cultures |
 | Surface habitée en hausse | toute la consommation mise à l'échelle, sans logements neufs | décision de l'équipe d'ignorer les logements neufs (RE2020) |
 | Gaz des véhicules | biocarburants et baisse de consommation appliqués à toute la part thermique, gaz compris | le paquet ne sépare pas le gaz du parc thermique |
-| Hors périmètre des personnes | population et évolution du facteur moyen des voitures, sans les leviers | documentation 8.2.3 ; composition des émissions saisies inconnue |
