@@ -20,7 +20,7 @@ netBalance = reduction des leviers − netEmissions
 | `hedgeRemoval` | `kilometresHaiesArrachesParAn` | 100 tC par km × 44/12, émis linéairement sur 20 ans : `km/an × min(années, 20) × 100 × 44/12 ÷ 20` |
 | `artificialisation` | `hectaresArtificialisesParAn` | flux ALDO des cultures, prairies et forêts vers les sols artificiels imperméabilisés, pondéré par leurs surfaces |
 | `artificialisationAvoided` | `hectaresArtificialisationEviteeParAn` | le même facteur, en émissions évitées (négatif) |
-| `wetlandDestruction` | `hectaresZonesHumidesDetruitesParAn` | flux ALDO des zones humides vers les prairies, pondéré par les surfaces de prairie |
+| `wetlandDestruction` | `hectaresZonesHumidesDetruitesParAn` | flux ALDO des zones humides vers les prairies, pondéré par les surfaces de prairie ÷ le total des surfaces de prairie et de culture, comme la feuille `SG UTCATF` |
 | `grasslandConversion` | `hectaresPrairiesRetourneesParAn` | flux ALDO des prairies vers les cultures, pondéré par les surfaces de prairie |
 | `grasslandPreservation` | `hectaresPrairiesPreserveesParAn` | le même facteur, en émissions évitées (négatif) |
 | `forestSinkDecline` | aucune : SNBC3 ; `tonnesCo2eNouvellesForetsParAn` facultatif | chute nette du puits ramenée au territoire |
@@ -45,7 +45,7 @@ Région 84, données livrées, horizon 2030 : la chute du puits forestier, 3,80 
 
 - Sans bloc `projection`, estimation à date : aucune évolution structurelle.
 - **Sol artificialisé** lu comme « sols artificiels imperméabilisés » (ALDO en a trois types) : choix conservateur, non validé.
-- **Zones humides vers cultures** : ALDO n'a pas cette conversion, que la documentation pondère par la surface de culture ; seule la part prairie est calculée.
+- **Zones humides vers cultures** : ALDO n'a pas cette conversion, que la feuille `SG UTCATF` pondère par la surface de culture ; sa part compte 0 et la surface de culture reste au dénominateur : la destruction est sous-estimée (région 84, 2 ha par an de 2024 à 2030 : 1 162 tCO2e, contre 1 939 en ne divisant que par les prairies).
 - **Arrachage des haies** : la doc (7.7 et 8.2.7) demande le flux annuel et une linéarisation sur 20 ans. La forme dessinée de la feuille `SG UTCATF` donne `rythme × FE × 44/12 × facteur à 20 ans ÷ 20`, **sans** années : c'est le flux d'une seule année d'arrachage. Le paquet compte les années d'arrachage qui déstockent encore à l'horizon, au plus 20, comme les autres tendances : écart au tableur, à confirmer. Le facteur à 20 ans (ligne 124) n'a pas de valeur écrite : 100 % retenu. Les km arrachés ne doivent pas être déjà déduits des km nets du levier `haies` (double compte).
 - **Nouvelles forêts** : 0 sauf saisie ; la SNBC3 en donne les surfaces (kha par an), pas un puits en tCO2e par an.
 - **Forêt nationale** : somme des forêts ALDO des régions métropolitaines, pas la surface SNBC3 (18 460 à 19 469 kha), pour garder la même source que le territoire.
