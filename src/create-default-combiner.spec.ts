@@ -818,13 +818,13 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
         hedgeRemoval: '550',
         artificialisation: '42796.03',
         artificialisationAvoided: '-10699.01',
-        wetlandDestruction: '1939.07',
+        wetlandDestruction: '1162.06',
         grasslandConversion: '5886.35',
         grasslandPreservation: '-1765.9',
         forestSinkDecline: '3795599.11',
       },
-      netEmissions: '3834305.65',
-      netBalance: '-3655235.19',
+      netEmissions: '3833528.64',
+      netBalance: '-3654458.18',
     })
   })
 

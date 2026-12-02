@@ -49,11 +49,11 @@ const ARTIFICIAL_SOIL_ASSUMPTION = {
 
 // Source : choix de conception, non validé : hypothèse annoncée de la destruction de zones humides
 const WETLAND_ASSUMPTION = {
-  value: 'zones humides vers prairies seulement',
+  value: 'part culture à 0',
   source:
-    'ALDO Flux 2 : le jeu ne donne pas de conversion des zones humides vers les cultures, que la documentation (8.2.7) pondère par la surface de culture ; seule la part prairie est calculée, pondérée par la surface de chaque type de prairie',
+    'Feuille SG UTCATF du tableur PlanET, forme « émises par la destruction de Zones Humides » : facteurs zones humides vers prairie et vers culture pondérés par les surfaces de prairie et de culture ÷ leur total ; ALDO Flux 2 ne donne pas de conversion des zones humides vers les cultures : sa part compte 0, la surface de culture reste au dénominateur',
   limit:
-    'La destruction de zones humides est sous-estimée ou surestimée selon que le retournement en culture émet plus ou moins que le passage en prairie',
+    'La destruction de zones humides est sous-estimée : la part du passage en culture ne compte aucune émission, d’autant plus que le territoire a de cultures par rapport à ses prairies',
 } as const
 
 // Source : choix de conception, non validé : hypothèse annoncée de la cinétique de l'arrachage des haies

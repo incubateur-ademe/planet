@@ -40,6 +40,9 @@ type WeightedFlux = { readonly area: BigNumber; readonly flux: BigNumber }
 // Source : choix de conception, non validé : sans aucune surface de départ, le facteur moyen d'une conversion vaut 0 plutôt qu'une division par zéro
 const NO_EMISSION_FACTOR: BigNumber = toBig('0')
 
+// Source : feuille SG UTCATF du tableur PlanET, forme « émises par la destruction de Zones Humides » : facteurs zones humides vers prairie et vers culture pondérés par « Surface de prairie » et « Surface de culture » ÷ « Total surfaces cultures et prairies » ; ALDO Flux 2 n'a pas de conversion des zones humides vers les cultures : sa part compte 0 (choix de conception, non validé)
+const WETLAND_TO_CROPLAND_FLUX: BigNumber = toBig('0')
+
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.2.7 : le stock de carbone d'une haie est de 100 tC par km (ADEME, « Stocks de bois et de carbone dans les haies bocagères françaises », p. 41), à multiplier par 44/12 pour l'exprimer en tCO2e
 const HEDGE_CARBON_STOCK_TC_PER_KM: BigNumber = toBig('100')
 
@@ -96,6 +99,7 @@ function calculateWetlandDestructionEmissionFactor({
     { area: areas.woodedGrassland, flux: factors.wetlandToGrassland.wooded },
     { area: areas.herbaceousGrassland, flux: factors.wetlandToGrassland.herbaceous },
     { area: areas.shrubGrassland, flux: factors.wetlandToGrassland.shrub },
+    { area: areas.cropland, flux: WETLAND_TO_CROPLAND_FLUX },
   ])
 }
 
