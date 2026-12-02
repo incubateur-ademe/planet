@@ -122,7 +122,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
     expect({
-      projection: result.projection,
+      projection: { ...result.projection, steps: undefined },
       ratios: [
         result.appliedAssumptions['thermalConsumptionRatio']?.value,
         result.appliedAssumptions['electricConsumptionRatio']?.value,
@@ -154,7 +154,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
         },
       },
     })._unsafeUnwrap()
-    expect([result.projection, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
+    expect([{ ...result.projection, steps: undefined }, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
       {
         horizonYear: '2030',
         populationFactor: '1.04',

@@ -13,10 +13,15 @@ import {
   DEFAULT_CYCLOLOGISTIC_TONNE_KILOMETRES,
 } from '../levers/transport-marchandises-report-modal/index.ts'
 import { applyTransportMarchandisesSobrieteLogistique } from '../levers/transport-marchandises-sobriete-logistique/index.ts'
+import { toBig } from '../domain/big-number.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
-import type { LeverCombination } from './combination.ts'
+import type { LeverCombination, ProjectionEvolution, ProjectionStep } from './combination.ts'
+import { detailProjection } from './detail-projection.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
+
+// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » de la population
+const ONE: BigNumber = toBig('1')
 
 type FreightStage = Stage<FreightState>
 
@@ -93,15 +98,44 @@ function toStages(parameters: FreightParameters): readonly FreightStage[] {
 
 type EmissionFactorRatios = { readonly thermal: BigNumber; readonly electric: BigNumber }
 
+type FreightProjectionStage = {
+  readonly evolution: ProjectionEvolution
+  readonly applied: boolean
+  readonly ratios: EmissionFactorRatios
+}
+
+function detailFreightProjection({
+  afterLevers,
+  evolution,
+  projectionStages,
+}: {
+  afterLevers: FreightState
+  evolution: BigNumber
+  projectionStages: readonly FreightProjectionStage[]
+}): readonly ProjectionStep[] {
+  const scaled = scaleFreightTransport({ state: afterLevers, factor: ONE.plus(evolution) })
+  return detailProjection({
+    start: afterLevers,
+    stages: projectionStages.map(({ evolution: projectionEvolution, applied, ratios }) => ({
+      evolution: projectionEvolution,
+      applied,
+      reached: scaleFreightEmissionFactors({ state: scaled, ratios }),
+    })),
+    calculateReduction: calculateFreightEmissionsReduction,
+  })
+}
+
 function combineFreightLevers({
   state,
   parameters,
   emissionFactorRatios,
+  projectionStages,
   outOfScopeEmissions,
 }: {
   state: FreightState
   parameters: FreightParameters
   emissionFactorRatios: EmissionFactorRatios
+  projectionStages: readonly FreightProjectionStage[]
   outOfScopeEmissions: BigNumber | undefined
 }): LeverCombination {
   const chain = chainStages({
@@ -134,8 +168,10 @@ function combineFreightLevers({
         calculateEmissions: calculateFreightEmissions,
         calculateReduction: calculateFreightEmissionsReduction,
       }),
+      steps: detailFreightProjection({ afterLevers: chain.final, evolution: projection.evolutionPopulation, projectionStages }),
     },
   }
 }
 
 export { combineFreightLevers }
+export type { FreightProjectionStage }

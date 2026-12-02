@@ -11,7 +11,7 @@ import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
-import { combineFreightLevers } from './combine-freight-levers.ts'
+import { combineFreightLevers, type FreightProjectionStage } from './combine-freight-levers.ts'
 import { projectFreightOutOfScope, resolveFreightOutOfScope } from './resolve-freight-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
@@ -22,6 +22,7 @@ import {
   type HorizonProjection,
 } from './marchandises-horizon-projection.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
+import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 
 type MarchandisesProjection = NonNullable<ScenarioMarchandisesRequest['parameters']['projection']>
@@ -131,6 +132,22 @@ function toMarchandisesAssumptions({
   }
 }
 
+function toProjectionStages(horizonProjection: HorizonProjection | undefined): readonly FreightProjectionStage[] {
+  if (horizonProjection === undefined) return []
+  const { consumption, electricityDecarbonation, emissionFactorRatios } = horizonProjection
+  const electricityFactorRatio = NEUTRAL_RATIOS.electric.minus(electricityDecarbonation ?? NO_DECARBONATION)
+  return [
+    { evolution: 'population', applied: true, ratios: NEUTRAL_RATIOS },
+    { evolution: 'vehicle_consumption', applied: true, ratios: consumption },
+    {
+      evolution: 'electricity_mix',
+      applied: electricityDecarbonation !== undefined,
+      ratios: { thermal: consumption.thermal, electric: consumption.electric.times(electricityFactorRatio) },
+    },
+    { evolution: 'biofuels', applied: true, ratios: emissionFactorRatios },
+  ]
+}
+
 function scopeLimitOf({
   hasProjection,
   horizonProjection,
@@ -178,6 +195,7 @@ function combineScenarioMarchandises({
               state: toFreightState(goodsTransport),
               parameters,
               emissionFactorRatios: horizonProjection?.emissionFactorRatios ?? NEUTRAL_RATIOS,
+              projectionStages: toProjectionStages(horizonProjection),
               outOfScopeEmissions:
                 outOfScope === undefined || horizonProjection === undefined
                   ? undefined
