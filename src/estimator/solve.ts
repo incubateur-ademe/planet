@@ -21,7 +21,7 @@ type SolveInput = {
   readonly targetReductionTco2e: unknown
 }
 
-type Solver = (input: SolveInput) => Result<Solution, SolveError>
+type Solver = (input: unknown) => Result<Solution, SolveError>
 
 type Probe = {
   readonly value: BigNumber
@@ -67,6 +67,17 @@ const PATH_SEPARATOR = '.'
 // Source : choix de conception, non validé : nom du paramètre d'objectif dans les issues d'une requête invalide
 const TARGET_PARAMETER = 'targetReductionTco2e'
 
+// Source : SOLVE_REQUEST_JSON_SCHEMA : nom de la requête du levier dans l'entrée du solveur
+const REQUEST_PARAMETER = 'request'
+
+// Source : SOLVE_REQUEST_JSON_SCHEMA : nom du paramètre cherché dans l'entrée du solveur
+const SOLVE_FOR_PARAMETER = 'solveFor'
+
+// Source : choix de conception, non validé : exemple d'entrée complète cité par les messages d'erreur
+const SOLVE_INPUT_EXAMPLE = 'par exemple { "request": { "id": "haies", "parameters": {} }, "solveFor": "kilometresHaiesCreesParAn", "targetReductionTco2e": "1250.5" }'
+
+type InputIssue = { readonly parameter: string; readonly code: InvalidRequestIssueCode; readonly message: string }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -83,17 +94,48 @@ function withParameter(request: unknown, solveFor: string, value: BigNumber): un
   return { ...request, parameters: setAt(request.parameters, solveFor.split(PATH_SEPARATOR), value.toFixed()) }
 }
 
-function invalidTarget(code: InvalidRequestIssueCode, message: string): SolveError {
-  return invalidRequest([{ parameter: TARGET_PARAMETER, code, message }])
+function targetIssue(code: InvalidRequestIssueCode, message: string): InputIssue {
+  return { parameter: TARGET_PARAMETER, code, message }
 }
 
-function parseTarget(targetReductionTco2e: unknown): Result<string, SolveError> {
+function parseTarget(targetReductionTco2e: unknown): Result<string, InputIssue> {
+  if (targetReductionTco2e === undefined) return err(targetIssue('required', 'paramètre obligatoire absent, par exemple "1250.5"'))
   const text = typeof targetReductionTco2e === 'number' ? numberToDecimalText(targetReductionTco2e) : targetReductionTco2e
-  if (typeof text !== 'string') return err(invalidTarget('invalid_type', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
-  if (!decimalTextPattern.test(text)) return err(invalidTarget('not_a_decimal', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
+  if (typeof text !== 'string') return err(targetIssue('invalid_type', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
+  if (!decimalTextPattern.test(text)) return err(targetIssue('not_a_decimal', 'doit être un nombre décimal, en texte ou en nombre, par exemple "1250.5"'))
   const target = roundOutput(toBig(text))
-  if (target.isNegative()) return err(invalidTarget('out_of_range', 'doit être positif ou nul, par exemple "1250.5"'))
+  if (target.isNegative()) return err(targetIssue('out_of_range', 'doit être positif ou nul, par exemple "1250.5"'))
   return ok(target.toFixed())
+}
+
+function requestIssues(request: unknown): readonly InputIssue[] {
+  if (request === undefined) return [{ parameter: REQUEST_PARAMETER, code: 'required', message: `paramètre obligatoire absent, ${SOLVE_INPUT_EXAMPLE}` }]
+  return []
+}
+
+function solveForIssues(solveFor: unknown): readonly InputIssue[] {
+  if (solveFor === undefined) return [{ parameter: SOLVE_FOR_PARAMETER, code: 'required', message: `paramètre obligatoire absent, ${SOLVE_INPUT_EXAMPLE}` }]
+  if (typeof solveFor !== 'string') return [{ parameter: SOLVE_FOR_PARAMETER, code: 'invalid_type', message: 'doit être le nom d’un paramètre du levier, en texte, par exemple "kilometresHaiesCreesParAn"' }]
+  if (solveFor === '') return [{ parameter: SOLVE_FOR_PARAMETER, code: 'invalid_value', message: 'ne doit pas être vide, par exemple "kilometresHaiesCreesParAn"' }]
+  return []
+}
+
+type ValidInput = { readonly request: unknown; readonly solveFor: string; readonly target: string }
+
+function validateInput(input: unknown): Result<ValidInput, SolveError> {
+  const fields = isRecord(input) ? input : {}
+  const { request, solveFor, targetReductionTco2e } = fields
+  const target = parseTarget(targetReductionTco2e)
+  const issues = [
+    ...requestIssues(request),
+    ...solveForIssues(solveFor),
+    ...target.match(() => [], (issue) => [issue]),
+  ]
+  const invalid = err<ValidInput, SolveError>(invalidRequest(issues))
+  return target.match(
+    (text) => (issues.length === 0 && typeof solveFor === 'string' ? ok({ request, solveFor, target: text }) : invalid),
+    () => invalid,
+  )
 }
 
 function isInvalidRequest(error: SolveError): boolean {
@@ -218,8 +260,8 @@ function createSolver(estimate: EstimateUntrustedRequest): Solver {
     )
   }
 
-  return ({ request, solveFor, targetReductionTco2e }) =>
-    parseTarget(targetReductionTco2e).andThen((target) =>
+  return (input) =>
+    validateInput(input).andThen(({ request, solveFor, target }) =>
       probe(request, solveFor, BASE_VALUE).andThen((base) =>
         probeOrLargestValid(request, solveFor, base, FIRST_UPPER_VALUE).andThen((first) => {
           if (first.reduction.isLessThan(base.reduction)) return err(nonMonotonic(solveFor))
