@@ -14,6 +14,7 @@ import {
   CAR_EMISSION_FACTORS_KG_PER_KM,
   CAR_THERMAL_EMISSION_FACTORS_KG_PER_KM,
 } from './fleet-emission-factors.ts'
+import { calculateGasEmissionShare } from './calculate-gas-emission-share.ts'
 import { fleetDataset, type FleetGroup, type FleetRow } from './read-fleet.ts'
 
 type NationalFleetFactors = {
@@ -21,6 +22,7 @@ type NationalFleetFactors = {
   readonly bus: BigNumber
   readonly carThermal: BigNumber
   readonly busThermal: BigNumber
+  readonly busThermalGasShare: BigNumber
 }
 
 function nationalCountsOf({
@@ -74,6 +76,11 @@ function calculateNationalFleetFactors(
     counts: nationalCountsOf({ fleet, group: 'TC_routier' }),
     emissionFactors: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM,
   })
+  const busThermalGasShare = calculateGasEmissionShare({
+    counts: nationalCountsOf({ fleet, group: 'TC_routier' }),
+    thermalEmissionFactors: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM,
+    gasEmissionFactor: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM.gaz,
+  })
   return Result.combine([
     requireEmissionFactor({ factor: car, group: 'VP' }),
     requireEmissionFactor({ factor: bus, group: 'TC_routier' }),
@@ -84,6 +91,7 @@ function calculateNationalFleetFactors(
     bus: busFactor,
     carThermal: carThermalFactor,
     busThermal: busThermalFactor,
+    busThermalGasShare,
   }))
 }
 
