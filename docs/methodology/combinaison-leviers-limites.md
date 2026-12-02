@@ -14,7 +14,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Marchandises | Consommation des poids lourds et biocarburants de la SNBC3 embarqués ; électricité saisie à l'année d'horizon |
 | Personnes | Emplois avec répartition des flux, consommation, biocarburants et électricité saisis |
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
-| Agriculture | Mix électrique et réseaux de chaleur saisis, mix gazier SNBC3 par défaut ; sélection génétique retirée (doc 8.2.1) |
+| Agriculture | Aucune évolution structurelle (doc 8.2.1) : ni mix énergétiques ni sélection génétique |
 | UTCATF | Six tendances saisies, puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
 | Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) ; pour les personnes, aussi avec l'évolution du facteur moyen des voitures du territoire sans les leviers |
 | Messages d'erreur | En français, avec exemples ; détails des jeux de données en français |
@@ -23,7 +23,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 
 | Point | Détail |
 |---|---|
-| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
+| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (résidentiel) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
 | Surcharge | Les séries embarquées (poids lourds, biocarburants, puits forestier) ne peuvent pas être remplacées par une saisie |
 | Bâtiments neufs | Consommations RE2020 par typologie et par vecteur du résidentiel, non modélisées |
 | Effet rebond | Appliqué à toute la consommation restante, le tableur le rattache aux logements rénovés |
@@ -253,6 +253,6 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 | Puits forestier | flux annuel de l'année d'horizon, sans × années | documentation 8.2.7 : « exprimée directement en CO2/an » ; l'écart de niveau de la SNBC3 est déjà cumulé |
 | Zones humides | part culture à 0, surface de culture au dénominateur | ALDO n'a pas de facteur zones humides vers cultures |
 | Surface habitée en hausse | toute la consommation mise à l'échelle, sans logements neufs | décision de l'équipe d'ignorer les logements neufs (RE2020) |
-| Sélection génétique | retirée du scénario agriculture | documentation 8.2.1 : à ne pas modéliser |
+| Mix énergétiques et sélection génétique de l'agriculture | non projetés, aucun bloc `projection` | texte de la documentation 8.2.1 : « ne pas modéliser ces influences », contre le schéma 8-2 |
 | Gaz des véhicules | biocarburants et baisse de consommation appliqués à toute la part thermique, gaz compris | le paquet ne sépare pas le gaz du parc thermique |
 | Hors périmètre des personnes | population et évolution du facteur moyen des voitures, sans les leviers | documentation 8.2.3 ; composition des émissions saisies inconnue |
