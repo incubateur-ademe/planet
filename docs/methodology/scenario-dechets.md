@@ -20,6 +20,8 @@ Une réduction par étape (`steps`) est la différence des émissions avant et a
 
 Le bloc `projection` applique, après les leviers, l'évolution de la population des sites de traitement (feuille `Scénario global Déchets`, doc 8.2.6). Il exige `anneeHorizon` (2023 à 2050, par exemple `2030`), l'année à laquelle la population saisie se rapporte, renvoyée dans `projection.horizonYear` :
 
+`projection.steps` détaille la projection comme la figure 8-6 de la documentation : une seule étape, `population`, dont `reduction` (négative quand la population augmente) vaut `émissions après les leviers − projectedEmissions`.
+
 ```
 S3 = S2 × (1 + évolutionPopulation)         tonnes stockées et incinérées
 émissions projetées = émissions(S3)
