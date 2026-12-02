@@ -180,13 +180,13 @@ describe('combineResidentialLevers', () => {
 describe('combineResidentialLevers, projection', () => {
   const ALL_LEVERS = { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT, sobriete: SOBRIETE }
 
-  function projectionOf(projection: { evolutionPopulation: string; evolutionSurfaceParHabitant?: string }) {
+  function projectionOf(projection: { evolutionPopulation: string; densificationResidents?: string }) {
     const quantities = {
       evolutionPopulation: quantity<'RelativeChange'>(projection.evolutionPopulation),
       anneeHorizon: toBig('2030'),
-      ...(projection.evolutionSurfaceParHabitant === undefined
+      ...(projection.densificationResidents === undefined
         ? {}
-        : { evolutionSurfaceParHabitant: quantity<'RelativeChange'>(projection.evolutionSurfaceParHabitant) }),
+        : { densificationResidents: quantity<'RelativeChange'>(projection.densificationResidents) }),
     }
     return combineResidentialLevers({
       state: STATE,
@@ -205,13 +205,13 @@ describe('combineResidentialLevers, projection', () => {
     })
   })
 
-  it('multiplie par l’évolution des m² par habitant : +5 % de population et +2 % de surface donnent 250,11 tCO2e', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05', evolutionSurfaceParHabitant: '0.02' }).projection).toEqual({
+  it('divise la surface par la densification, celle des nouveaux habitants valant par défaut celle des résidents : +5 % de population et 10 % de densification donnent 233,53 × 1,05 ÷ 1,1 = 222,91 tCO2e', () => {
+    expect(projectionOf({ evolutionPopulation: '0.05', densificationResidents: '0.1' }).projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
-      surfaceFactor: '1.02',
-      projectedEmissions: '250.11',
-      netReduction: '374.06',
+      habitedSurfaceFactor: '0.954545',
+      projectedEmissions: '222.91',
+      netReduction: '401.25',
     })
   })
 

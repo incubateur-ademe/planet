@@ -1334,46 +1334,86 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(Object.keys(result.appliedAssumptions)).toContain('populationEvolution')
   })
 
-  it('multiplie par l’évolution des m² par habitant : +4 % et +2 % donnent 2 601 186,37 tCO2e', () => {
+  it('applique la densification des résidents et des nouveaux habitants (feuille SG Résidentiel, E250:J252) : +4 %, 10 % et 20 % donnent 2 310 917,32 tCO2e', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, evolutionSurfaceParHabitant: '0.02' } },
+      parameters: {
+        ...PARAMETERS,
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          densificationResidents: '0.1',
+          densificationNouveauxArrivants: '0.2',
+        },
+      },
     })._unsafeUnwrap()
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      surfaceFactor: '1.02',
-      projectedEmissions: '2601186.37',
-      netReduction: '2085564.54',
+      habitedSurfaceFactor: '0.942424',
+      projectedEmissions: '2310917.32',
+      netReduction: '2375833.59',
     })
-    expect(Object.keys(result.appliedAssumptions)).toContain('surfacePerInhabitantEvolution')
+    expect(result.appliedAssumptions['housingDensification']?.value).toBe('résidents 0.1, nouveaux habitants 0.2')
   })
 
-  it('remplace la limite d’absence de projection par celle de la population et des m² par habitant', () => {
+  it('prend pour les nouveaux habitants la densification des résidents quand elle n’est pas saisie, et l’annonce', () => {
+    const projectionWith = (densification: object) =>
+      combine({
+        id: 'scenario_residentiel',
+        territory: TERRITORY,
+        parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, ...densification } },
+      })._unsafeUnwrap()
+    const residentsOnly = projectionWith({ densificationResidents: '0.1' })
+    const both = projectionWith({ densificationResidents: '0.1', densificationNouveauxArrivants: '0.1' })
+    expect(residentsOnly.projection).toEqual(both.projection)
+    expect(residentsOnly.appliedAssumptions['housingDensification']?.value).toBe('résidents 0.1, nouveaux habitants 0.1')
+  })
+
+  it('remplace la limite d’absence de projection par celle de la population et de la densification', () => {
     const limits = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
       parameters: { sobriete: PARAMETERS.sobriete, projection: { evolutionPopulation: '0', anneeHorizon: 2030 } },
     })._unsafeUnwrap().limits.map(({ limit }) => limit)
-    expect(limits).toContain('Projection limitée à la population, aux m² par habitant et aux évolutions saisies')
+    expect(limits).toContain('Projection limitée à la population, à la densification et aux évolutions saisies')
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 
-  it('refuse des m² par habitant à moins de −100 %, avec un exemple', () => {
+  it('garde la surface des résidents quand seule la densification des nouveaux habitants est saisie, et l’annonce', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: {
+        ...PARAMETERS,
+        projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, densificationNouveauxArrivants: '0.2' },
+      },
+    })._unsafeUnwrap()
+    expect(result.projection?.habitedSurfaceFactor).toBe('1.033333')
+    expect(result.appliedAssumptions['housingDensification']?.value).toBe('résidents 0, nouveaux habitants 0.2')
+  })
+
+  it.each(['densificationResidents', 'densificationNouveauxArrivants'])('refuse une densification de −100 % ou moins, avec un exemple : %s', (parameter) => {
     const [issue] = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
-      parameters: { projection: { evolutionPopulation: '0', anneeHorizon: 2030, evolutionSurfaceParHabitant: '-1.5' } },
+      parameters: { projection: { evolutionPopulation: '0', anneeHorizon: 2030, [parameter]: '-1' } },
     }).match(
       () => [],
       (error) => (error.kind === 'invalid_request' ? error.issues : []),
     )
-    expect(issue).toMatchObject({
-      code: 'out_of_range',
-      parameter: 'parameters.projection.evolutionSurfaceParHabitant',
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: `parameters.projection.${parameter}` })
+    expect(issue?.message).toContain('par exemple 0.1')
+  })
+
+  it('refuse l’ancien paramètre des m² par habitant', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: { projection: { evolutionPopulation: '0', anneeHorizon: 2030, evolutionSurfaceParHabitant: '0.02' } },
     })
-    expect(issue?.message).toContain('par exemple 0.02')
+    expect(result.isErr()).toBe(true)
   })
 
   it('calcule aussi un département : Rhône', () => {
@@ -1484,7 +1524,7 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
       expect.arrayContaining(['electricityDecarbonation', 'gasDecarbonation', 'heatDecarbonation', 'reboundEffect']),
     )
     expect(result.limits.map(({ limit }) => limit)).toContain(
-      'Projection limitée à la population, aux m² par habitant et aux évolutions saisies',
+      'Projection limitée à la population, à la densification et aux évolutions saisies',
     )
   })
 

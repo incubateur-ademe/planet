@@ -26,17 +26,17 @@ const populationEvolutionSchema = relativeChangeSchema
       'Évolution relative de la population : 0.05 pour une hausse de 5 %, -0.05 pour une baisse de 5 %, au moins -1',
   })
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille `SG Résidentiel` : la surface habitée croise l'évolution de la population et celle des m² par habitant ; une surface par habitant ne peut être négative, soit une évolution d'au moins −1 (−100 %)
-const MINIMUM_SURFACE_EVOLUTION = quantity<'RelativeChange'>('-1')
+// Source : feuille `SG Résidentiel` du tableur PlanET, formes E251:J252 et ligne 253 : surface par habitant future = actuelle × 1 ÷ (1 + % de densification), valeur négative possible pour la décohabitation ; le dénominateur doit rester positif, soit une densification de plus de −1 (−100 %)
+const MINIMUM_DENSIFICATION = quantity<'RelativeChange'>('-1')
 
-const surfaceEvolutionSchema = relativeChangeSchema
-  .refine((evolution) => evolution.isGreaterThanOrEqualTo(MINIMUM_SURFACE_EVOLUTION), {
-    message: 'doit être au moins égale à -1, par exemple 0.02 pour 2 % de m² par habitant en plus, -0.05 pour 5 % en moins',
+const densificationSchema = relativeChangeSchema
+  .refine((densification) => densification.isGreaterThan(MINIMUM_DENSIFICATION), {
+    message: 'doit être supérieure à -1, par exemple 0.1 pour 10 % de densification, -0.05 pour 5 % de décohabitation',
     params: { code: 'out_of_range' },
   })
   .meta({
     description:
-      'Évolution relative de la surface par habitant : 0.02 pour 2 % de m² par habitant en plus, -0.05 pour 5 % en moins, au moins -1',
+      'Densification de l’habitat : la surface par habitant future vaut l’actuelle ÷ (1 + densification) ; 0.1 pour 10 % de densification, -0.05 pour 5 % de décohabitation, plus de -1',
   })
 
 const populationProjectionSchema = z.strictObject({ evolutionPopulation: populationEvolutionSchema })
@@ -150,6 +150,7 @@ const territorySchema = z.strictObject({
 
 export {
   decimalInputSchema,
+  densificationSchema,
   fractionSchema,
   kilometresSchema,
   nonNegativeHectaresPerYearSchema,
@@ -162,6 +163,5 @@ export {
   positiveYearsSchema,
   reductionFractionSchema,
   relativeChangeSchema,
-  surfaceEvolutionSchema,
   territorySchema,
 }

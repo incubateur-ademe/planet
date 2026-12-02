@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import {
+  densificationSchema,
   fractionSchema,
   nonNegativeTonnesCo2ePerYearSchema,
   populationEvolutionSchema,
-  surfaceEvolutionSchema,
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
@@ -13,7 +13,8 @@ import { residentielSobrieteRequestSchema } from '../levers/residentiel-sobriete
 
 const residentielProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
-  evolutionSurfaceParHabitant: surfaceEvolutionSchema.optional(),
+  densificationResidents: densificationSchema.optional(),
+  densificationNouveauxArrivants: densificationSchema.optional(),
   anneeHorizon: horizonYearSchema,
   decarbonationElectricite: fractionSchema.optional(),
   decarbonationGaz: fractionSchema.optional(),
