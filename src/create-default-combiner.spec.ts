@@ -1244,11 +1244,11 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       status: result.status,
     }).toEqual({
       baselineEmissions: '4686750.91',
-      reduction: '2113950.83',
+      reduction: '2153746.15',
       steps: [
         ['754753.66', '754753.66'],
-        ['1073330.49', '1828084.15'],
-        ['285866.68', '2113950.83'],
+        ['1117547.52', '1872301.18'],
+        ['281444.97', '2153746.15'],
       ],
       datasets: [
         'residentiel-sobriete/heat-networks',
@@ -1303,7 +1303,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(Object.keys(result.appliedAssumptions)).toContain('unspecifiedTargetShares')
   })
 
-  it('projette la population sur les données livrées : +4 % donnent 2 590 263,87 tCO2e en région 84', () => {
+  it('projette la population sur les données livrées : +4 % donnent 2 550 182,72 tCO2e en région 84', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
@@ -1312,13 +1312,13 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '2590263.87',
-      netReduction: '2096487.04',
+      projectedEmissions: '2550182.72',
+      netReduction: '2136568.19',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('populationEvolution')
   })
 
-  it('multiplie par l’évolution des m² par habitant : +4 % et +2 % donnent 2 447 603,74 tCO2e', () => {
+  it('multiplie par l’évolution des m² par habitant : +4 % et +2 % donnent 2 601 186,37 tCO2e', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,
@@ -1328,8 +1328,8 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       horizonYear: '2030',
       populationFactor: '1.04',
       surfaceFactor: '1.02',
-      projectedEmissions: '2642069.15',
-      netReduction: '2044681.76',
+      projectedEmissions: '2601186.37',
+      netReduction: '2085564.54',
     })
     expect(Object.keys(result.appliedAssumptions)).toContain('surfacePerInhabitantEvolution')
   })
@@ -1366,7 +1366,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       territory: { level: 'departement', code: '69' },
       parameters: PARAMETERS,
     })._unsafeUnwrap()
-    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '552388.13'])
+    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '557522.41'])
   })
 })
 

@@ -46,7 +46,7 @@ const SOBRIETE = {
 }
 
 describe('combineResidentialLevers', () => {
-  it('enchaîne les trois leviers : 624,17 − 232,74 = 391,43 tCO2e évitées', () => {
+  it('enchaîne les trois leviers : 624,17 − 233,53 = 390,64 tCO2e évitées', () => {
     const result = combineResidentialLevers({
       state: STATE,
       defaultGasFactorReduction: toBig('0'),
@@ -55,11 +55,11 @@ describe('combineResidentialLevers', () => {
     })._unsafeUnwrap()
     expect(result).toEqual({
       baselineEmissions: '624.17',
-      reduction: '391.43',
+      reduction: '390.64',
       steps: [
         { lever: 'residentiel_renovation', reduction: '98.9', cumulativeReduction: '98.9' },
-        { lever: 'residentiel_changement_systeme_chauffage', reduction: '266.68', cumulativeReduction: '365.58' },
-        { lever: 'residentiel_sobriete', reduction: '25.86', cumulativeReduction: '391.43' },
+        { lever: 'residentiel_changement_systeme_chauffage', reduction: '265.8', cumulativeReduction: '364.69' },
+        { lever: 'residentiel_sobriete', reduction: '25.95', cumulativeReduction: '390.64' },
       ],
     })
   })
@@ -74,7 +74,21 @@ describe('combineResidentialLevers', () => {
     expect(result.reduction).toBe('98.9')
   })
 
-  it('applique le changement de système seul : 322,18 tCO2e, contre 266,68 après la rénovation', () => {
+  it('prend pour base du changement de système le chauffage et l’ECS restant après la rénovation : 265,8 tCO2e', () => {
+    const result = combineResidentialLevers({
+      state: STATE,
+      defaultGasFactorReduction: toBig('0'),
+      housingSurfaces: SURFACES,
+      parameters: { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT },
+    })._unsafeUnwrap()
+    expect(result.steps[1]).toEqual({
+      lever: 'residentiel_changement_systeme_chauffage',
+      reduction: '265.8',
+      cumulativeReduction: '364.69',
+    })
+  })
+
+  it('applique le changement de système seul : 322,18 tCO2e, contre 265,8 après la rénovation', () => {
     const result = combineResidentialLevers({
       state: STATE,
       defaultGasFactorReduction: toBig('0'),
@@ -182,30 +196,30 @@ describe('combineResidentialLevers, projection', () => {
     })._unsafeUnwrap()
   }
 
-  it('applique l’évolution de la population après les leviers : +5 % donnent 244,37 tCO2e projetées et 379,8 évitées', () => {
+  it('applique l’évolution de la population après les leviers : +5 % donnent 245,21 tCO2e projetées et 378,96 évitées', () => {
     expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
-      projectedEmissions: '244.37',
-      netReduction: '379.8',
+      projectedEmissions: '245.21',
+      netReduction: '378.96',
     })
   })
 
-  it('multiplie par l’évolution des m² par habitant : +5 % de population et +2 % de surface donnent 249,26 tCO2e', () => {
+  it('multiplie par l’évolution des m² par habitant : +5 % de population et +2 % de surface donnent 250,11 tCO2e', () => {
     expect(projectionOf({ evolutionPopulation: '0.05', evolutionSurfaceParHabitant: '0.02' }).projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       surfaceFactor: '1.02',
-      projectedEmissions: '249.26',
-      netReduction: '374.91',
+      projectedEmissions: '250.11',
+      netReduction: '374.06',
     })
   })
 
-  it('projette une baisse de population : −10 % donnent 209,46 tCO2e', () => {
+  it('projette une baisse de population : −10 % donnent 210,18 tCO2e', () => {
     expect(projectionOf({ evolutionPopulation: '-0.1' }).projection).toMatchObject({
       populationFactor: '0.9',
-      projectedEmissions: '209.46',
-      netReduction: '414.71',
+      projectedEmissions: '210.18',
+      netReduction: '413.99',
     })
   })
 

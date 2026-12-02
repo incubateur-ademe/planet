@@ -114,9 +114,10 @@ describe('calculateResidentielChangementSystemeChauffageReduction', () => {
 
 describe('calculateCurrentUsefulShares', () => {
   it('répartit l’énergie utile actuelle : 1 000 MWh de fioul et de gaz, rendements de 75 %, parts de 100 % et 92,6 %', () => {
-    const { usefulEnergy, shares } = calculateCurrentUsefulShares(
-      consumptionOf({ fuelOil: '1000', naturalGas: '1000' }),
-    )
+    const { usefulEnergy, shares } = calculateCurrentUsefulShares({
+      consumption: consumptionOf({ fuelOil: '1000', naturalGas: '1000' }),
+      initialConsumption: consumptionOf({ fuelOil: '1000', naturalGas: '1000' }),
+    })
     expect({
       useful: usefulEnergy.decimalPlaces(2).toFixed(),
       fuelOil: shares.fuelOil.decimalPlaces(4).toFixed(),
@@ -126,7 +127,7 @@ describe('calculateCurrentUsefulShares', () => {
   })
 
   it('sans énergie de chauffage, aucun vecteur n’a de part', () => {
-    const { usefulEnergy, shares } = calculateCurrentUsefulShares(consumptionOf({}))
+    const { usefulEnergy, shares } = calculateCurrentUsefulShares({ consumption: consumptionOf({}), initialConsumption: consumptionOf({}) })
     expect({ useful: usefulEnergy.toFixed(), electricity: shares.electricity.toFixed() }).toEqual({
       useful: '0',
       electricity: '0',
