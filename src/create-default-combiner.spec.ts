@@ -685,17 +685,27 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
 })
 
 describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
+  const PERSONNES = {
+    id: 'scenario_personnes',
+    parameters: { fractionFerroviaireTransportsCollectifs: '0' },
+    neutral: { baisseConsommationVoiture: 0, baisseFacteurBiocarburants: 0 },
+  }
+
   const SCENARIOS = [
-    { id: 'scenario_personnes', parameters: { fractionFerroviaireTransportsCollectifs: '0' } },
-    { id: 'scenario_marchandises', parameters: {} },
-    { id: 'scenario_residentiel', parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } } },
+    PERSONNES,
+    { id: 'scenario_marchandises', parameters: {}, neutral: {} },
+    {
+      id: 'scenario_residentiel',
+      parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } },
+      neutral: {},
+    },
   ]
 
-  function projectionOf({ id, parameters }: (typeof SCENARIOS)[number], extra: object) {
+  function projectionOf({ id, parameters, neutral }: (typeof SCENARIOS)[number], extra: object) {
     return combine({
       id,
       territory: TERRITORY,
-      parameters: { ...parameters, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, ...extra } },
+      parameters: { ...parameters, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, ...neutral, ...extra } },
     })
   }
 
@@ -705,6 +715,33 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
     expect(projection?.projectedTotalEmissions).toBe(
       toBig(projection?.projectedEmissions ?? '').plus('1040').toFixed(2),
     )
+  })
+
+  it('applique au hors périmètre des personnes l’évolution du facteur des voitures, sans les leviers : 10 % de consommation en moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
+    const { projection } = projectionOf(PERSONNES, {
+      emissionsHorsPerimetre: 1000,
+      baisseConsommationVoiture: 0.1,
+    })._unsafeUnwrap()
+    expect(projection?.projectedOutOfScopeEmissions).toBe('936')
+  })
+
+  it('n’applique pas l’électrification des leviers au hors périmètre des personnes, comme la documentation (8.2.3)', () => {
+    const result = combine({
+      id: 'scenario_personnes',
+      territory: TERRITORY,
+      parameters: {
+        fractionFerroviaireTransportsCollectifs: '0',
+        electrification: { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' },
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          baisseConsommationVoiture: 0,
+          baisseFacteurBiocarburants: 0,
+          emissionsHorsPerimetre: 1000,
+        },
+      },
+    })._unsafeUnwrap()
+    expect(result.projection?.projectedOutOfScopeEmissions).toBe('1040')
   })
 
   it.each(SCENARIOS)('n’annonce pas de hors périmètre sans saisie pour $id', (scenario) => {
