@@ -44,6 +44,16 @@ function readConsumptionReduction({
   })
 }
 
+function readCarThermalConsumptionReduction({
+  dataSource,
+  year,
+}: {
+  dataSource: DataSource
+  year: BigNumber
+}): Result<BigNumber, DataSourceError> {
+  return readConsumptionReduction({ dataSource, series: 'vp_thermal_kwh_per_100km', year })
+}
+
 function readPassengerNationalDefaults({
   dataSource,
   year,
@@ -52,7 +62,7 @@ function readPassengerNationalDefaults({
   year: BigNumber
 }): Result<PassengerNationalDefaults, DataSourceError> {
   return Result.combine([
-    readConsumptionReduction({ dataSource, series: 'vp_thermal_kwh_per_100km', year }),
+    readCarThermalConsumptionReduction({ dataSource, year }),
     readConsumptionReduction({ dataSource, series: 'vp_electric_kwh_per_100km', year }),
     readConsumptionRatios({ dataSource, year }),
     readBiofuelEmissionFactorRatio({ dataSource, year }),
@@ -75,5 +85,5 @@ function readPassengerNationalDefaults({
   })
 }
 
-export { readPassengerNationalDefaults }
+export { readCarThermalConsumptionReduction, readPassengerNationalDefaults }
 export type { PassengerNationalDefaults }

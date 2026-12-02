@@ -736,7 +736,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
 
   const SCENARIOS = [
     PERSONNES,
-    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0 } },
+    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0, baisseConsommationVoiture: 0 } },
     {
       id: 'scenario_residentiel',
       parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } },
@@ -918,6 +918,7 @@ describe('createDefaultCombiner, scenario_marchandises, hors périmètre par typ
           anneeHorizon: 2030,
           baisseConsommationPoidsLourdsThermiques: 0.5,
           hausseIncorporationBiocarburants: 0.1,
+          baisseConsommationVoiture: 0,
           ...projection,
         },
       },
@@ -930,6 +931,37 @@ describe('createDefaultCombiner, scenario_marchandises, hors périmètre par typ
 
   it('fait suivre aux véhicules utilitaires légers la population et les biocarburants : 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
     expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } })).toBe('936')
+  })
+
+  it('fait suivre aux véhicules utilitaires légers la baisse de consommation des voitures saisie (matrice C19:Q27, N25) : 1 000 × 1,04 × 0,8 × 0,9 = 748,8 tCO2e', () => {
+    expect(
+      projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 }, baisseConsommationVoiture: 0.2 }),
+    ).toBe('748.8')
+  })
+
+  it('prend par défaut la baisse de consommation des voitures thermiques de la SNBC3 : 1 000 × 1,04 × 54,2954 ÷ 59,5303 × 0,9 = 853,69 tCO2e en 2030', () => {
+    const projection = { emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } }
+    const result = combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: {
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          baisseConsommationPoidsLourdsThermiques: 0.5,
+          hausseIncorporationBiocarburants: 0.1,
+          ...projection,
+        },
+      },
+    })._unsafeUnwrap()
+    expect(result.projection?.projectedOutOfScopeEmissions).toBe('853.69')
+  })
+
+  it('refuse une baisse de consommation des voitures hors de 0 à 1, avec un exemple', () => {
+    const error = outOfScope({ baisseConsommationVoiture: 1.5 })._unsafeUnwrapErr()
+    const [issue] = error.kind === 'invalid_request' ? error.issues : []
+    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.baisseConsommationVoiture' })
+    expect(issue?.message).toContain('par exemple')
   })
 
   it('fait suivre aux poids lourds la population, la consommation et les biocarburants : 1 000 × 1,04 × 0,5 × 0,9 = 468 tCO2e', () => {
