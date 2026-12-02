@@ -130,6 +130,10 @@ function combineUtcatfEvolution({
       factor: artificialisationFactor,
     }).negated()
     const wetlandDestruction = emissionsOf({ rate: projection.hectaresZonesHumidesDetruitesParAn, factor: wetlandFactor })
+    const wetlandDestructionAvoided = emissionsOf({
+      rate: projection.hectaresDestructionZonesHumidesEviteeParAn,
+      factor: wetlandFactor,
+    }).negated()
     const grasslandConversion = emissionsOf({ rate: projection.hectaresPrairiesRetourneesParAn, factor: grasslandFactor })
     const grasslandPreservation = emissionsOf({
       rate: projection.hectaresPrairiesPreserveesParAn,
@@ -146,6 +150,7 @@ function combineUtcatfEvolution({
       artificialisation,
       artificialisationAvoided,
       wetlandDestruction,
+      wetlandDestructionAvoided,
       grasslandConversion,
       grasslandPreservation,
       forestSinkDecline,
@@ -159,6 +164,7 @@ function combineUtcatfEvolution({
           artificialisation: toEmissionTonnes(artificialisation),
           artificialisationAvoided: toEmissionTonnes(artificialisationAvoided),
           wetlandDestruction: toEmissionTonnes(wetlandDestruction),
+          wetlandDestructionAvoided: toEmissionTonnes(wetlandDestructionAvoided),
           grasslandConversion: toEmissionTonnes(grasslandConversion),
           grasslandPreservation: toEmissionTonnes(grasslandPreservation),
           forestSinkDecline: toEmissionTonnes(forestSinkDecline),

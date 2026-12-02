@@ -126,6 +126,7 @@ describe('combineUtcatfEvolution', () => {
       artificialisation: '0',
       artificialisationAvoided: '0',
       wetlandDestruction: '0',
+      wetlandDestructionAvoided: '0',
       grasslandConversion: '0',
       grasslandPreservation: '0',
       forestSinkDecline: '0',
