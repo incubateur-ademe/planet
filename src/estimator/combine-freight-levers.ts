@@ -97,10 +97,12 @@ function combineFreightLevers({
   state,
   parameters,
   emissionFactorRatios,
+  outOfScopeEmissions,
 }: {
   state: FreightState
   parameters: FreightParameters
   emissionFactorRatios: EmissionFactorRatios
+  outOfScopeEmissions: BigNumber | undefined
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -123,7 +125,7 @@ function combineFreightLevers({
         initial: state,
         final: chain.final,
         evolution: projection.evolutionPopulation,
-        ...(projection.emissionsHorsPerimetre === undefined ? {} : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
+        ...(outOfScopeEmissions === undefined ? {} : { outOfScopeEmissions }),
         scale: ({ state: toScale, factor }) =>
           scaleFreightEmissionFactors({
             state: scaleFreightTransport({ state: toScale, factor }),
