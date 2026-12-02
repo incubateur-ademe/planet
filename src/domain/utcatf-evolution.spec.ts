@@ -84,22 +84,12 @@ describe('calculateGrasslandConversionEmissionFactor', () => {
 })
 
 describe('calculateHedgeRemovalEmissions', () => {
-  it('linéarise le déstockage sur 20 ans, comme le tableur : 10 km par an pendant 6 ans × 100 tC × 44 ÷ 12 ÷ 20 = 1 100 tCO2e', () => {
-    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('6') }).toFixed()).toBe('1100')
+  it('compte une année d’arrachage, comme la forme de la feuille SG UTCATF, sans multiplier par les années : 10 km × 100 tC × 44 ÷ 12 ÷ 20 ≈ 183,33 tCO2e', () => {
+    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10') }).decimalPlaces(2).toFixed()).toBe('183.33')
   })
 
   it('est nul sans arrachage', () => {
-    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('0'), years: toBig('6') }).toFixed()).toBe('0')
-  })
-
-  it('plafonne à 20 années d’arrachage, une haie ayant fini de déstocker au bout de 20 ans : 26 ans comptent pour 20, soit 3 666,67 tCO2e par an pour 10 km', () => {
-    expect(
-      calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('26') }).decimalPlaces(2).toFixed(),
-    ).toBe('3666.67')
-  })
-
-  it('est nul sur une durée nulle : horizon égal à la référence', () => {
-    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('10'), years: toBig('0') }).toFixed()).toBe('0')
+    expect(calculateHedgeRemovalEmissions({ removedKilometresPerYear: toBig('0') }).toFixed()).toBe('0')
   })
 })
 
@@ -128,15 +118,16 @@ describe('calculateForestSinkDecline', () => {
     newForests: toBig('1000000'),
     territoryForestHectares: toBig('60'),
     nationalForestHectares: toBig('6000000'),
+    years: toBig('6'),
   }
 
-  it('déduit les nouvelles forêts de la chute nationale puis la ramène au territoire : (24 Mt − 1 Mt) × 60 ÷ 6 000 000 = 230 t', () => {
-    expect(calculateForestSinkDecline(INPUT).toFixed()).toBe('230')
+  it('déduit les nouvelles forêts de la chute nationale, la ramène au territoire et la multiplie par les années, comme la feuille SG UTCATF : (24 Mt − 1 Mt) × 60 ÷ 6 000 000 × 6 = 1 380 t', () => {
+    expect(calculateForestSinkDecline(INPUT).toFixed()).toBe('1380')
   })
 
-  it('donne une émission négative quand le puits se renforce : −29 Mt sans nouvelles forêts', () => {
+  it('donne une émission négative quand le puits se renforce : −29 Mt sans nouvelles forêts, sur 6 ans', () => {
     expect(calculateForestSinkDecline({ ...INPUT, nationalDecline: toBig('-29000000'), newForests: toBig('0') }).toFixed()).toBe(
-      '-290',
+      '-1740',
     )
   })
 
