@@ -35,6 +35,8 @@ projection: {
 }
 ```
 
+`agricultureEvolution.steps` détaille l'évolution comme les barres de la figure 8-2 de la documentation, dans cet ordre : `electricity_gas_mix` (mix électrique, s'il est saisi, et mix gazier, toujours, la SNBC3 par défaut), `heat_networks` (si `reductionFacteurChaleur` est saisi), `genetic_selection` (si elle est calculée : pas à l'EPCI). Chaque étape donne `reduction` et `cumulativeReduction`, cumulée depuis la réduction des leviers ; la dernière vaut `totalReduction − reduction`. Les évolutions s'appliquent chacune aux émissions restantes après les leviers, sans interaction, comme la feuille `SG Agriculture` : l'ordre ne change pas leurs montants. Les champs `electricityDecarbonationReduction`, `gasDecarbonationReduction`, `heatDecarbonationReduction` et `geneticSelectionReduction` restent.
+
 `anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. `decarbonationElectricite` et `decarbonationGaz` sont la baisse du facteur d'émission à l'année d'horizon par rapport à 2023, de 0 à 1 : une seule valeur, sans série ni interpolation. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
 
 ```
