@@ -49,8 +49,21 @@ describe('calculateArtificialisationEmissionFactor', () => {
 })
 
 describe('calculateWetlandDestructionEmissionFactor', () => {
-  it('moyenne les flux zones humides vers prairie par surface de prairie : −(400 − 600 − 100) ÷ 40 = 7,5 tCO2e par ha', () => {
-    expect(calculateWetlandDestructionEmissionFactor({ areas: AREAS, factors: FACTORS }).toFixed()).toBe('7.5')
+  it('pondère par la surface des prairies et des cultures, comme la feuille SG UTCATF, la part culture à 0 : −(400 − 600 − 100) ÷ (40 + 100) ≈ 2,1429 tCO2e par ha', () => {
+    expect(
+      calculateWetlandDestructionEmissionFactor({ areas: AREAS, factors: FACTORS }).decimalPlaces(4).toFixed(),
+    ).toBe('2.1429')
+  })
+
+  it('renvoie 0 sans prairie ni culture', () => {
+    const noArea = {
+      ...AREAS,
+      cropland: toBig('0'),
+      woodedGrassland: toBig('0'),
+      herbaceousGrassland: toBig('0'),
+      shrubGrassland: toBig('0'),
+    }
+    expect(calculateWetlandDestructionEmissionFactor({ areas: noArea, factors: FACTORS }).toFixed()).toBe('0')
   })
 
   it('renvoie 0 sans prairie', () => {
