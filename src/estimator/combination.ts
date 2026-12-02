@@ -9,7 +9,16 @@ type CombinationStep = {
   readonly cumulativeReduction: string
 }
 
-type ProjectionEvolution = 'habited_surface' | 'electricity_mix' | 'gas_mix' | 'heat_networks' | 'rebound_effect'
+type ProjectionEvolution =
+  | 'habited_surface'
+  | 'population'
+  | 'population_employment'
+  | 'vehicle_consumption'
+  | 'electricity_mix'
+  | 'gas_mix'
+  | 'heat_networks'
+  | 'biofuels'
+  | 'rebound_effect'
 
 type ProjectionStep = {
   readonly evolution: ProjectionEvolution
