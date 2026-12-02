@@ -10,7 +10,8 @@ import { readRemainingEnergyEmissions } from '../levers/batiments-machines-agric
 import type { RemainingEnergyEmissions } from '../levers/batiments-machines-agricoles/index.ts'
 import { readRemainingEntericEmissions } from '../levers/elevage-durable/index.ts'
 import { toOutput } from './chain-stages.ts'
-import type { AgricultureEvolution, ProjectionEvolution, ProjectionStep } from './combination.ts'
+import type { AgricultureEvolution } from './combination.ts'
+import { accumulateIndependentEvolutions, type IndependentEvolution } from './detail-projection.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.ts'
 
@@ -18,18 +19,10 @@ type AgricultureProjection = NonNullable<ScenarioAgricultureRequest['parameters'
 
 type Parameters_ = ScenarioAgricultureRequest['parameters']
 
-// Source : élément neutre de l'addition : aucune réduction cumulée avant la première évolution
-const NO_REDUCTION: BigNumber = toBig('0')
-
-type EvolutionStep = {
-  readonly evolution: ProjectionEvolution
-  readonly reduction: BigNumber
-}
-
 type Evolution = {
   readonly fields: Partial<AgricultureEvolution>
   readonly reductions: readonly BigNumber[]
-  readonly steps: readonly EvolutionStep[]
+  readonly steps: readonly IndependentEvolution[]
   readonly appliedAssumptions: AppliedAssumptions
 }
 
@@ -128,7 +121,7 @@ function combineGeneticSelection({
       return {
         fields: { remainingEntericEmissions: toOutput(remaining), geneticSelectionReduction: toOutput(reduction) },
         reductions: [reduction],
-        steps: [{ evolution: 'genetic_selection', reduction }],
+        steps: [{ evolution: 'genetic_selection', applied: true, reduction }],
         appliedAssumptions: {
           geneticSelection: selection.isEntered
             ? { ...GENETIC_SELECTION_ASSUMPTION, value: selection.value.toFixed() }
@@ -166,8 +159,8 @@ function toEnergyEvolution({
     },
     reductions: [electricity, gas, heat].filter((reduction): reduction is BigNumber => reduction !== undefined),
     steps: [
-      { evolution: 'electricity_gas_mix', reduction: electricity === undefined ? gas : electricity.plus(gas) },
-      ...(heat === undefined ? [] : [{ evolution: 'heat_networks' as const, reduction: heat }]),
+      { evolution: 'electricity_gas_mix', applied: true, reduction: electricity === undefined ? gas : electricity.plus(gas) },
+      ...(heat === undefined ? [] : [{ evolution: 'heat_networks' as const, applied: true, reduction: heat }]),
     ],
     appliedAssumptions: {
       ...(electricityShare === undefined
@@ -206,20 +199,6 @@ function combineEnergyMixes({
   )
 }
 
-function toProjectionSteps(steps: readonly EvolutionStep[]): readonly ProjectionStep[] {
-  type Cumul = { readonly cumulative: BigNumber; readonly steps: readonly ProjectionStep[] }
-  return steps.reduce<Cumul>(
-    ({ cumulative, steps: done }, { evolution, reduction }) => {
-      const next = cumulative.plus(reduction)
-      return {
-        cumulative: next,
-        steps: [...done, { evolution, reduction: toOutput(reduction), cumulativeReduction: toOutput(next) }],
-      }
-    },
-    { cumulative: NO_REDUCTION, steps: [] },
-  ).steps
-}
-
 function combineAgricultureEvolution({
   territory,
   parameters,
@@ -255,7 +234,7 @@ function combineAgricultureEvolution({
     return {
       evolution: {
         ...fields,
-        steps: toProjectionSteps(orderedSteps),
+        steps: accumulateIndependentEvolutions(orderedSteps),
         horizonYear: projection.anneeHorizon.toFixed(),
         totalReduction: toOutput(toBig(reduction.toFixed()).plus(evolutionReduction)),
       },

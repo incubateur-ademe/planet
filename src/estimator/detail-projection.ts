@@ -60,4 +60,4 @@ function accumulateIndependentEvolutions(evolutions: readonly IndependentEvoluti
 }
 
 export { accumulateIndependentEvolutions, detailProjection }
-export type { ProjectionStage }
+export type { IndependentEvolution, ProjectionStage }
