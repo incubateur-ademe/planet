@@ -1298,7 +1298,7 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
   }
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 2 684,01 tCO2e projetées et 4 194,79 évitées', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '2684.01',
@@ -1307,7 +1307,7 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
   })
 
   it('projette une baisse de la population : −10 % donnent 2 300,58 tCO2e projetées', () => {
-    expect(projectionOf({ evolutionPopulation: '-0.1', anneeHorizon: 2030 }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '-0.1', anneeHorizon: 2030 }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '0.9',
       projectedEmissions: '2300.58',
@@ -1317,7 +1317,7 @@ describe('createCombiner, scenario_personnes, projection de la population', () =
 
   it('projette l’état de départ sans levier : 6 878,8 × 1,05 = 7 222,73 tCO2e', () => {
     const result = projectionOf({ evolutionPopulation: '0.05', anneeHorizon: 2030 }, { fractionFerroviaireTransportsCollectifs: '0.25' })
-    expect([result.reduction, result.projection]).toEqual([
+    expect([result.reduction, { ...result.projection, steps: undefined }]).toEqual([
       '0',
       { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '7222.73', netReduction: '-343.94' },
     ])

@@ -17,7 +17,8 @@ import { applyTransportPersonnesSobrieteDeplacements } from '../levers/transport
 import { toBig } from '../domain/big-number.ts'
 import type { PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
-import type { LeverCombination } from './combination.ts'
+import type { LeverCombination, ProjectionStep } from './combination.ts'
+import { detailProjection } from './detail-projection.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 
@@ -139,6 +140,49 @@ function projectOutOfScope({
   ])
 }
 
+function detailPassengerProjection({
+  afterLevers,
+  scaled,
+  evolution,
+  electricityEntered,
+}: {
+  afterLevers: PassengerState
+  scaled: PassengerState
+  evolution: PassengerEvolution
+  electricityEntered: boolean
+}): readonly ProjectionStep[] {
+  const unchanged: PassengerEvolution = {
+    carThermalConsumptionReduction: NO_EVOLUTION,
+    carElectricConsumptionReduction: NO_EVOLUTION,
+    busThermalConsumptionReduction: NO_EVOLUTION,
+    busElectricConsumptionReduction: NO_EVOLUTION,
+    busGasConsumptionReduction: NO_EVOLUTION,
+    carBiofuelReduction: NO_EVOLUTION,
+    busBiofuelReduction: NO_EVOLUTION,
+    electricityFactorReduction: NO_EVOLUTION,
+  }
+  const withConsumption: PassengerEvolution = {
+    ...unchanged,
+    carThermalConsumptionReduction: evolution.carThermalConsumptionReduction,
+    carElectricConsumptionReduction: evolution.carElectricConsumptionReduction,
+    busThermalConsumptionReduction: evolution.busThermalConsumptionReduction,
+    busElectricConsumptionReduction: evolution.busElectricConsumptionReduction,
+    busGasConsumptionReduction: evolution.busGasConsumptionReduction,
+  }
+  const withElectricity = { ...withConsumption, electricityFactorReduction: evolution.electricityFactorReduction }
+  const reach = (partial: PassengerEvolution): PassengerState => evolvePassengerState({ state: scaled, evolution: partial })
+  return detailProjection({
+    start: afterLevers,
+    stages: [
+      { evolution: 'population_employment', applied: true, reached: reach(unchanged) },
+      { evolution: 'vehicle_consumption', applied: true, reached: reach(withConsumption) },
+      { evolution: 'electricity_mix', applied: electricityEntered, reached: reach(withElectricity) },
+      { evolution: 'biofuels', applied: true, reached: reach(evolution) },
+    ],
+    calculateReduction: calculatePassengerEmissionsReduction,
+  })
+}
+
 function combinePassengerLevers({
   state,
   parameters,
@@ -189,6 +233,11 @@ function combinePassengerLevers({
     electricityFactorReduction:
       decarbonationElectricite ?? NO_EVOLUTION,
   }
+  const populationFactor = ONE.plus(projection.evolutionPopulation)
+  const commuteFactor =
+    shares === undefined
+      ? populationFactor
+      : calculateCommuteGrowthFactor({ populationFactor, employmentFactor, shares })
   return {
     ...combination,
     projection: {
@@ -208,20 +257,17 @@ function combinePassengerLevers({
                 projection.baisseFacteurBiocarburants ?? nationalDefaults.twoWheelerBiofuelReduction,
             }),
           }),
-      scale: ({ state: toScale, factor }) =>
-        evolvePassengerState({
-          state: scalePassengerTransport({
-            state: toScale,
-            factor:
-              shares === undefined
-                ? factor
-                : calculateCommuteGrowthFactor({ populationFactor: factor, employmentFactor, shares }),
-          }),
-          evolution,
-        }),
+      scale: ({ state: toScale }) =>
+        evolvePassengerState({ state: scalePassengerTransport({ state: toScale, factor: commuteFactor }), evolution }),
       calculateEmissions: calculatePassengerEmissions,
       calculateReduction: calculatePassengerEmissionsReduction,
     }),
+      steps: detailPassengerProjection({
+        afterLevers: chain.final,
+        scaled: scalePassengerTransport({ state: chain.final, factor: commuteFactor }),
+        evolution,
+        electricityEntered: decarbonationElectricite !== undefined,
+      }),
       horizonYear: anneeHorizon.toFixed(),
     },
   }
