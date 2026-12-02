@@ -15,7 +15,7 @@ type ProjectionEvolution =
   | 'population_employment'
   | 'vehicle_consumption'
   | 'electricity_mix'
-  | 'gas_mix'
+  | 'electricity_gas_mix'
   | 'heat_networks'
   | 'biofuels'
   | 'rebound_effect'
