@@ -20,6 +20,13 @@ type ProjectionEvolution =
   | 'biofuels'
   | 'genetic_selection'
   | 'rebound_effect'
+  | 'hedge_removal'
+  | 'forest_sink_decline'
+  | 'artificialisation'
+  | 'artificialisation_limitation'
+  | 'grassland_conversion'
+  | 'grassland_preservation'
+  | 'wetland_destruction'
 
 type ProjectionStep = {
   readonly evolution: ProjectionEvolution
@@ -54,6 +61,7 @@ type StructuralEvolution = {
   readonly emissions: StructuralEvolutionEmissions
   readonly netEmissions: string
   readonly netBalance: string
+  readonly steps: readonly ProjectionStep[]
 }
 
 type AgricultureEvolution = {

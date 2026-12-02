@@ -1109,7 +1109,7 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
 
   it('calcule l’évolution structurelle sur les données livrées, région 84, 2024 à 2030', () => {
     const result = projected(PROJECTION)._unsafeUnwrap()
-    expect(result.structuralEvolution).toEqual({
+    expect({ ...result.structuralEvolution, steps: undefined }).toEqual({
       referenceYear: '2024',
       horizonYear: '2030',
       emissions: {
@@ -1124,6 +1124,27 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
       netEmissions: '22811065.86',
       netBalance: '-22631995.4',
     })
+  })
+
+  it('détaille l’évolution comme les barres de la figure 8-7, une émission comptant en réduction négative', () => {
+    const evolution = projected(PROJECTION)._unsafeUnwrap().structuralEvolution
+    const emissions = evolution?.emissions
+    expect(evolution?.steps.map(({ evolution: name, reduction }) => [name, reduction])).toEqual([
+      ['hedge_removal', toBig(emissions?.hedgeRemoval ?? '').negated().toFixed()],
+      ['forest_sink_decline', toBig(emissions?.forestSinkDecline ?? '').negated().toFixed()],
+      ['artificialisation', toBig(emissions?.artificialisation ?? '').negated().toFixed()],
+      ['artificialisation_limitation', toBig(emissions?.artificialisationAvoided ?? '').negated().toFixed()],
+      ['grassland_conversion', toBig(emissions?.grasslandConversion ?? '').negated().toFixed()],
+      ['grassland_preservation', toBig(emissions?.grasslandPreservation ?? '').negated().toFixed()],
+      ['wetland_destruction', toBig(emissions?.wetlandDestruction ?? '').negated().toFixed()],
+    ])
+    const last = toBig(evolution?.steps.at(-1)?.cumulativeReduction ?? '')
+    expect(last.plus(evolution?.netEmissions ?? '').abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('n’annonce que les tendances saisies, et toujours la chute du puits forestier de la SNBC3', () => {
+    const evolution = projected({ anneeHorizon: 2030, hectaresArtificialisesParAn: 20 })._unsafeUnwrap().structuralEvolution
+    expect(evolution?.steps.map(({ evolution: name }) => name)).toEqual(['forest_sink_decline', 'artificialisation'])
   })
 
   it('ne change ni la réduction ni les étapes des leviers', () => {
