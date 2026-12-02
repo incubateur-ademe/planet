@@ -130,3 +130,4 @@ Scénario S : vaches laitières (10 % de têtes en moins, 5 % de baisse entériq
 | Zones pédoclimatiques | non prises en compte (`ElevageDurable!B15`) |
 | Un seul millésime | 2020 |
 | Pas d'interaction entre animaux | les réductions s'additionnent (feuille `SG Agriculture`) |
+| Répartition lisier, fumier et pâture | une donnée nationale par défaut, sans spécificité locale (documentation, 7.1.2.6) |

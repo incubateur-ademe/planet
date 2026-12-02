@@ -47,6 +47,18 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Leviers du secteur",
       "effect": "les leviers de l'agriculture s'additionnent sans interaction (feuille `SG Agriculture`)"
+    },
+    {
+      "limit": "Azote livré, pas épandu",
+      "effect": "l'UNIFA publie l'azote livré : un département qui accueille un port ou un entrepôt d'engrais compte de l'azote épandu ailleurs (documentation, 7.1.1.6 et 7.8.2)"
+    },
+    {
+      "limit": "Types de culture",
+      "effect": "la répartition ignore que les cultures n'ont pas les mêmes besoins en azote (documentation, 7.1.1.6)"
+    },
+    {
+      "limit": "Zones pédoclimatiques",
+      "effect": "non prises en compte (documentation, 7.8.2)"
     }
   ],
   "elevage_durable": [
@@ -81,6 +93,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Pas d'interaction entre animaux",
       "effect": "les réductions s'additionnent (feuille `SG Agriculture`)"
+    },
+    {
+      "limit": "Répartition lisier, fumier et pâture",
+      "effect": "une donnée nationale par défaut, sans spécificité locale (documentation, 7.1.2.6)"
     }
   ],
   "batiments_machines_agricoles": [
@@ -131,12 +147,28 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Réduction d'électricité sans borne basse",
       "effect": "une réduction négative est admise sans plancher : −100 % double la consommation d'électricité, et −300 % la quadruple"
+    },
+    {
+      "limit": "Besoins par type d'agriculture",
+      "effect": "la ventilation par la SAU ignore les besoins propres à chaque agriculture, par exemple le chauffage plus important de l'élevage (documentation, 7.1.3.6)"
+    },
+    {
+      "limit": "Chaleur répartie par la SAU",
+      "effect": "la chaleur commercialisée sert quelques rares exploitations reliées à un réseau ; la SAU efface cette singularité, et le facteur peut être biaisé si les réseaux ont des facteurs très différents (documentation, 7.1.3.6)"
     }
   ],
   "haies": [
     {
       "limit": "Rabais régionaux absents",
       "effect": "hors Grand-Ouest, le stockage est surestimé (rabais de 5 à 50 %, plus 10 % de risque de non-permanence)"
+    },
+    {
+      "limit": "Facteur moyen national",
+      "effect": "un seul facteur pour toute la France, celui d'une haie en bonne santé, mature et entretenue (documentation, 7.7.5.6 et 7.8.6)"
+    },
+    {
+      "limit": "Fourchette du label bas carbone",
+      "effect": "le facteur par km de haie va de 1,17 à 7,14 tCO2e/km/an ; la borne basse est retenue (documentation, 7.8.6)"
     }
   ],
   "pratiques_stockantes": [
@@ -155,6 +187,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Surfaces d'ALDO",
       "effect": "la documentation les donne comme données de territoire (prairies, cultures, vergers, vignes ; Corine Land Cover 2018) ; ce levier ne les lit pas"
+    },
+    {
+      "limit": "Surfaces d'application",
+      "effect": "aucune borne : on ne sait pas sur quelle surface chaque pratique est pertinente, ni où elle est déjà en place (documentation, 7.7.3.6 et 7.8.6)"
     }
   ],
   "occupation_des_sols": [
@@ -197,6 +233,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Désimperméabilisation sans horizon",
       "effect": "la documentation (p. 75) écrit que les flux annuels sont multipliés par la période du plan : sur 20 ans, ce terme passerait de 280 à 5 595 tCO2e dans l'exemple 200046977"
+    },
+    {
+      "limit": "Définition des zones humides",
+      "effect": "la catégorie est large et difficile à délimiter avec les collectivités (documentation, 7.7.4.5)"
+    },
+    {
+      "limit": "Cinétique rapide",
+      "effect": "supposer certains changements de sol rapides est une hypothèse très forte, éloignée de la réalité (documentation, 7.7.4.5)"
     }
   ],
   "produits_bois": [
@@ -235,6 +279,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Récolte nationale nulle",
       "effect": "non gérée : une récolte nationale à 0 dans `constants.csv` donnerait un résultat infini, sans erreur ; la donnée versionnée vaut 19 975 et 10 311"
+    },
+    {
+      "limit": "Forêts gérées ou non",
+      "effect": "la récolte est ventilée sans savoir quelles forêts sont sous document de gestion durable (documentation, 7.7.2.6)"
+    },
+    {
+      "limit": "Densité de carbone nationale",
+      "effect": "l'essence et l'état des forêts du territoire ne sont pas pris en compte (documentation, 7.7.2.6)"
     }
   ],
   "residentiel_renovation": [
@@ -264,7 +316,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Effets rebond",
-      "effect": "non pris en compte (documentation, 7.2.2.6)"
+      "effect": "non pris en compte, ni le rattrapage des foyers en précarité énergétique ni le rebond de confort (documentation, 7.2.2.6)"
     },
     {
       "limit": "Bois",
@@ -273,6 +325,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Outre-mer",
       "effect": "23 EPCI refusés (`missing_data`) faute de parc de logements"
+    },
+    {
+      "limit": "Logements d'avant 1948",
+      "effect": "non distingués de ceux de 1948 à 1971, alors que leur performance peut s'en écarter nettement (documentation, 7.2.1.4 et 7.8.3)"
+    },
+    {
+      "limit": "Zone climatique",
+      "effect": "non prise en compte (documentation, 7.8.3)"
     }
   ],
   "residentiel_changement_systeme_chauffage": [
@@ -311,6 +371,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Outre-mer",
       "effect": "23 EPCI refusés (`missing_data`) faute de parc de logements"
+    },
+    {
+      "limit": "Logements d'avant 1948",
+      "effect": "non distingués de ceux de 1948 à 1971, alors que leur performance peut s'en écarter nettement (documentation, 7.2.1.4 et 7.8.3)"
+    },
+    {
+      "limit": "Zone climatique",
+      "effect": "non prise en compte (documentation, 7.8.3)"
     }
   ],
   "residentiel_sobriete": [
@@ -357,6 +425,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Jeux IRIS agrégés hors dépôt",
       "effect": "`sdes-electricite-iris-…-par-departement.csv` et `sdes-gaz-iris-…-par-departement.csv` sont des extraits déjà sommés par département ; le jeu IRIS résidentiel complet n'est pas versionné"
+    },
+    {
+      "limit": "Constructions postérieures au recensement",
+      "effect": "à l'EPCI, la part des m² vient du recensement : les logements construits depuis n'y sont pas, alors que la sobriété les concerne aussi (documentation, 7.2.4.6)"
+    },
+    {
+      "limit": "Zone climatique",
+      "effect": "non prise en compte (documentation, 7.8.3)"
     }
   ],
   "transport_personnes_sobriete_deplacements": [
@@ -366,7 +442,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Domicile-travail seul",
-      "effect": "les autres motifs de déplacement ne sont pas comptés"
+      "effect": "les autres motifs de déplacement ne sont pas comptés ; le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3)"
     },
     {
       "limit": "Combustion du ferré continental",
@@ -391,6 +467,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Deux-roues motorisés",
       "effect": "sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58)"
+    },
+    {
+      "limit": "Typologie des routes",
+      "effect": "les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3)"
     }
   ],
   "transport_personnes_report_modal": [
@@ -400,7 +480,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Domicile-travail seul",
-      "effect": "les autres motifs de déplacement ne sont pas comptés ; `DonneesReference!D27`, le taux de remplissage des autres trajets, n'est pas utilisé"
+      "effect": "les autres motifs de déplacement ne sont pas comptés, alors que le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3) ; `DonneesReference!D27`, le taux de remplissage des autres trajets, n'est pas utilisé"
     },
     {
       "limit": "Capacité du réseau",
@@ -433,6 +513,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Facteur du ferré",
       "effect": "combustion nulle ; la documentation (7.3.8.4) écrit « amont × 67,4 % et combustion » : 8,3 % du total en Île-de-France"
+    },
+    {
+      "limit": "Typologie des routes",
+      "effect": "les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3)"
     }
   ],
   "transport_personnes_efficacite": [
@@ -467,6 +551,22 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Outre-mer",
       "effect": "absent des données"
+    },
+    {
+      "limit": "Domicile-travail seul",
+      "effect": "les autres motifs de déplacement ne sont pas comptés ; le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Typologie des routes",
+      "effect": "les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Bus et cars de même poids",
+      "effect": "chaque bus et car pèse autant dans le facteur des transports en commun routiers, quel que soit son kilométrage (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Progrès des constructeurs",
+      "effect": "non comptés dans le levier ; ils relèvent des évolutions structurelles du scénario global (documentation, 7.3.4.5)"
     }
   ],
   "transport_personnes_electrification": [
@@ -505,6 +605,34 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Deux-roues motorisés",
       "effect": "sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58)"
+    },
+    {
+      "limit": "Domicile-travail seul",
+      "effect": "les autres motifs de déplacement ne sont pas comptés ; le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Typologie des routes",
+      "effect": "les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Bus et cars de même poids",
+      "effect": "chaque bus et car pèse autant dans le facteur des transports en commun routiers, quel que soit son kilométrage (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Parc de voitures immatriculé",
+      "effect": "le parc est celui des adresses d'immatriculation, pas celui des voitures qui roulent sur le territoire ni de celles du domicile-travail (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Électricité comptée dans le transport",
+      "effect": "les inventaires comptent l'électricité des voitures dans le bâtiment : les écarts entre les deux secteurs se compensent (documentation, 7.3.1.3)"
+    },
+    {
+      "limit": "Facteur thermique moyen",
+      "effect": "le levier remplace un véhicule thermique moyen : il ne modélise pas la priorité aux véhicules les plus émetteurs (documentation, 7.3.5.5)"
+    },
+    {
+      "limit": "Parc de taille constante",
+      "effect": "le levier remplace des véhicules, il n'en ajoute pas (documentation, 7.3.5.5)"
     }
   ],
   "transport_marchandises_sobriete_logistique": [
@@ -539,6 +667,14 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Millésime",
       "effect": "t.km 2024, parc 2024 (révisable), OMINEA 2024"
+    },
+    {
+      "limit": "Lieux de chargement et de déchargement",
+      "effect": "les t.km sont affectées à ces lieux, pas aux trajets effectifs : les régions de transit ne reçoivent rien (documentation, 7.3.6.4)"
+    },
+    {
+      "limit": "Véhicules utilitaires légers",
+      "effect": "non couverts : seuls les poids lourds comptent (documentation, 7.3.6.4)"
     }
   ],
   "transport_marchandises_report_modal": [
@@ -663,6 +799,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Exhaustivité d'IREP",
       "effect": "les sites qui ne déclarent pas manquent (documentation, 7.8.5) ; les facteurs incluent la collecte (7.6.1.2)"
+    },
+    {
+      "limit": "Émissions au centre de traitement",
+      "effect": "elles sont attribuées à la collectivité où se trouve le centre, pas à celle qui produit les déchets (documentation, 7.6.2.4)"
     }
   ],
   "dechets_sobriete": [
@@ -681,6 +821,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Exhaustivité d'IREP",
       "effect": "les sites qui ne déclarent pas manquent (documentation, 7.8.5) ; les facteurs incluent la collecte (7.6.1.2)"
+    },
+    {
+      "limit": "Émissions au centre de traitement",
+      "effect": "elles sont attribuées à la collectivité où se trouve le centre, pas à celle qui produit les déchets (documentation, 7.6.2.4)"
     }
   ],
   "reseaux_chaleur": [
@@ -711,6 +855,10 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     {
       "limit": "Livraisons tous secteurs",
       "effect": "`CONSOTOT` couvre tous les secteurs, le froid compris (1,5 %) ; la documentation dit que PlanET ne couvre ni le tertiaire ni l'industrie : risque de double compte, à confirmer avec le CGDD"
+    },
+    {
+      "limit": "Nouveaux réseaux",
+      "effect": "non évalués : le levier travaille à chaleur livrée constante ; un nouveau réseau apparaît dans la consommation de chaleur du résidentiel et de l'agriculture (documentation, 7.5.1.6)"
     }
   ]
 }

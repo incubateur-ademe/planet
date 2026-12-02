@@ -112,13 +112,11 @@ describe('estimate', () => {
       expect(estimate(haiesRequest('1'))._unsafeUnwrap().appliedAssumptions).toEqual({})
     })
 
-    it('annonce la limite des rabais régionaux absents', () => {
-      expect(estimate(haiesRequest('1'))._unsafeUnwrap().limits).toEqual([
-        {
-          limit: 'Rabais régionaux absents',
-          effect:
-            'hors Grand-Ouest, le stockage est surestimé (rabais de 5 à 50 %, plus 10 % de risque de non-permanence)',
-        },
+    it('annonce ses limites, dont celles de la documentation fonctionnelle', () => {
+      expect(estimate(haiesRequest('1'))._unsafeUnwrap().limits.map(({ limit }) => limit)).toEqual([
+        'Rabais régionaux absents',
+        'Facteur moyen national',
+        'Fourchette du label bas carbone',
       ])
     })
 

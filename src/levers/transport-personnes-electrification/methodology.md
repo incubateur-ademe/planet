@@ -102,3 +102,10 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Périmètre des trajets | seuls les trajets domicile-travail de moins de 100 km comptent, alors que la part saisie porte sur le parc entier |
 | Taux de remplissage des voitures | 1,4 est la valeur « courte distance » de la Base Carbone (ENTD 2008), rapprochée du domicile-travail, valeur validée par l'équipe le 2026-11-19 ; partagé avec l'efficacité |
 | Deux-roues motorisés | sans terme ; hors périmètre selon la documentation fonctionnelle (p. 58) |
+| Domicile-travail seul | les autres motifs de déplacement ne sont pas comptés ; le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3) |
+| Typologie des routes | les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3) |
+| Bus et cars de même poids | chaque bus et car pèse autant dans le facteur des transports en commun routiers, quel que soit son kilométrage (documentation, 7.3.1.3) |
+| Parc de voitures immatriculé | le parc est celui des adresses d'immatriculation, pas celui des voitures qui roulent sur le territoire ni de celles du domicile-travail (documentation, 7.3.1.3) |
+| Électricité comptée dans le transport | les inventaires comptent l'électricité des voitures dans le bâtiment : les écarts entre les deux secteurs se compensent (documentation, 7.3.1.3) |
+| Facteur thermique moyen | le levier remplace un véhicule thermique moyen : il ne modélise pas la priorité aux véhicules les plus émetteurs (documentation, 7.3.5.5) |
+| Parc de taille constante | le levier remplace des véhicules, il n'en ajoute pas (documentation, 7.3.5.5) |

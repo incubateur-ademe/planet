@@ -143,6 +143,8 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | EPCI : consommation par m² uniforme | le fioul et le GPL d'un EPCI valent sa part des m² du département : un EPCI plus chauffé au fioul par m² que son département est sous-estimé |
 | EPCI et départements | la somme des 1 232 EPCI dépasse de 0,015 % celle des 96 départements (37,139 contre 37,133 MtCO2e) |
 | Jeux IRIS agrégés hors dépôt | `sdes-electricite-iris-…-par-departement.csv` et `sdes-gaz-iris-…-par-departement.csv` sont des extraits déjà sommés par département ; le jeu IRIS résidentiel complet n'est pas versionné |
+| Constructions postérieures au recensement | à l'EPCI, la part des m² vient du recensement : les logements construits depuis n'y sont pas, alors que la sobriété les concerne aussi (documentation, 7.2.4.6) |
+| Zone climatique | non prise en compte (documentation, 7.8.3) |
 
 ## Errata à remonter à l'ADEME
 

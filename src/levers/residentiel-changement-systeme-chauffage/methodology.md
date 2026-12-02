@@ -100,3 +100,5 @@ Les valeurs sont recalculées hors du dépôt (Python, `Decimal`) à partir des 
 | Effets rebond | non pris en compte (documentation, 7.2.3.6) |
 | Appareils plus performants à vecteur égal | non comptés : un seul rendement par vecteur (équation 8) ; remplacer une chaudière gaz ancienne par une chaudière gaz récente n'évite rien ici |
 | Outre-mer | 23 EPCI refusés (`missing_data`) faute de parc de logements |
+| Logements d'avant 1948 | non distingués de ceux de 1948 à 1971, alors que leur performance peut s'en écarter nettement (documentation, 7.2.1.4 et 7.8.3) |
+| Zone climatique | non prise en compte (documentation, 7.8.3) |

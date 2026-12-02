@@ -68,3 +68,4 @@ Le facteur moyen pondéré par les livraisons est de 0,0842 kgCO2e/kWh sur les 8
 | Un seul millésime | 2024 ; 2025 est publié au SDES |
 | Taux unique | un taux pour tous les réseaux ; la documentation (7.5.1.2) permet de viser certains réseaux |
 | Livraisons tous secteurs | `CONSOTOT` couvre tous les secteurs, le froid compris (1,5 %) ; la documentation dit que PlanET ne couvre ni le tertiaire ni l'industrie : risque de double compte, à confirmer avec le CGDD |
+| Nouveaux réseaux | non évalués : le levier travaille à chaleur livrée constante ; un nouveau réseau apparaît dans la consommation de chaleur du résidentiel et de l'agriculture (documentation, 7.5.1.6) |

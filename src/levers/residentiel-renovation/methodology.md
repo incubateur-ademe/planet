@@ -97,6 +97,8 @@ Les valeurs synthétiques et celles du département 35 (électricité, gaz, fiou
 | EPCI sans surface de logements | la consommation de l'EPCI, lue en amont, échoue déjà en `missing_data` ; le levier ne le vérifie pas une seconde fois |
 | Logements déjà rénovés | les consommations moyennes embarquent des logements déjà rénovés et le parc « disponible » à rénover n'est pas déduit : les gains sont sous-estimés (tableur, `B15`) |
 | Constructions postérieures au recensement | non comptées (documentation, p. 54) |
-| Effets rebond | non pris en compte (documentation, 7.2.2.6) |
+| Effets rebond | non pris en compte, ni le rattrapage des foyers en précarité énergétique ni le rebond de confort (documentation, 7.2.2.6) |
 | Bois | absent des données du territoire |
 | Outre-mer | 23 EPCI refusés (`missing_data`) faute de parc de logements |
+| Logements d'avant 1948 | non distingués de ceux de 1948 à 1971, alors que leur performance peut s'en écarter nettement (documentation, 7.2.1.4 et 7.8.3) |
+| Zone climatique | non prise en compte (documentation, 7.8.3) |
