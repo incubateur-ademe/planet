@@ -300,7 +300,7 @@ const LEVER_LIMITS: Readonly<Record<LeverId, readonly LeverLimit[]>> = {
     },
     {
       "limit": "Régions, départements et EPCI",
-      "effect": "les totaux diffèrent d'environ 1 % (4,48, 4,52 et 4,53 MtCO2e à 50 % du parc) : les consommations viennent de trois jeux différents (bilan régional, IRIS départemental, SDES à l'EPCI), la part éligible du même parc INSEE ; comme `residentiel_sobriete`"
+      "effect": "les totaux diffèrent d'environ 1 % (5,91, 5,98 et 5,97 MtCO2e à 50 % du parc) : les consommations viennent de trois jeux différents (bilan régional, IRIS départemental, SDES à l'EPCI), la part éligible du même parc INSEE ; comme `residentiel_sobriete`"
     },
     {
       "limit": "EPCI sans surface de logements",

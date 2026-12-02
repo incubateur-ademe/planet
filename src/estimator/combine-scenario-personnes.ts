@@ -48,7 +48,7 @@ const SHARED_LIMITS = LEVER_LIMITS.transport_personnes_efficacite.filter(({ limi
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, baisse de consommation, baisse du facteur thermique par les biocarburants et mix électrique ; ce qui n’est pas saisi n’est pas projeté, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
+    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, et mix électrique ; la baisse de consommation et les biocarburants suivent la SNBC3 sauf saisie, les bus au gaz suivant la consommation des poids lourds au gaz sans biocarburants ; le hors périmètre n’est projeté que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
 }
 
 // Source : choix de conception, non validé : limite annoncée d'une évolution saisie qui remplace la valeur nationale par défaut de la SNBC3 (consommation des véhicules, biocarburants)
@@ -220,7 +220,7 @@ function toPopulationAssumption({
       source:
         'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.1.3 et 8.2.3, propose par défaut l’évolution de la population selon l’Insee, absente du paquet',
       limit:
-        'Les passagers.km domicile-travail suivent aussi l’emploi et la répartition entre résidents, extérieurs et frontaliers : multiplier par la seule population est une approximation',
+        'Sans repartitionFluxDomicileTravail, tous les passagers.km domicile-travail suivent la seule population, alors qu’ils dépendent aussi de l’emploi et de la répartition entre résidents, extérieurs et frontaliers',
     },
   }
 }

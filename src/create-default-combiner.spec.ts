@@ -228,7 +228,7 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     expect(alone).toEqual(['176234.67', '181379.33', '185199.97', '844151.97'])
   })
 
-  it('projette la population sur les données livrées : +4 % donnent 713 132,81 tCO2e en région 84', () => {
+  it('projette la population sur les données livrées : +4 % donnent 609 667,14 tCO2e en région 84, avec la consommation et les biocarburants de la SNBC3', () => {
     const result = combine({
       id: 'scenario_personnes',
       territory: TERRITORY,
@@ -1303,7 +1303,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(Object.keys(result.appliedAssumptions)).toContain('unspecifiedTargetShares')
   })
 
-  it('projette la population sur les données livrées : +4 % donnent 2 399 611,51 tCO2e en région 84', () => {
+  it('projette la population sur les données livrées : +4 % donnent 2 590 263,87 tCO2e en région 84', () => {
     const result = combine({
       id: 'scenario_residentiel',
       territory: TERRITORY,

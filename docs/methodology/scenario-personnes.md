@@ -103,11 +103,11 @@ Un territoire à 1 000 000 passagers.km par semaine en voiture (0,14 kgCO2e/véh
 | Sobriété des déplacements | 687,88 | 687,88 | 687,88 |
 | Report modal | 703,89 | 1 391,77 | 782,1 |
 | Efficacité | 680,43 | 2 072,2 | 834,24 |
-| Électrification | 2 177,18 | 4 249,38 | 3 135,2 |
+| Électrification | 2 250,4 | 4 322,6 | 3 240,43 |
 
-Départ : 6 878,8 tCO2e. Total : 4 249,38 tCO2e évitées, contre 5 439,42 en additionnant les quatre leviers seuls. Valeurs recalculées de façon indépendante du code.
+Départ : 6 878,8 tCO2e. Total : 4 322,6 tCO2e évitées, contre 5 544,65 en additionnant les quatre leviers seuls. Valeurs du test `combine.spec.ts`.
 
-Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e (2 629,42 × 1,05), réduction nette 4 117,91.
+Avec une projection de +5 % de population : émissions projetées 2 684,01 tCO2e (2 556,2 × 1,05), réduction nette 4 194,79.
 
 ## Choix faits
 
