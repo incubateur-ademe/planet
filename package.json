@@ -32,6 +32,7 @@
     "build:data:snbc3-poids-lourds": "node src/dataset-builders/snbc3-poids-lourds/cli.ts",
     "build:data:snbc3-foret": "node src/dataset-builders/snbc3-foret/cli.ts",
     "build:data:snbc3-hypotheses-nationales": "node src/dataset-builders/snbc3-hypotheses-nationales/cli.ts",
+    "build:data:snbc3-emissions-transport": "node src/dataset-builders/snbc3-emissions-transport/cli.ts",
     "build:data:occupation-des-sols": "node src/dataset-builders/occupation-des-sols/cli.ts",
     "build:data:produits-bois": "node src/dataset-builders/produits-bois/cli.ts",
     "build:data:reseaux-chaleur": "node src/dataset-builders/reseaux-chaleur/cli.ts",

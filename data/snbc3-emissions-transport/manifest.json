@@ -1,0 +1,27 @@
+{
+  "datasets": [
+    {
+      "file": "emissions.csv",
+      "source": "Émissions de GES du transport de la SNBC3 (scénario AMS, run 3) en 2023, Hexagone, par sous-secteur : voitures particulières pour le domicile-travail et pour les autres motifs, bus et cars, deux-roues motorisés, véhicules utilitaires légers, poids lourds, autres transports (non routier). Somme sur les EPCI de l'Hexagone des valeurs brutes, avant recalage, des résultats territorialisés de l'outil ADEME de trajectoire GES de référence (version 2.3, publiée le 2026-11-12), dont la territorialisation conserve la trajectoire nationale (écart relatif entre la somme des EPCI et la trajectoire de l'Hexagone d'au plus 0,011 % par sous-secteur en 2023 ; les EPT et Paris sont exclus de la somme, comme dans l'outil). Sert de clé nationale de répartition des émissions hors périmètre du transport par type de véhicule. Licence non indiquée. Construit par pnpm build:data:snbc3-emissions-transport",
+      "link": "https://www.ecologie.gouv.fr/",
+      "vintage": "SNBC3, scénario AMS, run 3, année 2023",
+      "retrievedOn": "2026-12-02",
+      "checksum": "c0a1699b9e5693df1514f26f0ae93626f860c766913d02b8dc98e052ee73f859",
+      "keyColumn": "category",
+      "columns": [
+        { "name": "category", "unit": "code du sous-secteur : voitures_domicile_travail, voitures_autres_motifs, bus_cars, deux_roues, vul, poids_lourds, non_routier" },
+        { "name": "year", "unit": "année" },
+        { "name": "value", "unit": "MtCO2e" }
+      ],
+      "sources": [
+        {
+          "file": "sources/snbc3-emissions-transport-hexagone.csv",
+          "source": "Extraction du fichier resultats_territorialises.parquet de l'outil ADEME de trajectoire GES de référence, version 2.3 (empreinte sha256 du fichier d'origine : ed2a745999e0d687a851aa64cb3217053a5697de578752195f4325548480b3e1) : secteur Transports, type GES, niveau EPCI, zone HEXAGONE, année 2023, somme de valeur_brute par code_traj_supra, sans arrondi",
+          "retrievedOn": "2026-12-02",
+          "checksum": "31225018d770a74baf0b944dae706a1f31cb585345a35e5187107e2ee8c4f379"
+        }
+      ],
+      "controlTotals": { "value": "121.969562420662" }
+    }
+  ]
+}
