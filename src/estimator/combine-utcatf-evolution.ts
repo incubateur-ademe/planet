@@ -18,6 +18,7 @@ import {
   calculateWetlandDestructionEmissionFactor,
 } from '../domain/utcatf-evolution.ts'
 import { toOutput } from './chain-stages.ts'
+import { accumulateIndependentEvolutions } from './detail-projection.ts'
 import type { StructuralEvolution } from './combination.ts'
 import { DEFAULT_REFERENCE_YEAR, type ScenarioUtcatfRequest } from './scenario-utcatf-request.ts'
 
@@ -165,6 +166,31 @@ function combineUtcatfEvolution({
         },
         netEmissions: toEmissionTonnes(netEmissions),
         netBalance: toOutput(reduction.minus(netEmissions)),
+        steps: accumulateIndependentEvolutions([
+          { evolution: 'hedge_removal', applied: projection.kilometresHaiesArrachesParAn !== undefined, reduction: hedgeRemoval.negated() },
+          { evolution: 'forest_sink_decline', applied: true, reduction: forestSinkDecline.negated() },
+          { evolution: 'artificialisation', applied: projection.hectaresArtificialisesParAn !== undefined, reduction: artificialisation.negated() },
+          {
+            evolution: 'artificialisation_limitation',
+            applied: projection.hectaresArtificialisationEviteeParAn !== undefined,
+            reduction: artificialisationAvoided.negated(),
+          },
+          {
+            evolution: 'grassland_conversion',
+            applied: projection.hectaresPrairiesRetourneesParAn !== undefined,
+            reduction: grasslandConversion.negated(),
+          },
+          {
+            evolution: 'grassland_preservation',
+            applied: projection.hectaresPrairiesPreserveesParAn !== undefined,
+            reduction: grasslandPreservation.negated(),
+          },
+          {
+            evolution: 'wetland_destruction',
+            applied: projection.hectaresZonesHumidesDetruitesParAn !== undefined,
+            reduction: wetlandDestruction.negated(),
+          },
+        ]),
       },
       appliedAssumptions: {
         forestSinkDecline:

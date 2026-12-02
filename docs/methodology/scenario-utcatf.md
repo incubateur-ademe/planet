@@ -35,6 +35,8 @@ Cas de test chiffré (fixture à une région) : 6 ans, 100 ha de culture, 40 ha 
 
 Région 84, données livrées, horizon 2030 : la chute du puits forestier, 22,77 MtCO2e sur 6 ans (3,80 par an), dépasse largement les réductions des leviers de l'exemple (179 070 tCO2e) : `netBalance` est négatif. C'est l'enseignement principal du tableur sur ce secteur.
 
+`structuralEvolution.steps` détaille l'évolution comme les barres de la figure 8-7 de la documentation, dans cet ordre : `hedge_removal` (haies arrachées), `forest_sink_decline` (chute du puits forestier, toujours, la SNBC3 par défaut), `artificialisation`, `artificialisation_limitation`, `grassland_conversion` (prairies retournées), `grassland_preservation` (limitation du retournement), `wetland_destruction` (zones humides). Seules les tendances saisies apparaissent. Chaque étape donne `reduction`, l'opposé de l'émission (une émission est une réduction négative, une limitation une réduction positive), et `cumulativeReduction` ; la dernière vaut `− netEmissions`. Les tendances sont indépendantes : l'ordre ne change pas leurs montants. La barre « Limitation destruction ZH » de la figure n'a pas d'étape : la limitation n'est pas modélisée (décision du 2026-12-02).
+
 ## Particularités
 
 - `haies` et `pratiques_stockantes` ne dépendent pas du territoire : leurs paramètres sont des quantités absolues (kilomètres de haies, hectares). Le territoire du scénario ne sert qu'à `occupation_des_sols` et `produits_bois`.

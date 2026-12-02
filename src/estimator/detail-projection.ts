@@ -1,4 +1,5 @@
 import type BigNumber from 'bignumber.js'
+import { toBig } from '../domain/big-number.ts'
 import { toOutput } from './chain-stages.ts'
 import type { ProjectionEvolution, ProjectionStep } from './combination.ts'
 
@@ -33,5 +34,30 @@ function detailProjection<S>({
   ).steps
 }
 
-export { detailProjection }
+// Source : élément neutre de l'addition : aucune réduction cumulée avant la première évolution
+const NO_REDUCTION: BigNumber = toBig('0')
+
+type IndependentEvolution = {
+  readonly evolution: ProjectionEvolution
+  readonly applied: boolean
+  readonly reduction: BigNumber
+}
+
+type Accumulation = { readonly cumulative: BigNumber; readonly steps: readonly ProjectionStep[] }
+
+function accumulateIndependentEvolutions(evolutions: readonly IndependentEvolution[]): readonly ProjectionStep[] {
+  return evolutions.reduce<Accumulation>(
+    ({ cumulative, steps }, { evolution, applied, reduction }) => {
+      if (!applied) return { cumulative, steps }
+      const next = cumulative.plus(reduction)
+      return {
+        cumulative: next,
+        steps: [...steps, { evolution, reduction: toOutput(reduction), cumulativeReduction: toOutput(next) }],
+      }
+    },
+    { cumulative: NO_REDUCTION, steps: [] },
+  ).steps
+}
+
+export { accumulateIndependentEvolutions, detailProjection }
 export type { ProjectionStage }
