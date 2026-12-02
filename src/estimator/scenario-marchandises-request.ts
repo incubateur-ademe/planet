@@ -29,6 +29,7 @@ const marchandisesProjectionSchema = z.strictObject({
   baisseConsommationPoidsLourdsThermiques: fractionSchema.optional(),
   baisseConsommationPoidsLourdsElectriques: fractionSchema.optional(),
   hausseIncorporationBiocarburants: fractionSchema.optional(),
+  baisseConsommationVoiture: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
   emissionsHorsPerimetreParVehicule: outOfScopeByVehicleSchema.optional(),
 }).refine(

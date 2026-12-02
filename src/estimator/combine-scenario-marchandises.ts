@@ -42,7 +42,7 @@ const NEUTRAL_RATIOS = { thermal: toBig('1'), electric: toBig('1') }
 
 // Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : chaque type de véhicule suit sa propre chaîne d'évolutions
 const OUT_OF_SCOPE_CHAIN =
-  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les véhicules utilitaires légers suivent la population, la baisse de consommation et les biocarburants ; les poids lourds, la population, la baisse de consommation et les biocarburants ; le non routier, la seule population'
+  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les véhicules utilitaires légers suivent la population, la baisse de consommation des voitures thermiques (colonne N, SNBC3 sauf saisie de baisseConsommationVoiture) et les biocarburants du diesel ; les poids lourds, la population, la baisse de consommation et les biocarburants ; le non routier, la seule population'
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.3 : « Par défaut, PlanET propose la répartition au niveau national » ; émissions du transport de la SNBC3 en 2023, Hexagone (jeu snbc3-emissions-transport), sans les poids lourds, dans le périmètre des leviers
 const OUT_OF_SCOPE_KEY_SOURCE =
@@ -50,7 +50,7 @@ const OUT_OF_SCOPE_KEY_SOURCE =
 
 // Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des marchandises
 const OUT_OF_SCOPE_LIMIT =
-  'La baisse de consommation des véhicules utilitaires légers n’est pas appliquée : le paquet n’a pas la série de la SNBC3. Les poids lourds suivent le ratio du diesel et les biocarburants du diesel. La documentation (8.2.3) ne retient que la population pour ce hors périmètre ; le paquet suit le tableur'
+  'Les véhicules utilitaires légers suivent la baisse de consommation des voitures thermiques, comme le tableur, faute de série propre. Les poids lourds suivent le ratio du diesel et les biocarburants du diesel. La documentation (8.2.3) ne retient que la population pour ce hors périmètre ; le paquet suit le tableur'
 
 // Source : choix de conception, non validé : limite annoncée de la répartition d'un total par la clé nationale
 const OUT_OF_SCOPE_KEY_LIMIT =

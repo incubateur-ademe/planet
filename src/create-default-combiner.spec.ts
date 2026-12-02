@@ -736,7 +736,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
 
   const SCENARIOS = [
     PERSONNES,
-    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0 } },
+    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0, baisseConsommationVoiture: 0 } },
     {
       id: 'scenario_residentiel',
       parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } },
