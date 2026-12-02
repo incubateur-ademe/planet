@@ -16,7 +16,7 @@ import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population des sites de traitement',
   effect:
-    'Le résultat projeté suit la seule évolution de la population : les facteurs d’émission des sites, les déchets hors ménagers, les eaux usées et la captation du méthane ne sont pas projetés',
+    'Le résultat projeté suit la seule évolution de la population : les facteurs d’émission des sites, les déchets hors ménagers, les eaux usées et la captation du méthane ne sont pas projetés ; la documentation (8.3) considère ce hors périmètre constant',
 }
 
 // Source : choix de conception, non validé : limite du levier de sobriété (« Scénario global Déchets ») que la combinaison lève, puisqu'elle calcule le cumul que chaque levier seul ne calcule pas

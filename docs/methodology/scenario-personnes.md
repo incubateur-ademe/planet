@@ -103,8 +103,8 @@ Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e
 | 3 | La part ferroviaire est saisie une fois pour le scénario | choix de conception, non validé |
 | 4 | Un seul pourcentage de réduction des déplacements pour la voiture et le transport collectif, comme le levier : la documentation (7.3.2.1) parle d'un paramètre global « tous modes de transports confondus », que les formes du scénario global appliquent à chaque mode ; les deux-roues sont hors périmètre | documentation fonctionnelle 7.3.2.1 |
 | 5 | Les deux-roues motorisés restent hors périmètre | documentation fonctionnelle p. 58 |
-| 7 | La projection multiplie les passagers.km par la seule population, sans emploi ni catégories de flux | feuille `Scénario global transport` ; à arbitrer |
 | 6 | Les limites communes (périmètre, part du ferré, deux-roues, facteur des voitures) sont reprises du levier d'efficacité et toujours annoncées | choix de conception, non validé |
+| 7 | La projection multiplie les passagers.km par la population et, si la répartition des flux est saisie, par l'emploi selon les trois catégories de la documentation (résidents sur place, résidents hors du territoire, frontaliers) | documentation 8.2.3 ; feuille `Scénario global transport` |
 
 ## Limites
 

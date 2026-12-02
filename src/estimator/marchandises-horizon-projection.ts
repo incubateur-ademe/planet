@@ -152,7 +152,7 @@ function toHorizonAssumptions({
           : `${ENTERED_SOURCE} hausseIncorporationBiocarburants : hausse du taux d’incorporation de biocarburants dans le diesel entre 2023 et l’année d’horizon ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : facteur du diesel × (1 − (part cible − part actuelle))`,
       limit:
         overrides.biofuelIncrease === undefined
-          ? 'Le tableur applique la formule au facteur d’émission du diesel ; le paquet l’applique au facteur thermique du parc, tel que lu dans les données'
+          ? 'Le tableur applique la formule au facteur d’émission du diesel ; le paquet l’applique au facteur thermique du parc, gaz compris, tel que lu dans les données'
           : ENTERED_LIMIT,
     },
   }
