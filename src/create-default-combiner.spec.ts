@@ -1024,13 +1024,13 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     ].map((result) => result._unsafeUnwrap().reduction)
   }
 
-  it('additionne les quatre leviers indépendants sur les données livrées, région 84', () => {
+  it('additionne les quatre leviers indépendants dans l’ordre de la figure 8-7 (haies, produits bois, pratiques stockantes, occupation des sols), région 84', () => {
     const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     expect(result.steps.map(({ lever, reduction }) => [lever, reduction])).toEqual([
       ['haies', alone()[0]],
-      ['occupation_des_sols', alone()[1]],
       ['produits_bois', alone()[2]],
       ['pratiques_stockantes', alone()[3]],
+      ['occupation_des_sols', alone()[1]],
     ])
   })
 
