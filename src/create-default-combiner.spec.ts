@@ -558,6 +558,42 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
     expect(result).not.toHaveProperty('agricultureEvolution')
   })
 
+  it('détaille l’évolution comme les barres de la figure 8-2 : mix électrique et gazier, réseaux de chaleur, sélection génétique', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: {
+        elevageDurable: ELEVAGE,
+        batimentsMachinesAgricoles: { fractionReductionElectricite: '0.1', fractionReductionGazNaturel: '0.1', fractionReductionProduitsPetroliers: '0.1', fractionReductionChaleur: '0.1' },
+        projection: { anneeHorizon: 2030, selectionGenetique: '0.03', decarbonationElectricite: '0.2', reductionFacteurChaleur: '0.1' },
+      },
+    })._unsafeUnwrap()
+    const evolution = result.agricultureEvolution
+    const mix = toBig(evolution?.electricityDecarbonationReduction ?? '').plus(evolution?.gasDecarbonationReduction ?? '')
+    expect(evolution?.steps?.map(({ evolution: name }) => name)).toEqual([
+      'electricity_gas_mix',
+      'heat_networks',
+      'genetic_selection',
+    ])
+    const [mixStep, heatStep, geneticStep] = evolution?.steps ?? []
+    expect(toBig(mixStep?.reduction ?? '').minus(mix).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+    expect([heatStep?.reduction, geneticStep?.reduction]).toEqual([
+      evolution?.heatDecarbonationReduction,
+      evolution?.geneticSelectionReduction,
+    ])
+    const cumulated = toBig(evolution?.totalReduction ?? '').minus(result.reduction)
+    expect(toBig(evolution?.steps?.at(-1)?.cumulativeReduction ?? '').minus(cumulated).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('n’annonce que les évolutions appliquées : sans saisie, le mix gazier de la SNBC3 et la sélection génétique', () => {
+    const result = combine({
+      id: 'scenario_agriculture',
+      territory: TERRITORY,
+      parameters: { elevageDurable: ELEVAGE, projection: { anneeHorizon: 2030 } },
+    })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.steps?.map(({ evolution }) => evolution)).toEqual(['electricity_gas_mix', 'genetic_selection'])
+  })
+
   it('calcule un département : Rhône', () => {
     const result = selected('0.05', { elevageDurable: ELEVAGE }, { level: 'departement', code: '69' })._unsafeUnwrap()
     expect(Number(result.agricultureEvolution?.geneticSelectionReduction)).toBeGreaterThan(0)
