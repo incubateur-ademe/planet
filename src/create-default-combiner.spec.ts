@@ -1357,7 +1357,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       territory: TERRITORY,
       parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
       projectedEmissions: '2550182.72',
@@ -1380,7 +1380,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
         },
       },
     })._unsafeUnwrap()
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
       habitedSurfaceFactor: '0.942424',

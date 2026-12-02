@@ -21,6 +21,7 @@ import { applyResidentielRenovation } from '../levers/residentiel-renovation/ind
 import { applyResidentielSobriete, resolveConsumptionReduction } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
+import { detailResidentialProjection } from './detail-residential-projection.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -169,6 +170,16 @@ function combineResidentialLevers({
         ...(projection.densificationResidents === undefined && projection.densificationNouveauxArrivants === undefined
           ? {}
           : { habitedSurfaceFactor: habitedSurfaceFactor.decimalPlaces(HABITED_SURFACE_FACTOR_DECIMALS).toFixed() }),
+        steps: detailResidentialProjection({
+          afterLevers: chain.final,
+          habitedSurfaceFactor,
+          evolution,
+          entered: {
+            electricity: decarbonationElectricite !== undefined,
+            heat: projection.reductionFacteurChaleur !== undefined,
+            rebound: projection.effetRebond !== undefined,
+          },
+        }),
         horizonYear: anneeHorizon.toFixed(),
       },
     }

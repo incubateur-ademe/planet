@@ -8,6 +8,8 @@ export type {
   CombinationStep,
   Combiner,
   PopulationProjection,
+  ProjectionEvolution,
+  ProjectionStep,
   StructuralEvolution,
 } from './estimator/combine.ts'
 export { createEstimator } from './estimator/estimate.ts'

@@ -9,6 +9,14 @@ type CombinationStep = {
   readonly cumulativeReduction: string
 }
 
+type ProjectionEvolution = 'habited_surface' | 'electricity_mix' | 'gas_mix' | 'heat_networks' | 'rebound_effect'
+
+type ProjectionStep = {
+  readonly evolution: ProjectionEvolution
+  readonly reduction: string
+  readonly cumulativeReduction: string
+}
+
 type PopulationProjection = {
   readonly horizonYear?: string
   readonly populationFactor: string
@@ -17,6 +25,7 @@ type PopulationProjection = {
   readonly projectedOutOfScopeEmissions?: string
   readonly projectedTotalEmissions?: string
   readonly netReduction: string
+  readonly steps?: readonly ProjectionStep[]
 }
 
 type StructuralEvolutionEmissions = {
@@ -84,6 +93,8 @@ export type {
   CombinationStep,
   LeverCombination,
   PopulationProjection,
+  ProjectionEvolution,
+  ProjectionStep,
   ScenarioOutcome,
   StructuralEvolution,
   StructuralEvolutionEmissions,

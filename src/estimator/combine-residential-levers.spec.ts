@@ -197,7 +197,7 @@ describe('combineResidentialLevers, projection', () => {
   }
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 245,21 tCO2e projetées et 378,96 évitées', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '0.05' }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '245.21',
@@ -206,7 +206,7 @@ describe('combineResidentialLevers, projection', () => {
   })
 
   it('divise la surface par la densification, celle des nouveaux habitants valant par défaut celle des résidents : +5 % de population et 10 % de densification donnent 233,53 × 1,05 ÷ 1,1 = 222,91 tCO2e', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05', densificationResidents: '0.1' }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '0.05', densificationResidents: '0.1' }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       habitedSurfaceFactor: '0.954545',
@@ -263,7 +263,7 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
   }
 
   function afterLevers(result: ReturnType<typeof projectWith>) {
-    return toBig(result.baselineEmissions).minus(result.reduction)
+    return toBig(result.baselineEmissions ?? '').minus(result.reduction)
   }
 
   it('détaille les évolutions dans l’ordre de la figure 8-3 : surface habitée, mix électrique, mix gazier, réseaux de chaleur, effet rebond', () => {
