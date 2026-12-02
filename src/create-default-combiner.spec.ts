@@ -826,7 +826,7 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
     ).toBe('832')
   })
 
-  it('ne fait pas suivre aux bus et cars la baisse de consommation : 1 000 × 1,04 = 1 040 tCO2e', () => {
+  it('fait suivre aux bus et cars la baisse de consommation des transports collectifs (matrice C19:Q27, Q24) : 1 000 × 1,04 × 0,5 = 520 tCO2e', () => {
     expect(
       outOfScope({
         projection: {
@@ -834,7 +834,7 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
           baisseConsommationTransportsCollectifs: 0.5,
         },
       }),
-    ).toBe('1040')
+    ).toBe('520')
   })
 
   it('applique aux voitures l’électrification saisie dans les leviers, comme le tableur : 50 % de voitures électrifiées donnent 533,82 tCO2e en région 84', () => {
@@ -845,14 +845,30 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
     expect(electrified).toBe('533.82')
   })
 
-  it('n’applique pas le mix électrique, que le tableur ne retient pas pour le hors périmètre', () => {
+  it('applique le mix électrique à la part électrique des voitures (matrice C19:Q27, O22) : une baisse de 50 % est à mi-chemin entre 0 et 100 %', () => {
     const electrification = { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' }
-    const withMix = outOfScope({
-      projection: { emissionsHorsPerimetreParVehicule: ONLY_CARS, decarbonationElectricite: 0.5 },
-      parameters: { electrification },
-    })
-    const withoutMix = outOfScope({ projection: { emissionsHorsPerimetreParVehicule: ONLY_CARS }, parameters: { electrification } })
-    expect(withMix).toBe(withoutMix)
+    const withMix = (decarbonationElectricite: number) =>
+      toBig(
+        outOfScope({
+          projection: { emissionsHorsPerimetreParVehicule: ONLY_CARS, decarbonationElectricite },
+          parameters: { electrification },
+        }) ?? '',
+      )
+    const midpoint = withMix(0).plus(withMix(1)).dividedBy(2)
+    expect([withMix(1).isLessThan(withMix(0)), withMix(0.5).minus(midpoint).abs().isLessThan('0.01')]).toEqual([true, true])
+  })
+
+  it('applique le mix électrique à la part électrique des bus et cars (matrice C19:Q27, O24)', () => {
+    const electrification = { fractionElectrificationVoiture: '0', fractionElectrificationBus: '0.5' }
+    const busOnly = { voitures: 0, deuxRoues: 0, busCars: 1000 }
+    const withMix = (decarbonationElectricite: number) =>
+      toBig(
+        outOfScope({
+          projection: { emissionsHorsPerimetreParVehicule: busOnly, decarbonationElectricite },
+          parameters: { electrification },
+        }) ?? '',
+      )
+    expect(withMix(1).isLessThan(withMix(0))).toBe(true)
   })
 
   it('refuse un hors périmètre saisi à la fois en total et par type de véhicule, avec un exemple', () => {
@@ -883,7 +899,7 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
       parameters: { projection: { evolutionPopulation: 0, anneeHorizon: 2030, emissionsHorsPerimetreParVehicule: ONLY_CARS } },
     })._unsafeUnwrap().appliedAssumptions['outOfScopeEmissions']
     expect(assumption?.value).toBe('voitures 1000, deux-roues 0, bus et cars 0')
-    expect(assumption?.source).toContain('mix électrique n’est pas appliqué')
+    expect(assumption?.source).toContain('le mix électrique s’applique aux voitures et aux bus et cars')
   })
 
   it('répartit un total avec la clé nationale de la SNBC3 en 2023, voitures 89,32 % : 1 040 × (1 − 0,1 × 0,8932) = 947,11 tCO2e', () => {
