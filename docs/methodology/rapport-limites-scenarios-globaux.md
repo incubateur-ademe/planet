@@ -16,7 +16,7 @@
 | Personnes | population, emploi avec flux, consommation, biocarburants et mix électrique saisis | séries nationales par défaut, répartition des flux par mode ; hors périmètre par type de véhicule, saisi ou réparti avec la clé nationale |
 | Agriculture | mix électrique et réseaux de chaleur saisis, mix gazier et sélection génétique SNBC3 par défaut, comme la feuille `SG Agriculture` | mix électrique par défaut |
 | UTCATF | rythmes saisis et chute du puits forestier de la SNBC3 | nouvelles forêts en tCO2e par an, zones humides vers cultures |
-| Résidentiel | population, m² par habitant, mix électrique et gazier, réseaux de chaleur et effet rebond saisis | séries nationales par défaut, bâtiments neufs, hors périmètre |
+| Résidentiel | population, densification de l'habitat, mix électrique et gazier, réseaux de chaleur et effet rebond saisis | séries nationales par défaut, bâtiments neufs, hors périmètre |
 
 **À challenger** : l'UTCATF et l'agriculture ne livrent que des réductions de leviers, sans les évolutions structurelles qui peuvent les dépasser (la chute du puits forestier national, par exemple). Un résultat sans ces évolutions peut donner une image trop favorable.
 

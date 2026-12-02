@@ -1,7 +1,7 @@
 import type BigNumber from 'bignumber.js'
 import { ok, type Result } from 'neverthrow'
-import { toBig } from '../domain/big-number.ts'
 import type { InvalidRequest } from '../application/estimate/estimation-error.ts'
+import { calculateHabitedSurfaceFactor } from '../domain/habited-surface.ts'
 import type { HousingSurface } from '../domain/housing-surface.ts'
 import {
   calculateResidentialEmissions,
@@ -11,6 +11,7 @@ import {
   type ResidentialState,
 } from '../domain/residential-energy.ts'
 import type { ResidentialEnergyVector } from '../domain/residential-heating-shares.ts'
+import { quantity } from '../domain/units.ts'
 import {
   applyResidentielChangementSystemeChauffage,
   calculateCurrentUsefulShares,
@@ -24,11 +25,11 @@ import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 
-// Source : élément neutre de la multiplication, pour le facteur « 1 + évolution » des m² par habitant
-const ONE: BigNumber = toBig('1')
+// Source : choix de conception, non validé : sans densification saisie, la surface par habitant reste constante
+const NO_DENSIFICATION = quantity<'RelativeChange'>('0')
 
-// Source : choix de conception, non validé : sans évolution saisie des m² par habitant, la surface par habitant reste constante
-const NO_SURFACE_EVOLUTION: BigNumber = toBig('0')
+// Source : choix de conception, non validé : précision annoncée du facteur de surface habitée, quotient sans fin exacte
+const HABITED_SURFACE_FACTOR_DECIMALS = 6
 
 type ResidentialStage = Stage<ResidentialState>
 
@@ -137,7 +138,12 @@ function combineResidentialLevers({
     }
     const { projection } = parameters
     if (projection === undefined) return combination
-    const surfaceFactor = ONE.plus(projection.evolutionSurfaceParHabitant ?? NO_SURFACE_EVOLUTION)
+    const residentDensification = projection.densificationResidents ?? NO_DENSIFICATION
+    const habitedSurfaceFactor = calculateHabitedSurfaceFactor({
+      populationEvolution: projection.evolutionPopulation,
+      residentDensification,
+      newcomerDensification: projection.densificationNouveauxArrivants ?? residentDensification,
+    })
     const { anneeHorizon, decarbonationElectricite, decarbonationGaz } = projection
     const evolution = {
       electricityFactorReduction: decarbonationElectricite ?? NO_DECARBONATION,
@@ -155,12 +161,14 @@ function combineResidentialLevers({
           ...(projection.emissionsHorsPerimetre === undefined
             ? {}
             : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
-          scale: ({ state: toScale, factor }) =>
-            evolveResidentialState({ state: toScale, scaleFactor: factor.times(surfaceFactor), evolution }),
+          scale: ({ state: toScale }) =>
+            evolveResidentialState({ state: toScale, scaleFactor: habitedSurfaceFactor, evolution }),
           calculateEmissions: calculateResidentialEmissions,
           calculateReduction: calculateResidentialEmissionsReduction,
         }),
-        ...(projection.evolutionSurfaceParHabitant === undefined ? {} : { surfaceFactor: surfaceFactor.toFixed() }),
+        ...(projection.densificationResidents === undefined && projection.densificationNouveauxArrivants === undefined
+          ? {}
+          : { habitedSurfaceFactor: habitedSurfaceFactor.decimalPlaces(HABITED_SURFACE_FACTOR_DECIMALS).toFixed() }),
         horizonYear: anneeHorizon.toFixed(),
       },
     }

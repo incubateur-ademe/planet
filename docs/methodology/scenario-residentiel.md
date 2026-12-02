@@ -21,11 +21,13 @@ Les parts cibles du changement de système non précisées sont résolues sur l'
 Le bloc `projection` applique, après les leviers, l'évolution de la surface habitée à toutes les consommations (feuille `SG Résidentiel`, « Evolution de la surface habitée, croisement des hypothèses d'évolutions de population et de m² par habitant »). C'est la forme du tableur quand la surface baisse (`C × S futur ÷ S actuel`). Quand elle augmente, le tableur garde la consommation des leviers et y ajoute celle des logements neufs, au niveau RE2020. Le paquet ignore les logements neufs, par décision de l'équipe, et met toute la consommation à l'échelle : les m² nouveaux prennent l'intensité du parc existant, ce qui surestime les émissions projetées.
 
 ```
-S4 = S3 × (1 + evolutionPopulation) × (1 + evolutionSurfaceParHabitant)
+facteur de surface habitée = 1 ÷ (1 + densificationResidents) + evolutionPopulation ÷ (1 + densificationNouveauxArrivants)   si la population augmente
+                            = (1 + evolutionPopulation) ÷ (1 + densificationResidents)                                  sinon
+S4 = S3 × facteur de surface habitée
 émissions projetées = émissions(S4)       réduction nette = E0 − émissions(S4)
 ```
 
-`evolutionPopulation` est requise (variation relative, au moins `-1`) ; `evolutionSurfaceParHabitant` est facultative et vaut 0 par défaut. Elles sont saisies : la documentation propose par défaut l'évolution de la population de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `surfaceFactor` (si saisi), `projectedEmissions` et `netReduction`. `reduction` et `steps` ne changent pas.
+C'est la forme du tableur (formes E250:J252) : la surface par habitant future vaut l'actuelle ÷ (1 + densification), pour les résidents et pour les nouveaux habitants. `evolutionPopulation` est requise (variation relative, au moins `-1`) ; `densificationResidents` est facultative et vaut 0 par défaut ; `densificationNouveauxArrivants` vaut par défaut `densificationResidents` (ligne 253 : « Les deux valeurs peuvent être prises égales par défaut »). Une densification négative modélise la décohabitation ; elle doit rester supérieure à −1. Ces valeurs sont saisies : la documentation propose par défaut l'évolution de la population de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `habitedSurfaceFactor` (si une densification est saisie, à 6 décimales), `projectedEmissions` et `netReduction`. Depuis le 2026-12-02, la densification remplace `evolutionSurfaceParHabitant`, qui multipliait par `1 + évolution` au lieu de diviser par `1 + densification` et ne distinguait pas les nouveaux habitants. `reduction` et `steps` ne changent pas.
 
 Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`. Seul le mix gazier a une valeur par défaut, lue dans la SNBC3 (run 3) ; le mix électrique et les réseaux de chaleur n'ont pas de série nationale publiée sous cette forme :
 
@@ -63,7 +65,7 @@ Un territoire à 1 000 MWh d'électricité, 2 000 de gaz, 500 de fioul, 100 de G
 
 Les trois leviers seuls donneraient 483,5 tCO2e. Valeurs du test `combine-residential-levers.spec.ts`.
 
-Avec une projection de +5 % de population : émissions projetées 245,21 tCO2e (233,53 × 1,05), réduction nette 378,96 ; avec en plus +2 % de m² par habitant : 250,11 et 374,06.
+Avec une projection de +5 % de population : émissions projetées 245,21 tCO2e (233,53 × 1,05), réduction nette 378,96 ; avec en plus 10 % de densification : 233,53 × 1,05 ÷ 1,1 = 222,91 et 401,25.
 
 ## Choix faits
 

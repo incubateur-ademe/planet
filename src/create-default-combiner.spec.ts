@@ -1365,6 +1365,19 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 
+  it('garde la surface des résidents quand seule la densification des nouveaux habitants est saisie, et l’annonce', () => {
+    const result = combine({
+      id: 'scenario_residentiel',
+      territory: TERRITORY,
+      parameters: {
+        ...PARAMETERS,
+        projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, densificationNouveauxArrivants: '0.2' },
+      },
+    })._unsafeUnwrap()
+    expect(result.projection?.habitedSurfaceFactor).toBe('1.033333')
+    expect(result.appliedAssumptions['housingDensification']?.value).toBe('résidents 0, nouveaux habitants 0.2')
+  })
+
   it.each(['densificationResidents', 'densificationNouveauxArrivants'])('refuse une densification de −100 % ou moins, avec un exemple : %s', (parameter) => {
     const [issue] = combine({
       id: 'scenario_residentiel',

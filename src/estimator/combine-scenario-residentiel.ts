@@ -11,6 +11,7 @@ import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import type { LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { createResidentialState } from '../domain/residential-energy.ts'
+import { quantity } from '../domain/units.ts'
 import { toChangementSystemeAssumptions } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.ts'
 import { toConsumptionReductionAssumption } from '../levers/residentiel-sobriete/index.ts'
@@ -28,14 +29,17 @@ const SCENARIO_RESIDENTIEL_LEVERS: readonly LeverId[] = [
   'residentiel_sobriete',
 ]
 
+// Source : feuille SG Résidentiel du tableur PlanET, ligne 253 : sans densification saisie, la surface par habitant reste constante
+const NO_DENSIFICATION = quantity<'RelativeChange'>('0')
+
 // Source : choix de conception, non validé : la rénovation et le changement de système annoncent la même hypothèse nationalHeatingShares avec des textes différents ; celle de la rénovation prend ce nom quand les deux leviers sont demandés
 const RENOVATION_NATIONAL_HEATING_SHARES = 'renovationNationalHeatingShares'
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille `SG Résidentiel` : les consommations suivent l'évolution de la surface habitée, de la population et des m² par habitant, des facteurs d'émission (mix électrique, mix gazier, réseaux de chaleur) et de l'effet rebond
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille `SG Résidentiel` : les consommations suivent l'évolution de la surface habitée, de la population et de la densification de l'habitat, des facteurs d'émission (mix électrique, mix gazier, réseaux de chaleur) et de l'effet rebond
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
-  limit: 'Projection limitée à la population, aux m² par habitant et aux évolutions saisies',
+  limit: 'Projection limitée à la population, à la densification et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit la surface habitée, produit de l’évolution de la population et de celle des m² par habitant, toutes les consommations variant comme elle, puis les baisses de facteur d’émission de l’électricité, du gaz et des réseaux de chaleur et l’effet rebond saisis ; ceux qui ne sont pas saisis et les bâtiments neufs ne sont pas projetés, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
+    'Le résultat projeté suit la surface habitée, qui croise l’évolution de la population et la densification de l’habitat des résidents et des nouveaux habitants, toutes les consommations variant comme elle, puis les baisses de facteur d’émission de l’électricité, du gaz et des réseaux de chaleur et l’effet rebond saisis ; ceux qui ne sont pas saisis et les bâtiments neufs ne sont pas projetés, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
 }
 
 // Source : feuille SG Résidentiel du tableur PlanET, ligne 270 : « il a été choisi de considérer que ces émissions sont proportionnelles à la population » ; émissions hors périmètre après évolution = émissions initiales × (1 + évolution de la population)
@@ -44,7 +48,7 @@ const OUT_OF_SCOPE_SOURCE =
 
 // Source : choix de conception, non validé : limite annoncée du hors périmètre saisi du résidentiel
 const OUT_OF_SCOPE_LIMIT =
-  'Suit la seule population, pas les m² par habitant ni les mix énergétiques, comme le tableur'
+  'Suit la seule population, pas la densification ni les mix énergétiques, comme le tableur'
 
 // Source : choix de conception, non validé : source annoncée des baisses de facteur d'émission saisies de la projection résidentielle
 function MIX_SOURCE(block: string, how: string): string {
@@ -71,16 +75,19 @@ function toProjectionAssumptions({
   defaultGasShare: BigNumber
 }): AppliedAssumptions {
   if (projection === undefined) return {}
+  const { densificationResidents, densificationNouveauxArrivants } = projection
+  const residentDensification = densificationResidents ?? NO_DENSIFICATION
+  const newcomerDensification = densificationNouveauxArrivants ?? residentDensification
   const surfaceAssumption =
-    projection.evolutionSurfaceParHabitant === undefined
+    densificationResidents === undefined && densificationNouveauxArrivants === undefined
       ? {}
       : {
-          surfacePerInhabitantEvolution: {
-            value: projection.evolutionSurfaceParHabitant.toFixed(),
+          housingDensification: {
+            value: `résidents ${residentDensification.toFixed()}, nouveaux habitants ${newcomerDensification.toFixed()}`,
             source:
-              'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille SG Résidentiel (« Evolution de la surface habitée, croisement des hypothèses d’évolutions de population et de m² par habitant »)',
+              'Valeur saisie : feuille SG Résidentiel, « Evolution de la surface habitée » (E250:J252) : surface par habitant future = actuelle ÷ (1 + densification) ; population en hausse : population initiale × surface par résident + nouveaux habitants × surface par nouvel habitant ; en baisse : population future × surface par résident. La densification des nouveaux habitants vaut celle des résidents si elle n’est pas saisie (ligne 253 : « Les deux valeurs peuvent être prises égales par défaut »)',
             limit:
-              'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée. C’est la forme du tableur quand la surface baisse ; quand elle augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore : les m² nouveaux prennent l’intensité du parc existant et les émissions projetées sont surestimées',
+              'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée. Quand la surface augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore : les m² nouveaux prennent l’intensité du parc existant et les émissions projetées sont surestimées',
           },
         }
   const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } = projection

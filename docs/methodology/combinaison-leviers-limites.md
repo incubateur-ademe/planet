@@ -124,7 +124,7 @@ Les émissions sont la somme `consommation × FE` sur les six vecteurs. Le FE de
 
 ### Projection
 
-D'après le tableur : évolution de la surface habitée (population croisée avec les m² par habitant), mix électrique, mix gazier, décarbonation des réseaux de chaleur, effet rebond. Le hors périmètre (gaz fluorés, produits et engins domestiques) ne suit que la population.
+D'après le tableur : évolution de la surface habitée (population croisée avec la densification de l'habitat), mix électrique, mix gazier, décarbonation des réseaux de chaleur, effet rebond. Le hors périmètre (gaz fluorés, produits et engins domestiques) ne suit que la population.
 
 ### Ce qui nous limite en plus
 
