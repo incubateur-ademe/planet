@@ -17,18 +17,30 @@ type TargetShares = Readonly<Record<HeatingVector, Fraction>>
 // Source : choix de conception, non validé : un territoire sans énergie de chauffage et d'ECS n'a pas de mix actuel
 const NO_CURRENT_SHARE: Fraction = quantity<'Fraction'>('0')
 
-function currentFinalEnergy(
-  consumption: ResidentialConsumption,
-  wood: MegawattHours,
-): Readonly<Record<HeatingVector, MegawattHours>> {
-  const final = (vector: Exclude<HeatingVector, 'wood'>, total: MegawattHours): MegawattHours =>
-    quantity<'MegawattHours'>(total.times(HEATING_AND_HOT_WATER_SHARE[vector]).toFixed())
+// Source : le total d'un vecteur vaut 100 % de sa consommation : la part hors chauffage et ECS est le complément de HEATING_AND_HOT_WATER_SHARE
+const WHOLE_CONSUMPTION: Fraction = quantity<'Fraction'>('1')
+
+type ConsumptionHistory = {
+  readonly consumption: ResidentialConsumption
+  readonly initialConsumption: ResidentialConsumption
+}
+
+function currentFinalEnergy({
+  consumption,
+  initialConsumption,
+  wood,
+}: ConsumptionHistory & { wood: MegawattHours }): Readonly<Record<HeatingVector, MegawattHours>> {
+  const final = (vector: Exclude<HeatingVector, 'wood'>): MegawattHours => {
+    const otherUsesShare = WHOLE_CONSUMPTION.minus(HEATING_AND_HOT_WATER_SHARE[vector])
+    const otherUses = initialConsumption[vector].times(otherUsesShare)
+    return quantity<'MegawattHours'>(consumption[vector].minus(otherUses).toFixed())
+  }
   return {
-    electricity: final('electricity', consumption.electricity),
-    naturalGas: final('naturalGas', consumption.naturalGas),
-    fuelOil: final('fuelOil', consumption.fuelOil),
+    electricity: final('electricity'),
+    naturalGas: final('naturalGas'),
+    fuelOil: final('fuelOil'),
     wood,
-    heat: final('heat', consumption.heat),
+    heat: final('heat'),
   }
 }
 
@@ -37,8 +49,8 @@ type CurrentUsefulShares = {
   readonly shares: TargetShares
 }
 
-function calculateCurrentUsefulShares(consumption: ResidentialConsumption): CurrentUsefulShares {
-  const current = currentFinalEnergy(consumption, NO_WOOD_CONSUMPTION)
+function calculateCurrentUsefulShares(history: ConsumptionHistory): CurrentUsefulShares {
+  const current = currentFinalEnergy({ ...history, wood: NO_WOOD_CONSUMPTION })
   const usefulOf = (vector: HeatingVector): MegawattHours =>
     quantity<'MegawattHours'>(current[vector].times(HEATING_EFFICIENCY[vector]).toFixed())
   const usefulEnergy = quantity<'MegawattHours'>(
@@ -69,12 +81,18 @@ function calculateCurrentUsefulShares(consumption: ResidentialConsumption): Curr
 function applyResidentielChangementSystemeChauffage({
   state,
   targetShares,
+  initialConsumption,
 }: {
   state: ResidentialState
   targetShares: TargetShares
+  initialConsumption: ResidentialConsumption
 }): ResidentialState {
   const vectors: readonly HeatingVector[] = ['electricity', 'naturalGas', 'fuelOil', 'wood', 'heat']
-  const current = currentFinalEnergy(toResidentialConsumption(state), state.consumption.wood)
+  const current = currentFinalEnergy({
+    consumption: toResidentialConsumption(state),
+    initialConsumption,
+    wood: state.consumption.wood,
+  })
   const usefulEnergy = sum(vectors.map((vector) => current[vector].times(HEATING_EFFICIENCY[vector])))
   if (usefulEnergy.isZero()) return state
   const shiftedConsumption = Object.fromEntries(

@@ -31,7 +31,7 @@ function estimate(
   return getCommunesOf(territory)
     .andThen((communes) => getResidentialInputs({ dataSource, territory, communes }))
     .andThen(({ consumption, heatEmissionFactor }) =>
-      resolveTargetShares({ requested, current: calculateCurrentUsefulShares(consumption) }).map(
+      resolveTargetShares({ requested, current: calculateCurrentUsefulShares({ consumption, initialConsumption: consumption }) }).map(
         (targetShares) =>
           toEstimateResult(
             calculateResidentielChangementSystemeChauffageReduction({

@@ -351,6 +351,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Parts cibles non précisées | résolues sur l'état après la rénovation | le tableur ne dit pas sur quel état | nul si aucune part n'est laissée libre |
+| Base du changement de système après la rénovation | chauffage et ECS restants : consommation après rénovation moins les autres usages du départ (depuis le 2026-12-02 ; avant, part nationale × consommation restante, qui comptait comme chauffage une part de l'énergie évitée) | le tableur ne dit pas sur quel état prendre l'énergie utile (`SG Résidentiel`, formes I76:U83) | cas de test : 265,8 tCO2e au lieu de 266,68 ; région 84 : 1 117 547,52 au lieu de 1 073 330,49 |
 | Facteurs d'émission | ceux du départ, sauf le mix gazier de la SNBC3 par défaut (saisie qui le remplace) et les baisses saisies de l'électricité et des réseaux de chaleur à l'horizon | le mix électrique du CITEPA par défaut | série non publiée : la collectivité saisit |
 | Évolution de la surface habitée | population et m² par habitant saisis, appliqués à toutes les consommations | la projection de l'Insee et la part des consommations qui dépend de la surface | données Insee absentes du paquet |
 | Effet rebond | pourcentage saisi, appliqué à toute la consommation restante après les leviers | l'appliquer aux seuls logements rénovés, comme le rattache le tableur (« consommation des logements après rénovation ») | le paquet ne distingue pas les logements rénovés après la chaîne |

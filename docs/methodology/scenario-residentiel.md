@@ -9,12 +9,12 @@ Les leviers s'appliquent dans l'ordre de la feuille `SG Résidentiel` du tableur
 ```
 S0 = consommation du territoire par vecteur
 S1 = rénovation(S0)                  consommation chauffage et ECS − énergie évitée (35 % pour les logements d'avant 1971, plafond BBC pour les collectifs d'après 1971) × part du parc rénové
-S2 = changement de système(S1)       énergie utile répartie selon les parts cibles, divisée par le rendement du vecteur (un seul par vecteur, équation 8)
+S2 = changement de système(S1)       énergie utile du chauffage et de l'ECS de S1 répartie selon les parts cibles, divisée par le rendement du vecteur (un seul par vecteur, équation 8)
 S3 = sobriété(S2)                    toutes les consommations × (1 − ménages × baisse)
 réduction = émissions(S0) − émissions(S3)
 ```
 
-Les parts cibles du changement de système non précisées sont résolues sur l'état **après la rénovation** : le mix actuel de l'énergie utile est celui de la consommation restante.
+Les parts cibles du changement de système non précisées sont résolues sur l'état **après la rénovation** : le mix actuel de l'énergie utile est celui du chauffage et de l'ECS restants. Le chauffage et l'ECS de S1 valent la consommation de S1 moins les autres usages de S0 (consommation de S0 × (1 − part nationale du chauffage et de l'ECS)) : la rénovation ne retire que du chauffage et de l'ECS, les autres usages restent ceux du départ.
 
 ## Projection de la surface habitée (en option)
 
@@ -58,12 +58,12 @@ Un territoire à 1 000 MWh d'électricité, 2 000 de gaz, 500 de fioul, 100 de G
 |---|---|---|---|
 | Départ | 624,17 tCO2e | | |
 | Rénovation | 98,9 | 98,9 | 98,9 |
-| Changement de système | 266,68 | 365,58 | 322,18 |
-| Sobriété | 25,86 | 391,43 | 62,42 |
+| Changement de système | 265,8 | 364,69 | 322,18 |
+| Sobriété | 25,95 | 390,64 | 62,42 |
 
 Les trois leviers seuls donneraient 483,5 tCO2e. Valeurs du test `combine-residential-levers.spec.ts`.
 
-Avec une projection de +5 % de population : émissions projetées 244,37 tCO2e (232,74 × 1,05), réduction nette 379,8 ; avec en plus +2 % de m² par habitant : 249,26 et 374,91.
+Avec une projection de +5 % de population : émissions projetées 245,21 tCO2e (233,53 × 1,05), réduction nette 378,96 ; avec en plus +2 % de m² par habitant : 250,11 et 374,06.
 
 ## Choix faits
 
@@ -76,6 +76,7 @@ Avec une projection de +5 % de population : émissions projetées 244,37 tCO2e (
 | 5 | Si la rénovation et le changement de système sont demandés ensemble, l'hypothèse de la rénovation `nationalHeatingShares` est annoncée sous le nom `renovationNationalHeatingShares` | choix de conception, non validé |
 | 6 | Les surfaces de logements ne sont lues qu'avec la rénovation | choix de conception |
 | 7 | La surface habitée multiplie toutes les consommations, sans distinguer les usages qui n'en dépendent pas ni ajouter les logements neufs | approximation du paquet : forme du tableur quand la surface baisse ; quand elle augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore |
+| 8 | Après la rénovation, le changement de système part du chauffage et de l'ECS restants (consommation moins les autres usages du départ), et non de la part nationale appliquée à la consommation restante | cohérence avec la rénovation, qui ne retire que du chauffage et de l'ECS ; le tableur ne dit pas sur quel état prendre l'énergie utile |
 
 ## Limites
 

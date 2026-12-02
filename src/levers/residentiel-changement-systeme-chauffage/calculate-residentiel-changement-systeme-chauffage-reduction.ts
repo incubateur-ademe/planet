@@ -21,7 +21,7 @@ function calculateResidentielChangementSystemeChauffageReduction({
   heatEmissionFactor: KgCo2ePerKwh
 }): TonnesCo2ePerYear {
   const before = createResidentialState({ consumption, heatEmissionFactor })
-  const after = applyResidentielChangementSystemeChauffage({ state: before, targetShares })
+  const after = applyResidentielChangementSystemeChauffage({ state: before, targetShares, initialConsumption: consumption })
   return calculateResidentialEmissionsReduction({ before, after })
 }
 

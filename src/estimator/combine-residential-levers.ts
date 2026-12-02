@@ -71,19 +71,25 @@ function toRequestedShares(changement: NonNullable<ResidentialParameters['change
 function changementSystemeChauffageStages({
   parameters,
   stateBeforeChange,
+  initialState,
 }: {
   parameters: ResidentialParameters
   stateBeforeChange: ResidentialState
+  initialState: ResidentialState
 }): Result<readonly ResidentialStage[], InvalidRequest> {
   const { changementSystemeChauffage } = parameters
   if (changementSystemeChauffage === undefined) return ok([])
+  const initialConsumption = toResidentialConsumption(initialState)
   return resolveTargetShares({
     requested: toRequestedShares(changementSystemeChauffage),
-    current: calculateCurrentUsefulShares(toResidentialConsumption(stateBeforeChange)),
+    current: calculateCurrentUsefulShares({
+      consumption: toResidentialConsumption(stateBeforeChange),
+      initialConsumption,
+    }),
   }).map((targetShares) => [
     {
       lever: 'residentiel_changement_systeme_chauffage',
-      apply: (state) => applyResidentielChangementSystemeChauffage({ state, targetShares }),
+      apply: (state) => applyResidentielChangementSystemeChauffage({ state, targetShares, initialConsumption }),
     },
   ])
 }
@@ -118,7 +124,7 @@ function combineResidentialLevers({
 }): Result<LeverCombination, InvalidRequest> {
   const renovation = renovationStages({ parameters, housingSurfaces })
   const stateBeforeChange = renovation.reduce((current, stage) => stage.apply(current), state)
-  return changementSystemeChauffageStages({ parameters, stateBeforeChange }).map((changement) => {
+  return changementSystemeChauffageStages({ parameters, stateBeforeChange, initialState: state }).map((changement) => {
     const chain = chainStages({
       initial: state,
       stages: [...renovation, ...changement, ...sobrieteStages(parameters)],
