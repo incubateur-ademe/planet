@@ -40,16 +40,6 @@ function combineScenarioUtcatf({
         ),
     }),
     ...requestedLever({
-      lever: 'occupation_des_sols',
-      level,
-      parameters: parameters.occupationDesSols,
-      estimate: (input) =>
-        estimateOccupationDesSols(
-          { id: 'occupation_des_sols', territory: { ...territory, level: input.level }, parameters: input.parameters },
-          context,
-        ),
-    }),
-    ...requestedLever({
       lever: 'produits_bois',
       level,
       parameters: parameters.produitsBois,
@@ -66,6 +56,16 @@ function combineScenarioUtcatf({
       estimate: (input) =>
         ok(
           estimatePratiquesStockantes({ id: 'pratiques_stockantes', parameters: input.parameters }),
+        ),
+    }),
+    ...requestedLever({
+      lever: 'occupation_des_sols',
+      level,
+      parameters: parameters.occupationDesSols,
+      estimate: (input) =>
+        estimateOccupationDesSols(
+          { id: 'occupation_des_sols', territory: { ...territory, level: input.level }, parameters: input.parameters },
+          context,
         ),
     }),
   ]).andThen(({ combination, statuses, appliedAssumptions }) => {
