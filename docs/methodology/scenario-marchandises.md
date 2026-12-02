@@ -44,7 +44,7 @@ Entre deux années données (2023, 2030, 2035, 2040, 2045, 2050), la consommatio
 
 Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l'électrique au facteur électrique, sans pondération par motorisation (choix 9). #### Remplacer les valeurs de la SNBC3
 
-Trois paramètres facultatifs remplacent les valeurs lues dans la SNBC3, de 0 à 1 : `baisseConsommationPoidsLourdsThermiques` (ratio thermique = `1 − valeur`), `baisseConsommationPoidsLourdsElectriques` (ratio électrique = `1 − valeur`) et `hausseIncorporationBiocarburants` (ratio biocarburant = `1 − valeur`). Chacun remplace sa valeur seule ; les autres restent celles de la SNBC3. `appliedAssumptions` annonce « Valeur saisie » pour chaque valeur remplacée. Cas de test : les valeurs 0,1, 0,1 et 0,05, celles de la SNBC3 dans le jeu de test, redonnent 43,79 tCO2e projetées ; 0,2, 0,1 et 0,04 donnent des ratios de 0,8, 0,9 et 0,96.
+Trois paramètres facultatifs remplacent les valeurs lues dans la SNBC3, de 0 à 1 : `baisseConsommationPoidsLourdsThermiques` (ratio thermique = `1 − valeur`), `baisseConsommationPoidsLourdsElectriques` (ratio électrique = `1 − valeur`) et `hausseIncorporationBiocarburants` (ratio biocarburant = `1 − valeur`). Chacun remplace sa valeur seule ; les autres restent celles de la SNBC3. `appliedAssumptions` annonce « Valeur saisie » pour chaque valeur remplacée. Cas de test : les valeurs 0,1, 0,1 et 0,05, celles de la SNBC3 dans le jeu de test, redonnent 37,09 tCO2e projetées ; 0,2, 0,1 et 0,04 donnent des ratios de 0,8, 0,9 et 0,96.
 
 ### Mix électrique (`decarbonationElectricite`)
 
@@ -71,11 +71,9 @@ Une région à 1 000 000 t.km routières, un parc à 25 % de véhicules à zéro
 
 Total : 27,3 tCO2e évitées, contre 33,27 en additionnant les quatre leviers seuls (6,79 + 6,6 + 10,18 + 9,7). Les 5,97 tCO2e d'écart sont les t.km et les facteurs que les premiers leviers ont déjà réduits.
 
-Avec `evolutionPopulation` de 0,05 : facteur 1,05, émissions projetées 50,13 tCO2e, réduction nette 21,55 tCO2e.
+Avec un bloc `projection` (`evolutionPopulation` de 0,05, `anneeHorizon` à 2030, ratios de consommation de 0,9 pour le diesel et l'électrique et de biocarburant de 0,95 dans le jeu de test) : facteur 1,05, facteur thermique × 0,855, facteur électrique × 0,9, émissions projetées 37,09 tCO2e, réduction nette 30,78 tCO2e. `anneeHorizon` étant obligatoire, la consommation et les biocarburants sont toujours projetés avec la population.
 
-Avec en plus `anneeHorizon` à 2030, des ratios de consommation de 0,9 (diesel et électrique) et de biocarburant de 0,95 : facteur thermique × 0,855, facteur électrique × 0,9, émissions projetées 43,79 tCO2e, réduction nette 27,88 tCO2e.
-
-Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur électrique × 0,45, émissions projetées 36,73 tCO2e, réduction nette 34,95 tCO2e.
+Avec en plus une décarbonation de l'électricité de 50 % en 2030 : facteur électrique × 0,45, émissions projetées 32,6 tCO2e, réduction nette 35,27 tCO2e. Valeurs du test `combine.spec.ts`.
 
 ## Choix faits
 

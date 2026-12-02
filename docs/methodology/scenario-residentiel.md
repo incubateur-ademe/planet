@@ -58,12 +58,12 @@ Un territoire à 1 000 MWh d'électricité, 2 000 de gaz, 500 de fioul, 100 de G
 |---|---|---|---|
 | Départ | 624,17 tCO2e | | |
 | Rénovation | 98,9 | 98,9 | 98,9 |
-| Changement de système | 287,67 | 386,56 | 346,91 |
-| Sobriété | 23,76 | 410,32 | 62,42 |
+| Changement de système | 266,68 | 365,58 | 322,18 |
+| Sobriété | 25,86 | 391,43 | 62,42 |
 
-Les trois leviers seuls donneraient 508,23 tCO2e. Valeurs recalculées de façon indépendante du code.
+Les trois leviers seuls donneraient 483,5 tCO2e. Valeurs du test `combine-residential-levers.spec.ts`.
 
-Avec une projection de +5 % de population : émissions projetées 224,54 tCO2e (213,84 × 1,05), réduction nette 399,63 ; avec en plus +2 % de m² par habitant : 229,03 et 395,14.
+Avec une projection de +5 % de population : émissions projetées 244,37 tCO2e (232,74 × 1,05), réduction nette 379,8 ; avec en plus +2 % de m² par habitant : 249,26 et 374,91.
 
 ## Choix faits
 

@@ -223,7 +223,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Maisons et appartements d'avant 1971 | −35 % de la consommation, exigence de l'ANAH (tableur, A34 ; documentation, p. 54) | | |
 | Paramètre | une seule part de parc rénové, appliquée de la même façon à tous les types | une part par typologie de logement, prévue par la documentation (p. 54) | non chiffré |
 | Logements déjà rénovés | non déduits du parc : les consommations moyennes embarquent des logements déjà rénovés | une part de parc « disponible » à rénover | limite reconnue par le tableur (`B15`) ; sous-estime les gains |
-| Régions, départements et EPCI | totaux à 50 % du parc : 4,48, 4,52 et 4,53 MtCO2e, environ 1 % d'écart | une source commune de consommation | consommations de jeux différents, comme `residentiel_sobriete` |
+| Régions, départements et EPCI | totaux à 50 % du parc : 5,91, 5,98 et 5,97 MtCO2e, environ 1 % d'écart | une source commune de consommation | consommations de jeux différents, comme `residentiel_sobriete` |
 | Climatisation | non comptée | le tableur la compte dans le périmètre du DPE (`B13`) | 2,6 TWh d'électricité en 2024, négligeable |
 | Constructions postérieures au recensement | non comptées | | limite reconnue par la documentation (p. 54) |
 | Bois | consommation de base 0 : le parc INSEE n'a pas de bois | la consommation de bois du CEREN | limite reconnue par la documentation (pp. 52-53) ; facteur d'émission nul |

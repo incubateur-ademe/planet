@@ -51,13 +51,13 @@ describe('estimate residentiel_renovation, parts nationales SDES 2024, parc INSE
     },
   )
 
-  it('les 13 régions évitent 4 480 136,54 tCO2e', () => {
+  it('les 13 régions évitent 5 912 083,49 tCO2e', () => {
     const reductions = regions.map((row) => toBig(reduction({ level: 'region', code: row['code_region'] ?? '' })))
     expect(reductions).toHaveLength(13)
     expect(sum(reductions).toFixed()).toBe('5912083.49')
   })
 
-  it('les 96 départements évitent 4 523 488,05 tCO2e', () => {
+  it('les 96 départements évitent 5 975 596,1 tCO2e', () => {
     const reductions = departements.map((row) =>
       toBig(reduction({ level: 'departement', code: row['code_departement'] ?? '' })),
     )
@@ -65,7 +65,7 @@ describe('estimate residentiel_renovation, parts nationales SDES 2024, parc INSE
     expect(sum(reductions).toFixed()).toBe('5975596.1')
   })
 
-  it('1 232 des 1 255 EPCI évitent 4 528 519,95 tCO2e, les 23 EPCI d’outre-mer sans parc de logements sont refusés', () => {
+  it('1 232 des 1 255 EPCI évitent 5 971 533,38 tCO2e, les 23 EPCI d’outre-mer sans parc de logements sont refusés', () => {
     const outcomes = epcis.map((row) =>
       estimate(toRequest({ level: 'epci', code: row['code_epci'] ?? '' }), context),
     )

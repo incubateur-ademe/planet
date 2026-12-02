@@ -31,14 +31,14 @@ type HorizonProjection = {
 const CONSUMPTION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population, à la consommation des poids lourds et aux biocarburants',
   effect:
-    'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, et l’incorporation de biocarburants dans le diesel ; le mix électrique n’est pas projeté, et le hors périmètre, notamment le transport non routier, ne l’est que s’il est saisi (emissionsHorsPerimetre)',
+    'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, et l’incorporation de biocarburants dans le diesel ; le mix électrique n’est pas projeté, et le hors périmètre, notamment le transport non routier, ne l’est que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
 }
 
 // Source : choix de conception, non validé : projection avec la décarbonation de l'électricité saisie, que la documentation (8.2.3) attend du CITEPA sur la base du mix électrique de la SNBC
 const ELECTRICITY_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population, à la consommation des poids lourds, aux biocarburants et au mix électrique saisi',
   effect:
-    'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, l’incorporation de biocarburants dans le diesel et la baisse du facteur d’émission de l’électricité saisie par l’utilisateur ; le hors périmètre, notamment le transport non routier, n’est projeté que s’il est saisi (emissionsHorsPerimetre)',
+    'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, l’incorporation de biocarburants dans le diesel et la baisse du facteur d’émission de l’électricité saisie par l’utilisateur ; le hors périmètre, notamment le transport non routier, n’est projeté que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
 }
 
 // Source : choix de conception, non validé : source annoncée d'une valeur de la SNBC3 remplacée par la saisie de la collectivité
