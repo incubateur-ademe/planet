@@ -122,7 +122,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
       parameters: { ...PARAMETERS, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
     expect({
-      projection: result.projection,
+      projection: { ...result.projection, steps: undefined },
       ratios: [
         result.appliedAssumptions['thermalConsumptionRatio']?.value,
         result.appliedAssumptions['electricConsumptionRatio']?.value,
@@ -154,7 +154,7 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
         },
       },
     })._unsafeUnwrap()
-    expect([result.projection, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
+    expect([{ ...result.projection, steps: undefined }, result.appliedAssumptions['electricityDecarbonation']?.value]).toEqual([
       {
         horizonYear: '2030',
         populationFactor: '1.04',
@@ -1579,7 +1579,7 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
   })
 })
 
-describe('createDefaultCombiner, détail de la projection (documentation, figures 8-4 et 8-5)', () => {
+describe('createDefaultCombiner, détail de la projection (documentation, figure 8-4 et 8.2.3)', () => {
   const PERSONNES_LEVERS = {
     sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: '0.1' },
     electrification: { fractionElectrificationVoiture: '0.1', fractionElectrificationBus: '0.1' },
@@ -1620,6 +1620,62 @@ describe('createDefaultCombiner, détail de la projection (documentation, figure
 
   it('cumule, pour les personnes, l’écart entre les émissions après les leviers et les émissions projetées', () => {
     const result = personnes({ decarbonationElectricite: '0.15' })
+    const last = toBig(result.projection?.steps?.at(-1)?.cumulativeReduction ?? '')
+    const expected = afterLevers(result).minus(result.projection?.projectedEmissions ?? '')
+    expect(last.minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  function marchandises(projection: object) {
+    return combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: {
+        sobrieteLogistique: { fractionReductionTransportRoutier: '0.1' },
+        projection: { evolutionPopulation: '0.05', anneeHorizon: 2030, ...projection },
+      },
+    })._unsafeUnwrap()
+  }
+
+  it('détaille la projection des marchandises dans l’ordre de la documentation (8.2.3) : population, consommation, mix électrique, biocarburants', () => {
+    const steps = marchandises({ decarbonationElectricite: '0.15' }).projection?.steps
+    expect(steps?.map(({ evolution }) => evolution)).toEqual([
+      'population',
+      'vehicle_consumption',
+      'electricity_mix',
+      'biofuels',
+    ])
+  })
+
+  it('omet le mix électrique des marchandises quand il n’est pas saisi', () => {
+    expect(marchandises({}).projection?.steps?.map(({ evolution }) => evolution)).toEqual([
+      'population',
+      'vehicle_consumption',
+      'biofuels',
+    ])
+  })
+
+  it('chiffre la population des marchandises : − 5 % des émissions après les leviers pour +5 %', () => {
+    const result = marchandises({})
+    const [population] = result.projection?.steps ?? []
+    const expected = afterLevers(result).times('-0.05')
+    expect(toBig(population?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('chiffre les biocarburants seuls des marchandises : 10 % de baisse du facteur thermique, sans autre évolution', () => {
+    const result = marchandises({
+      baisseConsommationPoidsLourdsThermiques: '0',
+      baisseConsommationPoidsLourdsElectriques: '0',
+      hausseIncorporationBiocarburants: '0.1',
+      evolutionPopulation: '0',
+    })
+    const biofuels = result.projection?.steps?.find(({ evolution }) => evolution === 'biofuels')
+    const projected = toBig(result.projection?.projectedEmissions ?? '')
+    const expected = afterLevers(result).minus(projected)
+    expect(toBig(biofuels?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('cumule, pour les marchandises, l’écart entre les émissions après les leviers et les émissions projetées', () => {
+    const result = marchandises({ decarbonationElectricite: '0.15' })
     const last = toBig(result.projection?.steps?.at(-1)?.cumulativeReduction ?? '')
     const expected = afterLevers(result).minus(result.projection?.projectedEmissions ?? '')
     expect(last.minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)

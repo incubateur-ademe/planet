@@ -801,7 +801,7 @@ describe('createCombiner, scenario_marchandises, baisse de consommation à l’h
       ...ALL_FREIGHT_LEVERS,
       projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 },
     })
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '37.09',
@@ -990,7 +990,7 @@ describe('createCombiner, scenario_marchandises, décarbonation de l’électric
       ...ALL_FREIGHT_LEVERS,
       projection: { ...withMix({ anneeHorizon: 2030 }), evolutionPopulation: '0.05' },
     })
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '32.6',
