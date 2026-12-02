@@ -14,7 +14,8 @@
   },
   "files": [
     "dist",
-    "data"
+    "data",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24"
