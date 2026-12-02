@@ -38,3 +38,5 @@ Le facteur est celui de la méthode sans ses rabais régionaux (5 à 50 %, plus 
 | Limite | Effet |
 |---|---|
 | Rabais régionaux absents | hors Grand-Ouest, le stockage est surestimé (rabais de 5 à 50 %, plus 10 % de risque de non-permanence) |
+| Facteur moyen national | un seul facteur pour toute la France, celui d'une haie en bonne santé, mature et entretenue (documentation, 7.7.5.6 et 7.8.6) |
+| Fourchette du label bas carbone | le facteur par km de haie va de 1,17 à 7,14 tCO2e/km/an ; la borne basse est retenue (documentation, 7.8.6) |

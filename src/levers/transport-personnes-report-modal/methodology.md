@@ -96,7 +96,7 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Limite | Effet |
 |---|---|
 | Hexagone et moins de 100 km | mêmes limites que le levier d'efficacité : millésime 2022, DOM absents |
-| Domicile-travail seul | les autres motifs de déplacement ne sont pas comptés ; `DonneesReference!D27`, le taux de remplissage des autres trajets, n'est pas utilisé |
+| Domicile-travail seul | les autres motifs de déplacement ne sont pas comptés, alors que le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3) ; `DonneesReference!D27`, le taux de remplissage des autres trajets, n'est pas utilisé |
 | Capacité du réseau | le report n'ajoute pas de véhicule-km : aucun effet de saturation du transport en commun ni d'offre supplémentaire |
 | Combustion du ferré continental | nulle dans la Base Empreinte (TER 2022, élément 43255) alors que le TER moyen compte des TER diesel ; la documentation fonctionnelle reconnaît cette limite (p. 58) : si leur combustion comptait, le facteur continental monterait et le gain du report vers les transports en commun baisserait |
 | Un seul facteur pour tout le ferré | un territoire avec métro ou tram a son propre facteur, souvent plus bas |
@@ -105,3 +105,4 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Facteur des voitures | facteur du parc, pas celui du trajet |
 | Base du report vers les modes actifs | passagers.km en transport en commun ; la documentation (7.3.3.2) dit que les pourcentages sont une part des km.passager en voiture : région 84, 20 % : 20 712 t contre environ 178 130 t |
 | Facteur du ferré | combustion nulle ; la documentation (7.3.8.4) écrit « amont × 67,4 % et combustion » : 8,3 % du total en Île-de-France |
+| Typologie des routes | les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3) |

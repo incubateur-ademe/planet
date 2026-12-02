@@ -114,3 +114,4 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | 20 01 36 | 0,4 t d'équipements électriques sans facteur, ignorées |
 | Déchets dangereux | fichier IREP « non dangereux » seul : les codes à `*` du chapitre 20 ne sont jamais comptés |
 | Exhaustivité d'IREP | les sites qui ne déclarent pas manquent (documentation, 7.8.5) ; les facteurs incluent la collecte (7.6.1.2) |
+| Émissions au centre de traitement | elles sont attribuées à la collectivité où se trouve le centre, pas à celle qui produit les déchets (documentation, 7.6.2.4) |

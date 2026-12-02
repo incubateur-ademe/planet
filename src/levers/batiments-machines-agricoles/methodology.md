@@ -105,3 +105,5 @@ Le facteur de la chaleur est la moyenne des facteurs des réseaux du territoire,
 | Facteur du gazole pour tous les produits pétroliers | appliqué aussi à l'essence ; OMINEA donne 72,48 pour l'essence des engins agricoles, soit 2,7 % de moins, et pas de facteur 2024 pour le fioul domestique de ces engins |
 | Élevage | la fiche élevage (02) n'est pas vérifiée contre le dessin du classeur |
 | Réduction d'électricité sans borne basse | une réduction négative est admise sans plancher : −100 % double la consommation d'électricité, et −300 % la quadruple |
+| Besoins par type d'agriculture | la ventilation par la SAU ignore les besoins propres à chaque agriculture, par exemple le chauffage plus important de l'élevage (documentation, 7.1.3.6) |
+| Chaleur répartie par la SAU | la chaleur commercialisée sert quelques rares exploitations reliées à un réseau ; la SAU efface cette singularité, et le facteur peut être biaisé si les réseaux ont des facteurs très différents (documentation, 7.1.3.6) |

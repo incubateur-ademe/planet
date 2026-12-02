@@ -87,3 +87,5 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Un seul facteur électrique | il sert à tous les poids lourds, dont ceux de plus de 7,5 t |
 | Pas de département ni d'EPCI | le tableur les déclare hors périmètre |
 | Millésime | t.km 2024, parc 2024 (révisable), OMINEA 2024 |
+| Lieux de chargement et de déchargement | les t.km sont affectées à ces lieux, pas aux trajets effectifs : les régions de transit ne reçoivent rien (documentation, 7.3.6.4) |
+| Véhicules utilitaires légers | non couverts : seuls les poids lourds comptent (documentation, 7.3.6.4) |

@@ -90,3 +90,5 @@ Aucune valeur de référence extérieure : le classeur ne donne aucun exemple ch
 | Sortie de stock invariante | la formule ignore l'effet de la hausse sur la sortie de stock des produits |
 | Hausse sans borne | une hausse négative donne un stockage négatif, une hausse supérieure à 100 % est acceptée, comme dans le tableur |
 | Récolte nationale nulle | non gérée : une récolte nationale à 0 dans `constants.csv` donnerait un résultat infini, sans erreur ; la donnée versionnée vaut 19 975 et 10 311 |
+| Forêts gérées ou non | la récolte est ventilée sans savoir quelles forêts sont sous document de gestion durable (documentation, 7.7.2.6) |
+| Densité de carbone nationale | l'essence et l'état des forêts du territoire ne sont pas pris en compte (documentation, 7.7.2.6) |

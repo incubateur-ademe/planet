@@ -112,3 +112,6 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | EPCI sans résultat | 82 couples EPCI-département : 50 sous secret statistique, dont celui de la Métropole du Grand Paris dans le département 91, et 32 absents du fichier de l'Agence Bio ; la Corse (2A, 2B) n'a pas de livraison |
 | Métropole seulement | pas de calcul pour les départements d'outre-mer |
 | Leviers du secteur | les leviers de l'agriculture s'additionnent sans interaction (feuille `SG Agriculture`) |
+| Azote livré, pas épandu | l'UNIFA publie l'azote livré : un département qui accueille un port ou un entrepôt d'engrais compte de l'azote épandu ailleurs (documentation, 7.1.1.6 et 7.8.2) |
+| Types de culture | la répartition ignore que les cultures n'ont pas les mêmes besoins en azote (documentation, 7.1.1.6) |
+| Zones pédoclimatiques | non prises en compte (documentation, 7.8.2) |

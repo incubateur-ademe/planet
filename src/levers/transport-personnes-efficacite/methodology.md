@@ -108,6 +108,10 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Territoire à cheval ou commune sans région | un territoire dont les communes ne sont pas toutes en Île-de-France prend 24 %, y compris un EPCI à cheval sur l'Île-de-France et une autre région (l'EPCI 247800550 : 32 communes en région 11 et 4 en région 24, il prend 24 % alors que 89 % de ses communes sont franciliennes) |
 | Facteur des voitures | les voitures sont comptées avec le facteur du parc, pas celui du trajet |
 | Outre-mer | absent des données |
+| Domicile-travail seul | les autres motifs de déplacement ne sont pas comptés ; le domicile-travail ne fait que 25 à 30 % des passagers.km du quotidien de moins de 80 km (documentation, 7.3.1.3) |
+| Typologie des routes | les facteurs ignorent le dénivelé, la densité urbaine et les autres spécificités du territoire (documentation, 7.3.1.3) |
+| Bus et cars de même poids | chaque bus et car pèse autant dans le facteur des transports en commun routiers, quel que soit son kilométrage (documentation, 7.3.1.3) |
+| Progrès des constructeurs | non comptés dans le levier ; ils relèvent des évolutions structurelles du scénario global (documentation, 7.3.4.5) |
 
 ## Errata à remonter à l'ADEME
 

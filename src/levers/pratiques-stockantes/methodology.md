@@ -76,3 +76,4 @@ Linéarité : réduire a + b hectares donne la somme des réductions de a et de 
 | Valeurs moyennes potentielles | les facteurs sont des moyennes potentielles : les pratiques ne sont pas toujours simples à mettre en œuvre et n'atteindront pas toujours le stock espéré (documentation, p. 73) |
 | Pratiques écartées | labour occasionnel (controverse scientifique), bandes enherbées (potentiel négligeable), intensification modérée des prairies permanentes peu productives (impacts indirects négatifs), p. 72 |
 | Surfaces d'ALDO | la documentation les donne comme données de territoire (prairies, cultures, vergers, vignes ; Corine Land Cover 2018) ; ce levier ne les lit pas |
+| Surfaces d'application | aucune borne : on ne sait pas sur quelle surface chaque pratique est pertinente, ni où elle est déjà en place (documentation, 7.7.3.6 et 7.8.6) |

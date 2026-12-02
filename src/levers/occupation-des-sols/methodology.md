@@ -103,3 +103,5 @@ Les valeurs sur données réelles sont recalculées hors du dépôt (Python, `De
 | Biomasse forestière | absente du facteur prairie vers forêt, que la documentation (p. 75) compte : l'afforestation est sous-estimée d'un facteur inconnu |
 | Horizon de 20 ans | aucune alerte au-delà ; la documentation (p. 75) dit le facteur non représentatif au-delà |
 | Désimperméabilisation sans horizon | la documentation (p. 75) écrit que les flux annuels sont multipliés par la période du plan : sur 20 ans, ce terme passerait de 280 à 5 595 tCO2e dans l'exemple 200046977 |
+| Définition des zones humides | la catégorie est large et difficile à délimiter avec les collectivités (documentation, 7.7.4.5) |
+| Cinétique rapide | supposer certains changements de sol rapides est une hypothèse très forte, éloignée de la réalité (documentation, 7.7.4.5) |
