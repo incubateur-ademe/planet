@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toBig } from './big-number.ts'
 import {
-  calculateCarEmissionFactorEvolution,
+  calculateEmissionFactorRatio,
   calculateCommuteGrowthFactor,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
@@ -219,34 +219,12 @@ describe('evolvePassengerState', () => {
   })
 })
 
-describe('calculateCarEmissionFactorEvolution', () => {
-  const THERMAL_FLEET = {
-    carThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.14'),
-    busThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.8'),
-    carThermalFleetShare: quantity<'Fraction'>('1'),
-    busThermalFleetShare: quantity<'Fraction'>('1'),
-  }
-  const EVOLUTION = {
-    carThermalConsumptionReduction: toBig('0.1'),
-    carElectricConsumptionReduction: toBig('0.1'),
-    busThermalConsumptionReduction: toBig('0.5'),
-    busElectricConsumptionReduction: toBig('0.5'),
-    carBiofuelReduction: toBig('0.2'),
-    busBiofuelReduction: toBig('0.5'),
-    electricityFactorReduction: toBig('0.5'),
-  }
-
-  it('rapporte le facteur moyen des voitures après évolution au facteur actuel, sans les bus : parc thermique, 0,9 × 0,8 = 0,72', () => {
-    const state = createPassengerState({ flows: FLOWS, railShare: quantity<'Fraction'>('0'), thermalFleet: THERMAL_FLEET })
-    expect(calculateCarEmissionFactorEvolution({ state, evolution: EVOLUTION }).toFixed()).toBe('0.72')
+describe('calculateEmissionFactorRatio', () => {
+  it('rapporte le facteur après évolution au facteur actuel : 0,072 ÷ 0,1 = 0,72', () => {
+    expect(calculateEmissionFactorRatio({ before: toBig('0.1'), after: toBig('0.072') }).toFixed()).toBe('0.72')
   })
 
-  it('vaut 1 quand le facteur des voitures est nul', () => {
-    const state = createPassengerState({
-      flows: { ...FLOWS, carEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0') },
-      railShare: quantity<'Fraction'>('0'),
-      thermalFleet: THERMAL_FLEET,
-    })
-    expect(calculateCarEmissionFactorEvolution({ state, evolution: EVOLUTION }).toFixed()).toBe('1')
+  it('vaut 1 quand le facteur actuel est nul', () => {
+    expect(calculateEmissionFactorRatio({ before: toBig('0'), after: toBig('0') }).toFixed()).toBe('1')
   })
 })

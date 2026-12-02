@@ -45,6 +45,17 @@ const commuteFlowSharesSchema = z.strictObject({
 const FLOW_SHARES_SUM_MESSAGE =
   'les trois parts doivent faire exactement 1, par exemple residentsSurPlace 0.4, residentsHorsTerritoire 0.4 et frontaliers 0.2'
 
+// Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : voitures, deux-roues et bus et cars hors du domicile-travail évoluent chacun à leur façon
+const outOfScopeByVehicleSchema = z.strictObject({
+  voitures: nonNegativeTonnesCo2ePerYearSchema,
+  deuxRoues: nonNegativeTonnesCo2ePerYearSchema,
+  busCars: nonNegativeTonnesCo2ePerYearSchema,
+})
+
+// Source : choix de conception, non validé : message d'erreur d'un hors périmètre saisi à la fois en total et par type de véhicule
+const OUT_OF_SCOPE_PAIR_MESSAGE =
+  'saisissez soit emissionsHorsPerimetre (un total, réparti avec la clé nationale), soit emissionsHorsPerimetreParVehicule, par exemple { voitures: 90000, deuxRoues: 5000, busCars: 25000 }'
+
 // Source : choix de conception, non validé : message d'erreur d'une évolution de l'emploi sans répartition des flux
 const EMPLOYMENT_PAIR_MESSAGE =
   'evolutionEmplois exige repartitionFluxDomicileTravail, par exemple evolutionEmplois: 0.03 et repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 }'
@@ -66,7 +77,17 @@ const personnesProjectionSchema = z
     decarbonationElectricite: fractionSchema.optional(),
     baisseFacteurBiocarburants: fractionSchema.optional(),
     emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
+    emissionsHorsPerimetreParVehicule: outOfScopeByVehicleSchema.optional(),
   })
+  .refine(
+    ({ emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule }) =>
+      emissionsHorsPerimetre === undefined || emissionsHorsPerimetreParVehicule === undefined,
+    {
+      path: ['emissionsHorsPerimetreParVehicule'],
+      message: OUT_OF_SCOPE_PAIR_MESSAGE,
+      params: { code: 'invalid_combination' },
+    },
+  )
   .refine(
     ({ evolutionEmplois, repartitionFluxDomicileTravail }) =>
       evolutionEmplois === undefined || repartitionFluxDomicileTravail !== undefined,

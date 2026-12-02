@@ -318,7 +318,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Émissions de départ | `emissionsHorsPerimetre` saisi, facultatif, tiré de l'inventaire du territoire | le total du secteur dans les données du paquet | le paquet n'a pas ces émissions |
-| Projection | population ; pour les personnes, aussi l'évolution du facteur moyen des voitures du territoire sans les leviers (consommation, biocarburants, mix électrique), comme la doc 8.2.3, depuis le 2026-12-02 | la composition des émissions hors périmètre (deux-roues, transports non routiers), que le paquet suppose égale à celle des voitures | non chiffré |
+| Projection | population ; pour les personnes, par type de véhicule comme la feuille `Scénario global transport` (voitures : électrification des leviers, consommation, biocarburants ; deux-roues : biocarburants de l'essence ; bus et cars : électrification des leviers, biocarburants), sans le mix électrique ; un total est réparti avec la clé nationale de la SNBC3 en 2023 (depuis le 2026-12-02) | la clé du territoire, que la collectivité peut saisir (`emissionsHorsPerimetreParVehicule`) ; la doc (8.2.3) retient le mix électrique et pas l'électrification, à l'inverse du tableur | région 84, 2030 : 1 000 tCO2e saisies en total deviennent 885,07 |
 | Agriculture, déchets, UTCATF | constantes : la méthode ne propose pas d'évolution | aucune | nul |
 
 ### Année d'horizon (tous les scénarios)

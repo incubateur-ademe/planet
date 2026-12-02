@@ -13,6 +13,7 @@ type PassengerNationalDefaults = {
   readonly busElectricConsumptionReduction: BigNumber
   readonly carBiofuelReduction: BigNumber
   readonly busBiofuelReduction: BigNumber
+  readonly twoWheelerBiofuelReduction: BigNumber
 }
 
 // Source : fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Transports : les séries des voitures sont données à partir de 2023, année de référence
@@ -67,6 +68,7 @@ function readPassengerNationalDefaults({
       busElectricConsumptionReduction: ONE.minus(heavyRatios.electric),
       carBiofuelReduction: increaseSum.dividedBy(TWO),
       busBiofuelReduction: dieselIncrease,
+      twoWheelerBiofuelReduction: gasolineIncrease,
     }
   })
 }

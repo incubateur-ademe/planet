@@ -15,10 +15,12 @@ import { createPassengerState, type PassengerThermalFleet } from '../domain/pass
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
-import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
+import { resolvePassengerOutOfScope } from './resolve-passenger-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
+
+type PersonnesProjection = NonNullable<ScenarioPersonnesRequest['parameters']['projection']>
 
 // Source : choix de conception, non validé : les leviers du scénario Personnes, dont le niveau du territoire doit être calculé pour que le scénario le soit
 const SCENARIO_PERSONNES_LEVERS: readonly LeverId[] = [
@@ -65,13 +67,43 @@ function nationalEvolutionSource(parameter: string): string {
   return `Valeur saisie : feuille Scénario global transport, évolution structurelle « ${parameter} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 et 8.2.3`
 }
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : les émissions hors périmètre du transport de personnes, hors domicile-travail, évoluent avec la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs ; feuille Scénario global transport, « Identification et variation du hors périmètre »
-const OUT_OF_SCOPE_SOURCE =
-  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers (déplacements hors domicile-travail, deux-roues motorisés, transports non routiers) ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : projetée avec la population, l’efficacité des véhicules particuliers et l’intensité carbone des vecteurs (mix électrique, biocarburants), sans l’électrification des leviers ; le paquet la multiplie par l’évolution du facteur moyen des voitures du territoire sans les leviers (consommation, biocarburants et mix électrique de la projection)'
+// Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : chaque type de véhicule suit sa propre chaîne d'évolutions, sans le mix électrique
+const OUT_OF_SCOPE_CHAIN =
+  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les voitures suivent l’électrification saisie dans les leviers, la population, la baisse de consommation et les biocarburants ; les deux-roues, la population et les biocarburants de l’essence ; les bus et cars, l’électrification des leviers, la population et les biocarburants ; le mix électrique n’est pas appliqué'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.3 : « Par défaut, PlanET propose la répartition au niveau national » ; émissions du transport de la SNBC3 en 2023, Hexagone (jeu snbc3-emissions-transport)
+const OUT_OF_SCOPE_KEY_SOURCE =
+  'réparti avec la clé nationale des émissions hors domicile-travail de la SNBC3 en 2023 (voitures 89,32 %, bus et cars 7,30 %, deux-roues 3,38 %)'
 
 // Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des personnes
 const OUT_OF_SCOPE_LIMIT =
-  'La composition des émissions saisies n’est pas connue : elles sont supposées suivre les voitures du territoire, avec leur part thermique et électrique ; les deux-roues motorisés et les transports non routiers évoluent donc comme elles'
+  'Les bus et cars hors périmètre comprennent la part du domicile-travail que les leviers comptent déjà, si la collectivité la reprend de son inventaire : elle est comptée deux fois. L’emploi n’est pas appliqué, seule la population l’est'
+
+// Source : choix de conception, non validé : limite annoncée de la répartition d'un total par la clé nationale
+const OUT_OF_SCOPE_KEY_LIMIT =
+  'La répartition nationale peut s’écarter de celle du territoire, que la collectivité peut saisir dans emissionsHorsPerimetreParVehicule'
+
+function toPassengerOutOfScopeAssumptions(projection: PersonnesProjection): AppliedAssumptions {
+  const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
+  if (emissionsHorsPerimetreParVehicule !== undefined) {
+    const { voitures, deuxRoues, busCars } = emissionsHorsPerimetreParVehicule
+    return {
+      outOfScopeEmissions: {
+        value: `voitures ${voitures.toFixed()}, deux-roues ${deuxRoues.toFixed()}, bus et cars ${busCars.toFixed()}`,
+        source: `Valeurs saisies par type de véhicule, tirées de l’inventaire du territoire hors du domicile-travail ; ${OUT_OF_SCOPE_CHAIN}`,
+        limit: OUT_OF_SCOPE_LIMIT,
+      },
+    }
+  }
+  if (emissionsHorsPerimetre === undefined) return {}
+  return {
+    outOfScopeEmissions: {
+      value: emissionsHorsPerimetre.toFixed(),
+      source: `Valeur saisie, tirée de l’inventaire du territoire hors du domicile-travail, ${OUT_OF_SCOPE_KEY_SOURCE} ; ${OUT_OF_SCOPE_CHAIN}`,
+      limit: `${OUT_OF_SCOPE_LIMIT}. ${OUT_OF_SCOPE_KEY_LIMIT}`,
+    },
+  }
+}
 
 // Source : choix de conception, non validé : source annoncée d'une valeur nationale de la projection des personnes lue dans la SNBC3
 function defaultSource(parameter: string, detail: string): string {
@@ -89,7 +121,7 @@ function toNationalEvolutionAssumptions({
   projection,
   nationalDefaults,
 }: {
-  projection: NonNullable<ScenarioPersonnesRequest['parameters']['projection']>
+  projection: PersonnesProjection
   nationalDefaults: PassengerNationalDefaults
 }): AppliedAssumptions {
   const {
@@ -101,11 +133,7 @@ function toNationalEvolutionAssumptions({
     repartitionFluxDomicileTravail,
   } = projection
   return {
-    ...toOutOfScopeAssumptions({
-      emissions: projection.emissionsHorsPerimetre,
-      source: OUT_OF_SCOPE_SOURCE,
-      limit: OUT_OF_SCOPE_LIMIT,
-    }),
+    ...toPassengerOutOfScopeAssumptions(projection),
     ...(repartitionFluxDomicileTravail === undefined
       ? {}
       : {
@@ -235,6 +263,7 @@ const NO_NATIONAL_DEFAULTS: PassengerNationalDefaults = {
   busElectricConsumptionReduction: toBig('0'),
   carBiofuelReduction: toBig('0'),
   busBiofuelReduction: toBig('0'),
+  twoWheelerBiofuelReduction: toBig('0'),
 }
 
 function readNationalDefaults({
@@ -275,10 +304,11 @@ function combineScenarioPersonnes({
             }),
             readThermalFleet({ dataSource, territory: typedTerritory }),
             readNationalDefaults({ dataSource, projection: parameters.projection }),
+            resolvePassengerOutOfScope({ dataSource, projection: parameters.projection }),
           ]),
         ),
       )
-      .map(([inputs, thermalFleet, nationalDefaults]) => {
+      .map(([inputs, thermalFleet, nationalDefaults, outOfScope]) => {
         const { transportInputs, railShare, railEmissionFactor } = inputs
         const state = createPassengerState({
           flows: transportInputs,
@@ -286,7 +316,7 @@ function combineScenarioPersonnes({
           railEmissionFactor: railEmissionFactor.emissionFactor,
           thermalFleet,
         })
-        const combination = combinePassengerLevers({ state, parameters, nationalDefaults })
+        const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope })
         return {
           combination,
           statuses,
