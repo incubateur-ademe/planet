@@ -243,4 +243,16 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 | Énergie utile du parc | La formule du changement de système ne dit pas si elle est prise avant ou après la rénovation. |
 | Production d'électricité par filière | Le fichier du ministère ne donne que « PPE 3 » dans ses cellules de production par filière : les TWh futurs ne sont pas disponibles, ni les facteurs d'émission par filière. Seules les émissions de production sont données. |
 | Prélèvements du puits forestier | Le tableur les cite en commentaire et la forme dessinée ne les montre pas. |
-| Hors périmètre | Il se déduit de l'inventaire à date, que le package n'a pas. |
+| Hors périmètre | Il se déduit de l'inventaire à date, que le package n'a pas : la collectivité le saisit (`emissionsHorsPerimetre`). |
+
+### Écarts assumés du paquet à ces formes
+
+| Forme | Ce que fait le paquet | Raison |
+|---|---|---|
+| Arrachage de haies | `km/an × min(années, 20) × 100 tC × 44/12 ÷ 20` : flux de l'année d'horizon des haies arrachées qui déstockent encore | documentation 7.7 (flux annuels) et 8.2.7 (linéariser sur 20 ans) |
+| Puits forestier | flux annuel de l'année d'horizon, sans × années | documentation 8.2.7 : « exprimée directement en CO2/an » ; l'écart de niveau de la SNBC3 est déjà cumulé |
+| Zones humides | part culture à 0, surface de culture au dénominateur | ALDO n'a pas de facteur zones humides vers cultures |
+| Surface habitée en hausse | toute la consommation mise à l'échelle, sans logements neufs | décision de l'équipe d'ignorer les logements neufs (RE2020) |
+| Sélection génétique | retirée du scénario agriculture | documentation 8.2.1 : à ne pas modéliser |
+| Gaz des véhicules | biocarburants et baisse de consommation appliqués à toute la part thermique, gaz compris | le paquet ne sépare pas le gaz du parc thermique |
+| Hors périmètre des personnes | population et évolution du facteur moyen des voitures, sans les leviers | documentation 8.2.3 ; composition des émissions saisies inconnue |

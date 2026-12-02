@@ -35,7 +35,7 @@ const FOREST_SINK_ASSUMPTION = {
   source:
     'Hypothèses de la SNBC3 (run 3), feuille UTCATF : émissions des forêts hors sols et prélèvements, interpolés linéairement entre deux années données ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 et feuille SG UTCATF : la chute du puits forestier est prise hors nouvelles forêts, et la hausse des prélèvements, déjà comptée par le levier produits_bois, est déduite',
   limit:
-    'Les nouvelles forêts valent 0 sauf saisie : la SNBC3 en donne les surfaces, pas un puits en tCO2e par an. La forêt nationale est la somme des forêts de ALDO des 13 régions métropolitaines, et la chute est répartie au prorata de la surface de forêt, sans tenir compte de l’âge ni de l’essence des peuplements',
+    'Les nouvelles forêts valent 0 sauf saisie : la SNBC3 en donne les surfaces, pas un puits en tCO2e par an. La forêt nationale est la somme des forêts de ALDO des 13 régions métropolitaines, et la chute est répartie au prorata de la surface de forêt, sans tenir compte de l’âge ni de l’essence des peuplements ; écart au tableur : la feuille SG UTCATF multiplie la chute du puits, nouvelles forêts déduites, par les années entre la référence et l’horizon, le paquet garde le flux annuel de l’année d’horizon, comme la documentation (8.2.7 : « exprimée directement en CO2/an »)',
 } as const
 
 // Source : choix de conception, non validé : hypothèse annoncée du type de sol artificialisé
@@ -71,7 +71,7 @@ const ENTERED_FOREST_SINK_ASSUMPTION = {
   source:
     'Valeur saisie dans chutePuitsForestierNationaleTonnesCo2eParAn, qui remplace la chute nette de la SNBC3 (run 3, feuille UTCATF) ; feuille SG UTCATF du tableur PlanET : (chute du puits forestier national − nouvelles forêts) × surface de forêt du territoire ÷ nationale',
   limit:
-    'La hausse des prélèvements du levier produits_bois doit être déjà déduite de la valeur saisie pour ne pas être comptée deux fois ; la répartition au prorata de la surface de forêt ne tient pas compte de l’âge ni de l’essence des peuplements',
+    'La hausse des prélèvements du levier produits_bois doit être déjà déduite de la valeur saisie pour ne pas être comptée deux fois ; la répartition au prorata de la surface de forêt ne tient pas compte de l’âge ni de l’essence des peuplements ; écart au tableur : la feuille SG UTCATF multiplie la chute du puits, nouvelles forêts déduites, par les années entre la référence et l’horizon, le paquet garde le flux annuel de l’année d’horizon, comme la documentation (8.2.7 : « exprimée directement en CO2/an »)',
 } as const
 
 function readNationalSinkDecline({

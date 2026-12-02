@@ -48,9 +48,17 @@ const POPULATION_PROJECTION_LIMIT: LeverLimit = {
     'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, baisse de consommation, baisse du facteur thermique par les biocarburants et mix électrique ; ce qui n’est pas saisi n’est pas projeté, et le hors périmètre ne l’est que s’il est saisi (emissionsHorsPerimetre)',
 }
 
-// Source : choix de conception, non validé : limite annoncée des évolutions nationales saisies de la projection des personnes
-const NATIONAL_EVOLUTION_LIMIT =
-  'Valeur saisie par la collectivité, sans valeur par défaut : les séries nationales de la SNBC (consommation des véhicules, biocarburants, mix électrique du CITEPA) ne sont pas publiées sous cette forme'
+// Source : choix de conception, non validé : limite annoncée d'une évolution saisie qui remplace la valeur nationale par défaut de la SNBC3 (consommation des véhicules, biocarburants)
+const ENTERED_OVER_DEFAULT_LIMIT =
+  'Valeur saisie par la collectivité : elle remplace la valeur nationale par défaut, lue dans la SNBC3 (run 3)'
+
+// Source : choix de conception, non validé : le paquet ne sépare pas le gaz du parc thermique ; la feuille Scénario global transport n'applique ni biocarburant ni baisse de consommation au gaz
+const THERMAL_GAS_LIMIT =
+  'appliquée au facteur de toute la part thermique du parc, gaz compris, comme la baisse de consommation : le tableur n’applique ni l’un ni l’autre au gaz, que le paquet ne sépare pas'
+
+// Source : choix de conception, non validé : limite annoncée du mix électrique saisi de la projection des personnes
+const ELECTRICITY_MIX_LIMIT =
+  'Valeur saisie par la collectivité, sans valeur par défaut : la série du mix électrique, calculée par le CITEPA sur le mix de la SNBC, n’est pas publiée sous cette forme'
 
 // Source : choix de conception, non validé : source annoncée d'une évolution nationale saisie de la projection des personnes
 function nationalEvolutionSource(parameter: string): string {
@@ -124,7 +132,7 @@ function toNationalEvolutionAssumptions({
         : {
             value: baisseConsommationVoiture.toFixed(),
             source: nationalEvolutionSource('Baisse de la consommation par kilomètre des véhicules'),
-            limit: NATIONAL_EVOLUTION_LIMIT,
+            limit: ENTERED_OVER_DEFAULT_LIMIT,
           },
     publicTransportConsumptionReduction:
       baisseConsommationTransportsCollectifs === undefined
@@ -139,7 +147,7 @@ function toNationalEvolutionAssumptions({
         : {
             value: baisseConsommationTransportsCollectifs.toFixed(),
             source: nationalEvolutionSource('Baisse de la consommation par kilomètre des PL (TC compris)'),
-            limit: NATIONAL_EVOLUTION_LIMIT,
+            limit: ENTERED_OVER_DEFAULT_LIMIT,
           },
     ...(decarbonationElectricite === undefined
       ? {}
@@ -147,7 +155,7 @@ function toNationalEvolutionAssumptions({
           electricityDecarbonation: {
             value: decarbonationElectricite.toFixed(),
             source: `${nationalEvolutionSource('Evolution du mix électrique')} ; baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023, appliquée au facteur de la part électrique du parc`,
-            limit: NATIONAL_EVOLUTION_LIMIT,
+            limit: ELECTRICITY_MIX_LIMIT,
           },
         }),
     biofuelFactorReduction:
@@ -158,12 +166,12 @@ function toNationalEvolutionAssumptions({
               'Augmentation de la part de biocarburant',
               'feuille Transports, lignes 233 et 234 : hausse du taux d’incorporation de biocarburants depuis 2023, moyenne de l’essence et du diesel pour la voiture, diesel pour le bus',
             ),
-            limit: DEFAULT_LIMIT,
+            limit: `${DEFAULT_LIMIT} ; ${THERMAL_GAS_LIMIT}`,
           }
         : {
             value: baisseFacteurBiocarburants.toFixed(),
             source: nationalEvolutionSource('Augmentation de la part de biocarburant'),
-            limit: `${NATIONAL_EVOLUTION_LIMIT} ; appliquée au facteur de la part thermique du parc`,
+            limit: `${ENTERED_OVER_DEFAULT_LIMIT} ; ${THERMAL_GAS_LIMIT}`,
           },
   }
 }

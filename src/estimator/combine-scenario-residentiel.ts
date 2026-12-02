@@ -80,7 +80,7 @@ function toProjectionAssumptions({
             source:
               'Valeur saisie : documentation fonctionnelle PlanET (juin 2026), 8.2.2 et feuille SG Résidentiel (« Evolution de la surface habitée, croisement des hypothèses d’évolutions de population et de m² par habitant »)',
             limit:
-              'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée',
+              'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée. C’est la forme du tableur quand la surface baisse ; quand elle augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore : les m² nouveaux prennent l’intensité du parc existant et les émissions projetées sont surestimées',
           },
         }
   const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } = projection

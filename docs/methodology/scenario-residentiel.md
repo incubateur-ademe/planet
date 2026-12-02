@@ -18,7 +18,7 @@ Les parts cibles du changement de système non précisées sont résolues sur l'
 
 ## Projection de la surface habitée (en option)
 
-Le bloc `projection` applique, après les leviers, l'évolution de la surface habitée à toutes les consommations, comme la feuille `SG Résidentiel` (« Evolution de la surface habitée, croisement des hypothèses d'évolutions de population et de m² par habitant ») :
+Le bloc `projection` applique, après les leviers, l'évolution de la surface habitée à toutes les consommations (feuille `SG Résidentiel`, « Evolution de la surface habitée, croisement des hypothèses d'évolutions de population et de m² par habitant »). C'est la forme du tableur quand la surface baisse (`C × S futur ÷ S actuel`). Quand elle augmente, le tableur garde la consommation des leviers et y ajoute celle des logements neufs, au niveau RE2020. Le paquet ignore les logements neufs, par décision de l'équipe, et met toute la consommation à l'échelle : les m² nouveaux prennent l'intensité du parc existant, ce qui surestime les émissions projetées.
 
 ```
 S4 = S3 × (1 + evolutionPopulation) × (1 + evolutionSurfaceParHabitant)
@@ -27,7 +27,7 @@ S4 = S3 × (1 + evolutionPopulation) × (1 + evolutionSurfaceParHabitant)
 
 `evolutionPopulation` est requise (variation relative, au moins `-1`) ; `evolutionSurfaceParHabitant` est facultative et vaut 0 par défaut. Elles sont saisies : la documentation propose par défaut l'évolution de la population de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `surfaceFactor` (si saisi), `projectedEmissions` et `netReduction`. `reduction` et `steps` ne changent pas.
 
-Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`, sans série nationale par défaut (CITEPA et PPE non publiées) :
+Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`. Seul le mix gazier a une valeur par défaut, lue dans la SNBC3 (run 3) ; le mix électrique et les réseaux de chaleur n'ont pas de série nationale publiée sous cette forme :
 
 ```
 projection: {
@@ -72,13 +72,14 @@ Avec une projection de +5 % de population : émissions projetées 224,54 tCO2e (
 | 1 | L'ordre est celui de la feuille `SG Résidentiel` | tableur, lignes 28 à 34 |
 | 2 | Un bloc absent laisse le levier inactif | choix de conception, non validé |
 | 3 | Les parts cibles non précisées sont résolues après la rénovation | choix de conception, non validé |
-| 4 | Les facteurs d'émission ne varient pas : le tableur prévoit l'évolution du mix électrique, du mix gazier et des réseaux de chaleur | à arbitrer |
+| 4 | Les facteurs de l'électricité, du gaz et des réseaux de chaleur évoluent par la projection ; ceux du fioul, du GPL et du bois ne changent pas | feuille `SG Résidentiel`, bloc « Evolution structurelle » ; documentation 8.2.2 |
 | 5 | Si la rénovation et le changement de système sont demandés ensemble, l'hypothèse de la rénovation `nationalHeatingShares` est annoncée sous le nom `renovationNationalHeatingShares` | choix de conception, non validé |
 | 6 | Les surfaces de logements ne sont lues qu'avec la rénovation | choix de conception |
-| 7 | La surface habitée multiplie toutes les consommations, sans distinguer les usages qui n'en dépendent pas | feuille `SG Résidentiel` ; à arbitrer |
+| 7 | La surface habitée multiplie toutes les consommations, sans distinguer les usages qui n'en dépendent pas ni ajouter les logements neufs | approximation du paquet : forme du tableur quand la surface baisse ; quand elle augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore |
 
 ## Limites
 
-- Projection : surface habitée et évolutions saisies (mix électrique, mix gazier, réseaux de chaleur, effet rebond) ; **l'effet rebond s'applique à toute la consommation restante**, alors que le tableur le rattache aux logements rénovés ; les bâtiments neufs et le hors périmètre ne sont pas projetés.
-- Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas renvoyé.
+- Projection : surface habitée et évolutions saisies (mix électrique, mix gazier, réseaux de chaleur, effet rebond) ; **l'effet rebond s'applique à toute la consommation restante**, alors que le tableur le rattache aux logements rénovés ; les bâtiments neufs ne sont pas projetés ; le hors périmètre ne l'est que s'il est saisi (`emissionsHorsPerimetre`), avec la population.
+- Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas dans les données du paquet : il se saisit.
+- Le tertiaire n'est pas couvert ; ni les effets du climat sur les consommations, ni les interactions entre logement et UTCATF (artificialisation par les logements neufs) ne sont modélisés.
 - Les limites de chaque levier s'appliquent aussi.
