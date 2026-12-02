@@ -68,9 +68,9 @@ function nationalEvolutionSource(parameter: string): string {
   return `Valeur saisie : feuille Scénario global transport, évolution structurelle « ${parameter} » ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 et 8.2.3`
 }
 
-// Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : chaque type de véhicule suit sa propre chaîne d'évolutions, sans le mix électrique
+// Source : feuille Scénario global transport du tableur PlanET, matrice « Identification et variation du hors périmètre » (C19:Q27) : chaque type de véhicule suit sa propre chaîne d'évolutions, mix électrique compris (colonne O) ; le tableau des lignes 244 à 253, sans mix ni consommation des bus, n'est pas suivi
 const OUT_OF_SCOPE_CHAIN =
-  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les voitures suivent l’électrification saisie dans les leviers, la population, la baisse de consommation et les biocarburants ; les deux-roues, la population et les biocarburants de l’essence ; les bus et cars, l’électrification des leviers, la population et les biocarburants ; le mix électrique n’est pas appliqué'
+  'feuille Scénario global transport, « Identification et variation du hors périmètre » (C19:Q27) : les voitures suivent l’électrification saisie dans les leviers, la population, la baisse de consommation et les biocarburants ; les deux-roues, la population et les biocarburants de l’essence ; les bus et cars, l’électrification des leviers, la population, la baisse de consommation des transports collectifs et les biocarburants ; le mix électrique s’applique aux voitures et aux bus et cars'
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.3 : « Par défaut, PlanET propose la répartition au niveau national » ; émissions du transport de la SNBC3 en 2023, Hexagone (jeu snbc3-emissions-transport)
 const OUT_OF_SCOPE_KEY_SOURCE =
