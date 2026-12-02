@@ -2,11 +2,11 @@
   "datasets": [
     {
       "file": "trajectories.csv",
-      "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx (périmètre Hexagone) : consommation moyenne du parc roulant des voitures particulières, thermiques (moyenne des voitures thermiques) et électriques, en kWh par 100 km (feuille Transports, lignes 132 et 131), taux d'incorporation de biocarburants dans l'essence (feuille Transports, ligne 233), taux d'incorporation de biométhane dans le réseau de gaz (feuille Energie, ligne 100). Les années vides de la feuille sont absentes et s'interpolent à la lecture. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-hypotheses-nationales",
+      "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx (périmètre Hexagone) : consommation moyenne du parc roulant des voitures particulières, thermiques (moyenne des voitures thermiques) et électriques, en kWh par 100 km (feuille Transports, lignes 132 et 131), taux d'incorporation de biocarburants dans l'essence (feuille Transports, ligne 233), taux d'incorporation de biométhane dans le réseau de gaz (feuille Energie, ligne 100), baisse des émissions de la fermentation entérique par la sélection génétique, négative (feuille Agriculture, ligne 63). Les années vides de la feuille sont absentes et s'interpolent à la lecture. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-hypotheses-nationales",
       "link": "https://www.ecologie.gouv.fr/",
       "vintage": "SNBC3, scénario AMS, run 3",
       "retrievedOn": "2026-12-01",
-      "checksum": "0a4d29b58bcde4285c28587cf6a05a80fe5a61b9b35ba2012000267c757228ea",
+      "checksum": "d3593fb8915ddf29152f3ca023dfe95cf04ecc20b0a02362779c85ba4d0306f4",
       "keyColumn": "trajectory_id",
       "columns": [
         {
@@ -23,19 +23,19 @@
         },
         {
           "name": "value",
-          "unit": "kWh par 100 km (vp_thermal_kwh_per_100km, vp_electric_kwh_per_100km) ou part de 0 à 1 (biofuel_gasoline_share, biomethane_share) selon la série"
+          "unit": "kWh par 100 km (vp_thermal_kwh_per_100km, vp_electric_kwh_per_100km) ou part de 0 à 1 (biofuel_gasoline_share, biomethane_share, genetic_selection_reduction, négative pour une baisse) selon la série"
         }
       ],
       "sources": [
         {
           "file": "sources/snbc3-hypotheses-run3-nationales.csv",
-          "source": "Extraction des lignes utiles des feuilles Transports et Energie du fichier SNBC3_Hypotheses_AMS_Run3.xlsx (empreinte sha256 du fichier d'origine : 6c1955cb5e7e44813e410608b7a59a718244dba59e5c5755cbd0a801048dffed), valeurs sans modification, avec la feuille et la ligne",
+          "source": "Extraction des lignes utiles des feuilles Transports, Energie et Agriculture du fichier SNBC3_Hypotheses_AMS_Run3.xlsx (empreinte sha256 du fichier d'origine : 6c1955cb5e7e44813e410608b7a59a718244dba59e5c5755cbd0a801048dffed), valeurs sans modification, avec la feuille et la ligne",
           "retrievedOn": "2026-12-01",
-          "checksum": "573bcef43ff6f944859f669864f9feb005fdb1201c1f0359a8bec9673d7a35ae"
+          "checksum": "ec04d8202a7ced7eb3e4bf3f03ffac20efaf5db79d0e761fc58f5209ab2efe9a"
         }
       ],
       "controlTotals": {
-        "value": "413.337515274236"
+        "value": "413.287515274236"
       }
     }
   ]
