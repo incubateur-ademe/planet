@@ -1579,6 +1579,53 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
   })
 })
 
+describe('createDefaultCombiner, détail de la projection (documentation, figures 8-4 et 8-5)', () => {
+  const PERSONNES_LEVERS = {
+    sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: '0.1' },
+    electrification: { fractionElectrificationVoiture: '0.1', fractionElectrificationBus: '0.1' },
+  }
+
+  function personnes(projection: object) {
+    return combine({
+      id: 'scenario_personnes',
+      territory: TERRITORY,
+      parameters: { ...PERSONNES_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030, ...projection } },
+    })._unsafeUnwrap()
+  }
+
+  function afterLevers(result: { baselineEmissions?: string; reduction: string }) {
+    return toBig(result.baselineEmissions ?? '').minus(result.reduction)
+  }
+
+  it('détaille la projection des personnes dans l’ordre de la figure 8-4 : population et emplois, consommation, mix électrique, biocarburants', () => {
+    const steps = personnes({ decarbonationElectricite: '0.15' }).projection?.steps
+    expect(steps?.map(({ evolution }) => evolution)).toEqual([
+      'population_employment',
+      'vehicle_consumption',
+      'electricity_mix',
+      'biofuels',
+    ])
+  })
+
+  it('omet le mix électrique des personnes quand il n’est pas saisi', () => {
+    expect(personnes({}).projection?.steps?.map(({ evolution }) => evolution)).not.toContain('electricity_mix')
+  })
+
+  it('chiffre la population des personnes : − 5 % des émissions après les leviers pour +5 %', () => {
+    const result = personnes({})
+    const [population] = result.projection?.steps ?? []
+    const expected = afterLevers(result).times('-0.05')
+    expect(toBig(population?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('cumule, pour les personnes, l’écart entre les émissions après les leviers et les émissions projetées', () => {
+    const result = personnes({ decarbonationElectricite: '0.15' })
+    const last = toBig(result.projection?.steps?.at(-1)?.cumulativeReduction ?? '')
+    const expected = afterLevers(result).minus(result.projection?.projectedEmissions ?? '')
+    expect(last.minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+})
+
 describe('CombinationRequestInput', () => {
   it('type une requête de scénario avant son envoi : un scénario de déchets sans levier', () => {
     const request: CombinationRequestInput = {
