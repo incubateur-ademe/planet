@@ -736,7 +736,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
 
   const SCENARIOS = [
     PERSONNES,
-    { id: 'scenario_marchandises', parameters: {}, neutral: {} },
+    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0 } },
     {
       id: 'scenario_residentiel',
       parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } },
@@ -888,6 +888,64 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
 
   it('répartit un total avec la clé nationale de la SNBC3 en 2023, voitures 89,32 % : 1 040 × (1 − 0,1 × 0,8932) = 947,11 tCO2e', () => {
     expect(outOfScope({ projection: { emissionsHorsPerimetre: 1000, baisseConsommationVoiture: 0.1 } })).toBe('947.11')
+  })
+})
+
+describe('createDefaultCombiner, scenario_marchandises, hors périmètre par type de véhicule (feuille Scénario global transport, lignes 244 à 253)', () => {
+  function outOfScope(projection: object) {
+    return combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: {
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          baisseConsommationPoidsLourdsThermiques: 0.5,
+          hausseIncorporationBiocarburants: 0.1,
+          ...projection,
+        },
+      },
+    })
+  }
+
+  function projectedOf(projection: object) {
+    return outOfScope(projection)._unsafeUnwrap().projection?.projectedOutOfScopeEmissions
+  }
+
+  it('fait suivre aux véhicules utilitaires légers la population et les biocarburants : 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
+    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } })).toBe('936')
+  })
+
+  it('fait suivre aux poids lourds la population, la consommation et les biocarburants : 1 000 × 1,04 × 0,5 × 0,9 = 468 tCO2e', () => {
+    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 1000, nonRoutier: 0 } })).toBe('468')
+  })
+
+  it('fait suivre au non routier la seule population : 1 000 × 1,04 = 1 040 tCO2e', () => {
+    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 0, nonRoutier: 1000 } })).toBe('1040')
+  })
+
+  it('répartit un total avec la clé nationale de la SNBC3 en 2023, sans les poids lourds du périmètre des leviers : 1 040 × (0,7181 × 0,9 + 0,2819) = 965,32 tCO2e', () => {
+    expect(projectedOf({ emissionsHorsPerimetre: 1000 })).toBe('965.32')
+  })
+
+  it('refuse un hors périmètre saisi à la fois en total et par type de véhicule, avec un exemple', () => {
+    const error = outOfScope({
+      emissionsHorsPerimetre: 1000,
+      emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 0, nonRoutier: 1000 },
+    })._unsafeUnwrapErr()
+    const [issue] = error.kind === 'invalid_request' ? error.issues : []
+    expect(issue).toMatchObject({
+      code: 'invalid_combination',
+      parameter: 'parameters.projection.emissionsHorsPerimetreParVehicule',
+    })
+    expect(issue?.message).toContain('par exemple')
+  })
+
+  it('annonce la saisie par type de véhicule', () => {
+    const assumption = outOfScope({
+      emissionsHorsPerimetreParVehicule: { vul: 1, poidsLourds: 2, nonRoutier: 3 },
+    })._unsafeUnwrap().appliedAssumptions['outOfScopeEmissions']
+    expect(assumption?.value).toBe('véhicules utilitaires légers 1, poids lourds 2, non routier 3')
   })
 })
 
