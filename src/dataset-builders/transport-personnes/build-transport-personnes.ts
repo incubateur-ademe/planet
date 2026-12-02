@@ -5,6 +5,7 @@ import type { InvalidDataset } from '../../domain/data-source.ts'
 import { roundToLoaderPrecision } from '../round-to-loader-precision.ts'
 import { toCsvText } from '../to-csv-text.ts'
 import { calculateFleetEmissionFactor } from './calculate-fleet-emission-factor.ts'
+import { calculateGasEmissionShare } from './calculate-gas-emission-share.ts'
 import {
   calculateNationalFleetFactors,
   type NationalFleetFactors,
@@ -39,6 +40,7 @@ const NUMERIC_COLUMNS = [
   'bus_thermal_emission_factor_kg_per_km',
   'car_thermal_fleet_share',
   'bus_thermal_fleet_share',
+  'bus_thermal_gas_emission_share',
 ] as const
 
 type NumericColumn = (typeof NUMERIC_COLUMNS)[number]
@@ -126,6 +128,11 @@ function toTerritoryRow({
     counts: fleetCountsOf({ fleetByTerritory, level, code, group: 'TC_routier' }),
     emissionFactors: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM,
   })
+  const busThermalGasShare = calculateGasEmissionShare({
+    counts: fleetCountsOf({ fleetByTerritory, level, code, group: 'TC_routier' }),
+    thermalEmissionFactors: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM,
+    gasEmissionFactor: BUS_THERMAL_EMISSION_FACTORS_KG_PER_KM.gaz,
+  })
   return toRoundedFields({
     dataset,
     valueByColumn: {
@@ -141,6 +148,8 @@ function toTerritoryRow({
       bus_thermal_emission_factor_kg_per_km: busThermalFleet.emissionFactor ?? national.busThermal,
       car_thermal_fleet_share: carThermalFleet.classifiedShare,
       bus_thermal_fleet_share: busThermalFleet.classifiedShare,
+      bus_thermal_gas_emission_share:
+        busThermalFleet.emissionFactor === undefined ? national.busThermalGasShare : busThermalGasShare,
     },
   }).map((fields) => [code, ...fields])
 }

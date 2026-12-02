@@ -6,7 +6,7 @@
       "link": "https://www.data.gouv.fr/datasets/estimation-des-emissions-individuelles-de-gaz-a-effet-de-serre-lors-des-deplacements-domicile-travail/",
       "vintage": "trajets 2022, parc 2025",
       "retrievedOn": "2026-10-07",
-      "checksum": "bdb376a06c5627a31e90ae880d7540c98017f96dea8ddaa1d4af0eccc19f2aae",
+      "checksum": "ff6f2f32a58434b2c1d9e91327d1b6469d400543a49439b7a785c150bcd93c27",
       "level": "region",
       "keyColumn": "code_region",
       "columns": [
@@ -61,6 +61,10 @@
         {
           "name": "bus_thermal_fleet_share",
           "unit": "part des bus et cars du parc qui sont thermiques (diesel, gaz), entre 0 et 1, l’essence et le carburant autre comptant dans le total"
+        },
+        {
+          "name": "bus_thermal_gas_emission_share",
+          "unit": "part des émissions des bus et cars thermiques qui vient du gaz (GNV), au facteur OMINEA de chaque carburant, entre 0 et 1 ; moyenne nationale si le territoire n’a aucun bus ni car thermique"
         }
       ],
       "controlTotals": {
@@ -90,7 +94,7 @@
       "link": "https://www.data.gouv.fr/datasets/estimation-des-emissions-individuelles-de-gaz-a-effet-de-serre-lors-des-deplacements-domicile-travail/",
       "vintage": "trajets 2022, parc 2025",
       "retrievedOn": "2026-10-07",
-      "checksum": "d27de863cd7d02b471a459950b66e996ec4da5fdcbf4d087f6de287f4954fdb6",
+      "checksum": "6c0e65e5249ab391b9561649b2f4a4f59d6a051ea70676bf7ad2ca892ade73f3",
       "level": "departement",
       "keyColumn": "code_departement",
       "columns": [
@@ -145,6 +149,10 @@
         {
           "name": "bus_thermal_fleet_share",
           "unit": "part des bus et cars du parc qui sont thermiques (diesel, gaz), entre 0 et 1, l’essence et le carburant autre comptant dans le total"
+        },
+        {
+          "name": "bus_thermal_gas_emission_share",
+          "unit": "part des émissions des bus et cars thermiques qui vient du gaz (GNV), au facteur OMINEA de chaque carburant, entre 0 et 1 ; moyenne nationale si le territoire n’a aucun bus ni car thermique"
         }
       ],
       "controlTotals": {
@@ -174,7 +182,7 @@
       "link": "https://www.data.gouv.fr/datasets/estimation-des-emissions-individuelles-de-gaz-a-effet-de-serre-lors-des-deplacements-domicile-travail/",
       "vintage": "trajets 2022, parc 2025",
       "retrievedOn": "2026-10-07",
-      "checksum": "c8fdf24c89c78cc3ee844cfe4b137e5f1ccf6946276f52977ef09709c12321f4",
+      "checksum": "919ca68cce237b0302c061258ed5218625f80720f5f56ada905b5dc89db56a9f",
       "level": "epci",
       "keyColumn": "code_epci",
       "columns": [
@@ -229,6 +237,10 @@
         {
           "name": "bus_thermal_fleet_share",
           "unit": "part des bus et cars du parc qui sont thermiques (diesel, gaz), entre 0 et 1, l’essence et le carburant autre comptant dans le total"
+        },
+        {
+          "name": "bus_thermal_gas_emission_share",
+          "unit": "part des émissions des bus et cars thermiques qui vient du gaz (GNV), au facteur OMINEA de chaque carburant, entre 0 et 1 ; moyenne nationale si le territoire n’a aucun bus ni car thermique"
         }
       ],
       "controlTotals": {
