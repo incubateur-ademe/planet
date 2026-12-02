@@ -128,17 +128,9 @@ function projectOutOfScope({
   twoWheelerBiofuelReduction: BigNumber
 }): BigNumber {
   const electrified = electrificationStages(parameters).reduce((current, stage) => stage.apply(current), state)
-  const withoutMix = { ...evolution, electricityFactorReduction: NO_EVOLUTION }
-  const withoutBusConsumption = {
-    ...withoutMix,
-    busThermalConsumptionReduction: NO_EVOLUTION,
-    busElectricConsumptionReduction: NO_EVOLUTION,
-    busGasConsumptionReduction: NO_EVOLUTION,
-  }
-  const cars = evolvePassengerState({ state: electrified, evolution: withoutMix })
-  const buses = evolvePassengerState({ state: electrified, evolution: withoutBusConsumption })
-  const carRatio = calculateEmissionFactorRatio({ before: state.carEmissionFactor, after: cars.carEmissionFactor })
-  const busRatio = calculateEmissionFactorRatio({ before: state.busEmissionFactor, after: buses.busEmissionFactor })
+  const evolved = evolvePassengerState({ state: electrified, evolution })
+  const carRatio = calculateEmissionFactorRatio({ before: state.carEmissionFactor, after: evolved.carEmissionFactor })
+  const busRatio = calculateEmissionFactorRatio({ before: state.busEmissionFactor, after: evolved.busEmissionFactor })
   const twoWheelerRatio = ONE.minus(twoWheelerBiofuelReduction)
   return sum([
     outOfScope.cars.times(carRatio),

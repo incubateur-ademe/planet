@@ -731,7 +731,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
   const PERSONNES = {
     id: 'scenario_personnes',
     parameters: { fractionFerroviaireTransportsCollectifs: '0' },
-    neutral: { baisseConsommationVoiture: 0, baisseFacteurBiocarburants: 0 },
+    neutral: { baisseConsommationVoiture: 0, baisseConsommationTransportsCollectifs: 0, baisseFacteurBiocarburants: 0 },
   }
 
   const SCENARIOS = [
@@ -756,7 +756,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
     const { projection } = projectionOf(scenario, { emissionsHorsPerimetre: 1000 })._unsafeUnwrap()
     expect(projection?.projectedOutOfScopeEmissions).toBe('1040')
     expect(projection?.projectedTotalEmissions).toBe(
-      toBig(projection?.projectedEmissions ?? '').plus('1040').toFixed(2),
+      toBig(projection?.projectedEmissions ?? '').plus('1040').toFixed(),
     )
   })
 
