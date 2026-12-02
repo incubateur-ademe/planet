@@ -266,7 +266,7 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
     return toBig(result.baselineEmissions ?? '').minus(result.reduction)
   }
 
-  it('détaille les évolutions dans l’ordre de la figure 8-3 : surface habitée, mix électrique, mix gazier, réseaux de chaleur, effet rebond', () => {
+  it('détaille les évolutions comme les barres de la figure 8-3 : surface habitée, mix électrique et gazier, réseaux de chaleur, effet rebond', () => {
     const result = projectWith({
       densificationResidents: '0.1',
       decarbonationElectricite: '0.5',
@@ -276,8 +276,7 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
     })
     expect(result.projection?.steps?.map(({ evolution }) => evolution)).toEqual([
       'habited_surface',
-      'electricity_mix',
-      'gas_mix',
+      'electricity_gas_mix',
       'heat_networks',
       'rebound_effect',
     ])
@@ -310,7 +309,7 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
     expect(toBig(rebound?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
   })
 
-  it('n’annonce que les évolutions appliquées : la surface habitée et le mix gazier, toujours calculés', () => {
-    expect(projectWith({}).projection?.steps?.map(({ evolution }) => evolution)).toEqual(['habited_surface', 'gas_mix'])
+  it('n’annonce que les évolutions appliquées : la surface habitée et le mix électrique et gazier, le gaz ayant toujours la SNBC3 par défaut', () => {
+    expect(projectWith({}).projection?.steps?.map(({ evolution }) => evolution)).toEqual(['habited_surface', 'electricity_gas_mix'])
   })
 })
