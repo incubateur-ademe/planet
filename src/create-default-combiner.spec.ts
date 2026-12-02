@@ -570,7 +570,7 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
     })._unsafeUnwrap()
     const evolution = result.agricultureEvolution
     const mix = toBig(evolution?.electricityDecarbonationReduction ?? '').plus(evolution?.gasDecarbonationReduction ?? '')
-    expect(evolution?.steps?.map(({ evolution: name }) => name)).toEqual([
+    expect(evolution?.steps.map(({ evolution: name }) => name)).toEqual([
       'electricity_gas_mix',
       'heat_networks',
       'genetic_selection',
@@ -582,7 +582,7 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
       evolution?.geneticSelectionReduction,
     ])
     const cumulated = toBig(evolution?.totalReduction ?? '').minus(result.reduction)
-    expect(toBig(evolution?.steps?.at(-1)?.cumulativeReduction ?? '').minus(cumulated).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+    expect(toBig(evolution?.steps.at(-1)?.cumulativeReduction ?? '').minus(cumulated).abs().isLessThanOrEqualTo('0.01')).toBe(true)
   })
 
   it('n’annonce que les évolutions appliquées : sans saisie, le mix gazier de la SNBC3 et la sélection génétique', () => {
@@ -591,7 +591,7 @@ describe('createDefaultCombiner, scenario_agriculture, sélection génétique', 
       territory: TERRITORY,
       parameters: { elevageDurable: ELEVAGE, projection: { anneeHorizon: 2030 } },
     })._unsafeUnwrap()
-    expect(result.agricultureEvolution?.steps?.map(({ evolution }) => evolution)).toEqual(['electricity_gas_mix', 'genetic_selection'])
+    expect(result.agricultureEvolution?.steps.map(({ evolution }) => evolution)).toEqual(['electricity_gas_mix', 'genetic_selection'])
   })
 
   it('calcule un département : Rhône', () => {

@@ -18,6 +18,7 @@ type ProjectionEvolution =
   | 'electricity_gas_mix'
   | 'heat_networks'
   | 'biofuels'
+  | 'genetic_selection'
   | 'rebound_effect'
 
 type ProjectionStep = {
@@ -62,6 +63,7 @@ type AgricultureEvolution = {
   readonly electricityDecarbonationReduction?: string
   readonly gasDecarbonationReduction?: string
   readonly heatDecarbonationReduction?: string
+  readonly steps: readonly ProjectionStep[]
   readonly totalReduction: string
 }
 
