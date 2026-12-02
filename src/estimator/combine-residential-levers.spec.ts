@@ -74,6 +74,20 @@ describe('combineResidentialLevers', () => {
     expect(result.reduction).toBe('98.9')
   })
 
+  it('prend pour base du changement de système le chauffage et l’ECS restant après la rénovation : 265,8 tCO2e', () => {
+    const result = combineResidentialLevers({
+      state: STATE,
+      defaultGasFactorReduction: toBig('0'),
+      housingSurfaces: SURFACES,
+      parameters: { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT },
+    })._unsafeUnwrap()
+    expect(result.steps[1]).toEqual({
+      lever: 'residentiel_changement_systeme_chauffage',
+      reduction: '265.8',
+      cumulativeReduction: '364.7',
+    })
+  })
+
   it('applique le changement de système seul : 322,18 tCO2e, contre 266,68 après la rénovation', () => {
     const result = combineResidentialLevers({
       state: STATE,
