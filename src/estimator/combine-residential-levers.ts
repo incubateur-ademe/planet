@@ -175,7 +175,6 @@ function combineResidentialLevers({
           habitedSurfaceFactor,
           evolution,
           entered: {
-            electricity: decarbonationElectricite !== undefined,
             heat: projection.reductionFacteurChaleur !== undefined,
             rebound: projection.effetRebond !== undefined,
           },
