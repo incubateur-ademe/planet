@@ -21,6 +21,7 @@ netBalance = reduction des leviers − netEmissions
 | `artificialisation` | `hectaresArtificialisesParAn` | flux ALDO des cultures, prairies et forêts vers les sols artificiels imperméabilisés, pondéré par leurs surfaces |
 | `artificialisationAvoided` | `hectaresArtificialisationEviteeParAn` | le même facteur, en émissions évitées (négatif) |
 | `wetlandDestruction` | `hectaresZonesHumidesDetruitesParAn` | flux ALDO des zones humides vers les prairies, pondéré par les surfaces de prairie ÷ le total des surfaces de prairie et de culture, comme la feuille `SG UTCATF` |
+| `wetlandDestructionAvoided` | `hectaresDestructionZonesHumidesEviteeParAn` | le même facteur, en émissions évitées (négatif) ; schéma 8-7 de la documentation, « Limitation de destruction ZH », absente du texte 8.2.7 et de la feuille `SG UTCATF` |
 | `grasslandConversion` | `hectaresPrairiesRetourneesParAn` | flux ALDO des prairies vers les cultures, pondéré par les surfaces de prairie |
 | `grasslandPreservation` | `hectaresPrairiesPreserveesParAn` | le même facteur, en émissions évitées (négatif) |
 | `forestSinkDecline` | aucune : SNBC3 ; `tonnesCo2eNouvellesForetsParAn` facultatif | chute nette du puits ramenée au territoire |

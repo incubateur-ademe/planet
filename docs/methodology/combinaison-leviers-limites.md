@@ -15,7 +15,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Personnes | Emplois avec répartition des flux, consommation, biocarburants et électricité saisis |
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
 | Agriculture | Aucune évolution structurelle (doc 8.2.1) : ni mix énergétiques ni sélection génétique |
-| UTCATF | Six tendances saisies, puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
+| UTCATF | Sept tendances saisies (dont la limitation de la destruction des zones humides du schéma 8-7), puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
 | Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) ; pour les personnes, aussi avec l'évolution du facteur moyen des voitures du territoire sans les leviers |
 | Messages d'erreur | En français, avec exemples ; détails des jeux de données en français |
 
@@ -166,7 +166,7 @@ Le tableur dit que les leviers n'ont aucune interdépendance : la combinaison es
 
 ### Projection
 
-Six tendances que la collectivité renseigne (arrachage de haies en km/an, artificialisation et sa limitation en ha/an, destruction de zones humides, mise en culture des prairies et sa limitation en ha/an), plus la chute du puits forestier, nationale (doc 8.2.7).
+Sept tendances que la collectivité renseigne (arrachage de haies en km/an, artificialisation et sa limitation en ha/an, destruction de zones humides et sa limitation (schéma 8-7), mise en culture des prairies et sa limitation en ha/an), plus la chute du puits forestier, nationale (doc 8.2.7).
 
 ### Ce qui nous limite
 

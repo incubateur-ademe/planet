@@ -59,6 +59,7 @@ const utcatfProjectionSchema = z
     hectaresArtificialisesParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresArtificialisationEviteeParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresZonesHumidesDetruitesParAn: nonNegativeHectaresPerYearSchema.optional(),
+    hectaresDestructionZonesHumidesEviteeParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresPrairiesRetourneesParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresPrairiesPreserveesParAn: nonNegativeHectaresPerYearSchema.optional(),
     tonnesCo2eNouvellesForetsParAn: nonNegativeTonnesCo2ePerYearSchema.optional(),

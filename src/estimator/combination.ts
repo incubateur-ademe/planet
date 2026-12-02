@@ -24,6 +24,7 @@ type StructuralEvolutionEmissions = {
   readonly artificialisation: string
   readonly artificialisationAvoided: string
   readonly wetlandDestruction: string
+  readonly wetlandDestructionAvoided: string
   readonly grasslandConversion: string
   readonly grasslandPreservation: string
   readonly forestSinkDecline: string

@@ -64,6 +64,7 @@ const ALL_RATES = {
   hectaresArtificialisesParAn: quantity<'HectaresPerYear'>('5'),
   hectaresArtificialisationEviteeParAn: quantity<'HectaresPerYear'>('2'),
   hectaresZonesHumidesDetruitesParAn: quantity<'HectaresPerYear'>('3'),
+  hectaresDestructionZonesHumidesEviteeParAn: quantity<'HectaresPerYear'>('1'),
   hectaresPrairiesRetourneesParAn: quantity<'HectaresPerYear'>('4'),
   hectaresPrairiesPreserveesParAn: quantity<'HectaresPerYear'>('1'),
   tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('1000000'),
@@ -74,25 +75,26 @@ function evolutionOf(projection: Parameters<typeof combineUtcatfEvolution>[0]['p
 }
 
 describe('combineUtcatfEvolution', () => {
-  it('calcule chaque composante sur 6 ans : arrachage 1 100, artificialisation 3 375, évitée −1 350, zones humides 38,57, prairies 4 200, préservées −1 050, puits 230', () => {
+  it('calcule chaque composante sur 6 ans : arrachage 1 100, artificialisation 3 375, évitée −1 350, zones humides 38,57, évitée −12,86, prairies 4 200, préservées −1 050, puits 230', () => {
     expect(evolutionOf(ALL_RATES).evolution.emissions).toEqual({
       hedgeRemoval: '1100',
       artificialisation: '3375',
       artificialisationAvoided: '-1350',
       wetlandDestruction: '38.57',
+      wetlandDestructionAvoided: '-12.86',
       grasslandConversion: '4200',
       grasslandPreservation: '-1050',
       forestSinkDecline: '230',
     })
   })
 
-  it('additionne les émissions nettes et les retranche de la réduction des leviers : 6 543,57 et 1 000 − 6 543,57 = −5 543,57', () => {
+  it('additionne les émissions nettes et les retranche de la réduction des leviers : 6 530,71 et 1 000 − 6 530,71 = −5 530,71', () => {
     const { evolution } = evolutionOf(ALL_RATES)
     expect([evolution.referenceYear, evolution.horizonYear, evolution.netEmissions, evolution.netBalance]).toEqual([
       '2024',
       '2030',
-      '6543.57',
-      '-5543.57',
+      '6530.71',
+      '-5530.71',
     ])
   })
 
@@ -124,6 +126,7 @@ describe('combineUtcatfEvolution', () => {
       artificialisation: '0',
       artificialisationAvoided: '0',
       wetlandDestruction: '0',
+      wetlandDestructionAvoided: '0',
       grasslandConversion: '0',
       grasslandPreservation: '0',
       forestSinkDecline: '0',
