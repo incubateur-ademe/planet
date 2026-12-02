@@ -228,3 +228,35 @@ describe('calculateEmissionFactorRatio', () => {
     expect(calculateEmissionFactorRatio({ before: toBig('0'), after: toBig('0') }).toFixed()).toBe('1')
   })
 })
+
+describe('evolvePassengerState, bus au gaz', () => {
+  const GAS_HALF_STATE = createPassengerState({
+    flows: FLOWS,
+    railShare: quantity<'Fraction'>('0'),
+    thermalFleet: {
+      carThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.14'),
+      busThermalEmissionFactor: quantity<'KgCo2ePerVehicleKilometre'>('0.8'),
+      carThermalFleetShare: quantity<'Fraction'>('1'),
+      busThermalFleetShare: quantity<'Fraction'>('1'),
+    },
+    busThermalGasShare: quantity<'Fraction'>('0.5'),
+  })
+  const EVOLUTION = {
+    carThermalConsumptionReduction: toBig('0'),
+    carElectricConsumptionReduction: toBig('0'),
+    busThermalConsumptionReduction: toBig('0.1'),
+    busElectricConsumptionReduction: toBig('0'),
+    busGasConsumptionReduction: toBig('0.5'),
+    carBiofuelReduction: toBig('0'),
+    busBiofuelReduction: toBig('0.2'),
+    electricityFactorReduction: toBig('0'),
+  }
+
+  it('applique au gaz sa propre consommation et pas les biocarburants, comme le tableur : 0,5 × 0,9 × 0,8 + 0,5 × 0,5 = 0,61', () => {
+    const evolved = evolvePassengerState({ state: GAS_HALF_STATE, evolution: EVOLUTION })
+    expect([
+      evolved.busThermalEmissionFactor.dividedBy(GAS_HALF_STATE.busThermalEmissionFactor).toFixed(),
+      evolved.busEmissionFactor.dividedBy(GAS_HALF_STATE.busEmissionFactor).toFixed(),
+    ]).toEqual(['0.61', '0.61'])
+  })
+})
