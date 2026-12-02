@@ -49,7 +49,7 @@ const HEDGE_CARBON_STOCK_TC_PER_KM: BigNumber = toBig('100')
 // Source : feuille SG UTCATF du tableur PlanET, ligne 124 : « part de variation de stock au bout de 20 ans utilisé dans ALDO et issu de Arrouays et al. 2002 » ; la valeur n'est pas écrite dans la feuille, 100 % retenu (choix de conception, non validé)
 const HEDGE_STOCK_SHARE_AT_TWENTY_YEARS: BigNumber = toBig('1')
 
-// Source : feuille SG UTCATF du tableur PlanET, forme « émissions par l'arrachage des haies » : le facteur à 20 ans est divisé par 20 pour donner une part annuelle ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « à linéariser sur 20 ans », d'où au plus 20 années d'arrachage qui déstockent encore à l'horizon
+// Source : feuille SG UTCATF du tableur PlanET, forme « émissions par l'arrachage des haies » : rythme × FE × 44/12 × facteur à 20 ans ÷ 20, le flux d'une année d'arrachage ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 : « à linéariser sur 20 ans »
 const HEDGE_KINETICS_YEARS: BigNumber = toBig('20')
 
 // Source : masses molaires : 44 g/mol pour le CO2 et 12 g/mol pour le carbone
@@ -117,16 +117,8 @@ function calculateGrasslandConversionEmissionFactor({
   ])
 }
 
-function calculateHedgeRemovalEmissions({
-  removedKilometresPerYear,
-  years,
-}: {
-  removedKilometresPerYear: BigNumber
-  years: BigNumber
-}): BigNumber {
-  const activeYears = years.isGreaterThan(HEDGE_KINETICS_YEARS) ? HEDGE_KINETICS_YEARS : years
-  const removedKilometres = removedKilometresPerYear.times(activeYears)
-  const carbon = removedKilometres.times(HEDGE_CARBON_STOCK_TC_PER_KM)
+function calculateHedgeRemovalEmissions({ removedKilometresPerYear }: { removedKilometresPerYear: BigNumber }): BigNumber {
+  const carbon = removedKilometresPerYear.times(HEDGE_CARBON_STOCK_TC_PER_KM)
   const carbonDioxideMass = carbon.times(CO2_PER_CARBON_NUMERATOR)
   const carbonDioxide = carbonDioxideMass.dividedBy(CO2_PER_CARBON_DENOMINATOR)
   const releasedAtTwentyYears = carbonDioxide.times(HEDGE_STOCK_SHARE_AT_TWENTY_YEARS)
@@ -155,16 +147,19 @@ function calculateForestSinkDecline({
   newForests,
   territoryForestHectares,
   nationalForestHectares,
+  years,
 }: {
   nationalDecline: BigNumber
   newForests: BigNumber
   territoryForestHectares: BigNumber
   nationalForestHectares: BigNumber
+  years: BigNumber
 }): BigNumber {
   if (nationalForestHectares.isZero()) return NO_EMISSION_FACTOR
   const netDeclineTonnes = nationalDecline.minus(newForests)
   const territoryShare = territoryForestHectares.dividedBy(nationalForestHectares)
-  return netDeclineTonnes.times(territoryShare)
+  const territoryDecline = netDeclineTonnes.times(territoryShare)
+  return territoryDecline.times(years)
 }
 
 export {
