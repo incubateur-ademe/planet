@@ -2,53 +2,44 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). Tant que le paquet est en 0.x, une version mineure (0.x.0) peut contenir des changements cassants ; ils sont listés sous « Changements cassants ».
 
-## 0.4.2 (2026-12-02)
+## 0.1.0 (2026-12-02)
 
-### Corrections
+Première version de `@incubateur-ademe/planet`. Elle reprend le paquet `ademe-planet` à sa version 0.4.2, désormais déprécié : même code et mêmes données, seul le nom change.
 
-- **`createSolver` ne lève plus d'exception sur une entrée malformée.** Le solveur accepte `unknown`, comme l'estimateur, et valide `request`, `solveFor` (texte non vide) et `targetReductionTco2e` avant tout accès. Il renvoie `invalid_request` avec une issue par champ fautif : `required` (absent), `invalid_type` (`solveFor` qui n'est pas un texte), `invalid_value` (`solveFor` vide). Un corps qui n'est pas un objet (`null`, `undefined`, nombre, tableau, texte) renvoie les trois champs en `required`. Avant, `solveFor` absent ou non texte, `null` et `undefined` levaient une `TypeError`. `SolveInput` reste exporté comme type de l'entrée valide.
-- Une cible `targetReductionTco2e` absente est signalée `required` au lieu de `invalid_type`.
+### Contenu
 
-## 0.4.1 (2026-12-02)
+- **21 leviers de décarbonation** du tableur ADEME PlanET V1, pour une région, un département ou un EPCI : `createEstimator`, `createDefaultEstimator`. Chaque résultat donne la réduction en tCO2e par an, les hypothèses appliquées avec leur source et leur limite, les limites du levier et les jeux de données lus.
+- **Solveur** : `createSolver` cherche la valeur d'un paramètre qui atteint une réduction cible. Il accepte une entrée de type inconnu et renvoie `invalid_request`, avec une issue par champ fautif, au lieu de lever une exception.
+- **Six scénarios globaux** : `createCombiner`, `createDefaultCombiner`.
+  - `scenario_dechets`, `scenario_marchandises`, `scenario_personnes` et `scenario_residentiel` enchaînent leurs leviers ; `scenario_agriculture` et `scenario_utcatf` les additionnent, comme le tableur.
+  - Le bloc `projection` projette le résultat à une année d'horizon : population, emploi, densification de l'habitat, consommation des véhicules, biocarburants, mix électrique et gazier, sélection génétique, évolutions des sols, chute du puits forestier. Les séries nationales viennent de la SNBC3 (run 3) par défaut ; chacune peut être remplacée par une valeur saisie.
+  - Chaque scénario détaille sa projection dans l'ordre des barres des figures 8-2 à 8-7 de la documentation fonctionnelle : `projection.steps`, `agricultureEvolution.steps` ou `structuralEvolution.steps`, avec `evolution`, `reduction` (positive quand les émissions baissent) et `cumulativeReduction`.
+- **Schémas JSON** des requêtes et des réponses (`ESTIMATE_REQUEST_JSON_SCHEMA`, `SOLVE_REQUEST_JSON_SCHEMA`, etc.) et catalogue des leviers (`LEVERS_CATALOG`).
 
-### Nouveau
+### Migrer depuis `ademe-planet`
 
-- Les six scénarios détaillent leur projection, dans l'ordre des barres des figures 8-2 à 8-7 de la documentation fonctionnelle :
-  - `projection.steps` pour `scenario_residentiel`, `scenario_personnes`, `scenario_marchandises` et `scenario_dechets` ;
-  - `agricultureEvolution.steps` pour `scenario_agriculture` ;
-  - `structuralEvolution.steps` pour `scenario_utcatf`.
+**Depuis `ademe-planet` 0.4.2** : remplacer l'import, rien d'autre ne change.
 
-  Chaque étape donne `evolution`, `reduction` (positive quand les émissions baissent, négative quand elles montent) et `cumulativeReduction`. Types publics `ProjectionStep` et `ProjectionEvolution`. Aucun champ existant n'est retiré.
+```ts
+import { createDefaultEstimator } from '@incubateur-ademe/planet'
+```
 
-### Changements de comportement
+**Depuis `ademe-planet` 0.4.0 ou 0.4.1** : remplacer l'import, et noter :
 
-- `augmentationOccupationVoiture` est borné à 5 places par voiture (au plus 2,57 depuis 1,4 passager) et `augmentationOccupationBus` à 100 places par bus (au plus 9 depuis 10 passagers). Une valeur saisie en pourcentage entier (`100` pour 100 %) est refusée avec `out_of_range`.
-- `scenario_utcatf` liste ses leviers dans l'ordre de la figure 8-7 : `haies`, `produits_bois`, `pratiques_stockantes`, `occupation_des_sols`. Les réductions et le total ne changent pas ; les `cumulativeReduction` suivent le nouvel ordre.
+- `createSolver` renvoie `invalid_request` au lieu de lever une exception sur une entrée malformée ; une cible absente est signalée `required` (0.4.2).
+- `augmentationOccupationVoiture` est borné à 5 places par voiture (au plus 2,57) et `augmentationOccupationBus` à 100 places par bus (au plus 9) ; une valeur saisie en pourcentage entier est refusée (0.4.1).
+- `scenario_utcatf` liste ses leviers dans l'ordre de la figure 8-7 : `haies`, `produits_bois`, `pratiques_stockantes`, `occupation_des_sols` (0.4.1).
 
-## 0.4.0 (2026-12-02)
+**Depuis `ademe-planet` 0.3.0 ou antérieur** : en plus de ce qui précède, les scénarios globaux sont nouveaux, et :
 
-### Nouveau : scénarios globaux (`createCombiner`, `createDefaultCombiner`)
-
-Six scénarios combinent les leviers d'un secteur et projettent le résultat à une année d'horizon, en suivant les onglets « Scénario global » du tableur :
-
-- `scenario_dechets`, `scenario_marchandises`, `scenario_personnes`, `scenario_residentiel` : leviers enchaînés, chaque levier partant de l'état laissé par le précédent ;
-- `scenario_agriculture`, `scenario_utcatf` : somme des leviers, que le tableur dit sans interdépendance.
-
-Le bloc `projection` applique la population, l'emploi, la densification de l'habitat, la consommation des véhicules, les biocarburants, les mix électrique et gazier, la sélection génétique, les évolutions des sols et la chute du puits forestier. Les séries nationales viennent de la SNBC3 (run 3) par défaut ; chacune peut être remplacée par une valeur saisie. Les émissions hors périmètre se saisissent (`emissionsHorsPerimetre`, ou par type de véhicule pour les transports).
-
-Nouveaux jeux de données : trajectoires SNBC3 des poids lourds et de la forêt, hypothèses nationales (voitures, biométhane, sélection génétique), émissions du transport en 2023, conversions inverses des sols (ALDO).
-
-### Changements cassants
+#### Changements cassants
 
 - **Paramètres des leviers en français.** Tous les noms de paramètres changent ; l'ancien nom est refusé (`unknown_parameter`). Correspondance complète ci-dessous. Les messages d'erreur sont aussi en français.
-- **`anneeHorizon` obligatoire** dans tout bloc `projection` (2023 à 2050).
-- **Décarbonation de l'électricité et du gaz** : une valeur unique à l'année d'horizon.
 - **Corse** : hors du périmètre de PlanET V1 (`territory_out_of_scope`).
-- **Résidentiel** : `evolutionSurfaceParHabitant` est remplacé par `densificationResidents` et `densificationNouveauxArrivants` ; `projection.surfaceFactor` devient `habitedSurfaceFactor` ; l'hypothèse `surfacePerInhabitantEvolution` devient `housingDensification`.
 
-#### Correspondance des paramètres (0.3.0 → 0.4.0)
+#### Paramètres renommés (`ademe-planet` 0.3.0 → 0.4.0)
 
-| Levier | 0.3.0 | 0.4.0 |
+| Levier | `ademe-planet` 0.3.0 | `@incubateur-ademe/planet` |
 |---|---|---|
 | `batiments_machines_agricoles` | `electricityReductionFraction` | `fractionReductionElectricite` |
 | | `naturalGasReductionFraction` | `fractionReductionGazNaturel` |
@@ -105,7 +96,7 @@ Nouveaux jeux de données : trajectoires SNBC3 des poids lourds et de la forêt,
 | `transport_personnes_sobriete_deplacements` | `commutingDistanceReductionFraction` | `fractionReductionDistanceDomicileTravail` |
 | les quatre leviers `transport_personnes_*` | `railShareFraction` | `fractionFerroviaireTransportsCollectifs` |
 
-### Corrections de calcul (les résultats changent)
+#### Corrections de calcul (les résultats changent)
 
 - Facteurs électriques des voitures, bus et poids lourds × 67,4 %, comme la documentation.
 - Écoconduite des marchandises à 15 %.
@@ -118,7 +109,3 @@ Nouveaux jeux de données : trajectoires SNBC3 des poids lourds et de la forêt,
 - Bus au gaz avec leur propre consommation, sans biocarburants.
 
 Le détail des choix et des écarts assumés est dans `docs/methodology/points-a-arbitrer.md` et `docs/methodology/combinaison-leviers-limites.md`.
-
-## 0.3.0 et antérieures
-
-Voir l'historique Git du dépôt.

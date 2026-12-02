@@ -1,4 +1,4 @@
-# ademe-planet
+# @incubateur-ademe/planet
 
 Les formules du tableur ADEME PlanET V1 (21 leviers de décarbonation) deviennent des fonctions pures TypeScript. On envoie une requête par levier, on reçoit les tonnes de CO2e évitées par an, pour une région, un département ou un EPCI. Le tableur fait foi : toute interprétation nouvelle se signale, elle ne se fait pas en silence.
 

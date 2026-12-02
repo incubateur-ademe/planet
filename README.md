@@ -4,18 +4,18 @@ Les formules du tableur ADEME PlanET V1 (21 leviers de décarbonation) sous form
 
 Les 21 leviers sont calculés à un niveau au moins.
 
-Le paquet s'appelle `ademe-planet` sur npm (voir « Publier une version ») ; son API est celle de `leviers-ges` 0.3.0, dont il reprend le code. Node ≥ 24 et pnpm.
+Le paquet s'appelle `@incubateur-ademe/planet` sur npm (voir « Publier une version ») ; il remplace `ademe-planet`, déprécié, dont il reprend le code à la version 0.4.2 (voir `CHANGELOG.md` pour migrer). Node ≥ 24 et pnpm.
 
 ## Installation
 
 ```sh
-pnpm add ademe-planet
+pnpm add @incubateur-ademe/planet
 ```
 
 ## Utilisation
 
 ```ts
-import { createDefaultEstimator } from 'ademe-planet'
+import { createDefaultEstimator } from '@incubateur-ademe/planet'
 
 const estimate = createDefaultEstimator()
 ```
@@ -78,7 +78,7 @@ const result = estimate({ id: 'haies', parameters: { kilometresHaiesCreesParAn: 
 `solve` fait le trajet inverse de `estimate` : en entrée une quantité de CO2e à éviter, en sortie la valeur d'un paramètre du levier.
 
 ```ts
-import { createDefaultEstimator, createSolver } from 'ademe-planet'
+import { createDefaultEstimator, createSolver } from '@incubateur-ademe/planet'
 
 const solve = createSolver(createDefaultEstimator())
 
@@ -106,7 +106,7 @@ const result = solve({
 `createDefaultCombiner` enchaîne plusieurs leviers dans l'ordre de la méthode : chaque levier s'applique sur ce qu'a laissé le précédent, pas sur l'état initial. Additionner les leviers un à un compterait deux fois les mêmes tonnes.
 
 ```ts
-import { createDefaultCombiner } from 'ademe-planet'
+import { createDefaultCombiner } from '@incubateur-ademe/planet'
 
 const combine = createDefaultCombiner()
 
@@ -329,10 +329,10 @@ const result = estimate({
 ## Publier une version
 
 1. Monter `version` dans `package.json` (semver) et merger sur `main`.
-2. Poser le tag correspondant sur `main` et le pousser : `git tag v0.1.1 && git push origin v0.1.1`.
+2. Poser le tag correspondant sur le commit de fusion de cette version, sur `main`, et le pousser : `git tag -a v0.1.1 -m "@incubateur-ademe/planet 0.1.1" <commit> && git push origin v0.1.1`. Vérifier avant que `package.json` y porte bien cette version.
 3. Le workflow `publish` vérifie que le tag égale la version, rejoue typecheck, lint et tests, puis publie sur npm par trusted publishing (OIDC, avec provenance). `dist/` est compilé à la publication (`prepack`) et n'est jamais versionné.
 
-Première publication : un Trusted Publisher se déclare sur npmjs.com, dans les paramètres d'un paquet existant (GitHub Actions, repo `incubateur-ademe/planet`, workflow `publish.yml`). À ma connaissance le paquet doit exister avant (à vérifier sur npm) : la première version (0.1.0) se publie alors une fois à la main (`npm login` puis `npm publish --provenance=false`, la provenance n'étant générée que depuis GitHub Actions), puis tout passe par les tags.
+Première publication : un Trusted Publisher se déclare sur npmjs.com, dans les paramètres d'un paquet existant (GitHub Actions, repo `incubateur-ademe/planet`, workflow `publish.yml`). Le paquet doit exister avant : la première version (0.1.0) se publie une fois à la main depuis son tag (`npm login`, puis `npm publish --provenance=false`, la provenance n'étant générée que depuis GitHub Actions), puis tout passe par les tags. Le compte qui publie doit être membre de l'org npm `incubateur-ademe`.
 
 ## Licence
 
