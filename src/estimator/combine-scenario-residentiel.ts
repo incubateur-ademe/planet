@@ -118,7 +118,7 @@ function toProjectionAssumptions({
           reboundEffect: {
             value: effetRebond.toFixed(),
             source:
-              'Valeur saisie : feuille SG Résidentiel, « % d’augmentation de la consommation par effet rebond » (consommation des logements après rénovation) ; documentation fonctionnelle PlanET (juin 2026), 4.3.2 : l’effet rebond est une hypothèse d’évolution du territoire',
+              'Valeur saisie : feuille SG Résidentiel, « % d’augmentation de la consommation par effet rebond » (consommation des logements après rénovation), calculé sur la consommation des leviers, avant mise à l’échelle de la surface (« C effet rebond = C leviers × % ») ; documentation fonctionnelle PlanET (juin 2026), 4.3.2 : l’effet rebond est une hypothèse d’évolution du territoire',
             limit:
               'Appliqué à toute la consommation restante après les leviers, et non aux seuls logements rénovés, que le paquet ne distingue pas après la chaîne des leviers',
           },

@@ -1236,6 +1236,11 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     expect(rebound.minus(WITHOUT_EVOLUTION.times('1.1')).abs().isLessThanOrEqualTo('0.02')).toBe(true)
   })
 
+  it('calcule l’effet rebond sur la consommation des leviers, sans la hausse de population : +50 % d’habitants et 10 % de rebond multiplient les émissions par 1,6, pas par 1,65', () => {
+    const rebound = emissionsOf({ evolutionPopulation: 0.5, effetRebond: 0.1 })
+    expect(rebound.minus(WITHOUT_EVOLUTION.times('1.6')).abs().isLessThanOrEqualTo('0.02')).toBe(true)
+  })
+
   it('annonce l’année d’horizon et chaque hypothèse saisie', () => {
     const result = projected({
       anneeHorizon: 2032,
