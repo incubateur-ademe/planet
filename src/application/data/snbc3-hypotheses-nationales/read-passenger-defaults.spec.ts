@@ -27,6 +27,8 @@ const dataSource = createTemporaryCsvDataSource({
       row('consumption_diesel', '2030', '27'),
       row('consumption_electric', '2023', '100'),
       row('consumption_electric', '2030', '90'),
+      row('consumption_gas', '2023', '40'),
+      row('consumption_gas', '2030', '30'),
       row('biofuel_incorporation_diesel', '2023', '0.1'),
       row('biofuel_incorporation_diesel', '2030', '0.14'),
     ],
@@ -41,6 +43,10 @@ describe('readPassengerNationalDefaults', () => {
       '0.1',
       '0.05',
     ])
+  })
+
+  it('donne la baisse de consommation des bus au gaz avec les poids lourds au gaz : 1 − 30 ÷ 40 = 0,25', () => {
+    expect(defaults.busGasConsumptionReduction.toFixed()).toBe('0.25')
   })
 
   it('donne la baisse de consommation des bus avec les poids lourds : 27 ÷ 30 et 90 ÷ 100 donnent 0,1', () => {

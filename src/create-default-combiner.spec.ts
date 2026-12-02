@@ -237,8 +237,8 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     expect(result.projection).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
-      projectedEmissions: '608834.08',
-      netReduction: '1153512.66',
+      projectedEmissions: '609667.14',
+      netReduction: '1152679.6',
     })
   })
 

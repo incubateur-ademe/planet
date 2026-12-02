@@ -133,6 +133,7 @@ function projectOutOfScope({
     ...withoutMix,
     busThermalConsumptionReduction: NO_EVOLUTION,
     busElectricConsumptionReduction: NO_EVOLUTION,
+    busGasConsumptionReduction: NO_EVOLUTION,
   }
   const cars = evolvePassengerState({ state: electrified, evolution: withoutMix })
   const buses = evolvePassengerState({ state: electrified, evolution: withoutBusConsumption })
@@ -189,6 +190,8 @@ function combinePassengerLevers({
       projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busThermalConsumptionReduction,
     busElectricConsumptionReduction:
       projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busElectricConsumptionReduction,
+    busGasConsumptionReduction:
+      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busGasConsumptionReduction,
     carBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.carBiofuelReduction,
     busBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.busBiofuelReduction,
     electricityFactorReduction:

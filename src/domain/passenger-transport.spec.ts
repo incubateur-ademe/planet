@@ -164,6 +164,7 @@ describe('evolvePassengerState', () => {
     carElectricConsumptionReduction: toBig('0'),
     busThermalConsumptionReduction: toBig('0.1'),
     busElectricConsumptionReduction: toBig('0.1'),
+    busGasConsumptionReduction: toBig('0.1'),
     carBiofuelReduction: toBig('0.2'),
     busBiofuelReduction: toBig('0.2'),
     electricityFactorReduction: toBig('0.5'),

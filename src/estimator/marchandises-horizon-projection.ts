@@ -6,7 +6,6 @@ import {
 } from '../application/data/snbc3-poids-lourds/read-biofuel-emission-factor-ratio.ts'
 import {
   readConsumptionRatios,
-  type ConsumptionRatios,
 } from '../application/data/snbc3-poids-lourds/read-consumption-ratios.ts'
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
@@ -21,7 +20,7 @@ type HorizonOverrides = {
 }
 
 type HorizonProjection = {
-  readonly consumption: ConsumptionRatios
+  readonly consumption: { readonly thermal: BigNumber; readonly electric: BigNumber }
   readonly biofuel: BiofuelEmissionFactorRatio
   readonly overrides: HorizonOverrides
   readonly electricityDecarbonation: BigNumber | undefined

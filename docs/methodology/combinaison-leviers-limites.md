@@ -251,4 +251,4 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 |---|---|---|
 | Zones humides | part culture à 0, surface de culture au dénominateur | ALDO n'a pas de facteur zones humides vers cultures |
 | Surface habitée en hausse | toute la consommation mise à l'échelle, sans logements neufs | décision de l'équipe d'ignorer les logements neufs (RE2020) |
-| Gaz des véhicules | biocarburants et baisse de consommation appliqués à toute la part thermique, gaz compris | le paquet ne sépare pas le gaz du parc thermique |
+| Gaz des voitures et des poids lourds | biocarburants et baisse de consommation du diesel appliqués à toute la part thermique, gaz compris ; les bus au gaz suivent leur propre consommation, sans biocarburants, depuis le 2026-12-02 | voitures : pas de série SNBC3 de consommation au gaz dans le paquet ; poids lourds : pas de facteur OMINEA au gaz dans le paquet |

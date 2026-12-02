@@ -15,6 +15,9 @@ const ROWS: readonly DataRow[] = [
   row('consumption_electric', '2023', '100'),
   row('consumption_electric', '2030', '90'),
   row('consumption_electric', '2035', '70'),
+  row('consumption_gas', '2023', '40'),
+  row('consumption_gas', '2030', '30'),
+  row('consumption_gas', '2035', '20'),
   row('fleet_share_diesel', '2023', '1'),
 ]
 
@@ -35,6 +38,10 @@ describe('readConsumptionRatios', () => {
   it('interpole entre deux années : en 2032, 25,8 ÷ 30 = 0,86 et 82 ÷ 100 = 0,82', () => {
     const { thermal, electric } = ratios(2032)
     expect([thermal.toFixed(), electric.toFixed()]).toEqual(['0.86', '0.82'])
+  })
+
+  it('donne le ratio du gaz : 30 ÷ 40 = 0,75 en 2030', () => {
+    expect(ratios(2030).gas.toFixed()).toBe('0.75')
   })
 
   it('donne 1 pour l’année de référence 2023', () => {

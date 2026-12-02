@@ -11,6 +11,7 @@ type PassengerNationalDefaults = {
   readonly carElectricConsumptionReduction: BigNumber
   readonly busThermalConsumptionReduction: BigNumber
   readonly busElectricConsumptionReduction: BigNumber
+  readonly busGasConsumptionReduction: BigNumber
   readonly carBiofuelReduction: BigNumber
   readonly busBiofuelReduction: BigNumber
   readonly twoWheelerBiofuelReduction: BigNumber
@@ -66,6 +67,7 @@ function readPassengerNationalDefaults({
       carElectricConsumptionReduction: carElectric,
       busThermalConsumptionReduction: ONE.minus(heavyRatios.thermal),
       busElectricConsumptionReduction: ONE.minus(heavyRatios.electric),
+      busGasConsumptionReduction: ONE.minus(heavyRatios.gas),
       carBiofuelReduction: increaseSum.dividedBy(TWO),
       busBiofuelReduction: dieselIncrease,
       twoWheelerBiofuelReduction: gasolineIncrease,

@@ -30,6 +30,7 @@ type PassengerState = {
   readonly busElectricEmissionFactor: KgCo2ePerPassengerKilometre
   readonly carThermalFleetShare: Fraction
   readonly busThermalFleetShare: Fraction
+  readonly busThermalGasShare: Fraction
   readonly railShare: Fraction
   readonly railEmissionFactor: KgCo2ePerPassengerKilometre
 }
@@ -54,6 +55,9 @@ const NO_RAIL_EMISSION_FACTOR: KgCo2ePerPassengerKilometre = quantity<'KgCo2ePer
 // Source : choix de conception, non validé : un levier qui ignore le détail du parc (sobriété, report modal, efficacité) n'en lit pas les facteurs thermiques ; le parc est supposé entièrement thermique au facteur moyen, ce qui n'a pas d'effet sur sa réduction
 const FULLY_THERMAL_FLEET_SHARE: Fraction = quantity<'Fraction'>('1')
 
+// Source : choix de conception, non validé : sans part de gaz lue, le parc thermique est supposé sans gaz ; les leviers ne distinguent pas le gaz, ce qui n'a pas d'effet sur leur réduction, et les voitures au gaz n'ont pas de série de consommation SNBC3 dans le paquet
+const NO_GAS_SHARE: Fraction = quantity<'Fraction'>('0')
+
 // Source : élément neutre de la multiplication
 const ONE: BigNumber = toBig('1')
 
@@ -73,11 +77,13 @@ function createPassengerState({
   railShare,
   railEmissionFactor = NO_RAIL_EMISSION_FACTOR,
   thermalFleet,
+  busThermalGasShare = NO_GAS_SHARE,
 }: {
   flows: PassengerFlows
   railShare: Fraction
   railEmissionFactor?: KgCo2ePerPassengerKilometre
   thermalFleet?: PassengerThermalFleet
+  busThermalGasShare?: Fraction
 }): PassengerState {
   const fleet: PassengerThermalFleet = thermalFleet ?? {
     carThermalEmissionFactor: flows.carEmissionFactor,
@@ -96,6 +102,7 @@ function createPassengerState({
     busElectricEmissionFactor: toBusPassengerKmFactor(ELECTRIC_BUS_EMISSION_FACTOR),
     carThermalFleetShare: fleet.carThermalFleetShare,
     busThermalFleetShare: fleet.busThermalFleetShare,
+    busThermalGasShare,
     railShare,
     railEmissionFactor,
   }
@@ -161,6 +168,7 @@ type PassengerEvolution = {
   readonly carElectricConsumptionReduction: BigNumber
   readonly busThermalConsumptionReduction: BigNumber
   readonly busElectricConsumptionReduction: BigNumber
+  readonly busGasConsumptionReduction: BigNumber
   readonly carBiofuelReduction: BigNumber
   readonly busBiofuelReduction: BigNumber
   readonly electricityFactorReduction: BigNumber
@@ -188,7 +196,9 @@ function evolveFactors({
   thermal,
   electric,
   thermalShare,
+  gasShare,
   thermalConsumptionReduction,
+  gasConsumptionReduction,
   electricConsumptionReduction,
   biofuelReduction,
   electricityFactorReduction,
@@ -197,19 +207,28 @@ function evolveFactors({
   thermal: KgCo2ePerPassengerKilometre
   electric: KgCo2ePerPassengerKilometre
   thermalShare: Fraction
+  gasShare: Fraction
   thermalConsumptionReduction: BigNumber
+  gasConsumptionReduction: BigNumber
   electricConsumptionReduction: BigNumber
   biofuelReduction: BigNumber
   electricityFactorReduction: BigNumber
 }) {
   const electricShare = ONE.minus(thermalShare)
-  const remainingThermalConsumption = ONE.minus(thermalConsumptionReduction)
+  const liquidShare = ONE.minus(gasShare)
+  const liquidThermal = thermal.times(liquidShare)
+  const gasThermal = thermal.times(gasShare)
+  const remainingLiquidConsumption = ONE.minus(thermalConsumptionReduction)
+  const remainingGasConsumption = ONE.minus(gasConsumptionReduction)
   const remainingElectricConsumption = ONE.minus(electricConsumptionReduction)
-  const thermalAfterConsumption = thermal.times(remainingThermalConsumption)
+  const liquidAfterConsumption = liquidThermal.times(remainingLiquidConsumption)
+  const gasAfterConsumption = gasThermal.times(remainingGasConsumption)
+  const thermalAfterConsumption = liquidAfterConsumption.plus(gasAfterConsumption)
   const electricAfterConsumption = electric.times(remainingElectricConsumption)
   const thermalWeighted = thermal.times(thermalShare)
   const electricWeighted = electric.times(electricShare)
-  const thermalConsumptionGain = thermalWeighted.times(thermalConsumptionReduction)
+  const thermalAfterConsumptionWeighted = thermalAfterConsumption.times(thermalShare)
+  const thermalConsumptionGain = thermalWeighted.minus(thermalAfterConsumptionWeighted)
   const electricConsumptionGain = electricWeighted.times(electricConsumptionReduction)
   const modelledAverage = thermalWeighted.plus(electricWeighted)
   const consumptionGain = thermalConsumptionGain.plus(electricConsumptionGain)
@@ -218,12 +237,13 @@ function evolveFactors({
   const averageAfterConsumption = average.times(remainingAverageShare)
   const electricShareOfFactor = electricAfterConsumption.times(electricShare)
   const electricityGain = electricShareOfFactor.times(electricityFactorReduction)
-  const thermalShareOfFactor = thermalAfterConsumption.times(thermalShare)
-  const biofuelGain = thermalShareOfFactor.times(biofuelReduction)
+  const liquidShareOfFactor = liquidAfterConsumption.times(thermalShare)
+  const biofuelGain = liquidShareOfFactor.times(biofuelReduction)
   const remainingThermal = ONE.minus(biofuelReduction)
   const remainingElectricity = ONE.minus(electricityFactorReduction)
   const averageAfterElectricity = averageAfterConsumption.minus(electricityGain)
-  const thermalAfterBiofuels = thermalAfterConsumption.times(remainingThermal)
+  const liquidAfterBiofuels = liquidAfterConsumption.times(remainingThermal)
+  const thermalAfterBiofuels = liquidAfterBiofuels.plus(gasAfterConsumption)
   const electricAfterMix = electricAfterConsumption.times(remainingElectricity)
   return {
     average: quantity<'KgCo2ePerPassengerKilometre'>(averageAfterElectricity.minus(biofuelGain).toFixed()),
@@ -244,7 +264,9 @@ function evolvePassengerState({
     thermal: state.carThermalEmissionFactor,
     electric: state.carElectricEmissionFactor,
     thermalShare: state.carThermalFleetShare,
+    gasShare: NO_GAS_SHARE,
     thermalConsumptionReduction: evolution.carThermalConsumptionReduction,
+    gasConsumptionReduction: NO_REDUCTION,
     electricConsumptionReduction: evolution.carElectricConsumptionReduction,
     biofuelReduction: evolution.carBiofuelReduction,
     electricityFactorReduction: evolution.electricityFactorReduction,
@@ -254,7 +276,9 @@ function evolvePassengerState({
     thermal: state.busThermalEmissionFactor,
     electric: state.busElectricEmissionFactor,
     thermalShare: state.busThermalFleetShare,
+    gasShare: state.busThermalGasShare,
     thermalConsumptionReduction: evolution.busThermalConsumptionReduction,
+    gasConsumptionReduction: evolution.busGasConsumptionReduction,
     electricConsumptionReduction: evolution.busElectricConsumptionReduction,
     biofuelReduction: evolution.busBiofuelReduction,
     electricityFactorReduction: evolution.electricityFactorReduction,
