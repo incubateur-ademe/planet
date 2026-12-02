@@ -12,7 +12,7 @@ import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
 import { combineFreightLevers } from './combine-freight-levers.ts'
-import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
+import { projectFreightOutOfScope, resolveFreightOutOfScope } from './resolve-freight-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
   CONSUMPTION_PROJECTION_LIMIT,
@@ -23,6 +23,8 @@ import {
 } from './marchandises-horizon-projection.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
+
+type MarchandisesProjection = NonNullable<ScenarioMarchandisesRequest['parameters']['projection']>
 
 // Source : choix de conception, non validé : les leviers du scénario Marchandises, dont le niveau du territoire doit être calculé pour que le scénario le soit
 const SCENARIO_MARCHANDISES_LEVERS: readonly LeverId[] = [
@@ -38,24 +40,50 @@ const DATA_LIMITS_REFERENCE = 'Limites des données'
 // Source : choix de conception, non validé : sans projection, les facteurs d'émission ne sont pas projetés, ce que les rapports neutres expriment
 const NEUTRAL_RATIOS = { thermal: toBig('1'), electric: toBig('1') }
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : « pour l'évolution des émissions hors périmètre, uniquement l'évolution de la population » (transport non routier)
-const OUT_OF_SCOPE_SOURCE =
-  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers, essentiellement le transport de marchandises non routier ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : projetées avec la population seule'
+// Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : chaque type de véhicule suit sa propre chaîne d'évolutions
+const OUT_OF_SCOPE_CHAIN =
+  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les véhicules utilitaires légers suivent la population, la baisse de consommation et les biocarburants ; les poids lourds, la population, la baisse de consommation et les biocarburants ; le non routier, la seule population'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 8.3 : « Par défaut, PlanET propose la répartition au niveau national » ; émissions du transport de la SNBC3 en 2023, Hexagone (jeu snbc3-emissions-transport), sans les poids lourds, dans le périmètre des leviers
+const OUT_OF_SCOPE_KEY_SOURCE =
+  'réparti avec la clé nationale de la SNBC3 en 2023 (véhicules utilitaires légers 71,81 %, non routier 28,19 %), les poids lourds étant dans le périmètre des leviers'
 
 // Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des marchandises
 const OUT_OF_SCOPE_LIMIT =
-  'Suit la seule population, ni l’efficacité des moyens de transport ni l’intensité carbone des vecteurs'
+  'La baisse de consommation des véhicules utilitaires légers n’est pas appliquée : le paquet n’a pas la série de la SNBC3. Les poids lourds suivent le ratio du diesel et les biocarburants du diesel. La documentation (8.2.3) ne retient que la population pour ce hors périmètre ; le paquet suit le tableur'
+
+// Source : choix de conception, non validé : limite annoncée de la répartition d'un total par la clé nationale
+const OUT_OF_SCOPE_KEY_LIMIT =
+  'La répartition nationale peut s’écarter de celle du territoire, que la collectivité peut saisir dans emissionsHorsPerimetreParVehicule'
+
+function toFreightOutOfScopeAssumptions(projection: MarchandisesProjection): AppliedAssumptions {
+  const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
+  if (emissionsHorsPerimetreParVehicule !== undefined) {
+    const { vul, poidsLourds, nonRoutier } = emissionsHorsPerimetreParVehicule
+    return {
+      outOfScopeEmissions: {
+        value: `véhicules utilitaires légers ${vul.toFixed()}, poids lourds ${poidsLourds.toFixed()}, non routier ${nonRoutier.toFixed()}`,
+        source: `Valeurs saisies par type de véhicule, tirées de l’inventaire du territoire hors du périmètre des leviers ; ${OUT_OF_SCOPE_CHAIN}`,
+        limit: OUT_OF_SCOPE_LIMIT,
+      },
+    }
+  }
+  if (emissionsHorsPerimetre === undefined) return {}
+  return {
+    outOfScopeEmissions: {
+      value: emissionsHorsPerimetre.toFixed(),
+      source: `Valeur saisie, tirée de l’inventaire du territoire hors du périmètre des leviers, ${OUT_OF_SCOPE_KEY_SOURCE} ; ${OUT_OF_SCOPE_CHAIN}`,
+      limit: `${OUT_OF_SCOPE_LIMIT}. ${OUT_OF_SCOPE_KEY_LIMIT}`,
+    },
+  }
+}
 
 function toPopulationAssumption(
   projection: ScenarioMarchandisesRequest['parameters']['projection'],
 ): AppliedAssumptions {
   if (projection === undefined) return {}
   return {
-    ...toOutOfScopeAssumptions({
-      emissions: projection.emissionsHorsPerimetre,
-      source: OUT_OF_SCOPE_SOURCE,
-      limit: OUT_OF_SCOPE_LIMIT,
-    }),
+    ...toFreightOutOfScopeAssumptions(projection),
     populationEvolution: {
       value: projection.evolutionPopulation.toFixed(),
       source:
@@ -132,21 +160,32 @@ function combineScenarioMarchandises({
         getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
       )
       .andThen((goodsTransport) =>
-        readHorizonProjection({
-          dataSource: context.dataSource,
-          year: parameters.projection?.anneeHorizon,
-          decarbonation: parameters.projection?.decarbonationElectricite,
-          overrides: {
-            thermalConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsThermiques,
-            electricConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsElectriques,
-            biofuelIncrease: parameters.projection?.hausseIncorporationBiocarburants,
-          },
-        }).map(
-          (horizonProjection) => {
+        Result.combine([
+          readHorizonProjection({
+            dataSource: context.dataSource,
+            year: parameters.projection?.anneeHorizon,
+            decarbonation: parameters.projection?.decarbonationElectricite,
+            overrides: {
+              thermalConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsThermiques,
+              electricConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsElectriques,
+              biofuelIncrease: parameters.projection?.hausseIncorporationBiocarburants,
+            },
+          }),
+          resolveFreightOutOfScope({ dataSource: context.dataSource, projection: parameters.projection }),
+        ]).map(
+          ([horizonProjection, outOfScope]) => {
             const combination = combineFreightLevers({
               state: toFreightState(goodsTransport),
               parameters,
               emissionFactorRatios: horizonProjection?.emissionFactorRatios ?? NEUTRAL_RATIOS,
+              outOfScopeEmissions:
+                outOfScope === undefined || horizonProjection === undefined
+                  ? undefined
+                  : projectFreightOutOfScope({
+                      outOfScope,
+                      consumptionRatio: horizonProjection.consumption.thermal,
+                      biofuelRatio: horizonProjection.biofuel.ratio,
+                    }),
             })
             return {
               combination,

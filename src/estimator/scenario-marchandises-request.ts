@@ -11,6 +11,17 @@ import { transportMarchandisesElectrificationRequestSchema } from '../levers/tra
 import { transportMarchandisesReportModalRequestSchema } from '../levers/transport-marchandises-report-modal/index.ts'
 import { transportMarchandisesSobrieteLogistiqueRequestSchema } from '../levers/transport-marchandises-sobriete-logistique/index.ts'
 
+// Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : véhicules utilitaires légers, poids lourds et non routier évoluent chacun à leur façon
+const outOfScopeByVehicleSchema = z.strictObject({
+  vul: nonNegativeTonnesCo2ePerYearSchema,
+  poidsLourds: nonNegativeTonnesCo2ePerYearSchema,
+  nonRoutier: nonNegativeTonnesCo2ePerYearSchema,
+})
+
+// Source : choix de conception, non validé : message d'erreur d'un hors périmètre saisi à la fois en total et par type de véhicule
+const OUT_OF_SCOPE_PAIR_MESSAGE =
+  'saisissez soit emissionsHorsPerimetre (un total, réparti avec la clé nationale), soit emissionsHorsPerimetreParVehicule, par exemple { vul: 50000, poidsLourds: 20000, nonRoutier: 10000 }'
+
 const marchandisesProjectionSchema = z.strictObject({
   evolutionPopulation: populationEvolutionSchema,
   anneeHorizon: horizonYearSchema,
@@ -19,7 +30,12 @@ const marchandisesProjectionSchema = z.strictObject({
   baisseConsommationPoidsLourdsElectriques: fractionSchema.optional(),
   hausseIncorporationBiocarburants: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
-})
+  emissionsHorsPerimetreParVehicule: outOfScopeByVehicleSchema.optional(),
+}).refine(
+  ({ emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule }) =>
+    emissionsHorsPerimetre === undefined || emissionsHorsPerimetreParVehicule === undefined,
+  { path: ['emissionsHorsPerimetreParVehicule'], message: OUT_OF_SCOPE_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
+)
 
 const scenarioMarchandisesRequestSchema = z.strictObject({
   id: z.literal('scenario_marchandises'),
