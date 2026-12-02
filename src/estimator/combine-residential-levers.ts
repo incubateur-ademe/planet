@@ -7,7 +7,6 @@ import {
   calculateResidentialEmissions,
   evolveResidentialState,
   calculateResidentialEmissionsReduction,
-  scaleResidentialConsumption,
   toResidentialConsumption,
   type ResidentialState,
 } from '../domain/residential-energy.ts'
@@ -151,10 +150,7 @@ function combineResidentialLevers({
             ? {}
             : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
           scale: ({ state: toScale, factor }) =>
-            evolveResidentialState({
-              state: scaleResidentialConsumption({ state: toScale, factor: factor.times(surfaceFactor) }),
-              evolution,
-            }),
+            evolveResidentialState({ state: toScale, scaleFactor: factor.times(surfaceFactor), evolution }),
           calculateEmissions: calculateResidentialEmissions,
           calculateReduction: calculateResidentialEmissionsReduction,
         }),

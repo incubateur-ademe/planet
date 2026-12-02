@@ -89,7 +89,7 @@ type ResidentialEvolution = {
   readonly reboundIncrease: BigNumber
 }
 
-// Source : élément neutre de la soustraction « 1 − baisse » et de l'addition « 1 + hausse », pour les facteurs d'émission et la consommation qui évoluent
+// Source : élément neutre de la soustraction « 1 − baisse », pour les facteurs d'émission qui évoluent
 const ONE: BigNumber = toBig('1')
 
 function evolveEmissionFactor({ factor, reduction }: { factor: KgCo2ePerKwh; reduction: BigNumber }): KgCo2ePerKwh {
@@ -99,26 +99,28 @@ function evolveEmissionFactor({ factor, reduction }: { factor: KgCo2ePerKwh; red
 
 function evolveResidentialState({
   state,
+  scaleFactor,
   evolution,
 }: {
   state: ResidentialState
+  scaleFactor: BigNumber
   evolution: ResidentialEvolution
 }): ResidentialState {
-  const reboundFactor = ONE.plus(evolution.reboundIncrease)
-  const rebound = scaleResidentialConsumption({ state, factor: reboundFactor })
+  const consumptionFactor = scaleFactor.plus(evolution.reboundIncrease)
+  const projected = scaleResidentialConsumption({ state, factor: consumptionFactor })
   return {
-    ...rebound,
+    ...projected,
     emissionFactors: {
-      ...rebound.emissionFactors,
+      ...projected.emissionFactors,
       electricity: evolveEmissionFactor({
-        factor: rebound.emissionFactors.electricity,
+        factor: projected.emissionFactors.electricity,
         reduction: evolution.electricityFactorReduction,
       }),
       naturalGas: evolveEmissionFactor({
-        factor: rebound.emissionFactors.naturalGas,
+        factor: projected.emissionFactors.naturalGas,
         reduction: evolution.naturalGasFactorReduction,
       }),
-      heat: evolveEmissionFactor({ factor: rebound.emissionFactors.heat, reduction: evolution.heatFactorReduction }),
+      heat: evolveEmissionFactor({ factor: projected.emissionFactors.heat, reduction: evolution.heatFactorReduction }),
     },
   }
 }

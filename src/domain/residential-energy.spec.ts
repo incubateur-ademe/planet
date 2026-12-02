@@ -79,11 +79,19 @@ describe('evolveResidentialState', () => {
   }
 
   it('augmente toutes les consommations de l’effet rebond : 1 000 MWh d’électricité deviennent 1 100', () => {
-    expect(evolveResidentialState({ state: STATE, evolution: EVOLUTION }).consumption.electricity.toFixed()).toBe('1100')
+    expect(
+      evolveResidentialState({ state: STATE, scaleFactor: toBig('1'), evolution: EVOLUTION }).consumption.electricity.toFixed(),
+    ).toBe('1100')
+  })
+
+  it('calcule l’effet rebond sur la consommation des leviers, pas sur celle mise à l’échelle de la surface, comme la feuille SG Résidentiel : 1 000 × 2 + 1 000 × 10 % = 2 100 MWh', () => {
+    expect(
+      evolveResidentialState({ state: STATE, scaleFactor: toBig('2'), evolution: EVOLUTION }).consumption.electricity.toFixed(),
+    ).toBe('2100')
   })
 
   it('baisse chaque facteur de sa part saisie : l’électricité de moitié, le gaz de 10 %, la chaleur de 25 %', () => {
-    const { emissionFactors } = evolveResidentialState({ state: STATE, evolution: EVOLUTION })
+    const { emissionFactors } = evolveResidentialState({ state: STATE, scaleFactor: toBig('1'), evolution: EVOLUTION })
     expect([
       emissionFactors.electricity.dividedBy(STATE.emissionFactors.electricity).toFixed(),
       emissionFactors.naturalGas.dividedBy(STATE.emissionFactors.naturalGas).toFixed(),
@@ -92,7 +100,7 @@ describe('evolveResidentialState', () => {
   })
 
   it('laisse les facteurs du fioul, du GPL et du bois inchangés', () => {
-    const { emissionFactors } = evolveResidentialState({ state: STATE, evolution: EVOLUTION })
+    const { emissionFactors } = evolveResidentialState({ state: STATE, scaleFactor: toBig('1'), evolution: EVOLUTION })
     expect([emissionFactors.fuelOil, emissionFactors.liquefiedPetroleumGas, emissionFactors.wood]).toEqual([
       STATE.emissionFactors.fuelOil,
       STATE.emissionFactors.liquefiedPetroleumGas,
