@@ -197,7 +197,7 @@ describe('combineResidentialLevers, projection', () => {
   }
 
   it('applique l’évolution de la population après les leviers : +5 % donnent 245,21 tCO2e projetées et 378,96 évitées', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05' }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '0.05' }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       projectedEmissions: '245.21',
@@ -206,7 +206,7 @@ describe('combineResidentialLevers, projection', () => {
   })
 
   it('divise la surface par la densification, celle des nouveaux habitants valant par défaut celle des résidents : +5 % de population et 10 % de densification donnent 233,53 × 1,05 ÷ 1,1 = 222,91 tCO2e', () => {
-    expect(projectionOf({ evolutionPopulation: '0.05', densificationResidents: '0.1' }).projection).toEqual({
+    expect({ ...projectionOf({ evolutionPopulation: '0.05', densificationResidents: '0.1' }).projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.05',
       habitedSurfaceFactor: '0.954545',
@@ -245,3 +245,72 @@ describe('combineResidentialLevers, projection', () => {
   })
 })
 
+
+describe('combineResidentialLevers, détail de la projection (documentation, figure 8-3)', () => {
+  const ALL_LEVERS = { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT, sobriete: SOBRIETE }
+
+  function projectWith(evolutions: Record<string, string>) {
+    const entered = Object.fromEntries(Object.entries(evolutions).map(([key, value]) => [key, toBig(value)]))
+    return combineResidentialLevers({
+      state: STATE,
+      defaultGasFactorReduction: toBig('0'),
+      housingSurfaces: SURFACES,
+      parameters: {
+        ...ALL_LEVERS,
+        projection: { evolutionPopulation: quantity<'RelativeChange'>('0.05'), anneeHorizon: toBig('2030'), ...entered },
+      },
+    })._unsafeUnwrap()
+  }
+
+  function afterLevers(result: ReturnType<typeof projectWith>) {
+    return toBig(result.baselineEmissions ?? '').minus(result.reduction)
+  }
+
+  it('détaille les évolutions dans l’ordre de la figure 8-3 : surface habitée, mix électrique, mix gazier, réseaux de chaleur, effet rebond', () => {
+    const result = projectWith({
+      densificationResidents: '0.1',
+      decarbonationElectricite: '0.5',
+      decarbonationGaz: '0.2',
+      reductionFacteurChaleur: '0.1',
+      effetRebond: '0.1',
+    })
+    expect(result.projection?.steps?.map(({ evolution }) => evolution)).toEqual([
+      'habited_surface',
+      'electricity_mix',
+      'gas_mix',
+      'heat_networks',
+      'rebound_effect',
+    ])
+  })
+
+  it('cumule jusqu’à l’écart entre les émissions après les leviers et les émissions projetées', () => {
+    const result = projectWith({
+      densificationResidents: '0.1',
+      decarbonationElectricite: '0.5',
+      decarbonationGaz: '0.2',
+      reductionFacteurChaleur: '0.1',
+      effetRebond: '0.1',
+    })
+    const last = result.projection?.steps?.at(-1)?.cumulativeReduction ?? ''
+    const expected = afterLevers(result).minus(result.projection?.projectedEmissions ?? '')
+    expect(toBig(last).minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('chiffre la surface habitée : émissions après les leviers × (1 − 1,05 ÷ 1,1)', () => {
+    const result = projectWith({ densificationResidents: '0.1' })
+    const [surface] = result.projection?.steps ?? []
+    const expected = afterLevers(result).times(toBig('1').minus(toBig('1.05').dividedBy('1.1')))
+    expect(toBig(surface?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('chiffre l’effet rebond en hausse : − émissions après les leviers × 10 %, sans autre évolution', () => {
+    const result = projectWith({ effetRebond: '0.1' })
+    const rebound = result.projection?.steps?.find(({ evolution }) => evolution === 'rebound_effect')
+    const expected = afterLevers(result).times('-0.1')
+    expect(toBig(rebound?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  })
+
+  it('n’annonce que les évolutions appliquées : la surface habitée et le mix gazier, toujours calculés', () => {
+    expect(projectWith({}).projection?.steps?.map(({ evolution }) => evolution)).toEqual(['habited_surface', 'gas_mix'])
+  })
+})

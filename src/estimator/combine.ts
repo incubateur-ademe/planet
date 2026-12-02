@@ -21,6 +21,8 @@ import type {
   CombinationEstimate,
   CombinationStep,
   PopulationProjection,
+  ProjectionEvolution,
+  ProjectionStep,
   ScenarioOutcome,
   StructuralEvolution,
 } from './combination.ts'
@@ -161,5 +163,7 @@ export type {
   CombinationStep,
   Combiner,
   PopulationProjection,
+  ProjectionEvolution,
+  ProjectionStep,
   StructuralEvolution,
 }
