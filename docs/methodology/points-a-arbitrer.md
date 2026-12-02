@@ -344,7 +344,6 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 |---|---|---|---|
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Évolution structurelle | rythmes saisis et chute du puits forestier de la SNBC3, à l'horizon | les nouvelles forêts en tCO2e par an, la conversion zones humides vers cultures (sa part compte 0 depuis le 2026-12-02, la surface de culture restant au dénominateur comme dans le tableur), le choix du sol artificiel, le facteur à 20 ans de l'arrachage des haies (100 % retenu, la valeur n'est pas écrite dans le tableur) | la chute du puits forestier dépasse de plusieurs ordres de grandeur les réductions des leviers : région 84, 3,8 MtCO2e par an contre 0,18 |
-| Limitation de la destruction des zones humides | `hectaresDestructionZonesHumidesEviteeParAn`, au facteur de la destruction, depuis le 2026-12-02 ; elle ne figure que sur le schéma 8-7 de la documentation | une confirmation de l'ADEME, le texte 8.2.7 et la feuille `SG UTCATF` ne la décrivant pas | nul sans saisie |
 | Territoire | seul `occupation_des_sols` et `produits_bois` lisent des données du territoire | aucune : `haies` et `pratiques_stockantes` sont des quantités absolues | nul |
 
 ### Résidentiel dans la combinaison (`scenario_residentiel`)

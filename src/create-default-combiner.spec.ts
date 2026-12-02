@@ -899,7 +899,6 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
         artificialisation: '42796.03',
         artificialisationAvoided: '-10699.01',
         wetlandDestruction: '1162.06',
-        wetlandDestructionAvoided: '0',
         grasslandConversion: '5886.35',
         grasslandPreservation: '-1765.9',
         forestSinkDecline: '3795599.11',
