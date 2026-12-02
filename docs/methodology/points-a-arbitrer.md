@@ -334,7 +334,9 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 |---|---|---|---|
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Émissions de départ | absentes | les émissions du périmètre de chaque levier | le résultat ne se rapporte pas à un total |
-| Projection | aucune : ni mix électrique, ni mix gazier, ni réseaux de chaleur, ni sélection génétique, comme le texte de la doc (8.2.1 : « ne pas modéliser ces influences ») ; un bloc `projection` est refusé (depuis le 2026-12-02) | une décision de l'ADEME entre le texte de 8.2.1 et son schéma (figure 8-2), qui projette ces évolutions comme le tableur (`SG Agriculture`) | région 84, 2030 : le mix gazier par défaut retranchait 796,27 tCO2e de plus avec le levier bâtiments à −20 % |
+| Projection | mix gazier de la SNBC3 par défaut (saisie qui le remplace), mix électrique et réseaux de chaleur saisis, appliqués aux émissions restantes après les leviers ; le reste est à date | le mix électrique du CITEPA par défaut | série non publiée : la collectivité saisit |
+| Doc 8.2.1 et tableur | la doc dit de ne pas modéliser ces influences, le tableur les modélise (SG Agriculture) : le paquet suit le tableur | décision de l'ADEME | non chiffré |
+| Sélection génétique | non modélisée, comme le dit la doc 8.2.1 (le tableur la modélise) ; à traduire dans `fractionReductionEmissionsEnteriques` du levier élevage | décision de l'ADEME entre doc et tableur | non chiffré |
 
 ### UTCATF dans la combinaison (`scenario_utcatf`)
 
