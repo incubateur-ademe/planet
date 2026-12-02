@@ -895,16 +895,16 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
       referenceYear: '2024',
       horizonYear: '2030',
       emissions: {
-        hedgeRemoval: '550',
+        hedgeRemoval: '91.67',
         artificialisation: '42796.03',
         artificialisationAvoided: '-10699.01',
         wetlandDestruction: '1162.06',
         grasslandConversion: '5886.35',
         grasslandPreservation: '-1765.9',
-        forestSinkDecline: '3795599.11',
+        forestSinkDecline: '22773594.67',
       },
-      netEmissions: '3833528.64',
-      netBalance: '-3654458.18',
+      netEmissions: '22811065.86',
+      netBalance: '-22631995.4',
     })
   })
 
@@ -937,9 +937,9 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect([Object.isFrozen(structuralEvolution), Object.isFrozen(structuralEvolution?.emissions)]).toEqual([true, true])
   })
 
-  it('déduit les nouvelles forêts saisies de la chute du puits : 1 MtCO2e par an de nouvelles forêts donnent 150 930,86 tCO2e de moins en région 84', () => {
+  it('déduit les nouvelles forêts saisies de la chute du puits : 1 MtCO2e par an de nouvelles forêts sur 6 ans donnent 905 585,19 tCO2e de moins en région 84', () => {
     const result = projected({ ...PROJECTION, tonnesCo2eNouvellesForetsParAn: 1000000 })._unsafeUnwrap()
-    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('3644668.25')
+    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('21868009.48')
   })
 
   it('calcule aussi un département : Rhône', () => {
@@ -948,7 +948,7 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
       territory: { level: 'departement', code: '69' },
       parameters: { haies: HAIES, produitsBois: BOIS, projection: PROJECTION },
     })._unsafeUnwrap()
-    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('122273.04')
+    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('733638.25')
   })
 
   it('demande l’année d’horizon', () => {
