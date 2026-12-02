@@ -31,8 +31,8 @@ Le tableur ne fournit pas la cellule « Formule » (elle ne contient que « Réd
 |---|---|---|
 | `fractionApplicationEcoconduiteVoiture` | fraction | 0 à 1 |
 | `fractionApplicationEcoconduiteBus` | fraction | 0 à 1 |
-| `augmentationOccupationVoiture` | variation relative | 0 ou plus |
-| `augmentationOccupationBus` | variation relative | 0 ou plus |
+| `augmentationOccupationVoiture` | variation relative | 0 à 2,57 : au plus 5 places (1,4 × (1 + valeur) ≤ 5) ; choix de conception, non validé |
+| `augmentationOccupationBus` | variation relative | 0 à 9 : au plus 100 places, debout comprises (10 × (1 + valeur) ≤ 100) ; choix de conception, non validé |
 | `fractionFerroviaireTransportsCollectifs` | fraction | 0 à 1, facultative |
 
 Les quatre premières sont obligatoires : le tableur les laisse vides, et la colonne « valeur de référence de la SNBC 3 » est vide. La part du ferré est facultative (voir choix 5).
