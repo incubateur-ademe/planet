@@ -16,7 +16,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 | Résidentiel | Mix électrique et gazier, réseaux de chaleur, effet rebond et émissions hors périmètre saisis |
 | Agriculture | Mix électrique et réseaux de chaleur saisis, mix gazier SNBC3 par défaut ; sélection génétique retirée (doc 8.2.1) |
 | UTCATF | Six tendances saisies, puits forestier de la SNBC3, arrachage des haies linéarisé sur 20 ans (tranché par le tableur, partie 11) |
-| Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) |
+| Hors périmètre | `emissionsHorsPerimetre` saisi, projeté avec la population (personnes, marchandises, résidentiel) ; pour les personnes, aussi avec l'évolution du facteur moyen des voitures du territoire sans les leviers |
 | Messages d'erreur | En français, avec exemples ; détails des jeux de données en français |
 
 ### Ouvert

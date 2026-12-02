@@ -1,4 +1,5 @@
 import {
+  calculateCarEmissionFactorEvolution,
   calculateCommuteGrowthFactor,
   calculatePassengerEmissions,
   calculatePassengerEmissionsReduction,
@@ -157,7 +158,13 @@ function combinePassengerLevers({
       initial: state,
       final: chain.final,
       evolution: projection.evolutionPopulation,
-      ...(projection.emissionsHorsPerimetre === undefined ? {} : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
+      ...(projection.emissionsHorsPerimetre === undefined
+        ? {}
+        : {
+            outOfScopeEmissions: projection.emissionsHorsPerimetre.times(
+              calculateCarEmissionFactorEvolution({ state, evolution }),
+            ),
+          }),
       scale: ({ state: toScale, factor }) =>
         evolvePassengerState({
           state: scalePassengerTransport({

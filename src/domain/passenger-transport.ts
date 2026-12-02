@@ -270,7 +270,20 @@ function evolvePassengerState({
   }
 }
 
+function calculateCarEmissionFactorEvolution({
+  state,
+  evolution,
+}: {
+  state: PassengerState
+  evolution: PassengerEvolution
+}): BigNumber {
+  if (state.carEmissionFactor.isZero()) return ONE
+  const evolved = evolvePassengerState({ state, evolution })
+  return evolved.carEmissionFactor.dividedBy(state.carEmissionFactor)
+}
+
 export {
+  calculateCarEmissionFactorEvolution,
   calculateCommuteGrowthFactor,
   evolvePassengerState,
   calculatePassengerEmissions,

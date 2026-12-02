@@ -73,7 +73,7 @@ Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 4
 
 ### Hors périmètre (facultatif)
 
-Les émissions hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) ne sont pas dans les données du paquet. `emissionsHorsPerimetre` (tCO2e par an, ≥ 0, tirées de l'inventaire du territoire) les saisit ; elles sont projetées avec la population : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation)` et `projectedTotalEmissions = projectedEmissions + projectedOutOfScopeEmissions`. `netReduction` ne change pas. La doc (8.2.3) y ajoute l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs : non appliquées.
+Les émissions hors périmètre (déplacements hors domicile-travail, deux-roues, transports non routiers) ne sont pas dans les données du paquet. `emissionsHorsPerimetre` (tCO2e par an, ≥ 0, tirées de l'inventaire du territoire) les saisit ; comme le dit la doc (8.2.3), elles suivent la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs, mais pas l'électrification des leviers : `projectedOutOfScopeEmissions = saisie × (1 + evolutionPopulation) × facteur des voitures après évolution ÷ facteur actuel`, où l'évolution du facteur moyen des voitures du territoire, sans les leviers, applique la baisse de consommation, les biocarburants et le mix électrique de la projection (valeurs saisies ou SNBC3). `projectedTotalEmissions = projectedEmissions + projectedOutOfScopeEmissions`. `netReduction` ne change pas. La composition des émissions saisies n'étant pas connue, elles sont supposées suivre les voitures du territoire : 10 % de consommation en moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e.
 
 ## Paramètres
 
