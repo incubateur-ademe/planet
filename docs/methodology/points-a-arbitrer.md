@@ -318,7 +318,7 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Point | Aujourd'hui | Ce qui l'affinerait | Écart |
 |---|---|---|---|
 | Émissions de départ | `emissionsHorsPerimetre` saisi, facultatif, tiré de l'inventaire du territoire | le total du secteur dans les données du paquet | le paquet n'a pas ces émissions |
-| Projection | population seule | pour les personnes, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs (doc 8.2.3) | non chiffré |
+| Projection | population ; pour les personnes, aussi l'évolution du facteur moyen des voitures du territoire sans les leviers (consommation, biocarburants, mix électrique), comme la doc 8.2.3, depuis le 2026-12-02 | la composition des émissions hors périmètre (deux-roues, transports non routiers), que le paquet suppose égale à celle des voitures | non chiffré |
 | Agriculture, déchets, UTCATF | constantes : la méthode ne propose pas d'évolution | aucune | nul |
 
 ### Année d'horizon (tous les scénarios)

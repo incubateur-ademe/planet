@@ -59,11 +59,11 @@ function nationalEvolutionSource(parameter: string): string {
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.2.3 : les émissions hors périmètre du transport de personnes, hors domicile-travail, évoluent avec la population, l'efficacité des véhicules particuliers et l'intensité carbone des vecteurs ; feuille Scénario global transport, « Identification et variation du hors périmètre »
 const OUT_OF_SCOPE_SOURCE =
-  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers (déplacements hors domicile-travail, deux-roues motorisés, transports non routiers) ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 ; projetée avec la population'
+  'Valeur saisie : émissions de l’inventaire du territoire hors du périmètre des leviers (déplacements hors domicile-travail, deux-roues motorisés, transports non routiers) ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : projetée avec la population, l’efficacité des véhicules particuliers et l’intensité carbone des vecteurs (mix électrique, biocarburants), sans l’électrification des leviers ; le paquet la multiplie par l’évolution du facteur moyen des voitures du territoire sans les leviers (consommation, biocarburants et mix électrique de la projection)'
 
 // Source : choix de conception, non validé : limite annoncée du hors périmètre saisi des personnes
 const OUT_OF_SCOPE_LIMIT =
-  'Le paquet n’applique que la population ; la documentation y ajoute l’efficacité des véhicules particuliers et l’intensité carbone des vecteurs, qui ne sont pas projetées'
+  'La composition des émissions saisies n’est pas connue : elles sont supposées suivre les voitures du territoire, avec leur part thermique et électrique ; les deux-roues motorisés et les transports non routiers évoluent donc comme elles'
 
 // Source : choix de conception, non validé : source annoncée d'une valeur nationale de la projection des personnes lue dans la SNBC3
 function defaultSource(parameter: string, detail: string): string {
