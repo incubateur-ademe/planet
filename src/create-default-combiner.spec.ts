@@ -760,33 +760,6 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
     )
   })
 
-  it('applique au hors périmètre des personnes l’évolution du facteur des voitures, sans les leviers : 10 % de consommation en moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
-    const { projection } = projectionOf(PERSONNES, {
-      emissionsHorsPerimetre: 1000,
-      baisseConsommationVoiture: 0.1,
-    })._unsafeUnwrap()
-    expect(projection?.projectedOutOfScopeEmissions).toBe('936')
-  })
-
-  it('n’applique pas l’électrification des leviers au hors périmètre des personnes, comme la documentation (8.2.3)', () => {
-    const result = combine({
-      id: 'scenario_personnes',
-      territory: TERRITORY,
-      parameters: {
-        fractionFerroviaireTransportsCollectifs: '0',
-        electrification: { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' },
-        projection: {
-          evolutionPopulation: '0.04',
-          anneeHorizon: 2030,
-          baisseConsommationVoiture: 0,
-          baisseFacteurBiocarburants: 0,
-          emissionsHorsPerimetre: 1000,
-        },
-      },
-    })._unsafeUnwrap()
-    expect(result.projection?.projectedOutOfScopeEmissions).toBe('1040')
-  })
-
   it.each(SCENARIOS)('n’annonce pas de hors périmètre sans saisie pour $id', (scenario) => {
     const { projection } = projectionOf(scenario, {})._unsafeUnwrap()
     expect(projection).not.toHaveProperty('projectedOutOfScopeEmissions')
@@ -812,6 +785,78 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
     const [issue] = error.kind === 'invalid_request' ? error.issues : []
     expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.emissionsHorsPerimetre' })
     expect(issue?.message).toContain('par exemple')
+  })
+})
+
+describe('createDefaultCombiner, scenario_personnes, hors périmètre par type de véhicule (feuille Scénario global transport, lignes 244 à 253)', () => {
+  const ONLY_CARS = { voitures: 1000, deuxRoues: 0, busCars: 0 }
+
+  function outOfScope({ projection = {}, parameters = {} }: { projection?: object; parameters?: object }) {
+    return combine({
+      id: 'scenario_personnes',
+      territory: TERRITORY,
+      parameters: {
+        fractionFerroviaireTransportsCollectifs: '0',
+        ...parameters,
+        projection: {
+          evolutionPopulation: '0.04',
+          anneeHorizon: 2030,
+          baisseConsommationVoiture: 0,
+          baisseConsommationTransportsCollectifs: 0,
+          baisseFacteurBiocarburants: 0,
+          ...projection,
+        },
+      },
+    })._unsafeUnwrap().projection?.projectedOutOfScopeEmissions
+  }
+
+  it('fait suivre aux voitures la population et la consommation : 10 % de moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
+    expect(outOfScope({ projection: { emissionsHorsPerimetre: ONLY_CARS, baisseConsommationVoiture: 0.1 } })).toBe('936')
+  })
+
+  it('fait suivre aux deux-roues la population et les biocarburants, pas la consommation : 1 000 × 1,04 × 0,8 = 832 tCO2e', () => {
+    expect(
+      outOfScope({
+        projection: {
+          emissionsHorsPerimetre: { voitures: 0, deuxRoues: 1000, busCars: 0 },
+          baisseConsommationVoiture: 0.5,
+          baisseFacteurBiocarburants: 0.2,
+        },
+      }),
+    ).toBe('832')
+  })
+
+  it('ne fait pas suivre aux bus et cars la baisse de consommation : 1 000 × 1,04 = 1 040 tCO2e', () => {
+    expect(
+      outOfScope({
+        projection: {
+          emissionsHorsPerimetre: { voitures: 0, deuxRoues: 0, busCars: 1000 },
+          baisseConsommationTransportsCollectifs: 0.5,
+        },
+      }),
+    ).toBe('1040')
+  })
+
+  it('applique aux voitures l’électrification saisie dans les leviers, comme le tableur', () => {
+    const electrified = outOfScope({
+      projection: { emissionsHorsPerimetre: ONLY_CARS },
+      parameters: { electrification: { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' } },
+    })
+    expect(Number(electrified)).toBeLessThan(1040)
+  })
+
+  it('n’applique pas le mix électrique, que le tableur ne retient pas pour le hors périmètre', () => {
+    const electrification = { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' }
+    const withMix = outOfScope({
+      projection: { emissionsHorsPerimetre: ONLY_CARS, decarbonationElectricite: 0.5 },
+      parameters: { electrification },
+    })
+    const withoutMix = outOfScope({ projection: { emissionsHorsPerimetre: ONLY_CARS }, parameters: { electrification } })
+    expect(withMix).toBe(withoutMix)
+  })
+
+  it('répartit un total avec la clé nationale de la SNBC3 en 2023, voitures 89,32 % : 1 040 × (1 − 0,1 × 0,8932) = 947,11 tCO2e', () => {
+    expect(outOfScope({ projection: { emissionsHorsPerimetre: 1000, baisseConsommationVoiture: 0.1 } })).toBe('947.11')
   })
 })
 
