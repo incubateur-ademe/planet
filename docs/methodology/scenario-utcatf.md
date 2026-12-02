@@ -4,7 +4,7 @@ Identifiant : `scenario_utcatf`. Niveaux : région, département et EPCI. Estima
 
 ## Principe
 
-La feuille `SG UTCATF` du tableur dit : « Les leviers du secteur UTCATF n'ont aucune interdépendance, ainsi la combinaison des leviers est une simple somme. » Le scénario somme les réductions de `haies`, `occupation_des_sols`, `produits_bois` et `pratiques_stockantes`. Chaque étape de `steps` est la réduction du levier seul. Comme pour l'agriculture, aucun état n'est enchaîné et les émissions de départ ne sont pas renvoyées.
+La feuille `SG UTCATF` du tableur dit : « Les leviers du secteur UTCATF n'ont aucune interdépendance, ainsi la combinaison des leviers est une simple somme. » Le scénario somme les réductions de `haies`, `produits_bois`, `pratiques_stockantes` et `occupation_des_sols`, dans l'ordre des barres de la figure 8-7 de la documentation. Chaque étape de `steps` est la réduction du levier seul. Comme pour l'agriculture, aucun état n'est enchaîné et les émissions de départ ne sont pas renvoyées.
 
 ## Évolutions structurelles (en option)
 
