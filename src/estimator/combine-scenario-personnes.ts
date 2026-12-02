@@ -3,6 +3,7 @@ import { readPassengerNationalDefaults, type PassengerNationalDefaults } from '.
 import { toBig } from '../domain/big-number.ts'
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import { getPassengerTransportInputs } from '../application/data/transport-personnes/get-passenger-transport-inputs.ts'
+import { readBusGasShare } from '../application/data/transport-personnes/read-bus-gas-share.ts'
 import { readThermalFleet } from '../application/data/transport-personnes/read-thermal-fleet.ts'
 import { toPassengerTransportAssumptions } from '../application/data/transport-personnes/to-passenger-transport-assumptions.ts'
 import { computedStatusOf, ensureLevelComputed } from '../application/estimate/ensure-level-computed.ts'
@@ -54,9 +55,9 @@ const POPULATION_PROJECTION_LIMIT: LeverLimit = {
 const ENTERED_OVER_DEFAULT_LIMIT =
   'Valeur saisie par la collectivité : elle remplace la valeur nationale par défaut, lue dans la SNBC3 (run 3)'
 
-// Source : choix de conception, non validé : le paquet ne sépare pas le gaz du parc thermique ; la feuille Scénario global transport n'applique ni biocarburant ni baisse de consommation au gaz
+// Source : feuille Scénario global transport du tableur PlanET : chaque motorisation suit sa propre consommation, et les biocarburants ne s'appliquent pas au gaz ; le paquet sépare le gaz des bus (jeu transport-personnes, bus_thermal_gas_emission_share), pas celui des voitures, faute de série de consommation SNBC3
 const THERMAL_GAS_LIMIT =
-  'appliquée au facteur de toute la part thermique du parc, gaz compris, comme la baisse de consommation : le tableur n’applique ni l’un ni l’autre au gaz, que le paquet ne sépare pas'
+  'appliquée à la part thermique liquide du parc : les bus au gaz en sont exclus et suivent la consommation des poids lourds au gaz de la SNBC3, comme le tableur ; les voitures au gaz restent comptées avec l’essence et le diesel, faute de série de consommation dans le paquet'
 
 // Source : choix de conception, non validé : limite annoncée du mix électrique saisi de la projection des personnes
 const ELECTRICITY_MIX_LIMIT =
@@ -165,10 +166,10 @@ function toNationalEvolutionAssumptions({
     publicTransportConsumptionReduction:
       baisseConsommationTransportsCollectifs === undefined
         ? {
-            value: `thermique ${nationalDefaults.busThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.busElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+            value: `thermique ${nationalDefaults.busThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, gaz ${nationalDefaults.busGasConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.busElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
             source: defaultSource(
               'Baisse de la consommation par kilomètre des PL (TC compris)',
-              'feuille Transports, lignes 163 et 165 : consommation des poids lourds, diesel et électrique, à l’année d’horizon rapportée à 2023, appliquée aux bus et aux cars',
+              'feuille Transports, lignes 163, 164 et 165 : consommation des poids lourds, diesel, gaz et électrique, à l’année d’horizon rapportée à 2023, appliquée aux bus et aux cars selon leur part de gaz',
             ),
             limit: DEFAULT_LIMIT,
           }
@@ -261,6 +262,7 @@ const NO_NATIONAL_DEFAULTS: PassengerNationalDefaults = {
   carElectricConsumptionReduction: toBig('0'),
   busThermalConsumptionReduction: toBig('0'),
   busElectricConsumptionReduction: toBig('0'),
+  busGasConsumptionReduction: toBig('0'),
   carBiofuelReduction: toBig('0'),
   busBiofuelReduction: toBig('0'),
   twoWheelerBiofuelReduction: toBig('0'),
@@ -303,18 +305,20 @@ function combineScenarioPersonnes({
               getRegionByCommune,
             }),
             readThermalFleet({ dataSource, territory: typedTerritory }),
+            readBusGasShare({ dataSource, territory: typedTerritory }),
             readNationalDefaults({ dataSource, projection: parameters.projection }),
             resolvePassengerOutOfScope({ dataSource, projection: parameters.projection }),
           ]),
         ),
       )
-      .map(([inputs, thermalFleet, nationalDefaults, outOfScope]) => {
+      .map(([inputs, thermalFleet, busThermalGasShare, nationalDefaults, outOfScope]) => {
         const { transportInputs, railShare, railEmissionFactor } = inputs
         const state = createPassengerState({
           flows: transportInputs,
           railShare: railShare.fraction,
           railEmissionFactor: railEmissionFactor.emissionFactor,
           thermalFleet,
+          busThermalGasShare,
         })
         const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope })
         return {

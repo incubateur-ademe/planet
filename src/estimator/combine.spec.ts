@@ -467,6 +467,9 @@ const TRAJECTORY_ROWS = [
   ['consumption_electric', '2030', '90'],
   ['consumption_diesel', '2035', '24'],
   ['consumption_electric', '2035', '80'],
+  ['consumption_gas', '2023', '40'],
+  ['consumption_gas', '2030', '36'],
+  ['consumption_gas', '2035', '32'],
   ['biofuel_incorporation_diesel', '2035', '0.2'],
   ['biofuel_incorporation_diesel', '2023', '0.1'],
   ['biofuel_incorporation_diesel', '2030', '0.15'],
@@ -1066,6 +1069,7 @@ const PASSENGER_REGIONS: DatasetFixture = {
       bus_thermal_emission_factor_kg_per_km: '0.85',
       car_thermal_fleet_share: '0.9',
       bus_thermal_fleet_share: '0.9',
+      bus_thermal_gas_emission_share: '0',
     },
   ],
 }
@@ -1093,6 +1097,7 @@ const passengerDataSource = createTemporaryCsvDataSource({
     rows: [
       ...constantTrajectory('consumption_diesel', '30'),
       ...constantTrajectory('consumption_electric', '100'),
+      ...constantTrajectory('consumption_gas', '40'),
       ...constantTrajectory('biofuel_incorporation_diesel', '0.1'),
     ],
   },

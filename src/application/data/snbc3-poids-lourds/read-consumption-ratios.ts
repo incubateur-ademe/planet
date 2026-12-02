@@ -6,6 +6,7 @@ import { readTrajectoryValues, trajectoriesDataset } from './read-trajectory-val
 type ConsumptionRatios = {
   readonly thermal: BigNumber
   readonly electric: BigNumber
+  readonly gas: BigNumber
 }
 
 function readConsumptionRatios({
@@ -19,9 +20,11 @@ function readConsumptionRatios({
     Result.combine([
       readTrajectoryValues({ rows, series: 'consumption_diesel', year }),
       readTrajectoryValues({ rows, series: 'consumption_electric', year }),
-    ]).map(([diesel, electric]) => ({
+      readTrajectoryValues({ rows, series: 'consumption_gas', year }),
+    ]).map(([diesel, electric, gas]) => ({
       thermal: diesel.horizon.dividedBy(diesel.reference),
       electric: electric.horizon.dividedBy(electric.reference),
+      gas: gas.horizon.dividedBy(gas.reference),
     })),
   )
 }

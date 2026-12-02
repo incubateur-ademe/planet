@@ -126,3 +126,7 @@ Avec une projection de +5 % de population : émissions projetées 2 760,89 tCO2e
 - Sans bloc `projection`, estimation à date. Avec le bloc, la population et les évolutions saisies (emploi, consommation, biocarburants, mix électrique) sont projetées ; les résidents sur place suivent `1 + population + emploi`, comme le tableur, et l'emploi suit la population par défaut (doc 8.2.3), ce qui compte deux fois leur croissance ; la répartition des flux est la même pour tous les modes (le tableur la donne par mode).
 - Domicile-travail seul.
 - Les limites de chaque levier demandé s'appliquent aussi.
+
+## Bus au gaz
+
+Comme la feuille `Scénario global transport`, qui applique à chaque motorisation sa propre consommation et n'applique pas les biocarburants au gaz, la projection sépare dans le facteur thermique des bus la part du gaz (colonne `bus_thermal_gas_emission_share` du jeu `transport-personnes`, au facteur OMINEA de chaque carburant ; Île-de-France 13,9 %). Cette part suit la consommation des poids lourds au gaz de la SNBC3 (feuille Transports, ligne 164), sans biocarburants ; le reste suit la consommation du diesel et les biocarburants du diesel. `baisseConsommationTransportsCollectifs`, s'il est saisi, vaut pour les trois motorisations. Cas de test : moitié gaz, diesel −10 %, gaz −50 %, biocarburants +20 points : facteur thermique × (0,5 × 0,9 × 0,8 + 0,5 × 0,5) = × 0,61. Les voitures au gaz restent comptées avec l'essence et le diesel : la SNBC3 de leur consommation n'est pas dans le paquet.
