@@ -23,3 +23,6 @@ biomethane_share:2035,biomethane_share,2035,0.2
 biomethane_share:2040,biomethane_share,2040,0.35
 biomethane_share:2045,biomethane_share,2045,0.54
 biomethane_share:2050,biomethane_share,2050,0.95
+genetic_selection_reduction:2020,genetic_selection_reduction,2020,0
+genetic_selection_reduction:2030,genetic_selection_reduction,2030,0
+genetic_selection_reduction:2050,genetic_selection_reduction,2050,-0.05

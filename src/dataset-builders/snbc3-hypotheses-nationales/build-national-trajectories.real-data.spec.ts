@@ -18,8 +18,8 @@ describe('buildNationalTrajectories, hypothèses SNBC3 run 3', () => {
     )
   })
 
-  it('se charge par le chargeur CSV, contrôles d’empreinte et de total compris : 24 lignes', () => {
-    expect(rows).toHaveLength(24)
+  it('se charge par le chargeur CSV, contrôles d’empreinte et de total compris : 27 lignes', () => {
+    expect(rows).toHaveLength(27)
   })
 
   it('donne une consommation des voitures thermiques de 59,53 kWh par 100 km en 2023 et de 46,42 en 2050', () => {
@@ -34,6 +34,13 @@ describe('buildNationalTrajectories, hypothèses SNBC3 run 3', () => {
       '0.03',
       '0.95',
       '0.095',
+    ])
+  })
+
+  it('donne une sélection génétique de 0 en 2030 et de −5 % en 2050', () => {
+    expect([valueOf('genetic_selection_reduction:2030'), valueOf('genetic_selection_reduction:2050')]).toEqual([
+      '0',
+      '-0.05',
     ])
   })
 })

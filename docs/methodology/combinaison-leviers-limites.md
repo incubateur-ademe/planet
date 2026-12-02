@@ -23,7 +23,7 @@ Cette note date du 2026-11-30, avant l'implémentation des projections. Elle est
 
 | Point | Détail |
 |---|---|
-| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
+| Valeurs par défaut SNBC | Embarquées depuis le 2026-12-01 pour le mix gazier (agriculture, résidentiel), la sélection génétique (agriculture) et la consommation et les biocarburants des personnes ; la saisie les remplace. Reste le mix électrique, saisi seul |
 | Surcharge | Les séries embarquées (poids lourds, biocarburants, puits forestier) ne peuvent pas être remplacées par une saisie |
 | Bâtiments neufs | Consommations RE2020 par typologie et par vecteur du résidentiel, non modélisées |
 | Effet rebond | Appliqué à toute la consommation restante, le tableur le rattache aux logements rénovés |

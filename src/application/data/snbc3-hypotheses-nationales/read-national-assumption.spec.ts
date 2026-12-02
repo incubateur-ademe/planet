@@ -15,13 +15,14 @@ const dataSource = createTemporaryCsvDataSource({
       row('biomethane_share', '2023', '0.03'),
       row('biomethane_share', '2030', '0.11'),
       row('biomethane_share', '2035', '0.2'),
-      row('biofuel_gasoline_share', '2023', '0.1'),
-      row('biofuel_gasoline_share', '2050', '1'),
+      row('genetic_selection_reduction', '2020', '0'),
+      row('genetic_selection_reduction', '2030', '0'),
+      row('genetic_selection_reduction', '2050', '-0.05'),
     ],
   },
 })
 
-function readAt({ series, year }: { series: 'biomethane_share' | 'biofuel_gasoline_share'; year: string }) {
+function readAt({ series, year }: { series: 'biomethane_share' | 'genetic_selection_reduction'; year: string }) {
   return readNationalAssumption({ dataSource, series, year: toBig(year) })
 }
 
@@ -34,8 +35,8 @@ describe('readNationalAssumption', () => {
     expect(readAt({ series: 'biomethane_share', year: '2032' })._unsafeUnwrap().toFixed()).toBe('0.146')
   })
 
-  it('interpole sur de longues périodes : les biocarburants de l’essence de 2032, entre 0,1 en 2023 et 1 en 2050, valent 0,4', () => {
-    expect(readAt({ series: 'biofuel_gasoline_share', year: '2032' })._unsafeUnwrap().toFixed()).toBe('0.4')
+  it('interpole sur les années vides de la feuille : la sélection génétique de 2040, entre 2030 et 2050, vaut −0,025', () => {
+    expect(readAt({ series: 'genetic_selection_reduction', year: '2040' })._unsafeUnwrap().toFixed()).toBe('-0.025')
   })
 
   it('refuse une année hors de la trajectoire, avec la série et l’année', () => {
@@ -46,8 +47,8 @@ describe('readNationalAssumption', () => {
     })
   })
 
-  it('refuse une année antérieure à la série', () => {
-    expect(readAt({ series: 'biofuel_gasoline_share', year: '2010' })._unsafeUnwrapErr()).toMatchObject({
+  it('refuse une série absente du jeu', () => {
+    expect(readAt({ series: 'genetic_selection_reduction', year: '2010' })._unsafeUnwrapErr()).toMatchObject({
       kind: 'invalid_dataset',
     })
   })

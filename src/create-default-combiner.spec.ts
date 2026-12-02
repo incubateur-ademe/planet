@@ -503,7 +503,7 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
   })
 })
 
-describe('createDefaultCombiner, scenario_agriculture, projection', () => {
+describe('createDefaultCombiner, scenario_agriculture, sélection génétique', () => {
   const ELEVAGE = {
     animaux: {
       vachesLaitieres: {
@@ -513,33 +513,44 @@ describe('createDefaultCombiner, scenario_agriculture, projection', () => {
     },
   }
 
-  function projected(projection: object) {
+  function selected(selectionGenetique: unknown, parameters: object = { elevageDurable: ELEVAGE }, territory: object = TERRITORY) {
     return combine({
       id: 'scenario_agriculture',
-      territory: TERRITORY,
-      parameters: { elevageDurable: ELEVAGE, projection: { anneeHorizon: 2030, ...projection } },
+      territory,
+      parameters: { ...parameters, projection: { anneeHorizon: 2030, selectionGenetique } },
     })
   }
 
-  it('ne change ni la réduction ni les étapes des leviers', () => {
-    const without = combine({ id: 'scenario_agriculture', territory: TERRITORY, parameters: { elevageDurable: ELEVAGE } })._unsafeUnwrap()
-    const withProjection = projected({})._unsafeUnwrap()
-    expect([withProjection.reduction, withProjection.steps]).toEqual([without.reduction, without.steps])
+  it('applique 3 % aux émissions entériques restantes après −10 % de vaches : 4 471 433,77 × 0,03 = 134 143,01 tCO2e, région 84', () => {
+    const result = selected('0.03')._unsafeUnwrap()
+    expect(result.agricultureEvolution).toMatchObject({
+      horizonYear: '2030',
+      remainingEntericEmissions: '4471433.77',
+      geneticSelectionReduction: '134143.01',
+    })
   })
 
-  it('annonce les seuls mix énergétiques et remplace la limite d’absence de projection', () => {
-    const limits = projected({})._unsafeUnwrap().limits.map(({ limit }) => limit)
-    expect(limits).toContain('Évolutions structurelles : mix énergétiques seulement')
+  it('part des effectifs actuels sans levier élevage : 4 618 859,2 × 0,03 = 138 565,78 tCO2e', () => {
+    const result = selected('0.03', { fertilisationAzotee: { fractionReductionAzote: '0.1' } })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.geneticSelectionReduction).toBe('138565.78')
+  })
+
+  it('ne change ni la réduction ni les étapes des leviers', () => {
+    const without = combine({ id: 'scenario_agriculture', territory: TERRITORY, parameters: { elevageDurable: ELEVAGE } })._unsafeUnwrap()
+    const withSelection = selected('0.03')._unsafeUnwrap()
+    expect([withSelection.reduction, withSelection.steps]).toEqual([without.reduction, without.steps])
+  })
+
+  it('annonce l’hypothèse et remplace la limite d’absence de projection', () => {
+    const result = selected('0.03')._unsafeUnwrap()
+    const limits = result.limits.map(({ limit }) => limit)
+    expect(Object.keys(result.appliedAssumptions)).toContain('geneticSelection')
+    expect(limits).toContain('Évolutions structurelles : SNBC3 par défaut, saisies sinon')
     expect(limits).not.toContain('Estimation sur la base des données du territoire à date, sans projection dans le temps')
   })
 
-  it('annonce que la sélection génétique et le hors périmètre ne sont pas modélisés (doc 8.2.1, 8.3)', () => {
-    const limit = projected({})._unsafeUnwrap().limits.find(({ limit: label }) => label === 'Évolutions structurelles : mix énergétiques seulement')
-    expect([limit?.effect.includes('sélection génétique'), limit?.effect.includes('13 %')]).toEqual([true, true])
-  })
-
   it('renvoie une évolution gelée', () => {
-    expect(Object.isFrozen(projected({})._unsafeUnwrap().agricultureEvolution)).toBe(true)
+    expect(Object.isFrozen(selected('0.03')._unsafeUnwrap().agricultureEvolution)).toBe(true)
   })
 
   it('n’annonce pas d’évolution sans bloc projection', () => {
@@ -547,13 +558,25 @@ describe('createDefaultCombiner, scenario_agriculture, projection', () => {
     expect(result).not.toHaveProperty('agricultureEvolution')
   })
 
-  it('refuse la sélection génétique, qui n’est pas modélisée', () => {
-    const error = projected({ selectionGenetique: 0.03 })._unsafeUnwrapErr()
-    expect(error).toMatchObject({
-      kind: 'invalid_request',
-      issues: [{ code: 'unknown_parameter', parameter: 'parameters.projection.selectionGenetique' }],
-    })
+  it('calcule un département : Rhône', () => {
+    const result = selected('0.05', { elevageDurable: ELEVAGE }, { level: 'departement', code: '69' })._unsafeUnwrap()
+    expect(Number(result.agricultureEvolution?.geneticSelectionReduction)).toBeGreaterThan(0)
   })
+
+  it('refuse l’EPCI, où les effectifs ne sont pas disponibles', () => {
+    expect(
+      selected('0.03', { elevageDurable: ELEVAGE }, { level: 'epci', code: '200000172' })._unsafeUnwrapErr(),
+    ).toMatchObject({ kind: 'level_not_computed' })
+  })
+
+  it.each([['0.06'], ['1'], ['-0.01'], ['beaucoup']])('refuse une sélection génétique de %s, avec un exemple', (value) => {
+    const error = selected(value)._unsafeUnwrapErr()
+    expect(error).toMatchObject({ kind: 'invalid_request' })
+    const [issue] = error.kind === 'invalid_request' ? error.issues : []
+    expect(issue?.parameter).toBe('parameters.projection.selectionGenetique')
+    expect(issue?.message).toContain('par exemple')
+  })
+
 })
 
 describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis', () => {
@@ -616,11 +639,13 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
 
   it('additionne les évolutions saisies à la réduction des leviers dans totalReduction, et annonce chaque hypothèse', () => {
     const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY, decarbonationGaz: GAS })._unsafeUnwrap()
-    const { electricityDecarbonationReduction, gasDecarbonationReduction, totalReduction } = result.agricultureEvolution ?? {}
+    const { electricityDecarbonationReduction, gasDecarbonationReduction, geneticSelectionReduction, totalReduction } =
+      result.agricultureEvolution ?? {}
     expect(totalReduction).toBe(
       toBig(result.reduction)
         .plus(electricityDecarbonationReduction ?? '')
         .plus(gasDecarbonationReduction ?? '')
+        .plus(geneticSelectionReduction ?? '')
         .toFixed(2),
     )
     expect(Object.keys(result.appliedAssumptions)).toEqual(expect.arrayContaining(['electricityDecarbonation', 'gasDecarbonation']))
@@ -628,12 +653,29 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
 
   it('accepte une projection réduite à l’année d’horizon : la SNBC3 donne le mix gazier, 0,08 en 2030 sur 80 % du gaz = 796,27 tCO2e', () => {
     const result = evolved({})._unsafeUnwrap()
-    expect(result.agricultureEvolution).toMatchObject({ gasDecarbonationReduction: '796.27' })
+    expect(result.agricultureEvolution).toMatchObject({ gasDecarbonationReduction: '796.27', geneticSelectionReduction: '0' })
   })
 
-  it('annonce l’origine SNBC3 du mix gazier par défaut parmi les hypothèses', () => {
+  it('lit la sélection génétique de la SNBC3 en 2050, 5 % de 4 618 859,2 tCO2e entériques = 230 942,96, région 84', () => {
+    const result = evolved({ anneeHorizon: 2050 })._unsafeUnwrap()
+    expect(result.agricultureEvolution).toMatchObject({
+      remainingEntericEmissions: '4618859.2',
+      geneticSelectionReduction: '230942.96',
+    })
+  })
+
+  it('remplace la sélection génétique de la SNBC3 par la valeur saisie : 0,03 en 2050 donne 138 565,78', () => {
+    const result = evolved({ anneeHorizon: 2050, selectionGenetique: 0.03 })._unsafeUnwrap()
+    expect(result.agricultureEvolution?.geneticSelectionReduction).toBe('138565.78')
+    expect(result.appliedAssumptions['geneticSelection']?.limit).toContain('saisi')
+  })
+
+  it('annonce l’origine SNBC3 des valeurs par défaut parmi les hypothèses', () => {
     const { appliedAssumptions } = evolved({})._unsafeUnwrap()
-    expect(appliedAssumptions['gasDecarbonation']?.source).toContain('run 3')
+    expect([appliedAssumptions['geneticSelection']?.source, appliedAssumptions['gasDecarbonation']?.source]).toEqual([
+      expect.stringContaining('run 3'),
+      expect.stringContaining('run 3'),
+    ])
   })
 
   it('annonce que le gaz saisi remplace la valeur de la SNBC3, et que l’électricité et la chaleur n’ont pas de défaut', () => {
@@ -653,12 +695,13 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     ])
   })
 
-  it('calcule le mix gazier à l’EPCI', () => {
+  it('ne calcule pas la sélection génétique par défaut à l’EPCI, faute d’effectifs, mais calcule le gaz', () => {
     const result = combine({
       id: 'scenario_agriculture',
       territory: { level: 'epci', code: '200000172' },
       parameters: { batimentsMachinesAgricoles: BATIMENTS, projection: { anneeHorizon: 2050 } },
     })._unsafeUnwrap()
+    expect(result.agricultureEvolution).not.toHaveProperty('geneticSelectionReduction')
     expect(Number(result.agricultureEvolution?.gasDecarbonationReduction)).toBeGreaterThan(0)
   })
 
