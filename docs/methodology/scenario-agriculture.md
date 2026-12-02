@@ -65,5 +65,5 @@ Cas de test chiffré : 1 000 vaches (121 kg CH4) et 100 autres bovins (51 kg), P
 
 ## Limites
 
-- Pas de projection : le tableur prévoit l'évolution structurelle du mix électrique, du mix gazier, du réseau de chaleur et de la sélection génétique (facteur d'émission du méthane de fermentation), sur les consommations et les facteurs des leviers.
+- Sans bloc `projection`, estimation à date. Avec le bloc, le paquet suit la feuille `SG Agriculture` et le schéma 8-2 de la documentation (mix électrique, mix gazier, réseaux de chaleur, sélection génétique), alors que le texte de 8.2.1 propose de ne pas modéliser ces influences : choix du 2026-12-02, les scénarios globaux suivent le tableur.
 - Les limites de chaque levier demandé s'appliquent aussi.

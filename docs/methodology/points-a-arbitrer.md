@@ -335,8 +335,8 @@ Pour chaque levier : le point, ce que nous faisons aujourd'hui, ce qui l'affiner
 | Combinaison | somme des leviers seuls, comme le tableur (aucune interdépendance) | aucune : c'est la méthode | nul |
 | Émissions de départ | absentes | les émissions du périmètre de chaque levier | le résultat ne se rapporte pas à un total |
 | Projection | sélection génétique et mix gazier de la SNBC3 par défaut (saisie qui les remplace), mix électrique et réseaux de chaleur saisis, appliqués aux émissions restantes après les leviers ; le reste est à date | les séries nationales (mix électrique du CITEPA, part de biogaz de la PPE) par défaut | séries non publiées : la collectivité saisit |
-| Doc 8.2.1 et tableur | la doc dit de ne pas modéliser ces influences, le tableur les modélise (SG Agriculture) : le paquet suit le tableur | décision de l'ADEME | non chiffré |
-| Sélection génétique | pourcentage saisi, sur la fermentation entérique seule, régions et départements | une valeur par défaut de la SNBC ; les effluents | le tableur ne donne que la plage de 0 à 5 % |
+| Doc 8.2.1 et tableur | le texte de la doc dit de ne pas modéliser ces influences ; son schéma (figure 8-2) et le tableur (`SG Agriculture`) les modélisent : le paquet suit le tableur, comme pour tous les scénarios globaux (décision du 2026-12-02) | une décision de l'ADEME entre le texte et le schéma | non chiffré |
+| Sélection génétique | SNBC3 par défaut (0 en 2030, 5 % en 2050, interpolée), saisie qui la remplace, sur la fermentation entérique seule, régions et départements | les effluents | le tableur ne donne que la plage de 0 à 5 % |
 
 ### UTCATF dans la combinaison (`scenario_utcatf`)
 

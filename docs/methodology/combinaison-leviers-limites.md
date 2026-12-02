@@ -253,6 +253,5 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 | Puits forestier | flux annuel de l'année d'horizon, sans × années | documentation 8.2.7 : « exprimée directement en CO2/an » ; l'écart de niveau de la SNBC3 est déjà cumulé |
 | Zones humides | part culture à 0, surface de culture au dénominateur | ALDO n'a pas de facteur zones humides vers cultures |
 | Surface habitée en hausse | toute la consommation mise à l'échelle, sans logements neufs | décision de l'équipe d'ignorer les logements neufs (RE2020) |
-| Sélection génétique | retirée du scénario agriculture | documentation 8.2.1 : à ne pas modéliser |
 | Gaz des véhicules | biocarburants et baisse de consommation appliqués à toute la part thermique, gaz compris | le paquet ne sépare pas le gaz du parc thermique |
 | Hors périmètre des personnes | population et évolution du facteur moyen des voitures, sans les leviers | documentation 8.2.3 ; composition des émissions saisies inconnue |
