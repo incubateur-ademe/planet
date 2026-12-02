@@ -341,7 +341,7 @@ describe('createCombiner, projection de la population', () => {
     const result = combine(
       scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }),
     )._unsafeUnwrap()
-    expect({ reduction: result.reduction, projection: result.projection }).toEqual({
+    expect({ reduction: result.reduction, projection: { ...result.projection, steps: undefined } }).toEqual({
       reduction: '120.65',
       projection: { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '502.27', netReduction: '96.73' },
     })
@@ -357,7 +357,7 @@ describe('createCombiner, projection de la population', () => {
 
   it('projette l’état de départ quand aucun levier n’est demandé : 599 × 1,05 = 628,95 tCO2e', () => {
     const result = combine(scenario({ projection: { evolutionPopulation: '0.05', anneeHorizon: 2030 } }))._unsafeUnwrap()
-    expect([result.reduction, result.projection]).toEqual([
+    expect([result.reduction, { ...result.projection, steps: undefined }]).toEqual([
       '0',
       { horizonYear: '2030', populationFactor: '1.05', projectedEmissions: '628.95', netReduction: '-29.95' },
     ])
@@ -365,7 +365,7 @@ describe('createCombiner, projection de la population', () => {
 
   it('projette une baisse de la population : −10 % donnent un facteur de 0,9', () => {
     const result = combine(scenario({ ...WITH_LEVERS, projection: { evolutionPopulation: '-0.1', anneeHorizon: 2030 } }))._unsafeUnwrap()
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '0.9',
       projectedEmissions: '430.52',

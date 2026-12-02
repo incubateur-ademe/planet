@@ -70,12 +70,25 @@ describe('createDefaultCombiner', () => {
         projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
       },
     })._unsafeUnwrap()
-    expect(result.projection).toEqual({
+    expect({ ...result.projection, steps: undefined }).toEqual({
       horizonYear: '2030',
       populationFactor: '1.04',
       projectedEmissions: '643215.46',
       netReduction: '171434.64',
     })
+  })
+
+  it('détaille la projection comme la figure 8-6 : une seule étape, la population, égale à l’écart entre les émissions après les leviers et les émissions projetées', () => {
+    const result = combine({
+      id: 'scenario_dechets',
+      territory: TERRITORY,
+      parameters: { modeDeTraitement: MODE_DE_TRAITEMENT, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
+    })._unsafeUnwrap()
+    const afterLevers = toBig(result.baselineEmissions ?? '').minus(result.reduction)
+    const expected = afterLevers.minus(result.projection?.projectedEmissions ?? '')
+    const steps = result.projection?.steps ?? []
+    expect(steps.map(({ evolution }) => evolution)).toEqual(['population'])
+    expect(toBig(steps[0]?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
   })
 })
 
