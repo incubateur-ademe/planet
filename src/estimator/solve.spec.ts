@@ -342,3 +342,32 @@ describe('solve', () => {
     })
   })
 })
+
+describe('createSolver, entrée non validée (le solveur ne lève jamais)', () => {
+  const untrustedSolve: (input: unknown) => ReturnType<typeof solve> = createSolver(estimate)
+  const haiesRequest = { id: 'haies', parameters: { kilometresHaiesCreesParAn: '1' } }
+  const ALL_MISSING = [
+    ['request', 'required'],
+    ['solveFor', 'required'],
+    ['targetReductionTco2e', 'required'],
+  ]
+
+  it.each([
+    ['solveFor absent', { request: haiesRequest, targetReductionTco2e: '1' }, [['solveFor', 'required']]],
+    ['solveFor qui n’est pas un texte', { request: haiesRequest, solveFor: 3, targetReductionTco2e: '1' }, [['solveFor', 'invalid_type']]],
+    ['solveFor vide', { request: haiesRequest, solveFor: '', targetReductionTco2e: '1' }, [['solveFor', 'invalid_value']]],
+    ['request absent', { solveFor: 'kilometresHaiesCreesParAn', targetReductionTco2e: '1' }, [['request', 'required']]],
+    ['cible absente', { request: haiesRequest, solveFor: 'kilometresHaiesCreesParAn' }, [['targetReductionTco2e', 'required']]],
+    ['objet vide', {}, ALL_MISSING],
+    ['null', null, ALL_MISSING],
+    ['undefined', undefined, ALL_MISSING],
+    ['nombre', 3, ALL_MISSING],
+    ['tableau', [], ALL_MISSING],
+    ['texte', 'x', ALL_MISSING],
+  ])('renvoie invalid_request sans lever pour %s, une issue par champ fautif', (_label, input, expected) => {
+    const result = untrustedSolve(input)
+    const issues = result.isErr() && result.error.kind === 'invalid_request' ? result.error.issues : []
+    expect(issues.map(({ parameter, code }) => [parameter, code])).toEqual(expected)
+    expect(issues.every(({ message }) => message.includes('par exemple'))).toBe(true)
+  })
+})
