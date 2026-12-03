@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { decimalTextPattern } from '../domain/big-number.ts'
 import { ESTIMATE_STATUSES } from '../domain/lever-registry.ts'
+import { PROJECTION_EVOLUTIONS } from './combination.ts'
+import { requestSchema } from './parse-request.ts'
 
 const decimalTextSchema = z.string().regex(decimalTextPattern).meta({
   description: 'Texte décimal, sans notation scientifique',
@@ -40,4 +42,68 @@ const solutionSchema = z.strictObject({
   estimate: estimateResponseSchema,
 })
 
-export { estimateResponseSchema, solutionSchema }
+const combinationStepSchema = z.strictObject({
+  lever: z.enum(requestSchema.options.map(({ shape }) => shape.id.value)),
+  reduction: decimalTextSchema,
+  cumulativeReduction: decimalTextSchema,
+})
+
+const projectionStepSchema = z.strictObject({
+  evolution: z.enum(PROJECTION_EVOLUTIONS),
+  reduction: decimalTextSchema.meta({ description: 'tCO2e par an, positive quand les émissions baissent' }),
+  cumulativeReduction: decimalTextSchema,
+})
+
+const populationProjectionSchema = z.strictObject({
+  horizonYear: decimalTextSchema.exactOptional(),
+  populationFactor: decimalTextSchema,
+  habitedSurfaceFactor: decimalTextSchema.exactOptional(),
+  projectedEmissions: decimalTextSchema,
+  projectedOutOfScopeEmissions: decimalTextSchema.exactOptional(),
+  projectedTotalEmissions: decimalTextSchema.exactOptional(),
+  netReduction: decimalTextSchema,
+  steps: z.array(projectionStepSchema).readonly().exactOptional(),
+})
+
+const structuralEvolutionSchema = z.strictObject({
+  referenceYear: decimalTextSchema,
+  horizonYear: decimalTextSchema,
+  emissions: z.strictObject({
+    hedgeRemoval: decimalTextSchema,
+    artificialisation: decimalTextSchema,
+    artificialisationAvoided: decimalTextSchema,
+    wetlandDestruction: decimalTextSchema,
+    grasslandConversion: decimalTextSchema,
+    grasslandPreservation: decimalTextSchema,
+    forestSinkDecline: decimalTextSchema,
+  }),
+  netEmissions: decimalTextSchema,
+  netBalance: decimalTextSchema,
+  steps: z.array(projectionStepSchema).readonly(),
+})
+
+const agricultureEvolutionSchema = z.strictObject({
+  horizonYear: decimalTextSchema,
+  remainingEntericEmissions: decimalTextSchema.exactOptional(),
+  geneticSelectionReduction: decimalTextSchema.exactOptional(),
+  electricityDecarbonationReduction: decimalTextSchema.exactOptional(),
+  gasDecarbonationReduction: decimalTextSchema.exactOptional(),
+  heatDecarbonationReduction: decimalTextSchema.exactOptional(),
+  steps: z.array(projectionStepSchema).readonly(),
+  totalReduction: decimalTextSchema,
+})
+
+const combinationEstimateSchema = z.strictObject({
+  reduction: decimalTextSchema.meta({ description: 'tCO2e évitées par an par les leviers du scénario, texte décimal' }),
+  baselineEmissions: decimalTextSchema.exactOptional(),
+  steps: z.array(combinationStepSchema).readonly(),
+  projection: populationProjectionSchema.exactOptional(),
+  structuralEvolution: structuralEvolutionSchema.exactOptional(),
+  agricultureEvolution: agricultureEvolutionSchema.exactOptional(),
+  appliedAssumptions: z.record(z.string(), appliedAssumptionSchema),
+  status: z.enum(ESTIMATE_STATUSES),
+  limits: z.array(leverLimitSchema).readonly(),
+  datasets: z.array(datasetProvenanceSchema).readonly(),
+})
+
+export { combinationEstimateSchema, estimateResponseSchema, solutionSchema }

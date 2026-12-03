@@ -157,15 +157,16 @@ const result = combine({
 
 ### Schémas JSON
 
-Cinq constantes JSON Schema (brouillon 2020-12, sans `$ref`, gelées) décrivent les entrées et les sorties, pour valider une requête HTTP ou générer une documentation OpenAPI sans dépendre de zod :
+Six constantes JSON Schema (brouillon 2020-12, sans `$ref`, gelées) décrivent les entrées et les sorties, pour valider une requête HTTP ou générer une documentation OpenAPI sans dépendre de zod :
 
 - `ESTIMATE_REQUEST_JSON_SCHEMA` : un `oneOf` sur les 21 leviers. `id` est une constante, `territory` est obligatoire ou refusé selon `territoryRequired`, `parameters` est le `parametersJsonSchema` du levier.
 - `SOLVE_REQUEST_JSON_SCHEMA` : la même structure autour de `{ request, solveFor, targetReductionTco2e }`. `solveFor` est limité aux `solvableParameters` du levier, `targetReductionTco2e` est un texte décimal ou un nombre. Les paramètres obligatoires de `request` y sont facultatifs : `solve` contrôle ceux que l'inconnue ne remplace pas.
 - `ESTIMATE_RESPONSE_JSON_SCHEMA` : `reduction` (texte décimal), `status`, `appliedAssumptions`, `limits`, `datasets`.
 - `SOLUTION_JSON_SCHEMA` : `solveFor`, `value` (texte décimal), `estimate`.
 - `COMBINE_REQUEST_JSON_SCHEMA` : la requête de `createDefaultCombiner`, un `oneOf` sur les six scénarios. `id` est une constante, `territory` est obligatoire, `parameters` décrit les blocs de leviers et le bloc `projection` du scénario.
+- `COMBINE_RESPONSE_JSON_SCHEMA` : la réponse du combineur. `reduction`, `status`, `steps` (`lever`, `reduction`, `cumulativeReduction`), `appliedAssumptions`, `limits` et `datasets` sont toujours présents. Selon le scénario et la projection s'y ajoutent `baselineEmissions`, `projection`, `structuralEvolution` (UTCATF) ou `agricultureEvolution` (agriculture), avec leurs `steps` de projection (`evolution`, `reduction`, `cumulativeReduction`).
 
-Ils sont générés à l'exécution depuis les schémas qui valident la requête et la sortie (`requestSchema`, `LEVERS_CATALOG`, les schémas de réponse) : un levier ajouté s'y trouve sans seconde liste à tenir. Ils décrivent la forme, pas les contrôles croisés (parts de lisier qui font 100 %, niveau non calculé), qui restent à l'exécution. Les tests valident, pour chaque levier du catalogue, une requête acceptée par `estimate`, la sortie réelle de `estimate` et celle de `solve` ; pour chaque scénario, une requête acceptée par le combineur.
+Ils sont générés à l'exécution depuis les schémas qui valident la requête et la sortie (`requestSchema`, `LEVERS_CATALOG`, les schémas de réponse) : un levier ajouté s'y trouve sans seconde liste à tenir. Ils décrivent la forme, pas les contrôles croisés (parts de lisier qui font 100 %, niveau non calculé), qui restent à l'exécution. Les tests valident, pour chaque levier du catalogue, une requête acceptée par `estimate`, la sortie réelle de `estimate` et celle de `solve` ; pour chaque scénario, une requête acceptée par le combineur et sa réponse réelle, sans et avec projection. Un test de types vérifie que le schéma de la réponse décrit `CombinationEstimate`.
 
 Une `Estimate` et une `Solution` sont des objets simples gelés (`Object.freeze`), faits de textes, tableaux et objets : `JSON.stringify` les sérialise tels quels. zod n'est pas exposé.
 
