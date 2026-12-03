@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { decimalInputSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
+import { combinationRequestSchema } from './combine.ts'
 import { LEVERS_CATALOG, type JsonSchema, type LeverCatalogEntry } from './levers-catalog.ts'
 import { requestSchema } from './parse-request.ts'
 import { estimateResponseSchema, solutionSchema } from './response-schemas.ts'
@@ -65,7 +66,11 @@ const ESTIMATE_RESPONSE_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(esti
 // Source : choix de conception, non validé : généré depuis solutionSchema
 const SOLUTION_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(solutionSchema, OUTPUT_OPTIONS))
 
+// Source : choix de conception, non validé : généré depuis combinationRequestSchema, le schéma qui valide la requête du combineur ; les contrôles écrits en refine ou transform (bornes, combinaisons de champs, années d'horizon) restent à l'exécution
+const COMBINE_REQUEST_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(combinationRequestSchema, INPUT_OPTIONS))
+
 export {
+  COMBINE_REQUEST_JSON_SCHEMA,
   ESTIMATE_REQUEST_JSON_SCHEMA,
   ESTIMATE_RESPONSE_JSON_SCHEMA,
   SOLUTION_JSON_SCHEMA,

@@ -2,6 +2,12 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). Tant que le paquet est en 0.x, une version mineure (0.x.0) peut contenir des changements cassants ; ils sont listés sous « Changements cassants ».
 
+## Non publié
+
+### Ajouts
+
+- `COMBINE_REQUEST_JSON_SCHEMA` : le schéma JSON de la requête de `createDefaultCombiner`, un `oneOf` sur les six scénarios, généré depuis le schéma qui la valide.
+
 ## 0.1.0 (2026-12-02)
 
 Première version de `@incubateur-ademe/planet`. Elle reprend le paquet `ademe-planet` à sa version 0.4.2, désormais déprécié : même code et mêmes données, seul le nom change.

@@ -155,7 +155,7 @@ function createCombiner(dataSource: DataSource): Combiner {
       )
 }
 
-export { createCombiner }
+export { combinationRequestSchema, createCombiner }
 export type {
   AgricultureEvolution,
   CombinationEstimate,

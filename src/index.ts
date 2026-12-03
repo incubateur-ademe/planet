@@ -18,6 +18,7 @@ export type { SolveInput, Solution, Solver } from './estimator/solve.ts'
 export type { Estimate, Estimator, Lever, RequestInput } from './estimator/estimate.ts'
 export { LEVERS_CATALOG } from './estimator/levers-catalog.ts'
 export {
+  COMBINE_REQUEST_JSON_SCHEMA,
   ESTIMATE_REQUEST_JSON_SCHEMA,
   ESTIMATE_RESPONSE_JSON_SCHEMA,
   SOLUTION_JSON_SCHEMA,
