@@ -4,7 +4,9 @@ import type { z } from 'zod'
 import { createDefaultEstimator } from '../create-default-estimator.ts'
 import { levels } from '../domain/territory.ts'
 import type { Estimate } from './estimate.ts'
+import { combinationRequestSchema } from './combine.ts'
 import {
+  COMBINE_REQUEST_JSON_SCHEMA,
   ESTIMATE_REQUEST_JSON_SCHEMA,
   ESTIMATE_RESPONSE_JSON_SCHEMA,
   SOLUTION_JSON_SCHEMA,
@@ -170,6 +172,41 @@ const validateEstimateRequest = ajv.compile(ESTIMATE_REQUEST_JSON_SCHEMA)
 const validateSolveRequest = ajv.compile(SOLVE_REQUEST_JSON_SCHEMA)
 const validateEstimateResponse = ajv.compile(ESTIMATE_RESPONSE_JSON_SCHEMA)
 const validateSolution = ajv.compile(SOLUTION_JSON_SCHEMA)
+const validateCombineRequest = ajv.compile(COMBINE_REQUEST_JSON_SCHEMA)
+
+const SCENARIO_FIXTURES: Readonly<Record<string, Record<string, unknown>>> = {
+  scenario_dechets: { id: 'scenario_dechets', territory, parameters: { sobriete: { fractionReduction: FRACTION } } },
+  scenario_marchandises: {
+    id: 'scenario_marchandises',
+    territory,
+    parameters: { sobrieteLogistique: { fractionReductionTransportRoutier: FRACTION } },
+  },
+  scenario_personnes: {
+    id: 'scenario_personnes',
+    territory,
+    parameters: {
+      fractionFerroviaireTransportsCollectifs: FRACTION,
+      sobrieteDeplacements: { fractionReductionDistanceDomicileTravail: FRACTION },
+    },
+  },
+  scenario_residentiel: {
+    id: 'scenario_residentiel',
+    territory,
+    parameters: { renovation: { fractionParcRenove: FRACTION }, projection: { anneeHorizon: 2030, evolutionPopulation: '0.05' } },
+  },
+  scenario_agriculture: {
+    id: 'scenario_agriculture',
+    territory,
+    parameters: { fertilisationAzotee: { fractionReductionAzote: FRACTION } },
+  },
+  scenario_utcatf: { id: 'scenario_utcatf', territory, parameters: { haies: { kilometresHaiesCreesParAn: '10' } } },
+}
+
+const SCENARIO_IDS = combinationRequestSchema.options.map(({ shape }) => shape.id.value)
+
+function scenarioFixtureOf(id: string): Record<string, unknown> {
+  return SCENARIO_FIXTURES[id] ?? fail(`fixture manquante : ${id}`)
+}
 
 function estimateOf(leverId: string): Estimate {
   const { request } = FIXTURES[leverId] ?? fail(`fixture manquante : ${leverId}`)
@@ -191,6 +228,7 @@ describe('JSON Schema exportés', () => {
     ['SOLVE_REQUEST_JSON_SCHEMA', SOLVE_REQUEST_JSON_SCHEMA],
     ['ESTIMATE_RESPONSE_JSON_SCHEMA', ESTIMATE_RESPONSE_JSON_SCHEMA],
     ['SOLUTION_JSON_SCHEMA', SOLUTION_JSON_SCHEMA],
+    ['COMBINE_REQUEST_JSON_SCHEMA', COMBINE_REQUEST_JSON_SCHEMA],
   ])('%s est un JSON Schema 2020-12 valide, autonome et gelé', (_name, schema) => {
     const text = JSON.stringify(schema)
 
@@ -323,6 +361,39 @@ describe('JSON Schema exportés', () => {
     it('refuse une réponse avec un champ en trop ou un statut inconnu', () => {
       expect(validateEstimateResponse({ ...estimateOf('haies'), extra: 1 })).toBe(false)
       expect(validateEstimateResponse({ ...estimateOf('haies'), status: 'not_computed' })).toBe(false)
+    })
+  })
+
+  describe('COMBINE_REQUEST_JSON_SCHEMA', () => {
+    it('la fixture de chaque scénario existe, et seulement elles', () => {
+      expect(Object.keys(SCENARIO_FIXTURES).toSorted()).toEqual(SCENARIO_IDS.toSorted())
+    })
+
+    it.each(SCENARIO_IDS)('accepte la requête de %s, comme le validateur du combineur', (id) => {
+      const request = scenarioFixtureOf(id)
+
+      expect(validateCombineRequest(request), JSON.stringify(validateCombineRequest.errors)).toBe(true)
+      expect(combinationRequestSchema.safeParse(request).success).toBe(true)
+    })
+
+    it.each([
+      ['un scénario inconnu', { id: 'scenario_inconnu', territory, parameters: {} }],
+      ['un levier comme scénario', { id: 'haies', parameters: { kilometresHaiesCreesParAn: '10' } }],
+      ['une requête sans territoire', { id: 'scenario_dechets', parameters: {} }],
+      ['un bloc inconnu', { id: 'scenario_dechets', territory, parameters: { inconnu: {} } }],
+      ['un paramètre inconnu dans un bloc', { id: 'scenario_dechets', territory, parameters: { sobriete: { inconnu: FRACTION } } }],
+      ['un bloc d’un autre scénario', { id: 'scenario_dechets', territory, parameters: { haies: { kilometresHaiesCreesParAn: '10' } } }],
+      ['un décimal qui n’en est pas un', { id: 'scenario_dechets', territory, parameters: { sobriete: { fractionReduction: 'abc' } } }],
+    ])('refuse %s, comme le validateur du combineur', (_case, request) => {
+      expect(validateCombineRequest(request)).toBe(false)
+      expect(combinationRequestSchema.safeParse(request).success).toBe(false)
+    })
+
+    it('accepte un décimal en nombre', () => {
+      const request = { id: 'scenario_dechets', territory, parameters: { sobriete: { fractionReduction: 0.1 } } }
+
+      expect(validateCombineRequest(request)).toBe(true)
+      expect(combinationRequestSchema.safeParse(request).success).toBe(true)
     })
   })
 
