@@ -3,7 +3,7 @@ import { decimalInputSchema, territorySchema } from '../application/estimate/sha
 import { combinationRequestSchema } from './combine.ts'
 import { LEVERS_CATALOG, type JsonSchema, type LeverCatalogEntry } from './levers-catalog.ts'
 import { requestSchema } from './parse-request.ts'
-import { estimateResponseSchema, solutionSchema } from './response-schemas.ts'
+import { combinationEstimateSchema, estimateResponseSchema, solutionSchema } from './response-schemas.ts'
 
 // Source : choix de conception, non validé : les schémas d'entrée décrivent la requête avant transformation (io: input), ceux de sortie la valeur renvoyée (io: output)
 const INPUT_OPTIONS = { io: 'input', unrepresentable: 'any' } as const
@@ -69,8 +69,12 @@ const SOLUTION_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(solutionSchem
 // Source : choix de conception, non validé : généré depuis combinationRequestSchema, le schéma qui valide la requête du combineur ; les contrôles écrits en refine ou transform (bornes, combinaisons de champs, années d'horizon) restent à l'exécution
 const COMBINE_REQUEST_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(combinationRequestSchema, INPUT_OPTIONS))
 
+// Source : choix de conception, non validé : généré depuis combinationEstimateSchema ; un test de types vérifie qu'il décrit exactement CombinationEstimate
+const COMBINE_RESPONSE_JSON_SCHEMA: JsonSchema = deepFreeze(z.toJSONSchema(combinationEstimateSchema, OUTPUT_OPTIONS))
+
 export {
   COMBINE_REQUEST_JSON_SCHEMA,
+  COMBINE_RESPONSE_JSON_SCHEMA,
   ESTIMATE_REQUEST_JSON_SCHEMA,
   ESTIMATE_RESPONSE_JSON_SCHEMA,
   SOLUTION_JSON_SCHEMA,

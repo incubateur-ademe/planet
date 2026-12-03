@@ -1,19 +1,22 @@
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { z } from 'zod'
+import { createDefaultCombiner } from '../create-default-combiner.ts'
 import { createDefaultEstimator } from '../create-default-estimator.ts'
 import { levels } from '../domain/territory.ts'
 import type { Estimate } from './estimate.ts'
-import { combinationRequestSchema } from './combine.ts'
+import { combinationRequestSchema, type CombinationEstimate, type ProjectionEvolution } from './combine.ts'
+import type { PROJECTION_EVOLUTIONS } from './combination.ts'
 import {
   COMBINE_REQUEST_JSON_SCHEMA,
+  COMBINE_RESPONSE_JSON_SCHEMA,
   ESTIMATE_REQUEST_JSON_SCHEMA,
   ESTIMATE_RESPONSE_JSON_SCHEMA,
   SOLUTION_JSON_SCHEMA,
   SOLVE_REQUEST_JSON_SCHEMA,
 } from './json-schemas.ts'
 import { LEVERS_CATALOG } from './levers-catalog.ts'
-import type { estimateResponseSchema, solutionSchema } from './response-schemas.ts'
+import { combinationEstimateSchema, type estimateResponseSchema, type solutionSchema } from './response-schemas.ts'
 import { createSolver, type Solution } from './solve.ts'
 
 const DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -173,6 +176,8 @@ const validateSolveRequest = ajv.compile(SOLVE_REQUEST_JSON_SCHEMA)
 const validateEstimateResponse = ajv.compile(ESTIMATE_RESPONSE_JSON_SCHEMA)
 const validateSolution = ajv.compile(SOLUTION_JSON_SCHEMA)
 const validateCombineRequest = ajv.compile(COMBINE_REQUEST_JSON_SCHEMA)
+const validateCombineResponse = ajv.compile(COMBINE_RESPONSE_JSON_SCHEMA)
+const combine = createDefaultCombiner()
 
 const SCENARIO_FIXTURES: Readonly<Record<string, Record<string, unknown>>> = {
   scenario_dechets: { id: 'scenario_dechets', territory, parameters: { sobriete: { fractionReduction: FRACTION } } },
@@ -204,6 +209,31 @@ const SCENARIO_FIXTURES: Readonly<Record<string, Record<string, unknown>>> = {
 
 const SCENARIO_IDS = combinationRequestSchema.options.map(({ shape }) => shape.id.value)
 
+const SCENARIO_PROJECTIONS: Readonly<Record<string, Record<string, unknown>>> = {
+  scenario_dechets: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
+  scenario_marchandises: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
+  scenario_personnes: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
+  scenario_residentiel: { evolutionPopulation: '0.04', anneeHorizon: 2030 },
+  scenario_agriculture: { anneeHorizon: 2030 },
+  scenario_utcatf: { anneeHorizon: 2030 },
+}
+
+function withProjection(id: string): Record<string, unknown> {
+  const request = scenarioFixtureOf(id)
+  const projection = SCENARIO_PROJECTIONS[id] ?? fail(`projection manquante : ${id}`)
+  return { ...request, parameters: { ...Object(request['parameters']), projection } }
+}
+
+function withoutProjection(id: string): Record<string, unknown> {
+  const request = scenarioFixtureOf(id)
+  return { ...request, parameters: { ...Object(request['parameters']), projection: undefined } }
+}
+
+function combinedJsonOf(request: Record<string, unknown>): CombinationEstimate {
+  const json: unknown = JSON.parse(JSON.stringify(combine(request)._unsafeUnwrap()))
+  return combinationEstimateSchema.parse(json)
+}
+
 function scenarioFixtureOf(id: string): Record<string, unknown> {
   return SCENARIO_FIXTURES[id] ?? fail(`fixture manquante : ${id}`)
 }
@@ -229,6 +259,7 @@ describe('JSON Schema exportés', () => {
     ['ESTIMATE_RESPONSE_JSON_SCHEMA', ESTIMATE_RESPONSE_JSON_SCHEMA],
     ['SOLUTION_JSON_SCHEMA', SOLUTION_JSON_SCHEMA],
     ['COMBINE_REQUEST_JSON_SCHEMA', COMBINE_REQUEST_JSON_SCHEMA],
+    ['COMBINE_RESPONSE_JSON_SCHEMA', COMBINE_RESPONSE_JSON_SCHEMA],
   ])('%s est un JSON Schema 2020-12 valide, autonome et gelé', (_name, schema) => {
     const text = JSON.stringify(schema)
 
@@ -397,10 +428,41 @@ describe('JSON Schema exportés', () => {
     })
   })
 
+  describe('COMBINE_RESPONSE_JSON_SCHEMA', () => {
+    it.each(SCENARIO_IDS)('accepte la réponse réelle de %s, sans et avec projection', (id) => {
+      const responses = [withoutProjection(id), withProjection(id)].map(combinedJsonOf)
+
+      responses.forEach((response) => {
+        expect(validateCombineResponse(response), JSON.stringify(validateCombineResponse.errors)).toBe(true)
+      })
+    })
+
+    it('refuse une étape de projection inconnue et une réduction qui n’est pas un texte décimal', () => {
+      const response = combinedJsonOf(withProjection('scenario_dechets'))
+      const unknownEvolution = { ...response, projection: { ...response.projection, steps: [{ evolution: 'inconnue', reduction: '1', cumulativeReduction: '1' }] } }
+
+      expect(validateCombineResponse(unknownEvolution)).toBe(false)
+      expect(validateCombineResponse({ ...response, reduction: 12 })).toBe(false)
+    })
+
+    it('refuse un champ en trop et un levier inconnu dans les étapes', () => {
+      const response = combinedJsonOf(scenarioFixtureOf('scenario_dechets'))
+
+      expect(validateCombineResponse({ ...response, inconnu: '1' })).toBe(false)
+      expect(validateCombineResponse({ ...response, steps: [{ lever: 'inconnu', reduction: '1', cumulativeReduction: '1' }] })).toBe(false)
+    })
+  })
+
   describe('schémas zod internes', () => {
     it('produisent des valeurs qui sont des Estimate et des Solution', () => {
       expectTypeOf<z.output<typeof estimateResponseSchema>>().toExtend<Estimate>()
       expectTypeOf<z.output<typeof solutionSchema>>().toExtend<Solution>()
+    })
+
+    it('décrivent exactement CombinationEstimate et ProjectionEvolution', () => {
+      expectTypeOf<z.output<typeof combinationEstimateSchema>>().toExtend<CombinationEstimate>()
+      expectTypeOf<CombinationEstimate>().toExtend<z.output<typeof combinationEstimateSchema>>()
+      expectTypeOf<(typeof PROJECTION_EVOLUTIONS)[number]>().toEqualTypeOf<ProjectionEvolution>()
     })
   })
 })

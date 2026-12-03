@@ -7,6 +7,7 @@ Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). 
 ### Ajouts
 
 - `COMBINE_REQUEST_JSON_SCHEMA` : le schéma JSON de la requête de `createDefaultCombiner`, un `oneOf` sur les six scénarios, généré depuis le schéma qui la valide.
+- `COMBINE_RESPONSE_JSON_SCHEMA` : le schéma JSON de la réponse du combineur (`CombinationEstimate`), avec les étapes des leviers et celles de la projection.
 
 ## 0.1.0 (2026-12-02)
 

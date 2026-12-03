@@ -28,6 +28,27 @@ type ProjectionEvolution =
   | 'grassland_preservation'
   | 'wetland_destruction'
 
+// Source : choix de conception, non validé : les évolutions de projection à l'exécution, pour le schéma de la réponse du combineur ; un test vérifie que la liste couvre ProjectionEvolution
+const PROJECTION_EVOLUTIONS = [
+  'habited_surface',
+  'population',
+  'population_employment',
+  'vehicle_consumption',
+  'electricity_mix',
+  'electricity_gas_mix',
+  'heat_networks',
+  'biofuels',
+  'genetic_selection',
+  'rebound_effect',
+  'hedge_removal',
+  'forest_sink_decline',
+  'artificialisation',
+  'artificialisation_limitation',
+  'grassland_conversion',
+  'grassland_preservation',
+  'wetland_destruction',
+] as const satisfies readonly ProjectionEvolution[]
+
 type ProjectionStep = {
   readonly evolution: ProjectionEvolution
   readonly reduction: string
@@ -106,6 +127,7 @@ type CombinationEstimate = {
   readonly datasets: readonly DatasetProvenance[]
 }
 
+export { PROJECTION_EVOLUTIONS }
 export type {
   AgricultureEvolution,
   CombinationEstimate,
