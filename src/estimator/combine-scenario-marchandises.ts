@@ -43,7 +43,7 @@ const NEUTRAL_RATIOS = { thermal: toBig('1'), electric: toBig('1') }
 
 // Source : feuille Scénario global transport du tableur PlanET, « Identification et variation du hors périmètre » (lignes 244 à 253) : chaque type de véhicule suit sa propre chaîne d'évolutions
 const OUT_OF_SCOPE_CHAIN =
-  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les véhicules utilitaires légers suivent la population, la baisse de consommation des voitures thermiques (colonne N, SNBC3 sauf saisie de baisseConsommationVoiture) et les biocarburants du diesel ; les poids lourds, la population, la baisse de consommation et les biocarburants ; le non routier, la seule population'
+  'feuille Scénario global transport, « Identification et variation du hors périmètre » : les véhicules utilitaires légers suivent la population, la baisse de consommation des voitures thermiques (colonne N, SNBC3) et les biocarburants du diesel ; les poids lourds, la population, la baisse de consommation et les biocarburants ; le non routier, la seule population'
 
 // Source : documentation fonctionnelle PlanET (juin 2026), 8.3 : « Par défaut, PlanET propose la répartition au niveau national » ; émissions du transport de la SNBC3 en 2023, Hexagone (jeu snbc3-emissions-transport), sans les poids lourds, dans le périmètre des leviers
 const OUT_OF_SCOPE_KEY_SOURCE =
@@ -182,11 +182,6 @@ function combineScenarioMarchandises({
             dataSource: context.dataSource,
             year: parameters.projection?.anneeHorizon,
             decarbonation: parameters.projection?.decarbonationElectricite,
-            overrides: {
-              thermalConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsThermiques,
-              electricConsumptionReduction: parameters.projection?.baisseConsommationPoidsLourdsElectriques,
-              biofuelIncrease: parameters.projection?.hausseIncorporationBiocarburants,
-            },
           }),
           resolveFreightOutOfScope({ dataSource: context.dataSource, projection: parameters.projection }),
         ]).map(

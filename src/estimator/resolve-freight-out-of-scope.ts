@@ -71,12 +71,9 @@ function readLightCommercialVehicleConsumptionRatio({
   dataSource: DataSource
   projection: MarchandisesProjection
 }): Result<BigNumber, DataSourceError> {
-  const { baisseConsommationVoiture, anneeHorizon } = projection
-  const reduction =
-    baisseConsommationVoiture === undefined
-      ? readCarThermalConsumptionReduction({ dataSource, year: anneeHorizon })
-      : ok(baisseConsommationVoiture)
-  return reduction.map((carReduction) => ONE.minus(carReduction))
+  return readCarThermalConsumptionReduction({ dataSource, year: projection.anneeHorizon }).map((carReduction) =>
+    ONE.minus(carReduction),
+  )
 }
 
 function resolveFreightOutOfScope({

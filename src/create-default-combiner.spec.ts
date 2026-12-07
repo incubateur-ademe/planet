@@ -761,7 +761,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
 
   const SCENARIOS = [
     PERSONNES,
-    { id: 'scenario_marchandises', parameters: {}, neutral: { hausseIncorporationBiocarburants: 0, baisseConsommationVoiture: 0 } },
+    { id: 'scenario_marchandises', parameters: {}, neutral: { anneeHorizon: 2023 } },
     {
       id: 'scenario_residentiel',
       parameters: { sobriete: { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' } },
@@ -932,68 +932,62 @@ describe('createDefaultCombiner, scenario_marchandises, hors périmètre par typ
     return combine({
       id: 'scenario_marchandises',
       territory: TERRITORY,
-      parameters: {
-        projection: {
-          evolutionPopulation: '0.04',
-          anneeHorizon: 2030,
-          baisseConsommationPoidsLourdsThermiques: 0.5,
-          hausseIncorporationBiocarburants: 0.1,
-          baisseConsommationVoiture: 0,
-          ...projection,
-        },
-      },
+      parameters: { projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, ...projection } },
     })
   }
 
   function projectedOf(projection: object) {
-    return outOfScope(projection)._unsafeUnwrap().projection?.projectedOutOfScopeEmissions
+    return toBig(outOfScope(projection)._unsafeUnwrap().projection?.projectedOutOfScopeEmissions ?? '')
   }
 
-  it('fait suivre aux véhicules utilitaires légers la population et les biocarburants : 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
-    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } })).toBe('936')
+  function ratioOf(key: string) {
+    const { appliedAssumptions } = outOfScope({ emissionsHorsPerimetre: 1000 })._unsafeUnwrap()
+    return toBig(appliedAssumptions[key]?.value ?? '')
+  }
+
+  const CAR_CONSUMPTION_RATIO_2030 = toBig('54.295407066789').dividedBy('59.530319757157')
+
+  function expectClose(actual: ReturnType<typeof toBig>, expected: ReturnType<typeof toBig>) {
+    expect(actual.minus(expected).abs().isLessThan('0.01'), `${actual.toFixed()} ≠ ${expected.toFixed()}`).toBe(true)
+  }
+
+  it('fait suivre aux véhicules utilitaires légers la population, la consommation des voitures thermiques (matrice C19:Q27, N25) et les biocarburants de la SNBC3 : 1 000 × 1,04 × 54,2954 ÷ 59,5303 × ratio des biocarburants en 2030', () => {
+    const expected = toBig('1040').times(CAR_CONSUMPTION_RATIO_2030).times(ratioOf('biofuelEmissionFactorRatio'))
+    expectClose(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } }), expected)
   })
 
-  it('fait suivre aux véhicules utilitaires légers la baisse de consommation des voitures saisie (matrice C19:Q27, N25) : 1 000 × 1,04 × 0,8 × 0,9 = 748,8 tCO2e', () => {
-    expect(
-      projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 }, baisseConsommationVoiture: 0.2 }),
-    ).toBe('748.8')
-  })
-
-  it('prend par défaut la baisse de consommation des voitures thermiques de la SNBC3 : 1 000 × 1,04 × 54,2954 ÷ 59,5303 × 0,9 = 853,69 tCO2e en 2030', () => {
-    const projection = { emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } }
-    const result = combine({
-      id: 'scenario_marchandises',
-      territory: TERRITORY,
-      parameters: {
-        projection: {
-          evolutionPopulation: '0.04',
-          anneeHorizon: 2030,
-          baisseConsommationPoidsLourdsThermiques: 0.5,
-          hausseIncorporationBiocarburants: 0.1,
-          ...projection,
-        },
-      },
-    })._unsafeUnwrap()
-    expect(result.projection?.projectedOutOfScopeEmissions).toBe('853.69')
-  })
-
-  it('refuse une baisse de consommation des voitures hors de 0 à 1, avec un exemple', () => {
-    const error = outOfScope({ baisseConsommationVoiture: 1.5 })._unsafeUnwrapErr()
-    const [issue] = error.kind === 'invalid_request' ? error.issues : []
-    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.baisseConsommationVoiture' })
-    expect(issue?.message).toContain('par exemple')
-  })
-
-  it('fait suivre aux poids lourds la population, la consommation et les biocarburants : 1 000 × 1,04 × 0,5 × 0,9 = 468 tCO2e', () => {
-    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 1000, nonRoutier: 0 } })).toBe('468')
+  it('fait suivre aux poids lourds la population, la consommation du diesel et les biocarburants de la SNBC3 : 1 000 × 1,04 × ratio de consommation × ratio des biocarburants', () => {
+    const expected = toBig('1040').times(ratioOf('thermalConsumptionRatio')).times(ratioOf('biofuelEmissionFactorRatio'))
+    expectClose(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 1000, nonRoutier: 0 } }), expected)
   })
 
   it('fait suivre au non routier la seule population : 1 000 × 1,04 = 1 040 tCO2e', () => {
-    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 0, nonRoutier: 1000 } })).toBe('1040')
+    expect(projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 0, poidsLourds: 0, nonRoutier: 1000 } }).toFixed()).toBe('1040')
   })
 
-  it('répartit un total avec la clé nationale de la SNBC3 en 2023, sans les poids lourds du périmètre des leviers : 1 040 × (0,7181 × 0,9 + 0,2819) = 965,32 tCO2e', () => {
-    expect(projectedOf({ emissionsHorsPerimetre: 1000 })).toBe('965.32')
+  it('suit les seules populations en 2023, année de référence de la SNBC3 : 1 000 de véhicules utilitaires légers donnent 1 040 tCO2e', () => {
+    expect(projectedOf({ anneeHorizon: 2023, emissionsHorsPerimetreParVehicule: { vul: 1000, poidsLourds: 0, nonRoutier: 0 } }).toFixed()).toBe('1040')
+  })
+
+  it('répartit un total avec la clé nationale de la SNBC3 en 2023, sans les poids lourds du périmètre des leviers : véhicules utilitaires légers 71,81 %, non routier 28,19 %', () => {
+    const lightCommercialVehicles = projectedOf({ emissionsHorsPerimetreParVehicule: { vul: 718.1, poidsLourds: 0, nonRoutier: 281.9 } })
+    expect(projectedOf({ emissionsHorsPerimetre: 1000 }).minus(lightCommercialVehicles).abs().isLessThan('0.1')).toBe(true)
+  })
+
+  it.each([
+    ['baisseConsommationPoidsLourdsThermiques'],
+    ['baisseConsommationPoidsLourdsElectriques'],
+    ['hausseIncorporationBiocarburants'],
+    ['baisseConsommationVoiture'],
+  ])('refuse %s, paramètre d’évolution nationale fixé par la méthode', (parameter) => {
+    const error = combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: { projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, [parameter]: 0.1 } },
+    })._unsafeUnwrapErr()
+    expect(error.kind === 'invalid_request' ? error.issues : []).toMatchObject([
+      { code: 'unknown_parameter', parameter: `parameters.projection.${parameter}` },
+    ])
   })
 
   it('refuse un hors périmètre saisi à la fois en total et par type de véhicule, avec un exemple', () => {
@@ -1702,17 +1696,16 @@ describe('createDefaultCombiner, détail de la projection (documentation, figure
     expect(toBig(population?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
   })
 
-  it('chiffre les biocarburants seuls des marchandises : 10 % de baisse du facteur thermique, sans autre évolution', () => {
-    const result = marchandises({
-      baisseConsommationPoidsLourdsThermiques: '0',
-      baisseConsommationPoidsLourdsElectriques: '0',
-      hausseIncorporationBiocarburants: '0.1',
-      evolutionPopulation: '0',
-    })
-    const biofuels = result.projection?.steps?.find(({ evolution }) => evolution === 'biofuels')
-    const projected = toBig(result.projection?.projectedEmissions ?? '')
-    const expected = afterLevers(result).minus(projected)
-    expect(toBig(biofuels?.reduction ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01')).toBe(true)
+  it('chiffre la consommation et les biocarburants de la SNBC3 des marchandises : à population constante, leur somme fait tout l’écart', () => {
+    const result = marchandises({ evolutionPopulation: '0' })
+    const reductionOf = (evolution: string) =>
+      toBig(result.projection?.steps?.find((step) => step.evolution === evolution)?.reduction ?? '')
+    const expected = afterLevers(result).minus(result.projection?.projectedEmissions ?? '')
+    const consumptionAndBiofuels = reductionOf('vehicle_consumption').plus(reductionOf('biofuels'))
+    expect([
+      reductionOf('biofuels').isGreaterThan(0),
+      consumptionAndBiofuels.minus(expected).abs().isLessThanOrEqualTo('0.01'),
+    ]).toEqual([true, true])
   })
 
   it('cumule, pour les marchandises, l’écart entre les émissions après les leviers et les émissions projetées', () => {
