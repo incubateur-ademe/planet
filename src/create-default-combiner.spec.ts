@@ -977,11 +977,20 @@ describe('createDefaultCombiner, scenario_marchandises, hors périmètre par typ
     expect(result.projection?.projectedOutOfScopeEmissions).toBe('853.69')
   })
 
-  it('refuse une baisse de consommation des voitures hors de 0 à 1, avec un exemple', () => {
-    const error = outOfScope({ baisseConsommationVoiture: 1.5 })._unsafeUnwrapErr()
-    const [issue] = error.kind === 'invalid_request' ? error.issues : []
-    expect(issue).toMatchObject({ code: 'out_of_range', parameter: 'parameters.projection.baisseConsommationVoiture' })
-    expect(issue?.message).toContain('par exemple')
+  it.each([
+    ['baisseConsommationPoidsLourdsThermiques'],
+    ['baisseConsommationPoidsLourdsElectriques'],
+    ['hausseIncorporationBiocarburants'],
+    ['baisseConsommationVoiture'],
+  ])('refuse %s, paramètre d’évolution nationale fixé par la méthode', (parameter) => {
+    const error = combine({
+      id: 'scenario_marchandises',
+      territory: TERRITORY,
+      parameters: { projection: { evolutionPopulation: '0.04', anneeHorizon: 2030, [parameter]: 0.1 } },
+    })._unsafeUnwrapErr()
+    expect(error.kind === 'invalid_request' ? error.issues : []).toMatchObject([
+      { code: 'unknown_parameter', parameter: `parameters.projection.${parameter}` },
+    ])
   })
 
   it('fait suivre aux poids lourds la population, la consommation et les biocarburants : 1 000 × 1,04 × 0,5 × 0,9 = 468 tCO2e', () => {
