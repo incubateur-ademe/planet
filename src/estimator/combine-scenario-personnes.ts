@@ -48,12 +48,8 @@ const SHARED_LIMITS = LEVER_LIMITS.transport_personnes_efficacite.filter(({ limi
 const POPULATION_PROJECTION_LIMIT: LeverLimit = {
   limit: 'Projection limitée à la population et aux évolutions saisies',
   effect:
-    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, et mix électrique ; la baisse de consommation et les biocarburants suivent la SNBC3 sauf saisie, les bus au gaz suivant la consommation des poids lourds au gaz sans biocarburants ; le hors périmètre n’est projeté que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
+    'Le résultat projeté suit l’évolution de la population, appliquée aux passagers.km de la voiture et du transport collectif, et celles saisies : emploi réparti entre résidents sur place, résidents hors du territoire et frontaliers, et mix électrique ; la baisse de consommation et les biocarburants suivent la SNBC3, paramètres d’évolution nationale fixés par la méthode, les bus au gaz suivant la consommation des poids lourds au gaz sans biocarburants ; le hors périmètre n’est projeté que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
 }
-
-// Source : choix de conception, non validé : limite annoncée d'une évolution saisie qui remplace la valeur nationale par défaut de la SNBC3 (consommation des véhicules, biocarburants)
-const ENTERED_OVER_DEFAULT_LIMIT =
-  'Valeur saisie par la collectivité : elle remplace la valeur nationale par défaut, lue dans la SNBC3 (run 3)'
 
 // Source : feuille Scénario global transport du tableur PlanET : chaque motorisation suit sa propre consommation, et les biocarburants ne s'appliquent pas au gaz ; le paquet sépare le gaz des bus (jeu transport-personnes, bus_thermal_gas_emission_share), pas celui des voitures, faute de série de consommation SNBC3
 const THERMAL_GAS_LIMIT =
@@ -114,9 +110,9 @@ function defaultSource(parameter: string, detail: string): string {
 // Source : choix de conception, non validé : les valeurs nationales par défaut sont annoncées à six décimales
 const DEFAULT_DECIMAL_PLACES = 6
 
-// Source : choix de conception, non validé : limite annoncée d'une valeur nationale par défaut de la projection des personnes
+// Source : feuille Scénario global structure du tableur PlanET, A54 : « Les paramètres d'évolution nationale sont des paramètres fixés par la méthode » ; limite annoncée d'une valeur nationale de la projection des personnes
 const DEFAULT_LIMIT =
-  'Valeur nationale appliquée à tous les territoires ; le fichier de la SNBC3 n’indique pas sa licence ; remplacée par la valeur saisie'
+  'Valeur nationale appliquée à tous les territoires, fixée par la méthode : elle ne se saisit pas ; le fichier de la SNBC3 n’indique pas sa licence'
 
 function toNationalEvolutionAssumptions({
   projection,
@@ -127,9 +123,6 @@ function toNationalEvolutionAssumptions({
 }): AppliedAssumptions {
   const {
     decarbonationElectricite,
-    baisseConsommationVoiture,
-    baisseConsommationTransportsCollectifs,
-    baisseFacteurBiocarburants,
     evolutionEmplois,
     repartitionFluxDomicileTravail,
   } = projection
@@ -148,36 +141,22 @@ function toNationalEvolutionAssumptions({
               'Les résidents travaillant sur place suivent 1 + population + emploi, comme la forme du tableur (D1 × [I1 × (1 + p) + I1 ÷ (I1 + I3) × ΔE]) : à emploi égal à la population, leur croissance est comptée deux fois, ce que la documentation ne tranche pas. La répartition saisie vaut pour la voiture et le transport collectif ; le tableur la donne par mode',
           },
         }),
-    carConsumptionReduction:
-      baisseConsommationVoiture === undefined
-        ? {
-            value: `thermique ${nationalDefaults.carThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.carElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
-            source: defaultSource(
-              'Baisse de la consommation par kilomètre des véhicules',
-              'feuille Transports, lignes 131 et 132 : consommation des voitures thermiques et électriques à l’année d’horizon rapportée à 2023',
-            ),
-            limit: DEFAULT_LIMIT,
-          }
-        : {
-            value: baisseConsommationVoiture.toFixed(),
-            source: nationalEvolutionSource('Baisse de la consommation par kilomètre des véhicules'),
-            limit: ENTERED_OVER_DEFAULT_LIMIT,
-          },
-    publicTransportConsumptionReduction:
-      baisseConsommationTransportsCollectifs === undefined
-        ? {
-            value: `thermique ${nationalDefaults.busThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, gaz ${nationalDefaults.busGasConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.busElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
-            source: defaultSource(
-              'Baisse de la consommation par kilomètre des PL (TC compris)',
-              'feuille Transports, lignes 163, 164 et 165 : consommation des poids lourds, diesel, gaz et électrique, à l’année d’horizon rapportée à 2023, appliquée aux bus et aux cars selon leur part de gaz',
-            ),
-            limit: DEFAULT_LIMIT,
-          }
-        : {
-            value: baisseConsommationTransportsCollectifs.toFixed(),
-            source: nationalEvolutionSource('Baisse de la consommation par kilomètre des PL (TC compris)'),
-            limit: ENTERED_OVER_DEFAULT_LIMIT,
-          },
+    carConsumptionReduction: {
+      value: `thermique ${nationalDefaults.carThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.carElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+      source: defaultSource(
+        'Baisse de la consommation par kilomètre des véhicules',
+        'feuille Transports, lignes 131 et 132 : consommation des voitures thermiques et électriques à l’année d’horizon rapportée à 2023',
+      ),
+      limit: DEFAULT_LIMIT,
+    },
+    publicTransportConsumptionReduction: {
+      value: `thermique ${nationalDefaults.busThermalConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, gaz ${nationalDefaults.busGasConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, électrique ${nationalDefaults.busElectricConsumptionReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+      source: defaultSource(
+        'Baisse de la consommation par kilomètre des PL (TC compris)',
+        'feuille Transports, lignes 163, 164 et 165 : consommation des poids lourds, diesel, gaz et électrique, à l’année d’horizon rapportée à 2023, appliquée aux bus et aux cars selon leur part de gaz',
+      ),
+      limit: DEFAULT_LIMIT,
+    },
     ...(decarbonationElectricite === undefined
       ? {}
       : {
@@ -187,21 +166,14 @@ function toNationalEvolutionAssumptions({
             limit: ELECTRICITY_MIX_LIMIT,
           },
         }),
-    biofuelFactorReduction:
-      baisseFacteurBiocarburants === undefined
-        ? {
-            value: `voiture ${nationalDefaults.carBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, bus ${nationalDefaults.busBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
-            source: defaultSource(
-              'Augmentation de la part de biocarburant',
-              'feuille Transports, lignes 233 et 234 : hausse du taux d’incorporation de biocarburants depuis 2023, moyenne de l’essence et du diesel pour la voiture, diesel pour le bus',
-            ),
-            limit: `${DEFAULT_LIMIT} ; ${THERMAL_GAS_LIMIT}`,
-          }
-        : {
-            value: baisseFacteurBiocarburants.toFixed(),
-            source: nationalEvolutionSource('Augmentation de la part de biocarburant'),
-            limit: `${ENTERED_OVER_DEFAULT_LIMIT} ; ${THERMAL_GAS_LIMIT}`,
-          },
+    biofuelFactorReduction: {
+      value: `voiture ${nationalDefaults.carBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}, bus ${nationalDefaults.busBiofuelReduction.decimalPlaces(DEFAULT_DECIMAL_PLACES).toFixed()}`,
+      source: defaultSource(
+        'Augmentation de la part de biocarburant',
+        'feuille Transports, lignes 233 et 234 : hausse du taux d’incorporation de biocarburants depuis 2023, moyenne de l’essence et du diesel pour la voiture, diesel pour le bus',
+      ),
+      limit: `${DEFAULT_LIMIT} ; ${THERMAL_GAS_LIMIT}`,
+    },
   }
 }
 
