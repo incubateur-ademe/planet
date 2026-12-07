@@ -1716,6 +1716,16 @@ describe('createDefaultCombiner, détail de la projection (documentation, figure
   })
 })
 
+describe('createDefaultCombiner, mix gazier de la SNBC3, paramètre d’évolution nationale fixé par la méthode', () => {
+  it.each([['scenario_residentiel'], ['scenario_agriculture']])('refuse decarbonationGaz dans %s', (id) => {
+    const projection = id === 'scenario_residentiel' ? { evolutionPopulation: 0, anneeHorizon: 2030 } : { anneeHorizon: 2030 }
+    const error = combine({ id, territory: TERRITORY, parameters: { projection: { ...projection, decarbonationGaz: 0.1 } } })._unsafeUnwrapErr()
+    expect(error.kind === 'invalid_request' ? error.issues : []).toMatchObject([
+      { code: 'unknown_parameter', parameter: 'parameters.projection.decarbonationGaz' },
+    ])
+  })
+})
+
 describe('CombinationRequestInput', () => {
   it('type une requête de scénario avant son envoi : un scénario de déchets sans levier', () => {
     const request: CombinationRequestInput = {
