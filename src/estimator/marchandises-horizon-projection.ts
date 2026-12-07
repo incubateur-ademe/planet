@@ -13,16 +13,9 @@ import { toBig } from '../domain/big-number.ts'
 import type { LeverLimit } from '../domain/lever-limits.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
 
-type HorizonOverrides = {
-  readonly thermalConsumptionReduction: BigNumber | undefined
-  readonly electricConsumptionReduction: BigNumber | undefined
-  readonly biofuelIncrease: BigNumber | undefined
-}
-
 type HorizonProjection = {
   readonly consumption: { readonly thermal: BigNumber; readonly electric: BigNumber }
   readonly biofuel: BiofuelEmissionFactorRatio
-  readonly overrides: HorizonOverrides
   readonly electricityDecarbonation: BigNumber | undefined
   readonly emissionFactorRatios: { readonly thermal: BigNumber; readonly electric: BigNumber }
 }
@@ -41,13 +34,6 @@ const ELECTRICITY_PROJECTION_LIMIT: LeverLimit = {
     'Le résultat projeté suit l’évolution de la population, la baisse de consommation des poids lourds, au ratio du diesel pour le thermique et de l’électrique pour le zéro émission, sans pondération par motorisation, l’incorporation de biocarburants dans le diesel et la baisse du facteur d’émission de l’électricité saisie par l’utilisateur ; le hors périmètre, notamment le transport non routier, n’est projeté que s’il est saisi (emissionsHorsPerimetre ou emissionsHorsPerimetreParVehicule)',
 }
 
-// Source : choix de conception, non validé : source annoncée d'une valeur de la SNBC3 remplacée par la saisie de la collectivité
-const ENTERED_SOURCE = 'Valeur saisie, qui remplace celle de la SNBC3 (run 3) :'
-
-// Source : choix de conception, non validé : limite annoncée d'une valeur de la SNBC3 remplacée par la saisie
-const ENTERED_LIMIT =
-  'La valeur saisie vaut pour le facteur thermique ou électrique du parc de poids lourds, sans pondération par motorisation'
-
 // Source : choix de conception, non validé : les ratios sont annoncés à six décimales
 const RATIO_DECIMAL_PLACES = 6
 
@@ -57,40 +43,25 @@ const PERCENT = 100
 // Source : élément neutre de la multiplication, pour le facteur « 1 − décarbonation »
 const ONE: BigNumber = toBig('1')
 
-function toRatio({ reduction, fallback }: { reduction: BigNumber | undefined; fallback: BigNumber }): BigNumber {
-  return reduction === undefined ? fallback : ONE.minus(reduction)
-}
-
 function readHorizonProjection({
   dataSource,
   year,
   decarbonation,
-  overrides,
 }: {
   dataSource: DataSource
   year: BigNumber | undefined
   decarbonation: BigNumber | undefined
-  overrides: HorizonOverrides
 }): Result<HorizonProjection | undefined, DataSourceError> {
   if (year === undefined) return ok(undefined)
   return Result.combine([
     readConsumptionRatios({ dataSource, year }),
     readBiofuelEmissionFactorRatio({ dataSource, year }),
-  ]).map(([readConsumption, readBiofuel]) => {
+  ]).map(([consumption, biofuel]) => {
     const electricityDecarbonation = decarbonation
     const electricityFactorRatio = ONE.minus(electricityDecarbonation ?? NO_DECARBONATION)
-    const consumption = {
-      thermal: toRatio({ reduction: overrides.thermalConsumptionReduction, fallback: readConsumption.thermal }),
-      electric: toRatio({ reduction: overrides.electricConsumptionReduction, fallback: readConsumption.electric }),
-    }
-    const biofuel = {
-      ...readBiofuel,
-      ratio: toRatio({ reduction: overrides.biofuelIncrease, fallback: readBiofuel.ratio }),
-    }
     return {
       consumption,
       biofuel,
-      overrides,
       electricityDecarbonation,
       emissionFactorRatios: {
         thermal: consumption.thermal.times(biofuel.ratio),
@@ -108,7 +79,7 @@ function toHorizonAssumptions({
   horizonProjection: HorizonProjection | undefined
 }): AppliedAssumptions {
   if (year === undefined || horizonProjection === undefined) return {}
-  const { consumption, biofuel, electricityDecarbonation, overrides } = horizonProjection
+  const { consumption, biofuel, electricityDecarbonation } = horizonProjection
   const consumptionSource = `Hypothèses de la SNBC3 (run 3), feuille Transports : consommation moyenne réelle du parc roulant des poids lourds en ${year.toFixed()}, rapportée à 2023, interpolée linéairement entre deux années données`
   const consumptionLimit =
     'Le tableur applique le ratio de chaque motorisation (diesel, gaz, électrique, hydrogène) ; le paquet applique celui du diesel au facteur thermique et celui de l’électrique au facteur électrique'
@@ -119,19 +90,13 @@ function toHorizonAssumptions({
   return {
     thermalConsumptionRatio: {
       value: consumption.thermal.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-      source:
-        overrides.thermalConsumptionReduction === undefined
-          ? consumptionSource
-          : `${ENTERED_SOURCE} baisseConsommationPoidsLourdsThermiques : baisse de la consommation du diesel des poids lourds à l’année d’horizon par rapport à 2023`,
-      limit: overrides.thermalConsumptionReduction === undefined ? consumptionLimit : ENTERED_LIMIT,
+      source: consumptionSource,
+      limit: consumptionLimit,
     },
     electricConsumptionRatio: {
       value: consumption.electric.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-      source:
-        overrides.electricConsumptionReduction === undefined
-          ? consumptionSource
-          : `${ENTERED_SOURCE} baisseConsommationPoidsLourdsElectriques : baisse de la consommation des poids lourds électriques à l’année d’horizon par rapport à 2023`,
-      limit: overrides.electricConsumptionReduction === undefined ? consumptionLimit : ENTERED_LIMIT,
+      source: consumptionSource,
+      limit: consumptionLimit,
     },
     ...(electricityDecarbonation === undefined
       ? {}
@@ -145,14 +110,9 @@ function toHorizonAssumptions({
         }),
     biofuelEmissionFactorRatio: {
       value: biofuel.ratio.decimalPlaces(RATIO_DECIMAL_PLACES).toFixed(),
-      source:
-        overrides.biofuelIncrease === undefined
-          ? `Hypothèses de la SNBC3 (run 3), feuille Transports : taux d'incorporation de biocarburants dans le diesel de ${referencePercent.toFixed()} % en 2023 et de ${horizonPercent.toFixed()} % en ${year.toFixed()} ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : facteur du diesel × (1 − (part cible − part actuelle))`
-          : `${ENTERED_SOURCE} hausseIncorporationBiocarburants : hausse du taux d’incorporation de biocarburants dans le diesel entre 2023 et l’année d’horizon ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : facteur du diesel × (1 − (part cible − part actuelle))`,
+      source: `Hypothèses de la SNBC3 (run 3), feuille Transports : taux d'incorporation de biocarburants dans le diesel de ${referencePercent.toFixed()} % en 2023 et de ${horizonPercent.toFixed()} % en ${year.toFixed()} ; documentation fonctionnelle PlanET (juin 2026), 8.2.3 : facteur du diesel × (1 − (part cible − part actuelle))`,
       limit:
-        overrides.biofuelIncrease === undefined
-          ? 'Le tableur applique la formule au facteur d’émission du diesel ; le paquet l’applique au facteur thermique du parc, gaz compris, tel que lu dans les données'
-          : ENTERED_LIMIT,
+        'Le tableur applique la formule au facteur d’émission du diesel ; le paquet l’applique au facteur thermique du parc, gaz compris, tel que lu dans les données ; paramètre d’évolution nationale fixé par la méthode, qui ne se saisit pas'
     },
   }
 }
@@ -163,4 +123,4 @@ export {
   readHorizonProjection,
   toHorizonAssumptions,
 }
-export type { HorizonOverrides, HorizonProjection }
+export type { HorizonProjection }
