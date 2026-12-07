@@ -6,10 +6,11 @@ Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). 
 
 ### Changements cassants
 
-- **Paramètres d'évolution nationale verrouillés**, comme le tableur (feuille `Scénario global structure`, A54 : « fixés par la méthode »). Ils viennent de la SNBC3 et ne se saisissent plus ; les saisir renvoie `unknown_parameter`. Les paramètres d'évolution territoriale (population, emploi, densification, rythmes de l'UTCATF…) restent saisissables, comme le mix électrique et le facteur des réseaux de chaleur, faute de série SNBC publiée.
+- **Paramètres d'évolution nationale verrouillés**, comme le tableur (feuille `Scénario global structure`, A54 : « fixés par la méthode »). Ils viennent de la SNBC3 et ne se saisissent plus ; les saisir renvoie `unknown_parameter`. Les paramètres d'évolution territoriale (population, emploi, densification, rythmes de l'UTCATF…) restent saisissables, comme le mix électrique, le facteur des réseaux de chaleur et les nouvelles forêts, faute de série SNBC publiée.
   - `scenario_personnes` : `baisseConsommationVoiture`, `baisseConsommationTransportsCollectifs`, `baisseFacteurBiocarburants`.
   - `scenario_marchandises` : `baisseConsommationPoidsLourdsThermiques`, `baisseConsommationPoidsLourdsElectriques`, `hausseIncorporationBiocarburants`, `baisseConsommationVoiture`.
   - `scenario_residentiel` et `scenario_agriculture` : `decarbonationGaz`.
+  - `scenario_utcatf` : `chutePuitsForestierNationaleTonnesCo2eParAn`. Les nouvelles forêts (`tonnesCo2eNouvellesForetsParAn`) restent saisissables, faute de puits en tCO2e par an dans la SNBC3.
 
 ## 0.2.0 (2026-12-03)
 
