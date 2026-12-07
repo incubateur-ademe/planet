@@ -428,10 +428,10 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
   })
 
   it.each([['baisseConsommationVoiture'], ['baisseConsommationTransportsCollectifs'], ['baisseFacteurBiocarburants']])(
-    'refuse %s hors de 0 à 1',
+    'refuse %s, paramètre d’évolution nationale fixé par la méthode',
     (parameter) => {
-      expect(issuesOf({ [parameter]: 1.5 })).toMatchObject([
-        { code: 'out_of_range', parameter: `parameters.projection.${parameter}` },
+      expect(issuesOf({ [parameter]: 0.1 })).toMatchObject([
+        { code: 'unknown_parameter', parameter: `parameters.projection.${parameter}` },
       ])
     },
   )
