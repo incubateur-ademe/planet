@@ -20,7 +20,6 @@ const agricultureProjectionSchema = z.strictObject({
   selectionGenetique: geneticSelectionSchema.optional(),
   anneeHorizon: horizonYearSchema,
   decarbonationElectricite: fractionSchema.optional(),
-  decarbonationGaz: fractionSchema.optional(),
   reductionFacteurChaleur: fractionSchema.optional(),
 })
 

@@ -145,10 +145,10 @@ function combineResidentialLevers({
       residentDensification,
       newcomerDensification: projection.densificationNouveauxArrivants ?? residentDensification,
     })
-    const { anneeHorizon, decarbonationElectricite, decarbonationGaz } = projection
+    const { anneeHorizon, decarbonationElectricite } = projection
     const evolution = {
       electricityFactorReduction: decarbonationElectricite ?? NO_DECARBONATION,
-      naturalGasFactorReduction: decarbonationGaz ?? defaultGasFactorReduction,
+      naturalGasFactorReduction: defaultGasFactorReduction,
       heatFactorReduction: projection.reductionFacteurChaleur ?? NO_DECARBONATION,
       reboundIncrease: projection.effetRebond ?? NO_DECARBONATION,
     }

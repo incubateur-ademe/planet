@@ -612,7 +612,6 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     fractionReductionChaleur: '0.4',
   }
   const ELECTRICITY = 0.26
-  const GAS = 0.12
 
   function evolved(projection: object, parameters: object = { batimentsMachinesAgricoles: BATIMENTS }) {
     return combine({
@@ -637,11 +636,6 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     })
   })
 
-  it('applique la décarbonation du gaz de 2032, 0,12, aux 80 % de consommation restants : 1 194,4 tCO2e', () => {
-    const result = evolved({ anneeHorizon: 2032, decarbonationGaz: GAS })._unsafeUnwrap()
-    expect(result.agricultureEvolution?.gasDecarbonationReduction).toBe('1194.4')
-  })
-
   it('applique la réduction du facteur des réseaux de chaleur aux 60 % de chaleur restants : 0,5 × 0,6 des émissions de la chaleur du territoire', () => {
     const allHeat = estimate({
       id: 'batiments_machines_agricoles',
@@ -663,16 +657,14 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
   })
 
   it('additionne les évolutions saisies à la réduction des leviers dans totalReduction, et annonce chaque hypothèse', () => {
-    const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY, decarbonationGaz: GAS })._unsafeUnwrap()
+    const result = evolved({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })._unsafeUnwrap()
     const { electricityDecarbonationReduction, gasDecarbonationReduction, geneticSelectionReduction, totalReduction } =
       result.agricultureEvolution ?? {}
-    expect(totalReduction).toBe(
-      toBig(result.reduction)
-        .plus(electricityDecarbonationReduction ?? '')
-        .plus(gasDecarbonationReduction ?? '')
-        .plus(geneticSelectionReduction ?? '')
-        .toFixed(2),
-    )
+    const sumOfRounded = toBig(result.reduction)
+      .plus(electricityDecarbonationReduction ?? '')
+      .plus(gasDecarbonationReduction ?? '')
+      .plus(geneticSelectionReduction ?? '')
+    expect(sumOfRounded.minus(totalReduction ?? '').abs().isLessThanOrEqualTo('0.02')).toBe(true)
     expect(Object.keys(result.appliedAssumptions)).toEqual(expect.arrayContaining(['electricityDecarbonation', 'gasDecarbonation']))
   })
 
@@ -703,10 +695,9 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
     ])
   })
 
-  it('annonce que le gaz saisi remplace la valeur de la SNBC3, et que l’électricité et la chaleur n’ont pas de défaut', () => {
+  it('annonce que le gaz de la SNBC3 est fixé par la méthode, et que l’électricité et la chaleur n’ont pas de défaut', () => {
     const { appliedAssumptions } = evolved({
       decarbonationElectricite: ELECTRICITY,
-      decarbonationGaz: GAS,
       reductionFacteurChaleur: 0.5,
     })._unsafeUnwrap()
     expect([
@@ -714,7 +705,7 @@ describe('createDefaultCombiner, scenario_agriculture, mix énergétiques saisis
       appliedAssumptions['electricityDecarbonation']?.limit,
       appliedAssumptions['heatDecarbonation']?.limit,
     ]).toEqual([
-      expect.stringContaining('remplace la valeur par défaut de la SNBC3'),
+      expect.stringContaining('fixé par la méthode'),
       expect.stringContaining('CITEPA'),
       expect.stringContaining('levier de décarbonation des réseaux de chaleur'),
     ])
@@ -1496,7 +1487,6 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
 describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () => {
   const SOBRIETE = { fractionMenagesSobres: '0.5', fractionReductionConsommation: '0.2' }
   const ELECTRICITY = 0.26
-  const GAS = 0.12
 
   function projected(projection: object) {
     return combine({
@@ -1506,17 +1496,11 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     })
   }
 
-  const ZERO_GAS = 0
-  const GAS_SERIES = 0.12
-  const BIOMETHANE_GAIN = 0.26
-
   function emissionsOf(projection: object) {
-    return toBig(projected({ decarbonationGaz: ZERO_GAS, ...projection })._unsafeUnwrap().projection?.projectedEmissions ?? '')
-  }
-
-  function emissionsWithDefaultGas(projection: object) {
     return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
   }
+
+  const WITHOUT_GAS_EVOLUTION = emissionsOf({ anneeHorizon: 2023 })
 
   function issuesOf(projection: object) {
     return projected(projection).match(
@@ -1527,38 +1511,27 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
 
   const WITHOUT_EVOLUTION = emissionsOf({})
 
-  it('lit le mix gazier de la SNBC3 par défaut : 0,08 en 2030 × 0,9 × 11 549 396 MWh × 0,201168 = 167 282,56 tCO2e retranchés, région 84', () => {
-    expect(WITHOUT_EVOLUTION.minus(emissionsWithDefaultGas({})).toFixed(2)).toBe('167282.56')
+  it('applique le mix gazier de la SNBC3 : 0,08 en 2030 × 0,9 × 11 549 396 MWh × 0,201168 = 167 282,56 tCO2e retranchés par rapport à 2023, région 84', () => {
+    expect(WITHOUT_GAS_EVOLUTION.minus(WITHOUT_EVOLUTION).toFixed(2)).toBe('167282.56')
   })
 
-  it('donne avec la valeur par défaut le même résultat que la série du biométhane saisie : 0,08, 0,17, 0,32, 0,51, 0,92', () => {
-    expect(emissionsWithDefaultGas({ anneeHorizon: 2038 }).toFixed(2)).toBe(
-      emissionsOf({ anneeHorizon: 2038, decarbonationGaz: BIOMETHANE_GAIN }).toFixed(2),
-    )
+  it('suit la série du biométhane de la SNBC3 : 0,26 en 2038 retranche 0,26 ÷ 0,08 fois ce que retranche 2030', () => {
+    const saved2038 = WITHOUT_GAS_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2038 }))
+    const saved2030 = WITHOUT_GAS_EVOLUTION.minus(WITHOUT_EVOLUTION)
+    expect(saved2038.dividedBy(saved2030).minus('3.25').abs().isLessThan('0.01')).toBe(true)
   })
 
-  it('annonce que le gaz saisi remplace la valeur de la SNBC3', () => {
-    const entered = projected({ decarbonationGaz: GAS_SERIES })._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
-    expect(entered?.limit).toContain('remplace la valeur par défaut de la SNBC3')
-  })
-
-  it('annonce l’origine SNBC3 du mix gazier par défaut, et la valeur saisie quand elle existe', () => {
-    const byDefault = projected({})._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
-    const entered = projected({ decarbonationGaz: GAS_SERIES })._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
-    expect([byDefault?.source, entered?.source]).toEqual([
+  it('annonce l’origine SNBC3 du mix gazier, fixé par la méthode', () => {
+    const assumption = projected({})._unsafeUnwrap().appliedAssumptions['gasDecarbonation']
+    expect([assumption?.source, assumption?.limit]).toEqual([
       expect.stringContaining('run 3'),
-      expect.stringContaining('Valeur saisie'),
+      expect.stringContaining('fixé par la méthode'),
     ])
   })
 
   it('retranche la décarbonation de l’électricité de 2032, 0,26, de la consommation restante : 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e, région 84', () => {
-    const saved = WITHOUT_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY }))
+    const saved = emissionsOf({ anneeHorizon: 2032 }).minus(emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY }))
     expect(saved.toFixed(2)).toBe('151925.46')
-  })
-
-  it('retranche la décarbonation du gaz de 2032, 0,12 : 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e', () => {
-    const saved = WITHOUT_EVOLUTION.minus(emissionsOf({ anneeHorizon: 2032, decarbonationGaz: GAS }))
-    expect(saved.toFixed(2)).toBe('250923.84')
   })
 
   it('retranche la baisse du facteur des réseaux de chaleur proportionnellement : 50 % retranche la moitié de 100 %', () => {
@@ -1582,7 +1555,6 @@ describe('createDefaultCombiner, scenario_residentiel, évolutions saisies', () 
     const result = projected({
       anneeHorizon: 2032,
       decarbonationElectricite: ELECTRICITY,
-      decarbonationGaz: GAS,
       reductionFacteurChaleur: 0.1,
       effetRebond: 0.05,
     })._unsafeUnwrap()

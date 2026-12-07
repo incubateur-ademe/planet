@@ -29,14 +29,13 @@ S4 = S3 × facteur de surface habitée
 
 C'est la forme du tableur (formes E250:J252) : la surface par habitant future vaut l'actuelle ÷ (1 + densification), pour les résidents et pour les nouveaux habitants. `evolutionPopulation` est requise (variation relative, au moins `-1`) ; `densificationResidents` est facultative et vaut 0 par défaut ; `densificationNouveauxArrivants` vaut par défaut `densificationResidents` (ligne 253 : « Les deux valeurs peuvent être prises égales par défaut »). Une densification négative modélise la décohabitation ; elle doit rester supérieure à −1. Ces valeurs sont saisies : la documentation propose par défaut l'évolution de la population de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `habitedSurfaceFactor` (si une densification est saisie, à 6 décimales), `projectedEmissions` et `netReduction`. Depuis le 2026-12-02, la densification remplace `evolutionSurfaceParHabitant`, qui multipliait par `1 + évolution` au lieu de diviser par `1 + densification` et ne distinguait pas les nouveaux habitants. `reduction` et `steps` ne changent pas.
 
-Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`. Seul le mix gazier a une valeur par défaut, lue dans la SNBC3 (run 3) ; le mix électrique et les réseaux de chaleur n'ont pas de série nationale publiée sous cette forme :
+Les évolutions de facteur d'émission et l'effet rebond que le tableur projette aussi (feuille `SG Résidentiel`, bloc « Evolution structurelle ») se **saisissent** dans `projection`. Le mix gazier suit la SNBC3 (run 3) : paramètre d'évolution nationale, « fixé par la méthode » (feuille `Scénario global structure`, A54), il ne se saisit pas. Le mix électrique et les réseaux de chaleur n'ont pas de série nationale publiée sous cette forme et se saisissent :
 
 ```
 projection: {
   evolutionPopulation: 0.05,
   anneeHorizon: 2030,
   decarbonationElectricite: 0.26,
-  decarbonationGaz: 0.12,
   reductionFacteurChaleur: 0.1,
   effetRebond: 0.05
 }
@@ -44,9 +43,9 @@ projection: {
 
 `anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même sans mix saisi ; elle est renvoyée dans `projection.horizonYear`.
 
-**Mix gazier par défaut** : sans `decarbonationGaz`, la baisse du facteur du gaz est lue dans la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`) : `part de biométhane à l'horizon − part de 2023` (3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045, 95 % en 2050, interpolée), soit la formule du tableur `FE gaz × (1 − (part future − part actuelle))` avec la part actuelle de 2023 (choix non validé). Cas de test chiffré, région 84 avec la sobriété à 0,9 : 2030, 0,08 × 0,9 × 11 549 396 MWh × 0,201168 = 167 282,56 tCO2e retranchés. La série saisie remplace la valeur par défaut ; le mix électrique et les réseaux de chaleur restent saisis.
+**Mix gazier de la SNBC3** : la baisse du facteur du gaz est lue dans la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`) : `part de biométhane à l'horizon − part de 2023` (3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045, 95 % en 2050, interpolée), soit la formule du tableur `FE gaz × (1 − (part future − part actuelle))` avec la part actuelle de 2023 (choix non validé). Cas de test chiffré, région 84 avec la sobriété à 0,9 : 2030, 0,08 × 0,9 × 11 549 396 MWh × 0,201168 = 167 282,56 tCO2e retranchés. Depuis la 0.3.0, `decarbonationGaz` est refusé (`unknown_parameter`) ; le mix électrique et les réseaux de chaleur restent saisis.
 
-Dans l'ordre du tableur (surface, mix électrique, mix gazier, réseaux de chaleur, effet rebond) : la consommation restante après les leviers est mise à l'échelle de la surface, puis majorée de l'effet rebond calculé sur la consommation des leviers, avant mise à l'échelle, comme la feuille `SG Résidentiel` (« C effet rebond = C leviers × % ») : `consommation des leviers × (facteur de surface + effetRebond)` ; +50 % d'habitants et 10 % de rebond multiplient les émissions par 1,6, et non par 1,65. Ensuite, les facteurs de l'électricité, du gaz et de la chaleur sont multipliés par `1 − baisse` ; les facteurs du fioul, du GPL et du bois ne changent pas. Les baisses de l'électricité et du gaz sont des valeurs uniques à l'année d'horizon, par rapport à 2023, de 0 à 1.
+Dans l'ordre du tableur (surface, mix électrique, mix gazier, réseaux de chaleur, effet rebond) : la consommation restante après les leviers est mise à l'échelle de la surface, puis majorée de l'effet rebond calculé sur la consommation des leviers, avant mise à l'échelle, comme la feuille `SG Résidentiel` (« C effet rebond = C leviers × % ») : `consommation des leviers × (facteur de surface + effetRebond)` ; +50 % d'habitants et 10 % de rebond multiplient les émissions par 1,6, et non par 1,65. Ensuite, les facteurs de l'électricité, du gaz et de la chaleur sont multipliés par `1 − baisse` ; les facteurs du fioul, du GPL et du bois ne changent pas. La baisse de l'électricité est une valeur unique à l'année d'horizon, par rapport à 2023, de 0 à 1.
 
 Cas de test chiffré, région 84 avec la sobriété à 0,9 : électricité à 2032 (0,26) retranche 0,26 × 0,9 × 18 560 404 MWh × 0,0349806 = 151 925,46 tCO2e ; gaz (0,12) 0,12 × 0,9 × 11 549 396 MWh × 0,201168 = 250 923,84 tCO2e ; un effet rebond de 10 % multiplie les émissions projetées par 1,1. Les bâtiments neufs (consommation RE2020, part des vecteurs) du tableur ne sont pas modélisés.
 

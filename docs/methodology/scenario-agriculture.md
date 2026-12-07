@@ -15,29 +15,28 @@ Contrairement à Déchets, Marchandises et Personnes, aucun état n'est enchaîn
 - Les hypothèses appliquées des leviers sont réunies ; si deux leviers annoncent la même clé, la valeur du dernier l'emporte.
 ## Valeurs par défaut de la SNBC3
 
-Depuis l'année d'horizon, `projection` n'a plus besoin d'aucune évolution saisie : `{ anneeHorizon: 2030 }` suffit. Deux valeurs viennent par défaut des hypothèses de la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`), la saisie les remplaçant :
+Depuis l'année d'horizon, `projection` n'a plus besoin d'aucune évolution saisie : `{ anneeHorizon: 2030 }` suffit. Deux valeurs viennent des hypothèses de la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`) :
 
-- **mix gazier** : `baisse du facteur du gaz = part de biométhane à l'horizon − part de 2023` (feuille `SG Agriculture`, bloc « Evolution du mix gazier » : `FE gaz × (1 − (part future − part actuelle))` ; fichier SNBC3, feuille Energie, ligne 100 : 3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045, 95 % en 2050), interpolée linéairement. La part actuelle du facteur de la Base Empreinte est prise égale à celle de 2023 : choix non validé. `decarbonationGaz` la remplace ;
-- **sélection génétique** : 0 en 2030, 5 % en 2050 (fichier SNBC3, feuille Agriculture, ligne 63), interpolée ; non calculée à l'EPCI, faute d'effectifs. `selectionGenetique` la remplace.
+- **mix gazier** : `baisse du facteur du gaz = part de biométhane à l'horizon − part de 2023` (feuille `SG Agriculture`, bloc « Evolution du mix gazier » : `FE gaz × (1 − (part future − part actuelle))` ; fichier SNBC3, feuille Energie, ligne 100 : 3 % en 2023, 11 % en 2030, 20 % en 2035, 35 % en 2040, 54 % en 2045, 95 % en 2050), interpolée linéairement. La part actuelle du facteur de la Base Empreinte est prise égale à celle de 2023 : choix non validé. Paramètre d'évolution nationale, « fixé par la méthode » (feuille `Scénario global structure`, A54 ; feuille `SG Agriculture`, lignes 73 et 74) : il ne se saisit pas, `decarbonationGaz` est refusé depuis la 0.3.0 ;
+- **sélection génétique** : 0 en 2030, 5 % en 2050 (fichier SNBC3, feuille Agriculture, ligne 63), interpolée ; non calculée à l'EPCI, faute d'effectifs. Paramètre d'évolution territoriale (feuille `SG Agriculture`, ligne 68) : `selectionGenetique` la remplace.
 
 Le mix électrique et les réseaux de chaleur n'ont pas de série publiée : ils restent saisis. Cas de test chiffré, région 84 avec le levier bâtiments à −20 % de gaz : 2030, 0,08 × 9 953,34 tCO2e de gaz restant = 796,27 ; 2050, sélection génétique 0,05 × 4 618 859,2 tCO2e entériques = 230 942,96.
 
 ## Mix énergétiques saisis (en option)
 
-La feuille `SG Agriculture` et la documentation (8.1.4) prévoient l'évolution du facteur d'émission de l'électricité, du gaz et des réseaux de chaleur. Sans série nationale publiée, elles sont **saisies** :
+La feuille `SG Agriculture` et la documentation (8.1.4) prévoient l'évolution du facteur d'émission de l'électricité, du gaz et des réseaux de chaleur. Le gaz suit la SNBC3 ; l'électricité et les réseaux de chaleur, sans série nationale publiée, sont **saisis** :
 
 ```
 projection: {
   anneeHorizon: 2030,
   decarbonationElectricite: 0.26,
-  decarbonationGaz: 0.12,
   reductionFacteurChaleur: 0.1
 }
 ```
 
 `agricultureEvolution.steps` détaille l'évolution comme les barres de la figure 8-2 de la documentation, dans cet ordre : `electricity_gas_mix` (mix électrique, s'il est saisi, et mix gazier, toujours, la SNBC3 par défaut), `heat_networks` (si `reductionFacteurChaleur` est saisi), `genetic_selection` (si elle est calculée : pas à l'EPCI). Chaque étape donne `reduction` et `cumulativeReduction`, cumulée depuis la réduction des leviers ; la dernière vaut `totalReduction − reduction`. Les évolutions s'appliquent chacune aux émissions restantes après les leviers, sans interaction, comme la feuille `SG Agriculture` : l'ordre ne change pas leurs montants. Les champs `electricityDecarbonationReduction`, `gasDecarbonationReduction`, `heatDecarbonationReduction` et `geneticSelectionReduction` restent.
 
-`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. `decarbonationElectricite` et `decarbonationGaz` sont la baisse du facteur d'émission à l'année d'horizon par rapport à 2023, de 0 à 1 : une seule valeur, sans série ni interpolation. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
+`anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même pour la seule sélection génétique ; elle est renvoyée dans `agricultureEvolution.horizonYear`. `decarbonationElectricite` est la baisse du facteur d'émission à l'année d'horizon par rapport à 2023, de 0 à 1 : une seule valeur, sans série ni interpolation. La chaleur prend une seule baisse du facteur moyen des réseaux du territoire.
 
 ```
 électricité = émissions de la consommation électrique restante après le levier × baisse à l'horizon

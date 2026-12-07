@@ -29,7 +29,7 @@ function toDefaultGasAssumption({ share, sheet }: { share: BigNumber; sheet: str
     value: share.toFixed(),
     source: `Hypothèses de la SNBC3 (run 3), feuille Energie, ligne 100 : baisse du facteur du gaz = part de biométhane à l’année d’horizon − part de 2023, interpolée linéairement ; feuille ${sheet} du tableur PlanET, bloc « Evolution du mix gazier » : FE gaz × (1 − (part future − part actuelle))`,
     limit:
-      'La part actuelle de biogaz du facteur de la Base Empreinte est prise égale à celle de 2023 de la SNBC3 ; le fichier ne donne pas sa licence ; remplacée par la série saisie dans decarbonationGaz',
+      'La part actuelle de biogaz du facteur de la Base Empreinte est prise égale à celle de 2023 de la SNBC3 ; le fichier ne donne pas sa licence ; paramètre d’évolution nationale fixé par la méthode, qui ne se saisit pas',
   }
 }
 
