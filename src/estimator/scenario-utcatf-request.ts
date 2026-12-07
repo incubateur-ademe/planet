@@ -62,7 +62,6 @@ const utcatfProjectionSchema = z
     hectaresPrairiesRetourneesParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresPrairiesPreserveesParAn: nonNegativeHectaresPerYearSchema.optional(),
     tonnesCo2eNouvellesForetsParAn: nonNegativeTonnesCo2ePerYearSchema.optional(),
-    chutePuitsForestierNationaleTonnesCo2eParAn: nonNegativeTonnesCo2ePerYearSchema.optional(),
   })
   .refine(
     ({ anneeHorizon, anneeReference }) => anneeHorizon.isGreaterThanOrEqualTo(anneeReference ?? DEFAULT_REFERENCE_YEAR),

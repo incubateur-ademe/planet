@@ -1181,7 +1181,6 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     ['kilometresHaiesArrachesParAn'],
     ['hectaresArtificialisesParAn'],
     ['tonnesCo2eNouvellesForetsParAn'],
-    ['chutePuitsForestierNationaleTonnesCo2eParAn'],
   ])(
     'refuse un rythme négatif pour %s, avec un exemple',
     (parameter) => {
@@ -1190,6 +1189,12 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
       expect(issue?.message).toContain('par exemple')
     },
   )
+
+  it('refuse chutePuitsForestierNationaleTonnesCo2eParAn, paramètre d’évolution nationale fixé par la méthode', () => {
+    expect(issuesOf({ anneeHorizon: 2030, chutePuitsForestierNationaleTonnesCo2eParAn: 1000 })).toMatchObject([
+      { code: 'unknown_parameter', parameter: 'parameters.projection.chutePuitsForestierNationaleTonnesCo2eParAn' },
+    ])
+  })
 
   it('refuse un paramètre de projection inconnu', () => {
     expect(issuesOf({ anneeHorizon: 2030, hectaresBoises: 1 })).toMatchObject([{ code: 'unknown_parameter' }])
