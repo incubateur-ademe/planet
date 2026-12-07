@@ -59,10 +59,6 @@ function MIX_SOURCE(block: string, how: string): string {
 const ELECTRICITY_LIMIT =
   'Valeur saisie par la collectivité, sans valeur par défaut : la série du mix électrique, calculée par le CITEPA sur le mix de la SNBC, n’est pas publiée'
 
-// Source : choix de conception, non validé : limite annoncée du mix gazier saisi, qui remplace la valeur par défaut
-const ENTERED_GAS_LIMIT =
-  'Valeur saisie par la collectivité, qui remplace la valeur par défaut de la SNBC3 (part de biométhane du réseau de gaz)'
-
 // Source : choix de conception, non validé : limite annoncée de la baisse du facteur des réseaux de chaleur saisie
 const HEAT_LIMIT =
   'Valeur saisie par la collectivité, sans valeur par défaut : le tableur la rattache au levier de décarbonation des réseaux de chaleur, qui dépend du territoire'
@@ -90,8 +86,7 @@ function toProjectionAssumptions({
               'Toutes les consommations varient comme la surface habitée : la part du chauffage, de l’eau chaude et des usages spécifiques qui ne dépend pas de la surface n’est pas distinguée. Quand la surface augmente, le tableur ajoute les logements neufs au niveau RE2020, que le paquet ignore : les m² nouveaux prennent l’intensité du parc existant et les émissions projetées sont surestimées',
           },
         }
-  const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur, effetRebond } = projection
-  const gasShare = decarbonationGaz ?? defaultGasShare
+  const { decarbonationElectricite, reductionFacteurChaleur, effetRebond } = projection
   const mixAssumptions = {
     ...(decarbonationElectricite === undefined
       ? {}
@@ -102,14 +97,7 @@ function toProjectionAssumptions({
             limit: ELECTRICITY_LIMIT,
           },
         }),
-    gasDecarbonation:
-      decarbonationGaz === undefined
-        ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Résidentiel' })
-        : {
-            value: gasShare.toFixed(),
-            source: MIX_SOURCE('Evolution du mix gazier', 'baisse du facteur d’émission du gaz à l’année d’horizon par rapport à 2023, appliquée directement au facteur sans passer par la part de biogaz'),
-            limit: ENTERED_GAS_LIMIT,
-          },
+    gasDecarbonation: toDefaultGasAssumption({ share: defaultGasShare, sheet: 'SG Résidentiel' }),
     ...(reductionFacteurChaleur === undefined
       ? {}
       : {

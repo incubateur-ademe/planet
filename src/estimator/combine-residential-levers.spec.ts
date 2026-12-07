@@ -270,7 +270,6 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
     const result = projectWith({
       densificationResidents: '0.1',
       decarbonationElectricite: '0.5',
-      decarbonationGaz: '0.2',
       reductionFacteurChaleur: '0.1',
       effetRebond: '0.1',
     })
@@ -286,7 +285,6 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
     const result = projectWith({
       densificationResidents: '0.1',
       decarbonationElectricite: '0.5',
-      decarbonationGaz: '0.2',
       reductionFacteurChaleur: '0.1',
       effetRebond: '0.1',
     })

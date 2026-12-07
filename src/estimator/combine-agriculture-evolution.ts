@@ -58,10 +58,6 @@ const GENETIC_SELECTION_ASSUMPTION = {
 const ELECTRICITY_LIMIT =
   'Valeur saisie par la collectivité, sans valeur par défaut : la série du mix électrique, calculée par le CITEPA sur le mix de la SNBC, n’est pas publiée'
 
-// Source : choix de conception, non validé : limite annoncée du mix gazier saisi, qui remplace la valeur par défaut
-const ENTERED_GAS_LIMIT =
-  'Valeur saisie par la collectivité, qui remplace la valeur par défaut de la SNBC3 (part de biométhane du réseau de gaz)'
-
 // Source : choix de conception, non validé : limite annoncée de la baisse du facteur des réseaux de chaleur saisie
 const HEAT_LIMIT =
   'Valeur saisie par la collectivité, sans valeur par défaut : le tableur la rattache au levier de décarbonation des réseaux de chaleur, qui dépend du territoire'
@@ -81,10 +77,6 @@ function decarbonationAssumption({ share, source, limit }: { share: BigNumber; s
 // Source : choix de conception, non validé : source annoncée de l'hypothèse electricity
 const ELECTRICITY_SOURCE =
   'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix électrique » : facteur d’émission après évolution du mix, appliqué à la consommation électrique après les leviers ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone de l’électricité embarquée selon le mix électrique ; baisse du facteur d’émission de l’électricité à l’année d’horizon par rapport à 2023'
-
-// Source : choix de conception, non validé : source annoncée de l'hypothèse gas
-const GAS_SOURCE =
-  'Feuille SG Agriculture du tableur PlanET, bloc « Evolution du mix gazier » : facteur d’émission du gaz selon la part de biogaz injectée ; documentation fonctionnelle PlanET (juin 2026), 8.1.4 : intensité carbone du gaz embarquée selon l’incorporation de biogaz ; baisse du facteur d’émission du gaz à l’année d’horizon par rapport à 2023, appliquée directement sans passer par la part de biogaz'
 
 // Source : choix de conception, non validé : source annoncée de l'hypothèse heat
 const HEAT_SOURCE =
@@ -145,11 +137,10 @@ function toEnergyEvolution({
   projection: AgricultureProjection
   defaultGasShare: BigNumber
 }): Evolution {
-  const { decarbonationElectricite, decarbonationGaz, reductionFacteurChaleur } = projection
+  const { decarbonationElectricite, reductionFacteurChaleur } = projection
   const electricityShare = decarbonationElectricite
-  const gasShare = decarbonationGaz ?? defaultGasShare
   const electricity = electricityShare === undefined ? undefined : remaining.electricity.times(electricityShare)
-  const gas = remaining.naturalGas.times(gasShare)
+  const gas = remaining.naturalGas.times(defaultGasShare)
   const heat = reductionFacteurChaleur === undefined ? undefined : remaining.heat.times(reductionFacteurChaleur)
   return {
     fields: {
@@ -168,10 +159,7 @@ function toEnergyEvolution({
         : {
             electricityDecarbonation: decarbonationAssumption({ share: electricityShare, source: ELECTRICITY_SOURCE, limit: ELECTRICITY_LIMIT }),
           }),
-      gasDecarbonation:
-        decarbonationGaz === undefined
-          ? toDefaultGasAssumption({ share: gasShare, sheet: 'SG Agriculture' })
-          : decarbonationAssumption({ share: gasShare, source: GAS_SOURCE, limit: ENTERED_GAS_LIMIT }),
+      gasDecarbonation: toDefaultGasAssumption({ share: defaultGasShare, sheet: 'SG Agriculture' }),
       ...(reductionFacteurChaleur === undefined
         ? {}
         : {

@@ -17,7 +17,6 @@ const residentielProjectionSchema = z.strictObject({
   densificationNouveauxArrivants: densificationSchema.optional(),
   anneeHorizon: horizonYearSchema,
   decarbonationElectricite: fractionSchema.optional(),
-  decarbonationGaz: fractionSchema.optional(),
   reductionFacteurChaleur: fractionSchema.optional(),
   effetRebond: fractionSchema.optional(),
   emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
