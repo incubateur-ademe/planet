@@ -2,6 +2,13 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). Tant que le paquet est en 0.x, une version mineure (0.x.0) peut contenir des changements cassants ; ils sont listés sous « Changements cassants ».
 
+## Non publié
+
+### Changements cassants
+
+- **Paramètres d'évolution nationale verrouillés**, comme le tableur (feuille `Scénario global structure`, A54 : « fixés par la méthode »). Ils viennent de la SNBC3 et ne se saisissent plus ; les saisir renvoie `unknown_parameter`. Les paramètres d'évolution territoriale (population, emploi, densification, rythmes de l'UTCATF…) restent saisissables, comme le mix électrique et le facteur des réseaux de chaleur, faute de série SNBC publiée.
+  - `scenario_personnes` : `baisseConsommationVoiture`, `baisseConsommationTransportsCollectifs`, `baisseFacteurBiocarburants`.
+
 ## 0.2.0 (2026-12-03)
 
 ### Ajouts

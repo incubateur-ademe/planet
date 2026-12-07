@@ -218,18 +218,13 @@ function combinePassengerLevers({
           nonResidentWorkers: repartitionFluxDomicileTravail.frontaliers,
         }
   const evolution = {
-    carThermalConsumptionReduction:
-      projection.baisseConsommationVoiture ?? nationalDefaults.carThermalConsumptionReduction,
-    carElectricConsumptionReduction:
-      projection.baisseConsommationVoiture ?? nationalDefaults.carElectricConsumptionReduction,
-    busThermalConsumptionReduction:
-      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busThermalConsumptionReduction,
-    busElectricConsumptionReduction:
-      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busElectricConsumptionReduction,
-    busGasConsumptionReduction:
-      projection.baisseConsommationTransportsCollectifs ?? nationalDefaults.busGasConsumptionReduction,
-    carBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.carBiofuelReduction,
-    busBiofuelReduction: projection.baisseFacteurBiocarburants ?? nationalDefaults.busBiofuelReduction,
+    carThermalConsumptionReduction: nationalDefaults.carThermalConsumptionReduction,
+    carElectricConsumptionReduction: nationalDefaults.carElectricConsumptionReduction,
+    busThermalConsumptionReduction: nationalDefaults.busThermalConsumptionReduction,
+    busElectricConsumptionReduction: nationalDefaults.busElectricConsumptionReduction,
+    busGasConsumptionReduction: nationalDefaults.busGasConsumptionReduction,
+    carBiofuelReduction: nationalDefaults.carBiofuelReduction,
+    busBiofuelReduction: nationalDefaults.busBiofuelReduction,
     electricityFactorReduction:
       decarbonationElectricite ?? NO_EVOLUTION,
   }
@@ -253,8 +248,7 @@ function combinePassengerLevers({
               parameters,
               evolution,
               outOfScope,
-              twoWheelerBiofuelReduction:
-                projection.baisseFacteurBiocarburants ?? nationalDefaults.twoWheelerBiofuelReduction,
+              twoWheelerBiofuelReduction: nationalDefaults.twoWheelerBiofuelReduction,
             }),
           }),
       scale: ({ state: toScale }) =>

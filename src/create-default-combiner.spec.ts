@@ -287,13 +287,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     })
   }
 
-  const NEUTRAL = { baisseConsommationVoiture: 0, baisseConsommationTransportsCollectifs: 0, baisseFacteurBiocarburants: 0 }
-
   function emissionsOf(projection: object) {
-    return toBig(projected({ ...NEUTRAL, ...projection })._unsafeUnwrap().projection?.projectedEmissions ?? '')
-  }
-
-  function emissionsWithDefaults(projection: object) {
     return toBig(projected(projection)._unsafeUnwrap().projection?.projectedEmissions ?? '')
   }
 
@@ -338,30 +332,15 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     })
   })
 
-  it('baisse de 10 % la consommation de la voiture et des transports collectifs : les émissions sont multipliées par 0,9', () => {
-    expectRatio({
-      projection: { baisseConsommationVoiture: 0.1, baisseConsommationTransportsCollectifs: 0.1, baisseFacteurBiocarburants: 0 },
-      ratio: '0.9',
-    })
-  })
-
-  it('baisse le facteur thermique des biocarburants : moins d’émissions, mais pas plus de 20 %', () => {
-    const emissions = emissionsOf({ baisseFacteurBiocarburants: 0.2 })
-    expect(emissions.isLessThan(WITHOUT_EVOLUTION)).toBe(true)
-    expect(emissions.isGreaterThanOrEqualTo(WITHOUT_EVOLUTION.times('0.8'))).toBe(true)
-  })
-
   it('décarbone l’électricité de 2032 : moins d’émissions sans dépasser la part électrique du parc', () => {
     const emissions = emissionsOf({ anneeHorizon: 2032, decarbonationElectricite: ELECTRICITY })
     expect(emissions.isLessThanOrEqualTo(WITHOUT_EVOLUTION)).toBe(true)
   })
 
-  it('lit par défaut la consommation et les biocarburants de la SNBC3 : en 2030, moins d’émissions que sans évolution', () => {
-    expect(emissionsWithDefaults({}).isLessThan(WITHOUT_EVOLUTION)).toBe(true)
-  })
-
-  it('remplace les valeurs par défaut par les valeurs saisies : trois entrées nulles redonnent le résultat sans évolution', () => {
-    expect(emissionsWithDefaults(NEUTRAL).toFixed(2)).toBe(WITHOUT_EVOLUTION.toFixed(2))
+  it('applique la consommation et les biocarburants de la SNBC3 : à population constante, moins d’émissions en 2030 qu’après les leviers', () => {
+    const result = projected({})._unsafeUnwrap()
+    const afterLevers = toBig(result.baselineEmissions ?? '').minus(result.reduction)
+    expect(WITHOUT_EVOLUTION.isLessThan(afterLevers)).toBe(true)
   })
 
   it('annonce l’origine SNBC3 des valeurs par défaut parmi les hypothèses', () => {
@@ -377,9 +356,6 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
     const result = projected({
       anneeHorizon: 2032,
       decarbonationElectricite: ELECTRICITY,
-      baisseConsommationVoiture: 0.05,
-      baisseConsommationTransportsCollectifs: 0.05,
-      baisseFacteurBiocarburants: 0.1,
       evolutionEmplois: 0.02,
       repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 },
     })._unsafeUnwrap()
@@ -398,7 +374,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
 
   it('ne change pas la réduction des leviers', () => {
     const without = projected({})._unsafeUnwrap()
-    const withEvolution = projected({ baisseConsommationVoiture: 0.1 })._unsafeUnwrap()
+    const withEvolution = projected({ decarbonationElectricite: ELECTRICITY })._unsafeUnwrap()
     expect(withEvolution.reduction).toBe(without.reduction)
   })
 
@@ -780,7 +756,7 @@ describe('createDefaultCombiner, émissions hors périmètre saisies', () => {
   const PERSONNES = {
     id: 'scenario_personnes',
     parameters: { fractionFerroviaireTransportsCollectifs: '0' },
-    neutral: { baisseConsommationVoiture: 0, baisseConsommationTransportsCollectifs: 0, baisseFacteurBiocarburants: 0 },
+    neutral: { anneeHorizon: 2023 },
   }
 
   const SCENARIOS = [
@@ -849,41 +825,30 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
         ...parameters,
         projection: {
           evolutionPopulation: '0.04',
-          anneeHorizon: 2030,
-          baisseConsommationVoiture: 0,
-          baisseConsommationTransportsCollectifs: 0,
-          baisseFacteurBiocarburants: 0,
+          anneeHorizon: 2023,
           ...projection,
         },
       },
     })._unsafeUnwrap().projection?.projectedOutOfScopeEmissions
   }
 
-  it('fait suivre aux voitures la population et la consommation : 10 % de moins donnent 1 000 × 1,04 × 0,9 = 936 tCO2e', () => {
-    expect(outOfScope({ projection: { emissionsHorsPerimetreParVehicule: ONLY_CARS, baisseConsommationVoiture: 0.1 } })).toBe('936')
+  const ONLY_TWO_WHEELERS = { voitures: 0, deuxRoues: 1000, busCars: 0 }
+  const ONLY_BUSES = { voitures: 0, deuxRoues: 0, busCars: 1000 }
+
+  it.each([
+    ['voitures', ONLY_CARS],
+    ['deux-roues', ONLY_TWO_WHEELERS],
+    ['bus et cars', ONLY_BUSES],
+  ])('fait suivre aux %s la population en 2023, année de référence de la SNBC3 : 1 000 × 1,04 = 1 040 tCO2e', (_vehicle, emissionsHorsPerimetreParVehicule) => {
+    expect(outOfScope({ projection: { emissionsHorsPerimetreParVehicule } })).toBe('1040')
   })
 
-  it('fait suivre aux deux-roues la population et les biocarburants, pas la consommation : 1 000 × 1,04 × 0,8 = 832 tCO2e', () => {
-    expect(
-      outOfScope({
-        projection: {
-          emissionsHorsPerimetreParVehicule: { voitures: 0, deuxRoues: 1000, busCars: 0 },
-          baisseConsommationVoiture: 0.5,
-          baisseFacteurBiocarburants: 0.2,
-        },
-      }),
-    ).toBe('832')
-  })
-
-  it('fait suivre aux bus et cars la baisse de consommation des transports collectifs (matrice C19:Q27, Q24) : 1 000 × 1,04 × 0,5 = 520 tCO2e', () => {
-    expect(
-      outOfScope({
-        projection: {
-          emissionsHorsPerimetreParVehicule: { voitures: 0, deuxRoues: 0, busCars: 1000 },
-          baisseConsommationTransportsCollectifs: 0.5,
-        },
-      }),
-    ).toBe('520')
+  it.each([
+    ['voitures, par la consommation et les biocarburants', ONLY_CARS],
+    ['deux-roues, par les biocarburants de l’essence', ONLY_TWO_WHEELERS],
+    ['bus et cars, par la consommation des transports collectifs (matrice C19:Q27, Q24)', ONLY_BUSES],
+  ])('baisse en 2030 les émissions des %s', (_vehicle, emissionsHorsPerimetreParVehicule) => {
+    expect(toBig(outOfScope({ projection: { anneeHorizon: 2030, emissionsHorsPerimetreParVehicule } }) ?? '').isLessThan('1040')).toBe(true)
   })
 
   it('applique aux voitures l’électrification saisie dans les leviers, comme le tableur : 50 % de voitures électrifiées donnent 533,82 tCO2e en région 84', () => {
@@ -951,8 +916,14 @@ describe('createDefaultCombiner, scenario_personnes, hors périmètre par type d
     expect(assumption?.source).toContain('le mix électrique s’applique aux voitures et aux bus et cars')
   })
 
-  it('répartit un total avec la clé nationale de la SNBC3 en 2023, voitures 89,32 % : 1 040 × (1 − 0,1 × 0,8932) = 947,11 tCO2e', () => {
-    expect(outOfScope({ projection: { emissionsHorsPerimetre: 1000, baisseConsommationVoiture: 0.1 } })).toBe('947.11')
+  it('répartit un total avec la clé nationale de la SNBC3 en 2023 : voitures 89,32 %, deux-roues 3,38 %, bus et cars 7,30 %', () => {
+    const parameters = { electrification: { fractionElectrificationVoiture: '0.5', fractionElectrificationBus: '0' } }
+    const total = outOfScope({ projection: { emissionsHorsPerimetre: 1000 }, parameters })
+    const byVehicle = outOfScope({
+      projection: { emissionsHorsPerimetreParVehicule: { voitures: 893.2, deuxRoues: 33.8, busCars: 73 } },
+      parameters,
+    })
+    expect(toBig(total ?? '').minus(byVehicle ?? '').abs().isLessThan('0.1')).toBe(true)
   })
 })
 

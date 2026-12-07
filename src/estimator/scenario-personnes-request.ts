@@ -71,11 +71,8 @@ const personnesProjectionSchema = z
         { message: FLOW_SHARES_SUM_MESSAGE, params: { code: 'invalid_combination' } },
       )
       .optional(),
-    baisseConsommationVoiture: fractionSchema.optional(),
-    baisseConsommationTransportsCollectifs: fractionSchema.optional(),
     anneeHorizon: horizonYearSchema,
     decarbonationElectricite: fractionSchema.optional(),
-    baisseFacteurBiocarburants: fractionSchema.optional(),
     emissionsHorsPerimetre: nonNegativeTonnesCo2ePerYearSchema.optional(),
     emissionsHorsPerimetreParVehicule: outOfScopeByVehicleSchema.optional(),
   })

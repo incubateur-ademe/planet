@@ -30,18 +30,15 @@ S5 = S4 × (1 + evolutionPopulation)
 
 `evolutionPopulation` est une variation relative saisie (`0.05` pour +5 %, au moins `-1`) ; la documentation propose par défaut la projection de l'Insee, absente du paquet. Le résultat ajoute `projection` : `populationFactor`, `projectedEmissions`, `netReduction` ; `reduction` et `steps` ne changent pas.
 
-## Évolutions saisies (en option)
+## Évolutions saisies et évolutions nationales
 
-Le tableur (feuille `Scénario global transport`, bloc « Evolution structurelle ») et la doc (8.2.3, 8.1.4) projettent aussi l'emploi, la consommation par km des véhicules, les biocarburants et le mix électrique. Sans série nationale publiée ni flux par catégorie dans les données, ils se **saisissent** dans `projection` :
+Le tableur (feuille `Scénario global transport`, bloc « Evolution structurelle ») et la doc (8.2.3, 8.1.4) projettent aussi l'emploi, la consommation par km des véhicules, les biocarburants et le mix électrique. Le tableur range l'emploi parmi les paramètres d'évolution territoriale, que la collectivité peut modifier, et la consommation, les biocarburants et le mix électrique parmi les paramètres d'évolution nationale, « fixés par la méthode » (feuille `Scénario global structure`, A48 et A54). Depuis la 0.3.0, la consommation et les biocarburants viennent donc de la SNBC3 et ne se saisissent pas. Le mix électrique se saisit encore, faute de série publiée (voir plus bas). Saisies possibles dans `projection` :
 
 ```
 projection: {
   evolutionPopulation: 0.05,
   evolutionEmplois: 0.03,
   repartitionFluxDomicileTravail: { residentsSurPlace: 0.4, residentsHorsTerritoire: 0.4, frontaliers: 0.2 },
-  baisseConsommationVoiture: 0.1,
-  baisseConsommationTransportsCollectifs: 0.1,
-  baisseFacteurBiocarburants: 0.05,
   anneeHorizon: 2030,
   decarbonationElectricite: 0.26
 }
@@ -49,15 +46,15 @@ projection: {
 
 `anneeHorizon` est obligatoire dans `projection` (2023 à 2050), même sans mix saisi ; elle est renvoyée dans `projection.horizonYear`.
 
-**Valeurs par défaut de la SNBC3** (run 3) : sans saisie, la consommation et les biocarburants viennent du fichier du ministère, la saisie les remplaçant.
+**Valeurs de la SNBC3** (run 3), fixées par la méthode : la consommation et les biocarburants viennent du fichier du ministère.
 
-| Entrée | Valeur par défaut |
+| Évolution | Valeur |
 |---|---|
-| `baisseConsommationVoiture` | thermique : `1 − consommation des voitures thermiques à l'horizon ÷ en 2023` (feuille Transports, ligne 132, kWh par 100 km) ; électrique : même rapport sur la ligne 131 |
-| `baisseConsommationTransportsCollectifs` | consommation des poids lourds, diesel (thermique) et électrique, rapportée à 2023 (« PL, TC compris », doc 8.2.3), jeu `snbc3-poids-lourds` |
-| `baisseFacteurBiocarburants` | bus : hausse du taux d'incorporation dans le diesel depuis 2023 ; voiture : moyenne de la hausse dans l'essence (ligne 233) et dans le diesel (ligne 234), le paquet ne distinguant pas essence et diesel du parc thermique |
+| consommation des voitures | thermique : `1 − consommation des voitures thermiques à l'horizon ÷ en 2023` (feuille Transports, ligne 132, kWh par 100 km) ; électrique : même rapport sur la ligne 131 |
+| consommation des transports collectifs | consommation des poids lourds, diesel (thermique) et électrique, rapportée à 2023 (« PL, TC compris », doc 8.2.3), jeu `snbc3-poids-lourds` |
+| biocarburants | bus : hausse du taux d'incorporation dans le diesel depuis 2023 ; voiture : moyenne de la hausse dans l'essence (ligne 233) et dans le diesel (ligne 234), le paquet ne distinguant pas essence et diesel du parc thermique |
 
-Le mix électrique reste saisi. Cas de test chiffré, région 84 en 2030 : consommation des voitures thermiques −8,79 % (54,295 ÷ 59,530) et électriques −1,51 % (17,136 ÷ 17,4).
+Le mix électrique reste saisi : la série du CITEPA, calculée sur le mix de la SNBC, n'est pas publiée, et le fichier SNBC3_Hypotheses_AMS_Run3.xlsx ne donne pas la production d'électricité qui permettrait de la dériver (feuille Energie, lignes 13 à 23, vides). Cas de test chiffré, région 84 en 2030 : consommation des voitures thermiques −8,79 % (54,295 ÷ 59,530) et électriques −1,51 % (17,136 ÷ 17,4).
 
 ```
 facteur des passagers.km = résidents sur place × (1 + population + emploi)
@@ -67,7 +64,7 @@ facteur des passagers.km = résidents sur place × (1 + population + emploi)
 
 (doc 8.2.3 : la population porte sur les résidents, l'emploi sur ceux qui travaillent sur le territoire ; forme du tableur `D1 × [I1 × (1 + p) + I1 ÷ (I1 + I3) × ΔE]`, additive). Sans `evolutionEmplois`, l'emploi suit la population (doc 8.2.3 : « par règle de trois »). Sans `repartitionFluxDomicileTravail`, le facteur reste `1 + population` pour tous les flux. `evolutionEmplois` exige `repartitionFluxDomicileTravail`, la répartition (somme 1) étant celle des passagers.km domicile-travail, identique pour la voiture et le transport collectif.
 
-Sur les facteurs d'émission de l'état après les leviers : la consommation baisse les facteurs thermique, électrique et moyen de la voiture (`baisseConsommationVoiture`) et du bus (`baisseConsommationTransportsCollectifs`) ; puis le mix électrique baisse la part électrique du parc de la baisse saisie à l'année d'horizon, de 0 à 1 (par rapport à 2023) ; puis les biocarburants baissent la part thermique de `baisseFacteurBiocarburants`. Le facteur moyen reste la moyenne pondérée des deux. Le ferroviaire ne change pas.
+Sur les facteurs d'émission de l'état après les leviers : la consommation de la SNBC3 baisse les facteurs thermique, électrique et moyen de la voiture et du bus ; puis le mix électrique baisse la part électrique du parc de la baisse saisie à l'année d'horizon, de 0 à 1 (par rapport à 2023) ; puis les biocarburants de la SNBC3 baissent la part thermique. Le facteur moyen reste la moyenne pondérée des deux. Le ferroviaire ne change pas.
 
 Cas de test chiffré : bus avec 60 % de parc thermique (0,08 par passager.km), 40 % électrique (0,0095 à l'état initial ; facteur du domaine 0,006403 à l'horizon) : consommation −10 %, électricité −50 %, biocarburants −20 % donnent 0,0576 et 0,00288135, soit un facteur moyen de 0,03682746 au lieu de 0,0518 ; flux 0,4 / 0,4 / 0,2 avec population +10 % et emploi +20 % : facteur 0,4 × 1,3 + 0,4 × 1,1 + 0,2 × 1,2 = 1,2.
 
@@ -133,4 +130,4 @@ Avec une projection de +5 % de population : émissions projetées 2 684,01 tCO2e
 
 ## Bus au gaz
 
-Comme la feuille `Scénario global transport`, qui applique à chaque motorisation sa propre consommation et n'applique pas les biocarburants au gaz, la projection sépare dans le facteur thermique des bus la part du gaz (colonne `bus_thermal_gas_emission_share` du jeu `transport-personnes`, au facteur OMINEA de chaque carburant ; Île-de-France 13,9 %). Cette part suit la consommation des poids lourds au gaz de la SNBC3 (feuille Transports, ligne 164), sans biocarburants ; le reste suit la consommation du diesel et les biocarburants du diesel. `baisseConsommationTransportsCollectifs`, s'il est saisi, vaut pour les trois motorisations. Cas de test : moitié gaz, diesel −10 %, gaz −50 %, biocarburants +20 points : facteur thermique × (0,5 × 0,9 × 0,8 + 0,5 × 0,5) = × 0,61. Les voitures au gaz restent comptées avec l'essence et le diesel : la SNBC3 de leur consommation n'est pas dans le paquet.
+Comme la feuille `Scénario global transport`, qui applique à chaque motorisation sa propre consommation et n'applique pas les biocarburants au gaz, la projection sépare dans le facteur thermique des bus la part du gaz (colonne `bus_thermal_gas_emission_share` du jeu `transport-personnes`, au facteur OMINEA de chaque carburant ; Île-de-France 13,9 %). Cette part suit la consommation des poids lourds au gaz de la SNBC3 (feuille Transports, ligne 164), sans biocarburants ; le reste suit la consommation du diesel et les biocarburants du diesel. Cas de test : moitié gaz, diesel −10 %, gaz −50 %, biocarburants +20 points : facteur thermique × (0,5 × 0,9 × 0,8 + 0,5 × 0,5) = × 0,61. Les voitures au gaz restent comptées avec l'essence et le diesel : la SNBC3 de leur consommation n'est pas dans le paquet.
