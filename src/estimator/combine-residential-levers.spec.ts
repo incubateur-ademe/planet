@@ -4,6 +4,7 @@ import type { HousingSurface } from '../domain/housing-surface.ts'
 import { createResidentialState } from '../domain/residential-energy.ts'
 import type { ResidentialEnergyVector } from '../domain/residential-heating-shares.ts'
 import { quantity } from '../domain/units.ts'
+import { housingSurfaceOf } from '../testing/housing-surface.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 
 const STATE = createResidentialState({
@@ -17,10 +18,7 @@ const STATE = createResidentialState({
   heatEmissionFactor: quantity<'KgCo2ePerKwh'>('0.1'),
 })
 
-const SURFACE: HousingSurface = {
-  total: quantity<'SquareMetres'>('1000'),
-  eligibleShare: quantity<'Fraction'>('1'),
-}
+const SURFACE: HousingSurface = housingSurfaceOf({ total: '1000', eligibleShare: '1' })
 
 const SURFACES: Readonly<Record<ResidentialEnergyVector, HousingSurface>> = {
   electricity: SURFACE,
