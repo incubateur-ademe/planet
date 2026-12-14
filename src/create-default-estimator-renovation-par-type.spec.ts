@@ -57,7 +57,10 @@ describe('residentiel_renovation, pourcentage de parc rénové par type de logem
   })
 
   it('refuse un type inconnu', () => {
-    expect(issueOf({ fractionParcRenoveParType: { maison: '0.2' } })).toMatchObject({ parameter: 'parameters.fractionParcRenoveParType' })
+    expect(issueOf({ fractionParcRenoveParType: { maison: '0.2' } })).toMatchObject({
+      code: 'unknown_parameter',
+      parameter: 'parameters.fractionParcRenoveParType.maison',
+    })
   })
 
   it('annonce le pourcentage par type parmi les hypothèses', () => {

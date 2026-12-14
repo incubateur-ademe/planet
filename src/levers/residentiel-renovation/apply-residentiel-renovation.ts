@@ -108,28 +108,28 @@ function calculateAvoidedEnergyOfType({
 
 function applyResidentielRenovation({
   state,
-  renovatedParcFraction,
+  renovatedFractions,
   housingSurfaces,
 }: {
   state: ResidentialState
-  renovatedParcFraction: Fraction
+  renovatedFractions: Readonly<Record<HousingType, Fraction>>
   housingSurfaces: Readonly<Record<ResidentialEnergyVector, HousingSurface>>
 }): ResidentialState {
   const renovatedConsumption = Object.fromEntries(
     VECTORS.map((vector) => {
       const surface = housingSurfaces[vector]
       const heatingAndHotWater = state.consumption[vector].times(HEATING_AND_HOT_WATER_SHARE[vector])
-      const avoidedEnergyByType = HOUSING_TYPES.map((type) =>
-        calculateAvoidedEnergyOfType({
+      const renovatedAvoidedEnergyByType = HOUSING_TYPES.map((type) => {
+        const avoidedEnergyOfType = calculateAvoidedEnergyOfType({
           vector,
           heatingAndHotWater,
           surface,
           type,
           emissionFactor: state.emissionFactors[vector],
-        }),
-      )
-      const avoidedEnergyOfParc = sum(avoidedEnergyByType)
-      const renovatedAvoidedEnergy = avoidedEnergyOfParc.times(renovatedParcFraction)
+        })
+        return avoidedEnergyOfType.times(renovatedFractions[type])
+      })
+      const renovatedAvoidedEnergy = sum(renovatedAvoidedEnergyByType)
       const remainingEnergy = state.consumption[vector].minus(renovatedAvoidedEnergy)
       return [vector, quantity<'MegawattHours'>(remainingEnergy.toFixed())]
     }),
