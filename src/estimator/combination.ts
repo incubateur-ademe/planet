@@ -96,8 +96,15 @@ type AgricultureEvolution = {
   readonly totalReduction: string
 }
 
+type InventoryAtDate = {
+  readonly emissions: string
+  readonly inScopeEmissions: string
+  readonly outOfScopeEmissions: string
+}
+
 type LeverCombination = {
   readonly baselineEmissions?: string
+  readonly inventoryAtDate?: InventoryAtDate
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
@@ -117,6 +124,7 @@ type ScenarioOutcome = {
 type CombinationEstimate = {
   readonly reduction: string
   readonly baselineEmissions?: string
+  readonly inventoryAtDate?: InventoryAtDate
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection
   readonly structuralEvolution?: StructuralEvolution
@@ -132,6 +140,7 @@ export type {
   AgricultureEvolution,
   CombinationEstimate,
   CombinationStep,
+  InventoryAtDate,
   LeverCombination,
   PopulationProjection,
   ProjectionEvolution,

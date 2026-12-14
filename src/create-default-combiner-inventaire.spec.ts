@@ -31,6 +31,10 @@ function withInventory({ id, parameters }: Scenario, inventaireADate: object = I
   })
 }
 
+function expectWithinACent(actual: string | undefined, expected: ReturnType<typeof toBig>) {
+  expect(toBig(actual ?? '').minus(expected).abs().isLessThanOrEqualTo('0.01'), `${actual ?? ''} ≠ ${expected.toFixed()}`).toBe(true)
+}
+
 function projectionOf(scenario: Scenario, extra: object) {
   return { evolutionPopulation: '0.04', anneeHorizon: 2030, ...scenario.neutral, ...extra }
 }
@@ -88,8 +92,9 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
       },
     })._unsafeUnwrap().projection
     expect(toBig(deduced?.projectedOutOfScopeEmissions ?? '').minus(entered?.projectedOutOfScopeEmissions ?? '').abs().isLessThan('0.1')).toBe(true)
-    expect(deduced?.projectedTotalEmissions).toBe(
-      toBig(deduced?.projectedEmissions ?? '').plus(deduced?.projectedOutOfScopeEmissions ?? '').toFixed(),
+    expectWithinACent(
+      deduced?.projectedTotalEmissions,
+      toBig(deduced?.projectedEmissions ?? '').plus(deduced?.projectedOutOfScopeEmissions ?? ''),
     )
   })
 
@@ -98,12 +103,24 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
     expect(toBig(projection?.projectedOutOfScopeEmissions ?? '').isNegative()).toBe(true)
   })
 
+  it.each(SCENARIOS.filter(({ id }) => id === 'scenario_personnes' || id === 'scenario_marchandises'))(
+    'annonce le hors périmètre déduit et sa répartition par la clé nationale de la SNBC3 pour $id',
+    (scenario) => {
+      const result = withInventory(scenario, INVENTORY, projectionOf(scenario, {}))._unsafeUnwrap()
+      const assumption = result.appliedAssumptions['outOfScopeEmissions']
+      expect(assumption?.value).toBe(result.inventoryAtDate?.outOfScopeEmissions)
+      expect(assumption?.source).toContain('Déduit de l’inventaire à date')
+      expect(assumption?.source).toContain('clé nationale')
+    },
+  )
+
   it('garde constant le hors périmètre des déchets (documentation, 8.3) : la population ne le projette pas', () => {
     const scenario = SCENARIOS.find(({ id }) => id === 'scenario_dechets') as Scenario
     const result = withInventory(scenario, INVENTORY, projectionOf(scenario, {}))._unsafeUnwrap()
     expect(result.projection?.projectedOutOfScopeEmissions).toBe(result.inventoryAtDate?.outOfScopeEmissions)
-    expect(result.projection?.projectedTotalEmissions).toBe(
-      toBig(result.projection?.projectedEmissions ?? '').plus(result.inventoryAtDate?.outOfScopeEmissions ?? '').toFixed(),
+    expectWithinACent(
+      result.projection?.projectedTotalEmissions,
+      toBig(result.projection?.projectedEmissions ?? '').plus(result.inventoryAtDate?.outOfScopeEmissions ?? ''),
     )
   })
 

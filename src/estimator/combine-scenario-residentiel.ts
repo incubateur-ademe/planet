@@ -17,6 +17,7 @@ import { toRenovationAssumptions } from '../levers/residentiel-renovation/index.
 import { toConsumptionReductionAssumption } from '../levers/residentiel-sobriete/index.ts'
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
+import { toInventoryAssumptions } from './inventory-at-date.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -222,7 +223,10 @@ function combineScenarioResidentiel({
       .map(({ combination, defaultGasShare }) => ({
         combination,
         statuses,
-        appliedAssumptions: toResidentielAssumptions({ parameters, defaultGasShare }),
+        appliedAssumptions: {
+          ...toResidentielAssumptions({ parameters, defaultGasShare }),
+          ...toInventoryAssumptions(parameters.inventaireADate),
+        },
         scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
         liftedLimits: [],
         sharedLimits: [],

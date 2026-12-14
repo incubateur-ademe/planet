@@ -1,3 +1,4 @@
+import type BigNumber from 'bignumber.js'
 import { Result } from 'neverthrow'
 import { getGoodsTransport, type GoodsTransport } from '../application/data/transport-marchandises/get-goods-transport.ts'
 import { toFreightState } from '../application/data/transport-marchandises/to-freight-state.ts'
@@ -7,11 +8,14 @@ import type { AppliedAssumptions } from '../application/estimate/estimate-result
 import type { EstimationContext } from '../application/estimate/estimation-context.ts'
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
 import { toBig } from '../domain/big-number.ts'
+import { calculateFreightEmissions } from '../domain/freight-transport.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { calculateElectrifiedShare, toElectrificationAssumptions } from '../levers/transport-marchandises-electrification/index.ts'
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
+import { toOutput } from './chain-stages.ts'
 import { combineFreightLevers, type FreightProjectionStage } from './combine-freight-levers.ts'
+import { deduceOutOfScopeEmissions, toInventoryAssumptions } from './inventory-at-date.ts'
 import { projectFreightOutOfScope, resolveFreightOutOfScope } from './resolve-freight-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
@@ -57,6 +61,26 @@ const OUT_OF_SCOPE_LIMIT =
 const OUT_OF_SCOPE_KEY_LIMIT =
   'La répartition nationale peut s’écarter de celle du territoire, que la collectivité peut saisir dans emissionsHorsPerimetreParVehicule'
 
+// Source : choix de conception, non validé : source annoncée du hors périmètre déduit de l'inventaire à date
+const DEDUCED_OUT_OF_SCOPE_SOURCE = 'Déduit de l’inventaire à date saisi (inventaireADate), moins la part calculée par les leviers'
+
+function toDeducedOutOfScopeAssumptions({
+  projection,
+  deducedOutOfScope,
+}: {
+  projection: ScenarioMarchandisesRequest['parameters']['projection']
+  deducedOutOfScope: BigNumber | undefined
+}): AppliedAssumptions {
+  if (projection === undefined || deducedOutOfScope === undefined) return {}
+  return {
+    outOfScopeEmissions: {
+      value: toOutput(deducedOutOfScope),
+      source: `${DEDUCED_OUT_OF_SCOPE_SOURCE}, ${OUT_OF_SCOPE_KEY_SOURCE} ; ${OUT_OF_SCOPE_CHAIN}`,
+      limit: `${OUT_OF_SCOPE_LIMIT}. ${OUT_OF_SCOPE_KEY_LIMIT}`,
+    },
+  }
+}
+
 function toFreightOutOfScopeAssumptions(projection: MarchandisesProjection): AppliedAssumptions {
   const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
   if (emissionsHorsPerimetreParVehicule !== undefined) {
@@ -99,10 +123,12 @@ function toMarchandisesAssumptions({
   goodsTransport,
   parameters,
   horizonProjection,
+  deducedOutOfScope,
 }: {
   goodsTransport: GoodsTransport
   parameters: ScenarioMarchandisesRequest['parameters']
   horizonProjection: HorizonProjection | undefined
+  deducedOutOfScope: BigNumber | undefined
 }): AppliedAssumptions {
   const { reportModal, electrification } = parameters
   const reportModalAssumptions =
@@ -129,6 +155,8 @@ function toMarchandisesAssumptions({
     ...electrificationAssumptions,
     ...toPopulationAssumption(parameters.projection),
     ...toHorizonAssumptions({ year: parameters.projection?.anneeHorizon, horizonProjection }),
+    ...toInventoryAssumptions(parameters.inventaireADate),
+    ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }
 
@@ -176,14 +204,18 @@ function combineScenarioMarchandises({
       .andThen((level) =>
         getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
       )
-      .andThen((goodsTransport) =>
-        Result.combine([
+      .andThen((goodsTransport) => {
+        const deducedOutOfScope = deduceOutOfScopeEmissions({
+          inventaireADate: parameters.inventaireADate,
+          inScopeEmissions: calculateFreightEmissions(toFreightState(goodsTransport)),
+        })
+        return Result.combine([
           readHorizonProjection({
             dataSource: context.dataSource,
             year: parameters.projection?.anneeHorizon,
             decarbonation: parameters.projection?.decarbonationElectricite,
           }),
-          resolveFreightOutOfScope({ dataSource: context.dataSource, projection: parameters.projection }),
+          resolveFreightOutOfScope({ dataSource: context.dataSource, projection: parameters.projection, deducedOutOfScope }),
         ]).map(
           ([horizonProjection, outOfScope]) => {
             const combination = combineFreightLevers({
@@ -203,14 +235,14 @@ function combineScenarioMarchandises({
             return {
               combination,
               statuses,
-              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, horizonProjection }),
+              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, horizonProjection, deducedOutOfScope }),
               scopeLimit: scopeLimitOf({ hasProjection: combination.projection !== undefined, horizonProjection }),
               liftedLimits: [DATA_LIMITS_REFERENCE],
               sharedLimits: LEVER_LIMITS.transport_marchandises_sobriete_logistique,
             }
           },
-        ),
-      ),
+        )
+      }),
   )
 }
 

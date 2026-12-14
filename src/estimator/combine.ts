@@ -82,6 +82,7 @@ function freezeCombinationEstimate(estimate: CombinationEstimate): CombinationEs
     limits: Object.freeze(estimate.limits.map((limit) => Object.freeze({ ...limit }))),
     datasets: Object.freeze(estimate.datasets.map((dataset) => Object.freeze({ ...dataset }))),
     ...(estimate.projection === undefined ? {} : { projection: Object.freeze({ ...estimate.projection }) }),
+    ...(estimate.inventoryAtDate === undefined ? {} : { inventoryAtDate: Object.freeze({ ...estimate.inventoryAtDate }) }),
     ...(estimate.structuralEvolution === undefined
       ? {}
       : {

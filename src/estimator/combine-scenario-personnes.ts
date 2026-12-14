@@ -1,3 +1,4 @@
+import type BigNumber from 'bignumber.js'
 import { Result, ok } from 'neverthrow'
 import { readPassengerNationalDefaults, type PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
 import { toBig } from '../domain/big-number.ts'
@@ -12,11 +13,13 @@ import type { EstimationContext } from '../application/estimate/estimation-conte
 import type { EstimationError } from '../application/estimate/estimation-error.ts'
 import { LEVER_LIMITS, type LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
-import { createPassengerState, type PassengerThermalFleet } from '../domain/passenger-transport.ts'
+import { calculatePassengerEmissions, createPassengerState, type PassengerThermalFleet } from '../domain/passenger-transport.ts'
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
+import { deduceOutOfScopeEmissions, toInventoryAssumptions } from './inventory-at-date.ts'
 import { resolvePassengerOutOfScope } from './resolve-passenger-out-of-scope.ts'
+import { toOutput } from './chain-stages.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioPersonnesRequest } from './scenario-personnes-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -79,6 +82,26 @@ const OUT_OF_SCOPE_LIMIT =
 // Source : choix de conception, non validé : limite annoncée de la répartition d'un total par la clé nationale
 const OUT_OF_SCOPE_KEY_LIMIT =
   'La répartition nationale peut s’écarter de celle du territoire, que la collectivité peut saisir dans emissionsHorsPerimetreParVehicule'
+
+// Source : choix de conception, non validé : source annoncée du hors périmètre déduit de l'inventaire à date
+const DEDUCED_OUT_OF_SCOPE_SOURCE = 'Déduit de l’inventaire à date saisi (inventaireADate), moins la part calculée par les leviers'
+
+function toDeducedOutOfScopeAssumptions({
+  projection,
+  deducedOutOfScope,
+}: {
+  projection: ScenarioPersonnesRequest['parameters']['projection']
+  deducedOutOfScope: BigNumber | undefined
+}): AppliedAssumptions {
+  if (projection === undefined || deducedOutOfScope === undefined) return {}
+  return {
+    outOfScopeEmissions: {
+      value: toOutput(deducedOutOfScope),
+      source: `${DEDUCED_OUT_OF_SCOPE_SOURCE}, ${OUT_OF_SCOPE_KEY_SOURCE} ; ${OUT_OF_SCOPE_CHAIN}`,
+      limit: OUT_OF_SCOPE_KEY_LIMIT,
+    },
+  }
+}
 
 function toPassengerOutOfScopeAssumptions(projection: PersonnesProjection): AppliedAssumptions {
   const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
@@ -202,11 +225,13 @@ function toPersonnesAssumptions({
   thermalFleet,
   sharedAssumptions,
   nationalDefaults,
+  deducedOutOfScope,
 }: {
   parameters: ScenarioPersonnesRequest['parameters']
   thermalFleet: PassengerThermalFleet
   sharedAssumptions: AppliedAssumptions
   nationalDefaults: PassengerNationalDefaults
+  deducedOutOfScope: BigNumber | undefined
 }): AppliedAssumptions {
   const { efficacite, electrification } = parameters
   const efficaciteAssumptions = efficacite === undefined ? {} : toEcodrivingPotentialAssumption()
@@ -225,6 +250,8 @@ function toPersonnesAssumptions({
     ...efficaciteAssumptions,
     ...electrificationAssumptions,
     ...toPopulationAssumption({ projection: parameters.projection, nationalDefaults }),
+    ...toInventoryAssumptions(parameters.inventaireADate),
+    ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }
 
@@ -279,11 +306,10 @@ function combineScenarioPersonnes({
             readThermalFleet({ dataSource, territory: typedTerritory }),
             readBusGasShare({ dataSource, territory: typedTerritory }),
             readNationalDefaults({ dataSource, projection: parameters.projection }),
-            resolvePassengerOutOfScope({ dataSource, projection: parameters.projection }),
           ]),
         ),
       )
-      .map(([inputs, thermalFleet, busThermalGasShare, nationalDefaults, outOfScope]) => {
+      .andThen(([inputs, thermalFleet, busThermalGasShare, nationalDefaults]) => {
         const { transportInputs, railShare, railEmissionFactor } = inputs
         const state = createPassengerState({
           flows: transportInputs,
@@ -292,20 +318,29 @@ function combineScenarioPersonnes({
           thermalFleet,
           busThermalGasShare,
         })
-        const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope })
-        return {
-          combination,
-          statuses,
-          appliedAssumptions: toPersonnesAssumptions({
-            parameters,
-            thermalFleet,
-            sharedAssumptions: toPassengerTransportAssumptions(inputs),
-            nationalDefaults,
-          }),
-          scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
-          liftedLimits: [],
-          sharedLimits: SHARED_LIMITS,
-        }
+        const deducedOutOfScope = deduceOutOfScopeEmissions({
+          inventaireADate: parameters.inventaireADate,
+          inScopeEmissions: calculatePassengerEmissions(state),
+        })
+        return resolvePassengerOutOfScope({ dataSource, projection: parameters.projection, deducedOutOfScope }).map(
+          (outOfScope) => {
+            const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope })
+            return {
+              combination,
+              statuses,
+              appliedAssumptions: toPersonnesAssumptions({
+                parameters,
+                thermalFleet,
+                sharedAssumptions: toPassengerTransportAssumptions(inputs),
+                nationalDefaults,
+                deducedOutOfScope,
+              }),
+              scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
+              liftedLimits: [],
+              sharedLimits: SHARED_LIMITS,
+            }
+          },
+        )
       }),
   )
 }
