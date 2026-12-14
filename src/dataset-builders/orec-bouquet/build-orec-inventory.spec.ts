@@ -99,6 +99,11 @@ describe('buildOrecInventory', () => {
     expect(buildOrecInventory({ sourceCsv: csv, ...RESIDENTIAL })._unsafeUnwrap().totals).toEqual({ emissions_tco2e: '7500' })
   })
 
+  it('lit une valeur en notation scientifique : 2,5E-03 kteq valent 2,5 tCO2e', () => {
+    const csv = source([line({ indicator: '0101.0101', value: '2,5E-03' })])
+    expect(buildOrecInventory({ sourceCsv: csv, ...RESIDENTIAL })._unsafeUnwrap().csv).toContain('200041630,2.5,2022,')
+  })
+
   it('refuse une valeur qui n’est pas un nombre', () => {
     const csv = source([line({ indicator: '0101.0101', value: 'abc' })])
     expect(buildOrecInventory({ sourceCsv: csv, ...RESIDENTIAL })._unsafeUnwrapErr()).toMatchObject({ reason: 'unreadable' })
