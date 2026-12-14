@@ -9,6 +9,7 @@ import type { LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { combineWasteLevers } from './combine-waste-levers.ts'
 import { toInventoryAssumptions } from './inventory-at-date.ts'
+import { resolveInventoryAtDate } from './resolve-inventory-at-date.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -54,16 +55,26 @@ function combineScenarioDechets({
   ).andThen((statuses) =>
     context
       .getCommunesOf(territory)
-      .andThen((communes) => readWasteTreatment({ dataSource: context.dataSource, communes }))
-      .map((wasteTypes) => {
-        const combination = combineWasteLevers({ wasteTypes, parameters })
+      .andThen((communes) =>
+        Result.combine([
+          readWasteTreatment({ dataSource: context.dataSource, communes }),
+          resolveInventoryAtDate({
+            dataSource: context.dataSource,
+            territory,
+            inventaireADate: parameters.inventaireADate,
+            sector: 'dechets',
+          }),
+        ]),
+      )
+      .map(([wasteTypes, inventory]) => {
+        const combination = combineWasteLevers({ wasteTypes, parameters, inventory })
         return {
           combination,
           statuses,
           appliedAssumptions: {
             ...toWasteAssumptions(wasteTypes),
             ...toPopulationAssumption(parameters.projection),
-            ...toInventoryAssumptions(parameters.inventaireADate),
+            ...toInventoryAssumptions(inventory),
           },
           scopeLimit:
             combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,

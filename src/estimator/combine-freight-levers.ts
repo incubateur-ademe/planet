@@ -17,7 +17,7 @@ import { toBig } from '../domain/big-number.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination, ProjectionEvolution, ProjectionStep } from './combination.ts'
 import { detailProjection } from './detail-projection.ts'
-import { toInventoryAtDate } from './inventory-at-date.ts'
+import { toInventoryAtDate, type ResolvedInventory } from './inventory-at-date.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
 
@@ -132,12 +132,14 @@ function combineFreightLevers({
   emissionFactorRatios,
   projectionStages,
   outOfScopeEmissions,
+  inventory,
 }: {
   state: FreightState
   parameters: FreightParameters
   emissionFactorRatios: EmissionFactorRatios
   projectionStages: readonly FreightProjectionStage[]
   outOfScopeEmissions: BigNumber | undefined
+  inventory: ResolvedInventory | undefined
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -148,7 +150,7 @@ function combineFreightLevers({
   const inScopeEmissions = calculateFreightEmissions(state)
   const combination: LeverCombination = {
     baselineEmissions: toOutput(inScopeEmissions),
-    ...toInventoryAtDate({ inventaireADate: parameters.inventaireADate, inScopeEmissions }),
+    ...toInventoryAtDate({ inventory, inScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }

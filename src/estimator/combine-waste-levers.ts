@@ -11,7 +11,7 @@ import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { toBig } from '../domain/big-number.ts'
 import { detailProjection } from './detail-projection.ts'
-import { deduceOutOfScopeEmissions, toInventoryAtDate } from './inventory-at-date.ts'
+import { deduceOutOfScopeEmissions, toInventoryAtDate, type ResolvedInventory } from './inventory-at-date.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 
@@ -55,9 +55,11 @@ function toStages(parameters: ScenarioDechetsRequest['parameters']): readonly Wa
 function combineWasteLevers({
   wasteTypes,
   parameters,
+  inventory,
 }: {
   wasteTypes: readonly WasteTypeTreatment[]
   parameters: ScenarioDechetsRequest['parameters']
+  inventory: ResolvedInventory | undefined
 }): LeverCombination {
   const chain = chainStages({
     initial: wasteTypes,
@@ -66,15 +68,15 @@ function combineWasteLevers({
   })
   const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: chain.final })
   const inScopeEmissions = calculateWasteEmissions(wasteTypes)
-  const { projection, inventaireADate } = parameters
+  const { projection } = parameters
   const combination: LeverCombination = {
     baselineEmissions: toOutput(inScopeEmissions),
-    ...toInventoryAtDate({ inventaireADate, inScopeEmissions }),
+    ...toInventoryAtDate({ inventory, inScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }
   if (projection === undefined) return combination
-  const outOfScopeEmissions = deduceOutOfScopeEmissions({ inventaireADate, inScopeEmissions })
+  const outOfScopeEmissions = deduceOutOfScopeEmissions({ inventory, inScopeEmissions })
   return {
     ...combination,
     projection: {

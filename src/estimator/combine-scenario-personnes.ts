@@ -17,7 +17,8 @@ import { calculatePassengerEmissions, createPassengerState, type PassengerTherma
 import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-efficacite/index.ts'
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
-import { deduceOutOfScopeEmissions, toInventoryAssumptions } from './inventory-at-date.ts'
+import { deduceOutOfScopeEmissions, toInventoryAssumptions, type ResolvedInventory } from './inventory-at-date.ts'
+import { resolveTransportInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { resolvePassengerOutOfScope } from './resolve-passenger-out-of-scope.ts'
 import { toOutput } from './chain-stages.ts'
 import type { ScenarioOutcome } from './combination.ts'
@@ -226,12 +227,14 @@ function toPersonnesAssumptions({
   sharedAssumptions,
   nationalDefaults,
   deducedOutOfScope,
+  inventory,
 }: {
   parameters: ScenarioPersonnesRequest['parameters']
   thermalFleet: PassengerThermalFleet
   sharedAssumptions: AppliedAssumptions
   nationalDefaults: PassengerNationalDefaults
   deducedOutOfScope: BigNumber | undefined
+  inventory: ResolvedInventory | undefined
 }): AppliedAssumptions {
   const { efficacite, electrification } = parameters
   const efficaciteAssumptions = efficacite === undefined ? {} : toEcodrivingPotentialAssumption()
@@ -250,7 +253,7 @@ function toPersonnesAssumptions({
     ...efficaciteAssumptions,
     ...electrificationAssumptions,
     ...toPopulationAssumption({ projection: parameters.projection, nationalDefaults }),
-    ...toInventoryAssumptions(parameters.inventaireADate),
+    ...toInventoryAssumptions(inventory),
     ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }
@@ -306,10 +309,16 @@ function combineScenarioPersonnes({
             readThermalFleet({ dataSource, territory: typedTerritory }),
             readBusGasShare({ dataSource, territory: typedTerritory }),
             readNationalDefaults({ dataSource, projection: parameters.projection }),
+            resolveTransportInventoryAtDate({
+              dataSource,
+              territory: typedTerritory,
+              inventaireADate: parameters.inventaireADate,
+              mode: 'passenger',
+            }),
           ]),
         ),
       )
-      .andThen(([inputs, thermalFleet, busThermalGasShare, nationalDefaults]) => {
+      .andThen(([inputs, thermalFleet, busThermalGasShare, nationalDefaults, inventory]) => {
         const { transportInputs, railShare, railEmissionFactor } = inputs
         const state = createPassengerState({
           flows: transportInputs,
@@ -319,12 +328,12 @@ function combineScenarioPersonnes({
           busThermalGasShare,
         })
         const deducedOutOfScope = deduceOutOfScopeEmissions({
-          inventaireADate: parameters.inventaireADate,
+          inventory,
           inScopeEmissions: calculatePassengerEmissions(state),
         })
         return resolvePassengerOutOfScope({ dataSource, projection: parameters.projection, deducedOutOfScope }).map(
           (outOfScope) => {
-            const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope })
+            const combination = combinePassengerLevers({ state, parameters, nationalDefaults, outOfScope, inventory })
             return {
               combination,
               statuses,
@@ -334,6 +343,7 @@ function combineScenarioPersonnes({
                 sharedAssumptions: toPassengerTransportAssumptions(inputs),
                 nationalDefaults,
                 deducedOutOfScope,
+                inventory,
               }),
               scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
               liftedLimits: [],

@@ -17,7 +17,7 @@ import { applyTransportPersonnesSobrieteDeplacements } from '../levers/transport
 import { toBig } from '../domain/big-number.ts'
 import type { PassengerNationalDefaults } from '../application/data/snbc3-hypotheses-nationales/read-passenger-defaults.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
-import { toInventoryAtDate } from './inventory-at-date.ts'
+import { toInventoryAtDate, type ResolvedInventory } from './inventory-at-date.ts'
 import type { LeverCombination, ProjectionStep } from './combination.ts'
 import { detailProjection } from './detail-projection.ts'
 import { projectPopulation } from './project-population.ts'
@@ -189,11 +189,13 @@ function combinePassengerLevers({
   parameters,
   nationalDefaults,
   outOfScope,
+  inventory,
 }: {
   state: PassengerState
   parameters: PassengerParameters
   nationalDefaults: PassengerNationalDefaults
   outOfScope: PassengerOutOfScope | undefined
+  inventory: ResolvedInventory | undefined
 }): LeverCombination {
   const chain = chainStages({
     initial: state,
@@ -204,7 +206,7 @@ function combinePassengerLevers({
   const inScopeEmissions = calculatePassengerEmissions(state)
   const combination: LeverCombination = {
     baselineEmissions: toOutput(inScopeEmissions),
-    ...toInventoryAtDate({ inventaireADate: parameters.inventaireADate, inScopeEmissions }),
+    ...toInventoryAtDate({ inventory, inScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }

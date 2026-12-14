@@ -8,7 +8,7 @@ import {
 } from '../application/estimate/shared-schemas.ts'
 import { sum } from '../domain/big-number.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
-import { hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE, inventaireADateSchema } from './inventory-at-date.ts'
+import { hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE, transportInventaireADateSchema } from './inventory-at-date.ts'
 import { transportPersonnesEfficaciteRequestSchema } from '../levers/transport-personnes-efficacite/index.ts'
 import { transportPersonnesElectrificationRequestSchema } from '../levers/transport-personnes-electrification/index.ts'
 import {
@@ -102,7 +102,7 @@ const scenarioPersonnesRequestSchema = z.strictObject({
     efficacite: efficaciteBlockSchema.optional(),
     electrification: electrificationBlockSchema.optional(),
     projection: personnesProjectionSchema.optional(),
-    inventaireADate: inventaireADateSchema.optional(),
+    inventaireADate: transportInventaireADateSchema.optional(),
   }).refine(hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE),
 })
 

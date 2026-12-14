@@ -22,7 +22,7 @@ import { applyResidentielSobriete, resolveConsumptionReduction } from '../levers
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { detailResidentialProjection } from './detail-residential-projection.ts'
-import { deduceOutOfScopeEmissions, toInventoryAtDate } from './inventory-at-date.ts'
+import { deduceOutOfScopeEmissions, toInventoryAtDate, type ResolvedInventory } from './inventory-at-date.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -119,11 +119,13 @@ function combineResidentialLevers({
   parameters,
   housingSurfaces,
   defaultGasFactorReduction,
+  inventory,
 }: {
   state: ResidentialState
   parameters: ResidentialParameters
   housingSurfaces: HousingSurfaces | undefined
   defaultGasFactorReduction: BigNumber
+  inventory?: ResolvedInventory | undefined
 }): Result<LeverCombination, InvalidRequest> {
   const renovation = renovationStages({ parameters, housingSurfaces })
   const stateBeforeChange = renovation.reduce((current, stage) => stage.apply(current), state)
@@ -134,16 +136,16 @@ function combineResidentialLevers({
       calculateReduction: calculateResidentialEmissionsReduction,
     })
     const inScopeEmissions = calculateResidentialEmissions(state)
-    const { projection, inventaireADate } = parameters
+    const { projection } = parameters
     const combination: LeverCombination = {
       baselineEmissions: toOutput(inScopeEmissions),
-      ...toInventoryAtDate({ inventaireADate, inScopeEmissions }),
+      ...toInventoryAtDate({ inventory, inScopeEmissions }),
       reduction: toOutput(calculateResidentialEmissionsReduction({ before: state, after: chain.final })),
       steps: chain.steps,
     }
     if (projection === undefined) return combination
     const outOfScopeEmissions =
-      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventaireADate, inScopeEmissions })
+      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventory, inScopeEmissions })
     const residentDensification = projection.densificationResidents ?? NO_DENSIFICATION
     const habitedSurfaceFactor = calculateHabitedSurfaceFactor({
       populationEvolution: projection.evolutionPopulation,
