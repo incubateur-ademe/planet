@@ -1,4 +1,5 @@
 import { horizonYearSchema } from './horizon-year-schema.ts'
+import { hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE, inventaireADateSchema } from './inventory-at-date.ts'
 import { z } from 'zod'
 import {
   fractionSchema,
@@ -43,7 +44,8 @@ const scenarioMarchandisesRequestSchema = z.strictObject({
     efficacite: transportMarchandisesEfficaciteRequestSchema.shape.parameters.optional(),
     electrification: transportMarchandisesElectrificationRequestSchema.shape.parameters.optional(),
     projection: marchandisesProjectionSchema.optional(),
-  }),
+    inventaireADate: inventaireADateSchema.optional(),
+  }).refine(hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE),
 })
 
 type ScenarioMarchandisesRequestInput = z.input<typeof scenarioMarchandisesRequestSchema>

@@ -4,6 +4,10 @@ Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). 
 
 ## Non publié
 
+### Ajouts
+
+- **Inventaire à date** (`inventaireADate`) dans `scenario_personnes`, `scenario_marchandises`, `scenario_residentiel` et `scenario_dechets` : l'inventaire territorial du secteur, saisi (`{ source: 'saisie', emissions }`). La réponse ajoute `inventoryAtDate` (`emissions`, `inScopeEmissions`, `outOfScopeEmissions`), la première colonne du graphique en cascade et son partage entre la part des leviers et le hors périmètre, avec ou sans projection. Avec `projection`, le hors périmètre déduit est projeté comme `emissionsHorsPerimetre`, constant pour les déchets. Il s'exclut avec `emissionsHorsPerimetre` et `emissionsHorsPerimetreParVehicule`.
+
 ### Changements cassants
 
 - **Paramètres d'évolution nationale verrouillés**, comme le tableur (feuille `Scénario global structure`, A54 : « fixés par la méthode »). Ils viennent de la SNBC3 et ne se saisissent plus ; les saisir renvoie `unknown_parameter`. Les paramètres d'évolution territoriale (population, emploi, densification, rythmes de l'UTCATF…) restent saisissables, comme le mix électrique, le facteur des réseaux de chaleur et les nouvelles forêts, faute de série SNBC publiée.

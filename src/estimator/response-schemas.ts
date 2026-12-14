@@ -93,9 +93,16 @@ const agricultureEvolutionSchema = z.strictObject({
   totalReduction: decimalTextSchema,
 })
 
+const inventoryAtDateSchema = z.strictObject({
+  emissions: decimalTextSchema.meta({ description: 'Inventaire à date saisi, tCO2e par an : la première colonne du graphique' }),
+  inScopeEmissions: decimalTextSchema.meta({ description: 'Part calculée par les leviers, égale à baselineEmissions' }),
+  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : inventaire moins la part des leviers, négatif possible' }),
+})
+
 const combinationEstimateSchema = z.strictObject({
   reduction: decimalTextSchema.meta({ description: 'tCO2e évitées par an par les leviers du scénario, texte décimal' }),
   baselineEmissions: decimalTextSchema.exactOptional(),
+  inventoryAtDate: inventoryAtDateSchema.exactOptional(),
   steps: z.array(combinationStepSchema).readonly(),
   projection: populationProjectionSchema.exactOptional(),
   structuralEvolution: structuralEvolutionSchema.exactOptional(),

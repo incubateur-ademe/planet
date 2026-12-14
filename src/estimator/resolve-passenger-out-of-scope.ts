@@ -35,12 +35,15 @@ function splitWithNationalKey({
 function resolvePassengerOutOfScope({
   dataSource,
   projection,
+  deducedOutOfScope,
 }: {
   dataSource: DataSource
   projection: PersonnesProjection | undefined
+  deducedOutOfScope: BigNumber | undefined
 }): Result<PassengerOutOfScope | undefined, DataSourceError> {
   if (projection === undefined) return ok(undefined)
-  const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
+  const { emissionsHorsPerimetreParVehicule } = projection
+  const emissionsHorsPerimetre = projection.emissionsHorsPerimetre ?? deducedOutOfScope
   if (emissionsHorsPerimetreParVehicule !== undefined) {
     return ok({
       cars: emissionsHorsPerimetreParVehicule.voitures,

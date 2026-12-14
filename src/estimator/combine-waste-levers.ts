@@ -11,6 +11,7 @@ import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { toBig } from '../domain/big-number.ts'
 import { detailProjection } from './detail-projection.ts'
+import { deduceOutOfScopeEmissions, toInventoryAtDate } from './inventory-at-date.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 
@@ -64,13 +65,16 @@ function combineWasteLevers({
     calculateReduction: calculateWasteEmissionsReduction,
   })
   const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: chain.final })
+  const inScopeEmissions = calculateWasteEmissions(wasteTypes)
+  const { projection, inventaireADate } = parameters
   const combination: LeverCombination = {
-    baselineEmissions: toOutput(calculateWasteEmissions(wasteTypes)),
+    baselineEmissions: toOutput(inScopeEmissions),
+    ...toInventoryAtDate({ inventaireADate, inScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }
-  const { projection } = parameters
   if (projection === undefined) return combination
+  const outOfScopeEmissions = deduceOutOfScopeEmissions({ inventaireADate, inScopeEmissions })
   return {
     ...combination,
     projection: {
@@ -79,6 +83,7 @@ function combineWasteLevers({
         initial: wasteTypes,
         final: chain.final,
         evolution: projection.evolutionPopulation,
+        ...(outOfScopeEmissions === undefined ? {} : { outOfScopeEmissions, outOfScopeFactor: ONE }),
         scale: ({ state, factor }) => scaleWasteTreatment({ wasteTypes: state, factor }),
         calculateEmissions: calculateWasteEmissions,
         calculateReduction: calculateWasteEmissionsReduction,

@@ -22,6 +22,7 @@ import { applyResidentielSobriete, resolveConsumptionReduction } from '../levers
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
 import { detailResidentialProjection } from './detail-residential-projection.ts'
+import { deduceOutOfScopeEmissions, toInventoryAtDate } from './inventory-at-date.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -132,13 +133,17 @@ function combineResidentialLevers({
       stages: [...renovation, ...changement, ...sobrieteStages(parameters)],
       calculateReduction: calculateResidentialEmissionsReduction,
     })
+    const inScopeEmissions = calculateResidentialEmissions(state)
+    const { projection, inventaireADate } = parameters
     const combination: LeverCombination = {
-      baselineEmissions: toOutput(calculateResidentialEmissions(state)),
+      baselineEmissions: toOutput(inScopeEmissions),
+      ...toInventoryAtDate({ inventaireADate, inScopeEmissions }),
       reduction: toOutput(calculateResidentialEmissionsReduction({ before: state, after: chain.final })),
       steps: chain.steps,
     }
-    const { projection } = parameters
     if (projection === undefined) return combination
+    const outOfScopeEmissions =
+      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventaireADate, inScopeEmissions })
     const residentDensification = projection.densificationResidents ?? NO_DENSIFICATION
     const habitedSurfaceFactor = calculateHabitedSurfaceFactor({
       populationEvolution: projection.evolutionPopulation,
@@ -159,9 +164,7 @@ function combineResidentialLevers({
           initial: state,
           final: chain.final,
           evolution: projection.evolutionPopulation,
-          ...(projection.emissionsHorsPerimetre === undefined
-            ? {}
-            : { outOfScopeEmissions: projection.emissionsHorsPerimetre }),
+          ...(outOfScopeEmissions === undefined ? {} : { outOfScopeEmissions }),
           scale: ({ state: toScale }) =>
             evolveResidentialState({ state: toScale, scaleFactor: habitedSurfaceFactor, evolution }),
           calculateEmissions: calculateResidentialEmissions,

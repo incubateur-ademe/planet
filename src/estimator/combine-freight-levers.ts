@@ -17,6 +17,7 @@ import { toBig } from '../domain/big-number.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination, ProjectionEvolution, ProjectionStep } from './combination.ts'
 import { detailProjection } from './detail-projection.ts'
+import { toInventoryAtDate } from './inventory-at-date.ts'
 import { projectPopulation } from './project-population.ts'
 import type { ScenarioMarchandisesRequest } from './scenario-marchandises-request.ts'
 
@@ -144,8 +145,10 @@ function combineFreightLevers({
     calculateReduction: calculateFreightEmissionsReduction,
   })
   const totalReduction = calculateFreightEmissionsReduction({ before: state, after: chain.final })
+  const inScopeEmissions = calculateFreightEmissions(state)
   const combination: LeverCombination = {
-    baselineEmissions: toOutput(calculateFreightEmissions(state)),
+    baselineEmissions: toOutput(inScopeEmissions),
+    ...toInventoryAtDate({ inventaireADate: parameters.inventaireADate, inScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }

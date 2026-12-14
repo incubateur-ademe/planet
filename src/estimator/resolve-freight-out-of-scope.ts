@@ -48,11 +48,14 @@ function splitWithNationalKey({
 function resolveOutOfScopeEmissions({
   dataSource,
   projection,
+  deducedOutOfScope,
 }: {
   dataSource: DataSource
   projection: MarchandisesProjection
+  deducedOutOfScope: BigNumber | undefined
 }): Result<FreightOutOfScopeEmissions | undefined, DataSourceError> {
-  const { emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule } = projection
+  const { emissionsHorsPerimetreParVehicule } = projection
+  const emissionsHorsPerimetre = projection.emissionsHorsPerimetre ?? deducedOutOfScope
   if (emissionsHorsPerimetreParVehicule !== undefined) {
     return ok({
       lightCommercialVehicles: emissionsHorsPerimetreParVehicule.vul,
@@ -79,12 +82,14 @@ function readLightCommercialVehicleConsumptionRatio({
 function resolveFreightOutOfScope({
   dataSource,
   projection,
+  deducedOutOfScope,
 }: {
   dataSource: DataSource
   projection: MarchandisesProjection | undefined
+  deducedOutOfScope: BigNumber | undefined
 }): Result<FreightOutOfScope | undefined, DataSourceError> {
   if (projection === undefined) return ok(undefined)
-  return resolveOutOfScopeEmissions({ dataSource, projection }).andThen((emissions) =>
+  return resolveOutOfScopeEmissions({ dataSource, projection, deducedOutOfScope }).andThen((emissions) =>
     emissions === undefined
       ? ok(undefined)
       : readLightCommercialVehicleConsumptionRatio({ dataSource, projection }).map((ratio) => ({

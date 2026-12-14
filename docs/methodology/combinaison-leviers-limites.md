@@ -57,7 +57,7 @@ Note d'information du 2026-11-30. Sources : documentation fonctionnelle PlanET (
 | Limite | Détail | Conséquence |
 |---|---|---|
 | Formules de chaînage et de projection | Elles sont dessinées sous forme de formes groupées dans les onglets « Scénario global » du tableur ; la partie 11 les reprend. | Lisibles ; les écarts avec la doc sont listés en partie 11 |
-| Inventaire à date | Le package n'en a pas. Le hors périmètre est l'inventaire moins la partie couverte par les leviers. | Hors périmètre non calculable sans inventaire fourni |
+| Inventaire à date | Le package n'en a pas : la collectivité le saisit (`inventaireADate`, personnes, marchandises, résidentiel et déchets, depuis le 2026-12-14). Le hors périmètre est l'inventaire moins la partie couverte par les leviers. | Sans saisie, pas de première colonne ; agriculture et UTCATF pas encore couverts |
 | Hypothèses nationales | Source publique trouvée : consommation moyenne du parc roulant par motorisation (VP, VUL, PL, bus), taux d'incorporation de biocarburants en essence et en diesel, parts de motorisation. Pas annuelles : 2023, 2030, 2035, 2040, 2045, 2050. | Linéarisation entre les dates, horizon borné à 2050 |
 | Facteur d'émission de l'électricité | Aucune série du CITEPA n'est publique. Le fichier donne les émissions de production d'électricité (de 2024 à 2050) et la production par filière. | Un facteur implicite est possible, à signaler comme approximation ; seul le rapport futur sur actuel compte |
 | Population | Projections Insee par département, rapportées à l'EPCI au prorata de la population. Le domicile-travail se scinde en trois profils (résidents travaillant sur place, résidents travaillant à l'extérieur, frontaliers). | La présence de ce découpage dans nos données n'est pas vérifiée |
@@ -74,7 +74,7 @@ Note d'information du 2026-11-30. Sources : documentation fonctionnelle PlanET (
 
 - Base du report des transports en commun vers les modes actifs : transports en commun (tableur) ou voitures (doc).
 - Facteur d'émission de l'électricité : série à obtenir de l'ADEME ou du CITEPA, ou facteur implicite calculé depuis le fichier du ministère.
-- Inventaire à date : fourni par le consommateur, ou repris de la SNBC3 territorialisée.
+- Inventaire à date : saisi par la collectivité depuis le 2026-12-14 ; restent à ajouter le bouquet des observatoires régionaux (intercommunalités) et l'inventaire territorialisé du CITEPA (toutes échelles) comme sources par défaut, le ratio entre personnes et marchandises, l'agriculture et l'UTCATF.
 - Exposition du calcul sur état par chaque levier, au regard de la règle « un levier n'en importe pas un autre ».
 
 ## 5. Transport de marchandises
@@ -243,7 +243,7 @@ Les formules de combinaison et de projection sont dans les onglets « Scénario 
 | Énergie utile du parc | La formule du changement de système ne dit pas si elle est prise avant ou après la rénovation. |
 | Production d'électricité par filière | Le fichier du ministère ne donne que « PPE 3 » dans ses cellules de production par filière : les TWh futurs ne sont pas disponibles, ni les facteurs d'émission par filière. Seules les émissions de production sont données. |
 | Prélèvements du puits forestier | Le tableur les cite en commentaire et la forme dessinée ne les montre pas. |
-| Hors périmètre | Il se déduit de l'inventaire à date, que le package n'a pas : la collectivité le saisit (`emissionsHorsPerimetre`). |
+| Hors périmètre | Il se déduit de l'inventaire à date saisi (`inventaireADate`), ou la collectivité le saisit directement (`emissionsHorsPerimetre`). |
 
 ### Écarts assumés du paquet à ces formes
 

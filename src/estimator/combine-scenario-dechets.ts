@@ -8,6 +8,7 @@ import type { EstimationError } from '../application/estimate/estimation-error.t
 import type { LeverLimit } from '../domain/lever-limits.ts'
 import type { LeverId } from '../domain/lever-registry.ts'
 import { combineWasteLevers } from './combine-waste-levers.ts'
+import { toInventoryAssumptions } from './inventory-at-date.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioDechetsRequest } from './scenario-dechets-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -62,6 +63,7 @@ function combineScenarioDechets({
           appliedAssumptions: {
             ...toWasteAssumptions(wasteTypes),
             ...toPopulationAssumption(parameters.projection),
+            ...toInventoryAssumptions(parameters.inventaireADate),
           },
           scopeLimit:
             combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
