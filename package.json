@@ -26,6 +26,7 @@
     "build": "tsc -p tsconfig.build.json",
     "build:limits": "node src/dataset-builders/lever-limits/cli.ts",
     "build:data:batiments-machines-agricoles": "node src/dataset-builders/batiments-machines-agricoles/cli.ts",
+    "build:data:citepa-inventaire": "node src/dataset-builders/citepa-inventaire/cli.ts",
     "build:data:dechets": "node src/dataset-builders/dechets/cli.ts",
     "build:data:elevage-durable": "node src/dataset-builders/elevage-durable/cli.ts",
     "build:data:fertilisation-azotee": "node src/dataset-builders/fertilisation-azotee/cli.ts",
