@@ -7,7 +7,7 @@ import {
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
-import { hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE, inventaireADateSchema } from './inventory-at-date.ts'
+import { hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE, inventaireADateSchema, isObservatoriesOnEpci, OBSERVATORIES_LEVEL_RULE } from './inventory-at-date.ts'
 import { residentielChangementSystemeChauffageRequestSchema } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
 import { residentielRenovationRequestSchema } from '../levers/residentiel-renovation/index.ts'
 import { residentielSobrieteRequestSchema } from '../levers/residentiel-sobriete/index.ts'
@@ -33,7 +33,7 @@ const scenarioResidentielRequestSchema = z.strictObject({
     projection: residentielProjectionSchema.optional(),
     inventaireADate: inventaireADateSchema.optional(),
   }).refine(hasNoEnteredOutOfScope, INVENTORY_OUT_OF_SCOPE_PAIR_RULE),
-})
+}).refine(isObservatoriesOnEpci, OBSERVATORIES_LEVEL_RULE)
 
 type ScenarioResidentielRequestInput = z.input<typeof scenarioResidentielRequestSchema>
 
