@@ -1,0 +1,302 @@
+date_mesure,geocode_region,libelle_region,secteur,valeur
+2016-01-01,11,Île-de-France,Agriculture,997656.4332197113
+2016-01-01,11,Île-de-France,Déchets,2161104.9555851053
+2016-01-01,11,Île-de-France,Energie,1861856.952625885
+2016-01-01,11,Île-de-France,Industrie hors Energie,7092240.582521303
+2016-01-01,11,Île-de-France,Résidentiel,12106157.647061817
+2016-01-01,11,Île-de-France,Tertiaire,7619617.6666761385
+2016-01-01,11,Île-de-France,Transports,28087320.569123033
+2016-01-01,24,Centre-Val de Loire,Agriculture,5265775.423932803
+2016-01-01,24,Centre-Val de Loire,Déchets,393875.22632613685
+2016-01-01,24,Centre-Val de Loire,Energie,398844.90969930025
+2016-01-01,24,Centre-Val de Loire,Industrie hors Energie,3143280.978935972
+2016-01-01,24,Centre-Val de Loire,Résidentiel,2646295.8315702346
+2016-01-01,24,Centre-Val de Loire,Tertiaire,1528111.5619339277
+2016-01-01,24,Centre-Val de Loire,Transports,7011056.507540767
+2016-01-01,27,Bourgogne-Franche-Comté,Agriculture,7110725.998401535
+2016-01-01,27,Bourgogne-Franche-Comté,Déchets,433423.7731511264
+2016-01-01,27,Bourgogne-Franche-Comté,Energie,484956.9835951018
+2016-01-01,27,Bourgogne-Franche-Comté,Industrie hors Energie,3226009.024365994
+2016-01-01,27,Bourgogne-Franche-Comté,Résidentiel,3000392.208096477
+2016-01-01,27,Bourgogne-Franche-Comté,Tertiaire,1854107.4640753004
+2016-01-01,27,Bourgogne-Franche-Comté,Transports,8134802.735759452
+2016-01-01,28,Normandie,Agriculture,8172128.312123877
+2016-01-01,28,Normandie,Déchets,754107.8516931897
+2016-01-01,28,Normandie,Energie,4619569.685202664
+2016-01-01,28,Normandie,Industrie hors Energie,9116670.674021035
+2016-01-01,28,Normandie,Résidentiel,3132956.010066292
+2016-01-01,28,Normandie,Tertiaire,2004470.8308212133
+2016-01-01,28,Normandie,Transports,10605781.924557691
+2016-01-01,32,Hauts-de-France,Agriculture,6980215.872601861
+2016-01-01,32,Hauts-de-France,Déchets,1339039.8306336838
+2016-01-01,32,Hauts-de-France,Energie,2341116.130239565
+2016-01-01,32,Hauts-de-France,Industrie hors Energie,17799065.19846229
+2016-01-01,32,Hauts-de-France,Résidentiel,6610643.076183651
+2016-01-01,32,Hauts-de-France,Tertiaire,3318974.975862412
+2016-01-01,32,Hauts-de-France,Transports,12655578.192664454
+2016-01-01,44,Grand Est,Agriculture,8623261.815729355
+2016-01-01,44,Grand Est,Déchets,1118728.0385073011
+2016-01-01,44,Grand Est,Energie,911116.4186852996
+2016-01-01,44,Grand Est,Industrie hors Energie,13115915.672615213
+2016-01-01,44,Grand Est,Résidentiel,6485534.305288044
+2016-01-01,44,Grand Est,Tertiaire,3822679.6135914354
+2016-01-01,44,Grand Est,Transports,13677991.951389043
+2016-01-01,52,Pays de la Loire,Agriculture,9480665.17997508
+2016-01-01,52,Pays de la Loire,Déchets,747453.8954179181
+2016-01-01,52,Pays de la Loire,Energie,1812498.8303200803
+2016-01-01,52,Pays de la Loire,Industrie hors Energie,5007132.021281502
+2016-01-01,52,Pays de la Loire,Résidentiel,3201774.6084224517
+2016-01-01,52,Pays de la Loire,Tertiaire,2261722.0280725197
+2016-01-01,52,Pays de la Loire,Transports,8100380.007312743
+2016-01-01,53,Bretagne,Agriculture,8997993.09967464
+2016-01-01,53,Bretagne,Déchets,630879.9509790392
+2016-01-01,53,Bretagne,Energie,453901.9267277589
+2016-01-01,53,Bretagne,Industrie hors Energie,2691863.6794731305
+2016-01-01,53,Bretagne,Résidentiel,2525190.296849337
+2016-01-01,53,Bretagne,Tertiaire,2063866.173762914
+2016-01-01,53,Bretagne,Transports,6777429.09069371
+2016-01-01,75,Nouvelle-Aquitaine,Agriculture,11265419.389915569
+2016-01-01,75,Nouvelle-Aquitaine,Déchets,1277637.5531241593
+2016-01-01,75,Nouvelle-Aquitaine,Energie,730262.2504389354
+2016-01-01,75,Nouvelle-Aquitaine,Industrie hors Energie,7077887.313546136
+2016-01-01,75,Nouvelle-Aquitaine,Résidentiel,5051416.14113074
+2016-01-01,75,Nouvelle-Aquitaine,Tertiaire,3191180.8381826156
+2016-01-01,75,Nouvelle-Aquitaine,Transports,15317324.503604364
+2016-01-01,76,Occitanie,Agriculture,7574730.010658642
+2016-01-01,76,Occitanie,Déchets,1051059.5498176818
+2016-01-01,76,Occitanie,Energie,596416.5197067419
+2016-01-01,76,Occitanie,Industrie hors Energie,5198289.65695601
+2016-01-01,76,Occitanie,Résidentiel,4271663.307600266
+2016-01-01,76,Occitanie,Tertiaire,2634664.386246899
+2016-01-01,76,Occitanie,Transports,14989411.473435184
+2016-01-01,84,Auvergne-Rhône-Alpes,Agriculture,9150442.935821177
+2016-01-01,84,Auvergne-Rhône-Alpes,Déchets,2962685.293512193
+2016-01-01,84,Auvergne-Rhône-Alpes,Energie,1298295.7774331279
+2016-01-01,84,Auvergne-Rhône-Alpes,Industrie hors Energie,12623800.746832386
+2016-01-01,84,Auvergne-Rhône-Alpes,Résidentiel,7515562.457458091
+2016-01-01,84,Auvergne-Rhône-Alpes,Tertiaire,4593672.114628145
+2016-01-01,84,Auvergne-Rhône-Alpes,Transports,18063874.155230816
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Agriculture,1068100.3100835602
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Déchets,1376198.7698039233
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Energie,5052951.668668784
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Industrie hors Energie,7100926.221462288
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Résidentiel,3386857.313350991
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Tertiaire,2317096.050471335
+2016-01-01,93,Provence-Alpes-Côte d'Azur,Transports,12107129.818545826
+2016-01-01,94,Corse,Agriculture,450629.29773666785
+2016-01-01,94,Corse,Déchets,17341.045858246616
+2016-01-01,94,Corse,Energie,18176.711379801993
+2016-01-01,94,Corse,Industrie hors Energie,86031.39428763084
+2016-01-01,94,Corse,Résidentiel,230213.71428306447
+2016-01-01,94,Corse,Tertiaire,106405.07473621848
+2016-01-01,94,Corse,Transports,792170.316324082
+2018-01-01,11,Île-de-France,Agriculture,990065.5450827786
+2018-01-01,11,Île-de-France,Déchets,2563998.8460001918
+2018-01-01,11,Île-de-France,Energie,1638610.976338353
+2018-01-01,11,Île-de-France,Industrie hors Energie,5448367.575725452
+2018-01-01,11,Île-de-France,Résidentiel,10586074.81052267
+2018-01-01,11,Île-de-France,Tertiaire,7164786.137146835
+2018-01-01,11,Île-de-France,Transports,28377502.729259018
+2018-01-01,24,Centre-Val de Loire,Agriculture,5223968.216707296
+2018-01-01,24,Centre-Val de Loire,Déchets,606965.0852082607
+2018-01-01,24,Centre-Val de Loire,Energie,349184.61751973454
+2018-01-01,24,Centre-Val de Loire,Industrie hors Energie,2767498.924817442
+2018-01-01,24,Centre-Val de Loire,Résidentiel,2338270.2740240204
+2018-01-01,24,Centre-Val de Loire,Tertiaire,1424925.3803218051
+2018-01-01,24,Centre-Val de Loire,Transports,6855782.222670727
+2018-01-01,27,Bourgogne-Franche-Comté,Agriculture,7051432.945848968
+2018-01-01,27,Bourgogne-Franche-Comté,Déchets,607673.7612929142
+2018-01-01,27,Bourgogne-Franche-Comté,Energie,416879.21690610645
+2018-01-01,27,Bourgogne-Franche-Comté,Industrie hors Energie,2798808.7192058577
+2018-01-01,27,Bourgogne-Franche-Comté,Résidentiel,2592590.675986127
+2018-01-01,27,Bourgogne-Franche-Comté,Tertiaire,1735693.3694829375
+2018-01-01,27,Bourgogne-Franche-Comté,Transports,7947987.893350482
+2018-01-01,28,Normandie,Agriculture,8075031.303370681
+2018-01-01,28,Normandie,Déchets,1000547.1193338877
+2018-01-01,28,Normandie,Energie,4849543.919753938
+2018-01-01,28,Normandie,Industrie hors Energie,8405901.265373439
+2018-01-01,28,Normandie,Résidentiel,2947912.1646231534
+2018-01-01,28,Normandie,Tertiaire,1919106.2557580378
+2018-01-01,28,Normandie,Transports,11039421.55431912
+2018-01-01,32,Hauts-de-France,Agriculture,6904538.889686887
+2018-01-01,32,Hauts-de-France,Déchets,1817810.8787008675
+2018-01-01,32,Hauts-de-France,Energie,2136928.181757234
+2018-01-01,32,Hauts-de-France,Industrie hors Energie,17981499.208590124
+2018-01-01,32,Hauts-de-France,Résidentiel,5939530.626372455
+2018-01-01,32,Hauts-de-France,Tertiaire,3104174.742495492
+2018-01-01,32,Hauts-de-France,Transports,12584984.995555243
+2018-01-01,44,Grand Est,Agriculture,8599588.498136356
+2018-01-01,44,Grand Est,Déchets,1086864.1578498208
+2018-01-01,44,Grand Est,Energie,1235275.6163188433
+2018-01-01,44,Grand Est,Industrie hors Energie,12899071.140928252
+2018-01-01,44,Grand Est,Résidentiel,5620245.810630316
+2018-01-01,44,Grand Est,Tertiaire,3426600.3575919727
+2018-01-01,44,Grand Est,Transports,13418157.540726282
+2018-01-01,52,Pays de la Loire,Agriculture,9228509.074966017
+2018-01-01,52,Pays de la Loire,Déchets,755311.6019268896
+2018-01-01,52,Pays de la Loire,Energie,1809752.8668219554
+2018-01-01,52,Pays de la Loire,Industrie hors Energie,4090599.955888504
+2018-01-01,52,Pays de la Loire,Résidentiel,2829919.1704383404
+2018-01-01,52,Pays de la Loire,Tertiaire,2032121.0364336753
+2018-01-01,52,Pays de la Loire,Transports,7966490.3594171135
+2018-01-01,53,Bretagne,Agriculture,9038071.826882873
+2018-01-01,53,Bretagne,Déchets,362050.0832292575
+2018-01-01,53,Bretagne,Energie,396990.1330948962
+2018-01-01,53,Bretagne,Industrie hors Energie,2126991.246312596
+2018-01-01,53,Bretagne,Résidentiel,2294535.3129140222
+2018-01-01,53,Bretagne,Tertiaire,1861835.0771811262
+2018-01-01,53,Bretagne,Transports,6621205.10642888
+2018-01-01,75,Nouvelle-Aquitaine,Agriculture,10958091.47616667
+2018-01-01,75,Nouvelle-Aquitaine,Déchets,1266754.5794625087
+2018-01-01,75,Nouvelle-Aquitaine,Energie,637338.7094131093
+2018-01-01,75,Nouvelle-Aquitaine,Industrie hors Energie,5598513.641567207
+2018-01-01,75,Nouvelle-Aquitaine,Résidentiel,4740718.337385607
+2018-01-01,75,Nouvelle-Aquitaine,Tertiaire,3014659.985790842
+2018-01-01,75,Nouvelle-Aquitaine,Transports,15116112.532101214
+2018-01-01,76,Occitanie,Agriculture,7350633.3478168305
+2018-01-01,76,Occitanie,Déchets,1179331.887055639
+2018-01-01,76,Occitanie,Energie,523075.7198702288
+2018-01-01,76,Occitanie,Industrie hors Energie,4906653.913364945
+2018-01-01,76,Occitanie,Résidentiel,3956185.5607479075
+2018-01-01,76,Occitanie,Tertiaire,2548609.0765232355
+2018-01-01,76,Occitanie,Transports,14792747.771909894
+2018-01-01,84,Auvergne-Rhône-Alpes,Agriculture,8842765.142708886
+2018-01-01,84,Auvergne-Rhône-Alpes,Déchets,1630362.0633633584
+2018-01-01,84,Auvergne-Rhône-Alpes,Energie,1867659.8621095135
+2018-01-01,84,Auvergne-Rhône-Alpes,Industrie hors Energie,11405794.309521824
+2018-01-01,84,Auvergne-Rhône-Alpes,Résidentiel,6746298.053276468
+2018-01-01,84,Auvergne-Rhône-Alpes,Tertiaire,4572291.132851865
+2018-01-01,84,Auvergne-Rhône-Alpes,Transports,17711538.274122696
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Agriculture,1051400.960928836
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Déchets,1080488.9232815502
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Energie,3567917.2039948734
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Industrie hors Energie,13531724.635122074
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Résidentiel,3228386.4622876914
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Tertiaire,2287617.5435230327
+2018-01-01,93,Provence-Alpes-Côte d'Azur,Transports,12029267.780349597
+2018-01-01,94,Corse,Agriculture,449158.0379328503
+2018-01-01,94,Corse,Déchets,112811.52141242642
+2018-01-01,94,Corse,Energie,15897.652433238289
+2018-01-01,94,Corse,Industrie hors Energie,61332.716334138546
+2018-01-01,94,Corse,Résidentiel,197377.05771652868
+2018-01-01,94,Corse,Tertiaire,97871.80261839532
+2018-01-01,94,Corse,Transports,786091.0234031586
+2021-01-01,01,Guadeloupe,Agriculture,141676.60475635927
+2021-01-01,01,Guadeloupe,Déchets,232226.02741001334
+2021-01-01,01,Guadeloupe,Energie,0.0
+2021-01-01,01,Guadeloupe,Industrie hors Energie,124923.94972145841
+2021-01-01,01,Guadeloupe,Résidentiel,539225.7807304295
+2021-01-01,01,Guadeloupe,Tertiaire,469867.7176662368
+2021-01-01,01,Guadeloupe,Transports,1260468.5041262617
+2021-01-01,02,Martinique,Agriculture,95064.03281529601
+2021-01-01,02,Martinique,Déchets,486579.14381249197
+2021-01-01,02,Martinique,Energie,72651.33097714205
+2021-01-01,02,Martinique,Industrie hors Energie,138024.4490356362
+2021-01-01,02,Martinique,Résidentiel,408097.03456023824
+2021-01-01,02,Martinique,Tertiaire,407560.06342207704
+2021-01-01,02,Martinique,Transports,1049636.4124539813
+2021-01-01,03,Guyane,Agriculture,83696.6966413684
+2021-01-01,03,Guyane,Déchets,101011.61456221133
+2021-01-01,03,Guyane,Energie,0.0
+2021-01-01,03,Guyane,Industrie hors Energie,36576.34645284688
+2021-01-01,03,Guyane,Résidentiel,167287.4644970164
+2021-01-01,03,Guyane,Tertiaire,198028.3110696951
+2021-01-01,03,Guyane,Transports,481387.92710915057
+2021-01-01,04,La Réunion,Agriculture,188978.93030155002
+2021-01-01,04,La Réunion,Déchets,121965.64382477713
+2021-01-01,04,La Réunion,Energie,0.0
+2021-01-01,04,La Réunion,Industrie hors Energie,414198.52458013914
+2021-01-01,04,La Réunion,Résidentiel,1182420.6789577024
+2021-01-01,04,La Réunion,Tertiaire,1019060.52031337
+2021-01-01,04,La Réunion,Transports,2047273.661057952
+2021-01-01,11,Île-de-France,Agriculture,578891.6237755979
+2021-01-01,11,Île-de-France,Déchets,4415602.726520525
+2021-01-01,11,Île-de-France,Energie,380328.385763599
+2021-01-01,11,Île-de-France,Industrie hors Energie,6478869.26534543
+2021-01-01,11,Île-de-France,Résidentiel,9862481.238731131
+2021-01-01,11,Île-de-France,Tertiaire,6789343.726296515
+2021-01-01,11,Île-de-France,Transports,19232150.022409983
+2021-01-01,24,Centre-Val de Loire,Agriculture,3573112.380730917
+2021-01-01,24,Centre-Val de Loire,Déchets,952095.8393152273
+2021-01-01,24,Centre-Val de Loire,Energie,112535.0527297953
+2021-01-01,24,Centre-Val de Loire,Industrie hors Energie,2703844.936528852
+2021-01-01,24,Centre-Val de Loire,Résidentiel,2388340.8081732504
+2021-01-01,24,Centre-Val de Loire,Tertiaire,2038972.2819318906
+2021-01-01,24,Centre-Val de Loire,Transports,6176756.667354932
+2021-01-01,27,Bourgogne-Franche-Comté,Agriculture,6398234.164623728
+2021-01-01,27,Bourgogne-Franche-Comté,Déchets,818456.8975414634
+2021-01-01,27,Bourgogne-Franche-Comté,Energie,34552.71186605556
+2021-01-01,27,Bourgogne-Franche-Comté,Industrie hors Energie,2713180.4229375585
+2021-01-01,27,Bourgogne-Franche-Comté,Résidentiel,2862304.6483957996
+2021-01-01,27,Bourgogne-Franche-Comté,Tertiaire,1901626.2237315085
+2021-01-01,27,Bourgogne-Franche-Comté,Transports,6399045.6318131555
+2021-01-01,28,Normandie,Agriculture,8647709.845871136
+2021-01-01,28,Normandie,Déchets,1447829.0860990675
+2021-01-01,28,Normandie,Energie,3387751.083219264
+2021-01-01,28,Normandie,Industrie hors Energie,5306593.7694756035
+2021-01-01,28,Normandie,Résidentiel,3034207.6506694
+2021-01-01,28,Normandie,Tertiaire,1674723.3663430065
+2021-01-01,28,Normandie,Transports,9027893.92298624
+2021-01-01,32,Hauts-de-France,Agriculture,6332742.561677404
+2021-01-01,32,Hauts-de-France,Déchets,2135886.584188619
+2021-01-01,32,Hauts-de-France,Energie,1484406.2948226102
+2021-01-01,32,Hauts-de-France,Industrie hors Energie,16036196.80332358
+2021-01-01,32,Hauts-de-France,Résidentiel,6239940.298561937
+2021-01-01,32,Hauts-de-France,Tertiaire,2958353.3596078
+2021-01-01,32,Hauts-de-France,Transports,13174621.51855356
+2021-01-01,44,Grand Est,Agriculture,7807478.939642713
+2021-01-01,44,Grand Est,Déchets,1564572.6954130623
+2021-01-01,44,Grand Est,Energie,137571.3699501316
+2021-01-01,44,Grand Est,Industrie hors Energie,11888542.325077765
+2021-01-01,44,Grand Est,Résidentiel,6013024.151254322
+2021-01-01,44,Grand Est,Tertiaire,3440559.066987126
+2021-01-01,44,Grand Est,Transports,11669945.795575703
+2021-01-01,52,Pays de la Loire,Agriculture,9051929.843981737
+2021-01-01,52,Pays de la Loire,Déchets,1112838.6915160425
+2021-01-01,52,Pays de la Loire,Energie,241623.38091952915
+2021-01-01,52,Pays de la Loire,Industrie hors Energie,3519960.9230691055
+2021-01-01,52,Pays de la Loire,Résidentiel,2877066.9223358002
+2021-01-01,52,Pays de la Loire,Tertiaire,1714665.29391744
+2021-01-01,52,Pays de la Loire,Transports,8085962.4007629575
+2021-01-01,53,Bretagne,Agriculture,9465677.431736426
+2021-01-01,53,Bretagne,Déchets,694900.8347353822
+2021-01-01,53,Bretagne,Energie,35728.037250613095
+2021-01-01,53,Bretagne,Industrie hors Energie,2086925.5651290813
+2021-01-01,53,Bretagne,Résidentiel,2227274.10979172
+2021-01-01,53,Bretagne,Tertiaire,1458885.7172372488
+2021-01-01,53,Bretagne,Transports,5039094.247775178
+2021-01-01,75,Nouvelle-Aquitaine,Agriculture,8843276.735523965
+2021-01-01,75,Nouvelle-Aquitaine,Déchets,1852976.5851070557
+2021-01-01,75,Nouvelle-Aquitaine,Energie,116497.27128538964
+2021-01-01,75,Nouvelle-Aquitaine,Industrie hors Energie,5094849.782777657
+2021-01-01,75,Nouvelle-Aquitaine,Résidentiel,5269643.844428257
+2021-01-01,75,Nouvelle-Aquitaine,Tertiaire,2774313.1372820176
+2021-01-01,75,Nouvelle-Aquitaine,Transports,12633255.45937835
+2021-01-01,76,Occitanie,Agriculture,6125535.727747719
+2021-01-01,76,Occitanie,Déchets,1637214.6791802698
+2021-01-01,76,Occitanie,Energie,103587.46281367887
+2021-01-01,76,Occitanie,Industrie hors Energie,4226487.970887446
+2021-01-01,76,Occitanie,Résidentiel,3835369.341819319
+2021-01-01,76,Occitanie,Tertiaire,2140123.824731043
+2021-01-01,76,Occitanie,Transports,12823230.190397365
+2021-01-01,84,Auvergne-Rhône-Alpes,Agriculture,7890637.738679277
+2021-01-01,84,Auvergne-Rhône-Alpes,Déchets,2508422.5406613452
+2021-01-01,84,Auvergne-Rhône-Alpes,Energie,874190.3396282616
+2021-01-01,84,Auvergne-Rhône-Alpes,Industrie hors Energie,10993041.753598407
+2021-01-01,84,Auvergne-Rhône-Alpes,Résidentiel,6446538.541731932
+2021-01-01,84,Auvergne-Rhône-Alpes,Tertiaire,3895700.7788371174
+2021-01-01,84,Auvergne-Rhône-Alpes,Transports,16668253.060899751
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Agriculture,1001202.7787062342
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Déchets,1693459.2217030507
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Energie,3002695.719871918
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Industrie hors Energie,12530719.941698333
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Résidentiel,2861854.6911366647
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Tertiaire,1957821.1626196487
+2021-01-01,93,Provence-Alpes-Côte d'Azur,Transports,12793790.618207024
+2021-01-01,94,Corse,Agriculture,375003.5147923889
+2021-01-01,94,Corse,Déchets,104435.14386374701
+2021-01-01,94,Corse,Energie,8115.819810244286
+2021-01-01,94,Corse,Industrie hors Energie,77035.01347186572
+2021-01-01,94,Corse,Résidentiel,139028.55161814886
+2021-01-01,94,Corse,Tertiaire,83467.42972976693
+2021-01-01,94,Corse,Transports,915671.8604512654
