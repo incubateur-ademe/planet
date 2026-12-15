@@ -32,7 +32,7 @@ const marchandisesProjectionSchema = z.strictObject({
 }).refine(
   ({ emissionsHorsPerimetre, emissionsHorsPerimetreParVehicule }) =>
     emissionsHorsPerimetre === undefined || emissionsHorsPerimetreParVehicule === undefined,
-  { path: ['emissionsHorsPerimetreParVehicule'], message: OUT_OF_SCOPE_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
+  { path: ['emissionsHorsPerimetreParVehicule'], error: OUT_OF_SCOPE_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
 )
 
 const scenarioMarchandisesRequestSchema = z.strictObject({

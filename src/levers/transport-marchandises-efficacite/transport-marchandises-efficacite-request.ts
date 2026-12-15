@@ -8,7 +8,7 @@ import type { ComputedLevels } from '../../domain/lever-registry.ts'
 
 const loadFactorIncreaseSchema = relativeChangeSchema.refine(
   (increase) => !increase.isNegative(),
-  { message: 'doit être positif ou nul, par exemple 0.2 pour 20 % de chargement en plus', params: { code: 'out_of_range' } },
+  { error: 'doit être positif ou nul, par exemple 0.2 pour 20 % de chargement en plus', params: { code: 'out_of_range' } },
 )
 
 const transportMarchandisesEfficaciteRequestSchema = z.strictObject({

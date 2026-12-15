@@ -11,7 +11,7 @@ const MAXIMUM_GENETIC_SELECTION = toBig('0.05')
 
 const geneticSelectionSchema = fractionSchema.check(
   z.refine((fraction) => fraction.isLessThanOrEqualTo(MAXIMUM_GENETIC_SELECTION), {
-    message: 'doit être entre 0 et 0.05 (5 %), par exemple 0.03 pour 3 %',
+    error: 'doit être entre 0 et 0.05 (5 %), par exemple 0.03 pour 3 %',
     params: { code: 'out_of_range' },
   }),
 )

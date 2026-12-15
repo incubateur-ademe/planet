@@ -22,7 +22,7 @@ const renovatedParcByTypeSchema = z
     collectifSocial: fractionSchema.optional(),
   })
   .refine((byType) => Object.values(byType).some((fraction) => fraction !== undefined), {
-    message: EMPTY_BY_TYPE_MESSAGE,
+    error: EMPTY_BY_TYPE_MESSAGE,
     params: { code: 'invalid_combination' },
   })
 
@@ -34,12 +34,12 @@ const residentielRenovationParametersSchema = z
   .refine(
     ({ fractionParcRenove, fractionParcRenoveParType }) =>
       fractionParcRenove === undefined || fractionParcRenoveParType === undefined,
-    { path: ['fractionParcRenoveParType'], message: BOTH_FORMS_MESSAGE, params: { code: 'invalid_combination' } },
+    { path: ['fractionParcRenoveParType'], error: BOTH_FORMS_MESSAGE, params: { code: 'invalid_combination' } },
   )
   .refine(
     ({ fractionParcRenove, fractionParcRenoveParType }) =>
       fractionParcRenove !== undefined || fractionParcRenoveParType !== undefined,
-    { path: ['fractionParcRenove'], message: NO_FORM_MESSAGE, params: { code: 'invalid_combination' } },
+    { path: ['fractionParcRenove'], error: NO_FORM_MESSAGE, params: { code: 'invalid_combination' } },
   )
 
 const residentielRenovationRequestSchema = z.strictObject({

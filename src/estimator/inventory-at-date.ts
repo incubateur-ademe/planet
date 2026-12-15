@@ -70,14 +70,14 @@ function isObservatoriesOnEpci({
 // Source : choix de conception, non validé : l'erreur d'échelle du bouquet des observatoires porte sur inventaireADate.source
 const OBSERVATORIES_LEVEL_RULE = {
   path: ['parameters', 'inventaireADate', 'source'],
-  message: OBSERVATORIES_LEVEL_MESSAGE,
+  error: OBSERVATORIES_LEVEL_MESSAGE,
   params: { code: 'invalid_combination' },
 }
 
 // Source : choix de conception, non validé : l'inventaire et le hors périmètre saisi s'excluent, l'erreur portant sur inventaireADate
 const INVENTORY_OUT_OF_SCOPE_PAIR_RULE = {
   path: ['inventaireADate'],
-  message: INVENTORY_OUT_OF_SCOPE_PAIR_MESSAGE,
+  error: INVENTORY_OUT_OF_SCOPE_PAIR_MESSAGE,
   params: { code: 'invalid_combination' },
 }
 

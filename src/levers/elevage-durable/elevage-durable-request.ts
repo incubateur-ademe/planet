@@ -27,7 +27,7 @@ function animalChangeSchema(animalType: AnimalType, frenchName: string) {
         ({ liquide, solide, paturage, methanisation }) =>
           sum([liquide, solide, paturage, methanisation]).isEqualTo(ONE),
         {
-          message: 'les quatre parts doivent faire exactement 1, par exemple liquide 0.5, solide 0.3, paturage 0.2 et methanisation 0',
+          error: 'les quatre parts doivent faire exactement 1, par exemple liquide 0.5, solide 0.3, paturage 0.2 et methanisation 0',
           when: hasNoIssue,
         },
       )
@@ -35,13 +35,13 @@ function animalChangeSchema(animalType: AnimalType, frenchName: string) {
         ({ liquide }) => parameters.methaneConversionFactors.liquid !== undefined || liquide.isZero(),
         {
           path: ['liquide'],
-          message: `le lisier n’est pas un mode de gestion possible pour ${frenchName} : mettez liquide à 0`,
+          error: `le lisier n’est pas un mode de gestion possible pour ${frenchName} : mettez liquide à 0`,
           when: hasNoIssue,
         },
       )
       .refine(({ methanisation }) => parameters.canBeDigested || methanisation.isZero(), {
         path: ['methanisation'],
-        message: `la méthanisation n’a pas de facteur d’émission pour ${frenchName} : mettez methanisation à 0`,
+        error: `la méthanisation n’a pas de facteur d’émission pour ${frenchName} : mettez methanisation à 0`,
         when: hasNoIssue,
       }),
   })
@@ -85,7 +85,7 @@ const elevageDurableRequestSchema = z.strictObject({
         autresVolailles: animalChangeSchema('otherPoultry', 'autresVolailles').optional(),
       })
       .refine((animals) => Object.values(animals).some((change) => change !== undefined), {
-        message: 'changez au moins un type d’animal, par exemple { vachesLaitieres: { fractionReductionEffectif: 0.1, partsCiblesEffluents: { … } } }',
+        error: 'changez au moins un type d’animal, par exemple { vachesLaitieres: { fractionReductionEffectif: 0.1, partsCiblesEffluents: { … } } }',
         when: hasNoIssue,
       })
       .transform((animals) => ({
