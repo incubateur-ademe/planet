@@ -46,7 +46,6 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
     expect(result.inventoryAtDate).toEqual({
       source: 'saisie',
       emissions: '50000000',
-      inScopeEmissions: result.baselineEmissions,
       outOfScopeEmissions: outOfScope.toFixed(),
     })
   })

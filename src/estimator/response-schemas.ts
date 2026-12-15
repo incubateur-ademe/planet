@@ -103,8 +103,7 @@ const inventoryAtDateSchema = z.strictObject({
     .exactOptional()
     .meta({ description: 'Présent quand le bouquet des observatoires, demandé, ne publie pas le secteur pour l’EPCI : la valeur vient du CITEPA' }),
   emissions: decimalTextSchema.meta({ description: 'Inventaire à date saisi, tCO2e par an : la première colonne du graphique' }),
-  inScopeEmissions: decimalTextSchema.meta({ description: 'Part calculée par les leviers, égale à baselineEmissions' }),
-  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : inventaire moins la part des leviers, négatif possible' }),
+  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : emissions moins baselineEmissions, négatif possible' }),
 })
 
 const combinationEstimateSchema = z.strictObject({

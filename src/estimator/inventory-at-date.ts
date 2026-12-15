@@ -105,7 +105,6 @@ function toInventoryAtDate({
       ...(inventory.year === undefined ? {} : { year: inventory.year }),
       ...(inventory.fallback === undefined ? {} : { fallback: inventory.fallback }),
       emissions: toOutput(inventory.emissions),
-      inScopeEmissions: toOutput(inScopeEmissions),
       outOfScopeEmissions: toOutput(inventory.emissions.minus(inScopeEmissions)),
     },
   }
