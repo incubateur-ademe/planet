@@ -16,6 +16,7 @@ import { toReportModalAssumptions } from '../levers/transport-marchandises-repor
 import { toOutput } from './chain-stages.ts'
 import { combineFreightLevers, type FreightProjectionStage } from './combine-freight-levers.ts'
 import { deduceOutOfScopeEmissions, toInventoryAssumptions, type ResolvedInventory } from './inventory-at-date.ts'
+import { toTransportInventoryScope } from './inventory-scope-limits.ts'
 import { resolveTransportInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { projectFreightOutOfScope, resolveFreightOutOfScope } from './resolve-freight-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
@@ -158,7 +159,7 @@ function toMarchandisesAssumptions({
     ...electrificationAssumptions,
     ...toPopulationAssumption(parameters.projection),
     ...toHorizonAssumptions({ year: parameters.projection?.anneeHorizon, horizonProjection }),
-    ...toInventoryAssumptions(inventory),
+    ...toInventoryAssumptions(inventory, toTransportInventoryScope(inventory)),
     ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }

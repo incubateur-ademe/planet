@@ -124,6 +124,7 @@ Avec une projection de +5 % de population : émissions projetées 2 684,01 tCO2e
 
 ## Limites
 
+- Inventaire du CITEPA : la part des leviers compte l'électricité des véhicules électriques, que le secteur Transports du CITEPA range dans son secteur Energie. Le hors périmètre déduit en est sous-estimé, d'un écart non chiffré, faible tant que la part de véhicules électriques l'est ; la limite est annoncée dans l'hypothèse `inventoryAtDate`. Le bouquet des observatoires (scope 1 et 2) n'a pas cet écart.
 - Sans bloc `projection`, estimation à date. Avec le bloc, la population et les évolutions saisies (emploi, consommation, biocarburants, mix électrique) sont projetées ; les résidents sur place suivent `1 + population + emploi`, comme le tableur, et l'emploi suit la population par défaut (doc 8.2.3), ce qui compte deux fois leur croissance ; la répartition des flux est la même pour tous les modes (le tableur la donne par mode).
 - Domicile-travail seul.
 - Les limites de chaque levier demandé s'appliquent aussi.

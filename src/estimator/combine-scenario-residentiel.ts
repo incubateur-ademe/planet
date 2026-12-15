@@ -236,7 +236,7 @@ function combineScenarioResidentiel({
         statuses,
         appliedAssumptions: {
           ...toResidentielAssumptions({ parameters, defaultGasShare }),
-          ...toInventoryAssumptions(inventory, toResidentialScopeNote(inventory)),
+          ...toInventoryAssumptions(inventory, { note: toResidentialScopeNote(inventory) }),
         },
         scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
         liftedLimits: [],

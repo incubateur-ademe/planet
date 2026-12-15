@@ -18,6 +18,7 @@ import { toEcodrivingPotentialAssumption } from '../levers/transport-personnes-e
 import { toElectrificationAssumptions } from '../levers/transport-personnes-electrification/index.ts'
 import { combinePassengerLevers } from './combine-passenger-levers.ts'
 import { deduceOutOfScopeEmissions, toInventoryAssumptions, type ResolvedInventory } from './inventory-at-date.ts'
+import { toTransportInventoryScope } from './inventory-scope-limits.ts'
 import { resolveTransportInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { resolvePassengerOutOfScope } from './resolve-passenger-out-of-scope.ts'
 import { toOutput } from './chain-stages.ts'
@@ -253,7 +254,7 @@ function toPersonnesAssumptions({
     ...efficaciteAssumptions,
     ...electrificationAssumptions,
     ...toPopulationAssumption({ projection: parameters.projection, nationalDefaults }),
-    ...toInventoryAssumptions(inventory),
+    ...toInventoryAssumptions(inventory, toTransportInventoryScope(inventory)),
     ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }
