@@ -59,6 +59,7 @@ Avec `evolutionPopulation` de 0,05 : facteur 1,05, tonnes 661,5 et 614,25, émis
 
 ## Limites
 
+- Inventaire à date : la part des leviers compte l'incinération avec récupération d'énergie (R1), que les inventaires rangent en général dans le secteur de l'énergie. Si c'est le cas de l'inventaire lu ou saisi, le hors périmètre déduit est sous-estimé d'autant : région 84, 565 885 tCO2e d'incinération R1 sur 814 650 ; à Grenoble-Alpes Métropole, le hors périmètre déduit des observatoires (2024) est de −25 706,56 tCO2e. La limite est annoncée dans l'hypothèse `inventoryAtDate` ; le classement n'est pas vérifié pour le CITEPA ni pour les observatoires.
 - Sans bloc `projection`, l'estimation est à date : ni la population ni les hypothèses nationales ne sont projetées. Avec le bloc, seule la population l'est : les facteurs d'émission des sites, les déchets hors ménagers, les eaux usées et la captation du méthane restent constants.
 - Les tonnes sont celles des sites de traitement du territoire (hypothèse `wasteScope`), pas celles qu'il produit.
 - Les limites de chaque levier demandé s'appliquent aussi.

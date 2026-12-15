@@ -120,14 +120,20 @@ const INVENTORY_LIMIT =
 // Source : choix de conception, non validé : le hors périmètre est l'inventaire moins la part calculée par les leviers, annoncé à la suite de la source
 const OUT_OF_SCOPE_DEDUCTION = 'le hors périmètre est l’inventaire moins la part calculée par les leviers (leverScopeEmissions)'
 
-function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scopeNote?: string): AppliedAssumptions {
+type InventoryScope = {
+  readonly note?: string | undefined
+  readonly limit?: string | undefined
+}
+
+function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scope: InventoryScope = {}): AppliedAssumptions {
   if (inventory === undefined) return {}
-  const deduction = scopeNote === undefined ? OUT_OF_SCOPE_DEDUCTION : `${OUT_OF_SCOPE_DEDUCTION} ; ${scopeNote}`
+  const deduction = scope.note === undefined ? OUT_OF_SCOPE_DEDUCTION : `${OUT_OF_SCOPE_DEDUCTION} ; ${scope.note}`
+  const limit = scope.limit === undefined ? `${INVENTORY_LIMIT}. ${inventory.limit}` : `${INVENTORY_LIMIT}. ${scope.limit}. ${inventory.limit}`
   return {
     inventoryAtDate: {
       value: toOutput(inventory.emissions),
       source: `${inventory.description} ; ${deduction}`,
-      limit: `${INVENTORY_LIMIT}. ${inventory.limit}`,
+      limit,
     },
   }
 }
@@ -143,4 +149,4 @@ export {
   toInventoryAtDate,
   transportInventaireADateSchema,
 }
-export type { InventaireADate, ResolvedInventory }
+export type { InventaireADate, InventoryScope, ResolvedInventory }
