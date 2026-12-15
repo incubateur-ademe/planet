@@ -52,7 +52,7 @@ describe('combineResidentialLevers', () => {
       parameters: { renovation: RENOVATION, changementSystemeChauffage: CHANGEMENT, sobriete: SOBRIETE },
     })._unsafeUnwrap()
     expect(result).toEqual({
-      baselineEmissions: '624.17',
+      leverScopeEmissions: '624.17',
       reduction: '390.64',
       steps: [
         { lever: 'residentiel_renovation', reduction: '98.9', cumulativeReduction: '98.9' },
@@ -109,7 +109,7 @@ describe('combineResidentialLevers', () => {
   it('renvoie une réduction nulle sans levier', () => {
     expect(
       combineResidentialLevers({ state: STATE, defaultGasFactorReduction: toBig('0'), housingSurfaces: undefined, parameters: {} })._unsafeUnwrap(),
-    ).toEqual({ baselineEmissions: '624.17', reduction: '0', steps: [] })
+    ).toEqual({ leverScopeEmissions: '624.17', reduction: '0', steps: [] })
   })
 
   it('ignore la rénovation sans surfaces de logements', () => {
@@ -261,7 +261,7 @@ describe('combineResidentialLevers, détail de la projection (documentation, fig
   }
 
   function afterLevers(result: ReturnType<typeof projectWith>) {
-    return toBig(result.baselineEmissions ?? '').minus(result.reduction)
+    return toBig(result.leverScopeEmissions ?? '').minus(result.reduction)
   }
 
   it('détaille les évolutions comme les barres de la figure 8-3 : surface habitée, mix électrique et gazier, réseaux de chaleur, effet rebond', () => {

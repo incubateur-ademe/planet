@@ -42,7 +42,7 @@ function projectionOf(scenario: Scenario, extra: object) {
 describe('createDefaultCombiner, inventaire à date saisi (documentation fonctionnelle, 6.3)', () => {
   it.each(SCENARIOS)('renvoie la première colonne et sépare la part des leviers du hors périmètre, sans projection, pour $id', (scenario) => {
     const result = withInventory(scenario)._unsafeUnwrap()
-    const outOfScope = toBig('50000000').minus(result.baselineEmissions ?? '')
+    const outOfScope = toBig('50000000').minus(result.leverScopeEmissions ?? '')
     expect(result.inventoryAtDate).toEqual({
       source: 'saisie',
       emissions: '50000000',
@@ -65,7 +65,7 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
 
   it.each(SCENARIOS)('renvoie un hors périmètre négatif quand l’inventaire est inférieur à la part des leviers, pour $id', (scenario) => {
     const result = withInventory(scenario, { source: 'saisie', emissions: '0' })._unsafeUnwrap()
-    expect(result.inventoryAtDate?.outOfScopeEmissions).toBe(toBig(result.baselineEmissions ?? '').negated().toFixed())
+    expect(result.inventoryAtDate?.outOfScopeEmissions).toBe(toBig(result.leverScopeEmissions ?? '').negated().toFixed())
   })
 
   it.each(SCENARIOS)('refuse un inventaire négatif, avec un exemple, pour $id', (scenario) => {
@@ -81,7 +81,7 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
   })
 
   it.each(PROJECTED_SCENARIOS)('projette le hors périmètre déduit comme un hors périmètre saisi du même montant pour $id', (scenario) => {
-    const inScope = withInventory(scenario)._unsafeUnwrap().baselineEmissions ?? ''
+    const inScope = withInventory(scenario)._unsafeUnwrap().leverScopeEmissions ?? ''
     const deduced = withInventory(scenario, INVENTORY, projectionOf(scenario, {}))._unsafeUnwrap().projection
     const entered = combine({
       id: scenario.id,

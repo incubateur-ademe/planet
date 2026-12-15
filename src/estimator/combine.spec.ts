@@ -80,11 +80,11 @@ describe('createCombiner, scenario_dechets', () => {
     )._unsafeUnwrap()
     expect({
       reduction: result.reduction,
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       steps: result.steps,
     }).toEqual({
       reduction: '120.65',
-      baselineEmissions: '599',
+      leverScopeEmissions: '599',
       steps: [
         { lever: 'dechets_mode_de_traitement', reduction: '67.5', cumulativeReduction: '67.5' },
         { lever: 'dechets_sobriete', reduction: '53.15', cumulativeReduction: '120.65' },
@@ -160,7 +160,7 @@ describe('createCombiner, scenario_dechets', () => {
 
   it('ne retire rien et ne renvoie aucune étape sans aucun levier', () => {
     const result = combine(scenario({}))._unsafeUnwrap()
-    expect([result.reduction, result.baselineEmissions, result.steps]).toEqual(['0', '599', []])
+    expect([result.reduction, result.leverScopeEmissions, result.steps]).toEqual(['0', '599', []])
   })
 
   it('additionne les communes d’un département et d’une région', () => {
@@ -245,7 +245,7 @@ describe('createCombiner, scenario_dechets', () => {
     const result = combine(
       scenario({ sobriete: { fractionReduction: '0.1' } }, { level: 'epci', code: '200000003' }),
     )._unsafeUnwrap()
-    expect([result.reduction, result.baselineEmissions]).toEqual(['0', '0'])
+    expect([result.reduction, result.leverScopeEmissions]).toEqual(['0', '0'])
   })
 
   it('refuse un territoire absent de la géographie', () => {
@@ -510,11 +510,11 @@ describe('createCombiner, scenario_marchandises', () => {
     const result = combineFreight(freightScenario(ALL_FREIGHT_LEVERS))._unsafeUnwrap()
     expect({
       reduction: result.reduction,
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       steps: result.steps,
     }).toEqual({
       reduction: '27.3',
-      baselineEmissions: '67.87',
+      leverScopeEmissions: '67.87',
       steps: [
         { lever: 'transport_marchandises_sobriete_logistique', reduction: '6.79', cumulativeReduction: '6.79' },
         { lever: 'transport_marchandises_report_modal', reduction: '5.94', cumulativeReduction: '12.73' },
@@ -579,7 +579,7 @@ describe('createCombiner, scenario_marchandises', () => {
 
   it('ne retire rien et ne renvoie aucune étape sans aucun levier', () => {
     const result = combineFreight(freightScenario({}))._unsafeUnwrap()
-    expect([result.reduction, result.baselineEmissions, result.steps]).toEqual(['0', '67.87', []])
+    expect([result.reduction, result.leverScopeEmissions, result.steps]).toEqual(['0', '67.87', []])
   })
 
   it('retire les t.km de cyclo-logistique de la route courante : 28,91 tCO2e pour 400 000 t.km', () => {
@@ -1065,11 +1065,11 @@ describe('createCombiner, scenario_personnes', () => {
   it('enchaîne les quatre leviers : 6 878,8 − 2 556,2 = 4 322,6 tCO2e évitées', () => {
     const result = combinePassengers(passengerScenario(ALL_PASSENGER_LEVERS))._unsafeUnwrap()
     expect({
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       reduction: result.reduction,
       steps: result.steps,
     }).toEqual({
-      baselineEmissions: '6878.8',
+      leverScopeEmissions: '6878.8',
       reduction: '4322.6',
       steps: [
         { lever: 'transport_personnes_sobriete_deplacements', reduction: '687.88', cumulativeReduction: '687.88' },
@@ -1118,7 +1118,7 @@ describe('createCombiner, scenario_personnes', () => {
 
   it('renvoie une réduction nulle sans aucun bloc, avec la part ferroviaire par défaut de 24 % : 6 895,63 tCO2e au départ', () => {
     expect(combinePassengers(passengerScenario({}))._unsafeUnwrap()).toMatchObject({
-      baselineEmissions: '6895.63',
+      leverScopeEmissions: '6895.63',
       reduction: '0',
       steps: [],
     })
