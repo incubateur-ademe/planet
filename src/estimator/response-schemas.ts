@@ -103,12 +103,15 @@ const inventoryAtDateSchema = z.strictObject({
     .exactOptional()
     .meta({ description: 'Présent quand le bouquet des observatoires, demandé, ne publie pas le secteur pour l’EPCI : la valeur vient du CITEPA' }),
   emissions: decimalTextSchema.meta({ description: 'Inventaire à date saisi, tCO2e par an : la première colonne du graphique' }),
-  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : emissions moins baselineEmissions, négatif possible' }),
+  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : emissions moins leverScopeEmissions, négatif possible' }),
 })
 
 const combinationEstimateSchema = z.strictObject({
   reduction: decimalTextSchema.meta({ description: 'tCO2e évitées par an par les leviers du scénario, texte décimal' }),
-  baselineEmissions: decimalTextSchema.exactOptional(),
+  leverScopeEmissions: decimalTextSchema.exactOptional().meta({
+    description:
+      'Émissions à date du périmètre des leviers, avant tout levier, tCO2e par an : la part de l’inventaire que les leviers calculent ; absentes pour l’agriculture et l’UTCATF',
+  }),
   inventoryAtDate: inventoryAtDateSchema.exactOptional(),
   steps: z.array(combinationStepSchema).readonly(),
   projection: populationProjectionSchema.exactOptional(),

@@ -135,17 +135,17 @@ function combineResidentialLevers({
       stages: [...renovation, ...changement, ...sobrieteStages(parameters)],
       calculateReduction: calculateResidentialEmissionsReduction,
     })
-    const inScopeEmissions = calculateResidentialEmissions(state)
+    const leverScopeEmissions = calculateResidentialEmissions(state)
     const { projection } = parameters
     const combination: LeverCombination = {
-      baselineEmissions: toOutput(inScopeEmissions),
-      ...toInventoryAtDate({ inventory, inScopeEmissions }),
+      leverScopeEmissions: toOutput(leverScopeEmissions),
+      ...toInventoryAtDate({ inventory, leverScopeEmissions }),
       reduction: toOutput(calculateResidentialEmissionsReduction({ before: state, after: chain.final })),
       steps: chain.steps,
     }
     if (projection === undefined) return combination
     const outOfScopeEmissions =
-      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventory, inScopeEmissions })
+      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventory, leverScopeEmissions })
     const residentDensification = projection.densificationResidents ?? NO_DENSIFICATION
     const habitedSurfaceFactor = calculateHabitedSurfaceFactor({
       populationEvolution: projection.evolutionPopulation,

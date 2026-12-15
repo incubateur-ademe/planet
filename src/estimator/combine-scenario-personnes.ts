@@ -329,7 +329,7 @@ function combineScenarioPersonnes({
         })
         const deducedOutOfScope = deduceOutOfScopeEmissions({
           inventory,
-          inScopeEmissions: calculatePassengerEmissions(state),
+          leverScopeEmissions: calculatePassengerEmissions(state),
         })
         return resolvePassengerOutOfScope({ dataSource, projection: parameters.projection, deducedOutOfScope }).map(
           (outOfScope) => {

@@ -218,7 +218,7 @@ function combineScenarioMarchandises({
       .andThen(([goodsTransport, inventory]) => {
         const deducedOutOfScope = deduceOutOfScopeEmissions({
           inventory,
-          inScopeEmissions: calculateFreightEmissions(toFreightState(goodsTransport)),
+          leverScopeEmissions: calculateFreightEmissions(toFreightState(goodsTransport)),
         })
         return Result.combine([
           readHorizonProjection({

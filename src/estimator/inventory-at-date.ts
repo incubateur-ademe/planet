@@ -83,20 +83,20 @@ const INVENTORY_OUT_OF_SCOPE_PAIR_RULE = {
 
 function deduceOutOfScopeEmissions({
   inventory,
-  inScopeEmissions,
+  leverScopeEmissions,
 }: {
   inventory: ResolvedInventory | undefined
-  inScopeEmissions: BigNumber
+  leverScopeEmissions: BigNumber
 }): BigNumber | undefined {
-  return inventory?.emissions.minus(inScopeEmissions)
+  return inventory?.emissions.minus(leverScopeEmissions)
 }
 
 function toInventoryAtDate({
   inventory,
-  inScopeEmissions,
+  leverScopeEmissions,
 }: {
   inventory: ResolvedInventory | undefined
-  inScopeEmissions: BigNumber
+  leverScopeEmissions: BigNumber
 }): { inventoryAtDate?: InventoryAtDate } {
   if (inventory === undefined) return {}
   return {
@@ -105,7 +105,7 @@ function toInventoryAtDate({
       ...(inventory.year === undefined ? {} : { year: inventory.year }),
       ...(inventory.fallback === undefined ? {} : { fallback: inventory.fallback }),
       emissions: toOutput(inventory.emissions),
-      outOfScopeEmissions: toOutput(inventory.emissions.minus(inScopeEmissions)),
+      outOfScopeEmissions: toOutput(inventory.emissions.minus(leverScopeEmissions)),
     },
   }
 }
@@ -115,7 +115,7 @@ const INVENTORY_LIMIT =
   'La part calculée par les leviers ne retombe pas exactement sur l’inventaire : ses années et ses conventions diffèrent (les trajets domicile-travail des actifs du territoire, les déchets au lieu de traitement, les tonnes.km rapportées à la région). Le hors périmètre déduit peut donc être négatif ; il est renvoyé tel quel'
 
 // Source : choix de conception, non validé : le hors périmètre est l'inventaire moins la part calculée par les leviers, annoncé à la suite de la source
-const OUT_OF_SCOPE_DEDUCTION = 'le hors périmètre est l’inventaire moins la part calculée par les leviers (baselineEmissions)'
+const OUT_OF_SCOPE_DEDUCTION = 'le hors périmètre est l’inventaire moins la part calculée par les leviers (leverScopeEmissions)'
 
 function toInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
   if (inventory === undefined) return {}

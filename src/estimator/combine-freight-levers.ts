@@ -147,10 +147,10 @@ function combineFreightLevers({
     calculateReduction: calculateFreightEmissionsReduction,
   })
   const totalReduction = calculateFreightEmissionsReduction({ before: state, after: chain.final })
-  const inScopeEmissions = calculateFreightEmissions(state)
+  const leverScopeEmissions = calculateFreightEmissions(state)
   const combination: LeverCombination = {
-    baselineEmissions: toOutput(inScopeEmissions),
-    ...toInventoryAtDate({ inventory, inScopeEmissions }),
+    leverScopeEmissions: toOutput(leverScopeEmissions),
+    ...toInventoryAtDate({ inventory, leverScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }
