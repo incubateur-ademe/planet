@@ -10,6 +10,7 @@ import type { UnknownTerritory } from '../../domain/territory-index.ts'
 import { calculateResidentielRenovationReduction } from './calculate-residentiel-renovation-reduction.ts'
 import { readHousingSurfaces } from '../../application/residential-consumption/read-housing-surfaces.ts'
 import type { ResidentielRenovationRequest } from './residentiel-renovation-request.ts'
+import { resolveRenovatedFractions } from './resolve-renovated-fractions.ts'
 import { toAppliedAssumptions } from './to-applied-assumptions.ts'
 
 function estimate(
@@ -23,12 +24,12 @@ function estimate(
           (housingSurfaces) =>
             toEstimateResult(
               calculateResidentielRenovationReduction({
-                renovatedParcFraction: parameters.fractionParcRenove,
+                renovatedFractions: resolveRenovatedFractions(parameters),
                 consumption,
                 housingSurfaces,
                 heatEmissionFactor,
               }),
-              toAppliedAssumptions(),
+              toAppliedAssumptions(parameters),
             ),
         ),
     ),

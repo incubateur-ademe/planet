@@ -6,6 +6,7 @@ Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). 
 
 ### Ajouts
 
+- **Rénovation par type de logement** : `residentiel_renovation` et le bloc `renovation` de `scenario_residentiel` acceptent `fractionParcRenoveParType` (`individuel`, `collectifPrive`, `collectifSocial`) au lieu de `fractionParcRenove`, comme le permet la documentation (7.2.2.2). Un type absent n'est pas rénové ; l'hypothèse `renovatedParcByType` l'annonce.
 - **Inventaire à date** (`inventaireADate`) dans `scenario_personnes`, `scenario_marchandises`, `scenario_residentiel` et `scenario_dechets` : l'inventaire territorial du secteur, saisi (`{ source: 'saisie', emissions }`). La réponse ajoute `inventoryAtDate` (`emissions`, `inScopeEmissions`, `outOfScopeEmissions`), la première colonne du graphique en cascade et son partage entre la part des leviers et le hors périmètre, avec ou sans projection. Avec `projection`, le hors périmètre déduit est projeté comme `emissionsHorsPerimetre`, constant pour les déchets. Il s'exclut avec `emissionsHorsPerimetre` et `emissionsHorsPerimetreParVehicule`.
 
 ### Changements cassants

@@ -58,7 +58,11 @@ function reduction({
   heatEmissionFactor?: string
 }): string {
   return calculateResidentielRenovationReduction({
-    renovatedParcFraction: quantity<'Fraction'>(renovated),
+    renovatedFractions: {
+      house: quantity<'Fraction'>(renovated),
+      privateApartment: quantity<'Fraction'>(renovated),
+      socialApartment: quantity<'Fraction'>(renovated),
+    },
     consumption: consumptionOf(vectors),
     housingSurfaces: surfacesOf({ shares: eligible, total: surface }),
     heatEmissionFactor: quantity<'KgCo2ePerKwh'>(heatEmissionFactor),

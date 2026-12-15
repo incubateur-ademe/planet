@@ -34,8 +34,9 @@ La cellule « Formule » du tableur est vide (« Réduction GES = »). La formul
 | Entrée | Unité | Bornes |
 |---|---|---|
 | `fractionParcRenove` | fraction du parc | 0 à 1 |
+| `fractionParcRenoveParType` : `individuel`, `collectifPrive`, `collectifSocial` | fraction de chaque type | 0 à 1 |
 
-Obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`F19` et `E19` valent 0). La documentation (p. 54) permet aussi une part par typologie de logement : non reprise (choix 5).
+L'une ou l'autre forme, obligatoire, sans valeur par défaut ni valeur de la SNBC 3 (`F19` et `E19` valent 0). Par type, au moins un type ; un type absent n'est pas rénové (choix 5).
 
 ## Constantes
 
@@ -57,7 +58,7 @@ Aucun jeu propre. La consommation vient de `src/application/residential-consumpt
 | 2 | Maisons et appartements d'avant 1971 : « après » = 65 % de « avant » | documentation p. 54 ; `A34` |
 | 3 | Collectifs d'après 1971 (privé et social, 1971-2005 et après 2005) : leur consommation par m² après rénovation est plafonnée au niveau BBC rénovation, 110 kWhEP/m²/an et 11 kgCO2e/m²/an | documentation p. 54 : « alignées sur les exigences BBC rénovation » ; seuils : tableur `B13` ; interprétation nouvelle : la documentation ne donne ni la formule (équation 7, image) ni les coefficients d'énergie primaire, 1,9 pour l'électricité et 1 pour les autres énergies sont les coefficients du DPE en vigueur, choix de conception, non validé, non relu sur Légifrance ; le plafond d'émissions est évalué avec les facteurs d'émission de la documentation (7.2.1.2), non ceux du DPE ; la consommation avant rénovation est celle du territoire pour l'énergie, la même pour tous ses logements |
 | 4 | La part éligible d'un vecteur sans logement chauffé à ce combustible vaut 0 | choix de conception, non validé |
-| 5 | Une seule part de parc rénové pour tous les types | documentation p. 54 : « par défaut de façon homogène » |
+| 5 | Une part de parc rénové pour tout le parc (`fractionParcRenove`), ou une par type de logement (`fractionParcRenoveParType` : maison, appartement privé, appartement social, depuis le 2026-12-14) ; un type absent n'est pas rénové | documentation 7.2.2.2 : « par défaut de façon homogène […] il peut également être défini spécifiquement pour chaque typologie de logement » ; types de 7.2.1.1 (collectif privé, collectif social, maison) ; le tableur n'a qu'une part (`A19`) ; la définition des fonctionnalités attendues (collectif ou individuel × énergie × période) n'est pas reprise : sans CEREN, l'énergie et la période ne changent pas la consommation par m² d'un type |
 | 6 | Climatisation non comptée | documentation p. 51 : chauffage et ECS ; le tableur ajoute la climatisation (`B13`), 2,6 TWh d'électricité en 2024 |
 | 7 | Bois : consommation de base 0, rien à rénover | documentation pp. 52-53 : l'INSEE n'a pas de bois ; limite reconnue |
 | 8 | Territoire sans réseau de chaleur : facteur de la chaleur nul | comme `residentiel_sobriete` (choix 15) |
