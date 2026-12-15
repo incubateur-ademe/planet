@@ -20,6 +20,7 @@ import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-g
 import { toInventoryAssumptions } from './inventory-at-date.ts'
 import { resolveInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
+import { toResidentialScopeNote } from './residential-inventory-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -235,7 +236,7 @@ function combineScenarioResidentiel({
         statuses,
         appliedAssumptions: {
           ...toResidentielAssumptions({ parameters, defaultGasShare }),
-          ...toInventoryAssumptions(inventory),
+          ...toInventoryAssumptions(inventory, toResidentialScopeNote(inventory)),
         },
         scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
         liftedLimits: [],

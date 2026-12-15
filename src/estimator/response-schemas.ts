@@ -103,7 +103,13 @@ const inventoryAtDateSchema = z.strictObject({
     .exactOptional()
     .meta({ description: 'Présent quand le bouquet des observatoires, demandé, ne publie pas le secteur pour l’EPCI : la valeur vient du CITEPA' }),
   emissions: decimalTextSchema.meta({ description: 'Inventaire à date saisi, tCO2e par an : la première colonne du graphique' }),
-  outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : emissions moins leverScopeEmissions, négatif possible' }),
+  notInInventoryEmissions: decimalTextSchema.exactOptional().meta({
+    description:
+      'Émissions comptées par les leviers mais absentes du secteur de l’inventaire, tCO2e par an : l’électricité et la chaleur des réseaux du résidentiel avec le CITEPA, qui les range dans son secteur Energie',
+  }),
+  outOfScopeEmissions: decimalTextSchema.meta({
+    description: 'Hors périmètre : emissions moins (leverScopeEmissions moins notInInventoryEmissions), négatif possible',
+  }),
 })
 
 const combinationEstimateSchema = z.strictObject({

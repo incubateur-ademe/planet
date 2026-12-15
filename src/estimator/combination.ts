@@ -101,6 +101,7 @@ type InventoryAtDate = {
   readonly year?: string
   readonly fallback?: true
   readonly emissions: string
+  readonly notInInventoryEmissions?: string
   readonly outOfScopeEmissions: string
 }
 

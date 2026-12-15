@@ -81,31 +81,34 @@ const INVENTORY_OUT_OF_SCOPE_PAIR_RULE = {
   params: { code: 'invalid_combination' },
 }
 
-function deduceOutOfScopeEmissions({
-  inventory,
-  leverScopeEmissions,
-}: {
+type InventoryComparison = {
   inventory: ResolvedInventory | undefined
   leverScopeEmissions: BigNumber
-}): BigNumber | undefined {
-  return inventory?.emissions.minus(leverScopeEmissions)
+  notInInventoryEmissions?: BigNumber | undefined
 }
 
-function toInventoryAtDate({
-  inventory,
+function calculateComparedLeverEmissions({
   leverScopeEmissions,
-}: {
-  inventory: ResolvedInventory | undefined
-  leverScopeEmissions: BigNumber
-}): { inventoryAtDate?: InventoryAtDate } {
+  notInInventoryEmissions,
+}: Omit<InventoryComparison, 'inventory'>): BigNumber {
+  return notInInventoryEmissions === undefined ? leverScopeEmissions : leverScopeEmissions.minus(notInInventoryEmissions)
+}
+
+function deduceOutOfScopeEmissions({ inventory, ...comparison }: InventoryComparison): BigNumber | undefined {
+  return inventory?.emissions.minus(calculateComparedLeverEmissions(comparison))
+}
+
+function toInventoryAtDate({ inventory, ...comparison }: InventoryComparison): { inventoryAtDate?: InventoryAtDate } {
   if (inventory === undefined) return {}
+  const { notInInventoryEmissions } = comparison
   return {
     inventoryAtDate: {
       source: inventory.source,
       ...(inventory.year === undefined ? {} : { year: inventory.year }),
       ...(inventory.fallback === undefined ? {} : { fallback: inventory.fallback }),
       emissions: toOutput(inventory.emissions),
-      outOfScopeEmissions: toOutput(inventory.emissions.minus(leverScopeEmissions)),
+      ...(notInInventoryEmissions === undefined ? {} : { notInInventoryEmissions: toOutput(notInInventoryEmissions) }),
+      outOfScopeEmissions: toOutput(inventory.emissions.minus(calculateComparedLeverEmissions(comparison))),
     },
   }
 }
@@ -117,12 +120,13 @@ const INVENTORY_LIMIT =
 // Source : choix de conception, non validé : le hors périmètre est l'inventaire moins la part calculée par les leviers, annoncé à la suite de la source
 const OUT_OF_SCOPE_DEDUCTION = 'le hors périmètre est l’inventaire moins la part calculée par les leviers (leverScopeEmissions)'
 
-function toInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scopeNote?: string): AppliedAssumptions {
   if (inventory === undefined) return {}
+  const deduction = scopeNote === undefined ? OUT_OF_SCOPE_DEDUCTION : `${OUT_OF_SCOPE_DEDUCTION} ; ${scopeNote}`
   return {
     inventoryAtDate: {
       value: toOutput(inventory.emissions),
-      source: `${inventory.description} ; ${OUT_OF_SCOPE_DEDUCTION}`,
+      source: `${inventory.description} ; ${deduction}`,
       limit: `${INVENTORY_LIMIT}. ${inventory.limit}`,
     },
   }

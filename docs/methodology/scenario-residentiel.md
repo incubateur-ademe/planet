@@ -84,6 +84,7 @@ Avec une projection de +5 % de population : émissions projetées 245,21 tCO2e (
 ## Limites
 
 - Projection : surface habitée et évolutions saisies (mix électrique, mix gazier, réseaux de chaleur, effet rebond) ; **l'effet rebond s'applique à toute la consommation restante**, alors que le tableur le rattache aux logements rénovés ; les bâtiments neufs ne sont pas projetés ; le hors périmètre ne l'est que s'il est saisi (`emissionsHorsPerimetre`), avec la population.
-- Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas dans les données du paquet : il se saisit.
+- Le hors périmètre résidentiel (fuites de gaz fluoré, produits domestiques, engins domestiques) n'est pas dans les données du paquet : il se saisit, ou se déduit de `inventaireADate`.
+- Avec l'inventaire du CITEPA, le hors périmètre déduit compare l'inventaire à la part des leviers sans l'électricité ni la chaleur des réseaux, que le secteur Résidentiel du CITEPA range dans son secteur Energie ; ces émissions sont renvoyées dans `inventoryAtDate.notInInventoryEmissions`. Région 84 : 779 836,85 tCO2e, hors périmètre de 2 539 624,48 tCO2e au lieu de 1 759 787,63.
 - Le tertiaire n'est pas couvert ; ni les effets du climat sur les consommations, ni les interactions entre logement et UTCATF (artificialisation par les logements neufs) ne sont modélisés.
 - Les limites de chaque levier s'appliquent aussi.
