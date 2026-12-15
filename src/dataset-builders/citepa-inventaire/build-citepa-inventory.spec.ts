@@ -17,9 +17,9 @@ const REGION_84_2021 = [
 const LEVEL = { sourceCodeColumn: 'geocode_region', codeColumn: 'code_region' } as const
 
 describe('buildCitepaInventory', () => {
-  it('écrit une ligne par territoire pour 2021, avec le transport, le résidentiel et les déchets', () => {
+  it('écrit une ligne par territoire pour 2021, avec le transport, le résidentiel, les déchets et l’agriculture', () => {
     const build = buildCitepaInventory({ ...LEVEL, sourceCsv: source(REGION_84_2021) })._unsafeUnwrap()
-    expect(build.csv).toBe('code_region,transports_tco2e,residentiel_tco2e,dechets_tco2e\n84,1000.5,200,30\n')
+    expect(build.csv).toBe('code_region,transports_tco2e,residentiel_tco2e,dechets_tco2e,agriculture_tco2e\n84,1000.5,200,30,999\n')
   })
 
   it('ignore les autres années', () => {
@@ -33,11 +33,13 @@ describe('buildCitepaInventory', () => {
       '2021-01-01,11,Île-de-France,Transports,1',
       '2021-01-01,11,Île-de-France,Résidentiel,2',
       '2021-01-01,11,Île-de-France,Déchets,3',
+      '2021-01-01,11,Île-de-France,Agriculture,4',
     ]
     expect(buildCitepaInventory({ ...LEVEL, sourceCsv: source(rows) })._unsafeUnwrap().totals).toEqual({
       transports_tco2e: '1001.5',
       residentiel_tco2e: '202',
       dechets_tco2e: '33',
+      agriculture_tco2e: '1003',
     })
   })
 

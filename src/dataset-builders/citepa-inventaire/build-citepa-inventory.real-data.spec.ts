@@ -27,13 +27,14 @@ describe('buildCitepaInventory, inventaire territorialisé du CITEPA en 2021', (
     expect(rows).toHaveLength(count)
   })
 
-  it('donne à la région 84 en 2021 16,67 MtCO2e de transport, 6,45 de résidentiel et 2,51 de déchets', () => {
+  it('donne à la région 84 en 2021 16,67 MtCO2e de transport, 6,45 de résidentiel, 2,51 de déchets et 7,89 d’agriculture', () => {
     const rows = createCsvDataSource(dataDirectory).rows('citepa-inventaire/regions')._unsafeUnwrap()
     const row = rows.find((candidate) => candidate['code_region'] === '84')
-    expect([row?.['transports_tco2e'], row?.['residentiel_tco2e'], row?.['dechets_tco2e']].map((value) => value?.replace('.', '').slice(0, 3))).toEqual([
+    expect([row?.['transports_tco2e'], row?.['residentiel_tco2e'], row?.['dechets_tco2e'], row?.['agriculture_tco2e']].map((value) => value?.replace('.', '').slice(0, 3))).toEqual([
       '166',
       '644',
       '250',
+      '789',
     ])
   })
 })
