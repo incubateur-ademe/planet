@@ -105,7 +105,7 @@ type InventoryAtDate = {
 }
 
 type LeverCombination = {
-  readonly baselineEmissions?: string
+  readonly leverScopeEmissions?: string
   readonly inventoryAtDate?: InventoryAtDate
   readonly reduction: string
   readonly steps: readonly CombinationStep[]
@@ -125,7 +125,7 @@ type ScenarioOutcome = {
 
 type CombinationEstimate = {
   readonly reduction: string
-  readonly baselineEmissions?: string
+  readonly leverScopeEmissions?: string
   readonly inventoryAtDate?: InventoryAtDate
   readonly steps: readonly CombinationStep[]
   readonly projection?: PopulationProjection

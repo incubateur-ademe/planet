@@ -51,7 +51,7 @@
 
 - **Paramètres** : tous les leviers des six scénarios sont en français. Les messages d'erreur de validation sont en français, avec un exemple. Les détails techniques des erreurs de données (`invalid_dataset`, `missing_data`) restent en anglais.
 - **`reduction` et `projection` ne sont pas comparables** : l'un est à date, l'autre à l'horizon. `projection.horizonYear` n'existe que pour les marchandises ; le scénario Déchets ne nomme pas son horizon.
-- **`baselineEmissions` est facultatif** : absent pour l'agriculture et l'UTCATF.
+- **`leverScopeEmissions` est facultatif** : absent pour l'agriculture et l'UTCATF.
 - **Écart d'arrondi de 0,01** possible entre la somme des `steps` et `reduction`.
 - **Réponse lourde** : `limits` et `appliedAssumptions` pèsent plus que les chiffres, avec des doublons de sens entre limites de leviers (« Cyclologistique » et « Cyclologistique sans effet positif »).
 - **Types d'entrée non exportés** : un consommateur TypeScript passe par `unknown`.

@@ -46,7 +46,7 @@ describe('sumLevers', () => {
 
   it('n’annonce pas d’émissions de départ : les leviers indépendants ne les exposent pas', () => {
     const result = sumLevers([lever({ id: 'haies', reduction: '1' })])._unsafeUnwrap()
-    expect(result.combination).not.toHaveProperty('baselineEmissions')
+    expect(result.combination).not.toHaveProperty('leverScopeEmissions')
   })
 
   it('renvoie une réduction nulle sans levier', () => {

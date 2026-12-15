@@ -67,16 +67,16 @@ function combineWasteLevers({
     calculateReduction: calculateWasteEmissionsReduction,
   })
   const totalReduction = calculateWasteEmissionsReduction({ before: wasteTypes, after: chain.final })
-  const inScopeEmissions = calculateWasteEmissions(wasteTypes)
+  const leverScopeEmissions = calculateWasteEmissions(wasteTypes)
   const { projection } = parameters
   const combination: LeverCombination = {
-    baselineEmissions: toOutput(inScopeEmissions),
-    ...toInventoryAtDate({ inventory, inScopeEmissions }),
+    leverScopeEmissions: toOutput(leverScopeEmissions),
+    ...toInventoryAtDate({ inventory, leverScopeEmissions }),
     reduction: toOutput(totalReduction),
     steps: chain.steps,
   }
   if (projection === undefined) return combination
-  const outOfScopeEmissions = deduceOutOfScopeEmissions({ inventory, inScopeEmissions })
+  const outOfScopeEmissions = deduceOutOfScopeEmissions({ inventory, leverScopeEmissions })
   return {
     ...combination,
     projection: {

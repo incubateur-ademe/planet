@@ -27,12 +27,12 @@ describe('createDefaultCombiner', () => {
     })._unsafeUnwrap()
     expect({
       reduction: result.reduction,
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       steps: result.steps,
       status: result.status,
     }).toEqual({
       reduction: '196173.69',
-      baselineEmissions: '814650.09',
+      leverScopeEmissions: '814650.09',
       steps: [
         { lever: 'dechets_mode_de_traitement', reduction: '60211.95', cumulativeReduction: '60211.95' },
         { lever: 'dechets_sobriete', reduction: '135961.75', cumulativeReduction: '196173.69' },
@@ -84,7 +84,7 @@ describe('createDefaultCombiner', () => {
       territory: TERRITORY,
       parameters: { modeDeTraitement: MODE_DE_TRAITEMENT, projection: { evolutionPopulation: '0.04', anneeHorizon: 2030 } },
     })._unsafeUnwrap()
-    const afterLevers = toBig(result.baselineEmissions ?? '').minus(result.reduction)
+    const afterLevers = toBig(result.leverScopeEmissions ?? '').minus(result.reduction)
     const expected = afterLevers.minus(result.projection?.projectedEmissions ?? '')
     const steps = result.projection?.steps ?? []
     expect(steps.map(({ evolution }) => evolution)).toEqual(['population'])
@@ -104,11 +104,11 @@ describe('createDefaultCombiner, scenario_marchandises', () => {
     const result = combine({ id: 'scenario_marchandises', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     expect({
       reduction: result.reduction,
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
     }).toEqual({
       reduction: '1785686.09',
-      baselineEmissions: '3864101.72',
+      leverScopeEmissions: '3864101.72',
       steps: [
         ['386410.17', '386410.17'],
         ['368397.45', '754807.63'],
@@ -207,12 +207,12 @@ describe('createDefaultCombiner, scenario_personnes', () => {
     const result = combine({ id: 'scenario_personnes', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     expect({
       reduction: result.reduction,
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
       datasets: result.datasets.map(({ dataset }) => dataset),
     }).toEqual({
       reduction: '1094728.73',
-      baselineEmissions: '1762346.74',
+      leverScopeEmissions: '1762346.74',
       steps: [
         ['176234.67', '176234.67'],
         ['163241.4', '339476.07'],
@@ -261,7 +261,7 @@ describe('createDefaultCombiner, scenario_personnes', () => {
       territory: { level: 'departement', code: '69' },
       parameters: PARAMETERS,
     })._unsafeUnwrap()
-    expect([result.baselineEmissions, result.reduction, result.datasets.map(({ dataset }) => dataset)]).toEqual([
+    expect([result.leverScopeEmissions, result.reduction, result.datasets.map(({ dataset }) => dataset)]).toEqual([
       '372155.13',
       '232043.81',
       ['transport-personnes/departements'],
@@ -339,7 +339,7 @@ describe('createDefaultCombiner, scenario_personnes, évolutions saisies', () =>
 
   it('applique la consommation et les biocarburants de la SNBC3 : à population constante, moins d’émissions en 2030 qu’après les leviers', () => {
     const result = projected({})._unsafeUnwrap()
-    const afterLevers = toBig(result.baselineEmissions ?? '').minus(result.reduction)
+    const afterLevers = toBig(result.leverScopeEmissions ?? '').minus(result.reduction)
     expect(WITHOUT_EVOLUTION.isLessThan(afterLevers)).toBe(true)
   })
 
@@ -460,7 +460,7 @@ describe('createDefaultCombiner, scenario_agriculture', () => {
     })._unsafeUnwrap()
     const total = alone().reduce((sum, reduction) => sum.plus(reduction), toBig('0'))
     expect(result.reduction).toBe(total.toFixed())
-    expect(result).not.toHaveProperty('baselineEmissions')
+    expect(result).not.toHaveProperty('leverScopeEmissions')
   })
 
   it('calcule un EPCI sans l’élevage durable, que le registre ne calcule pas à ce niveau', () => {
@@ -1043,7 +1043,7 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     const result = combine({ id: 'scenario_utcatf', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     const total = alone().reduce((sum, reduction) => sum.plus(reduction), toBig('0'))
     expect(result.reduction).toBe(total.toFixed())
-    expect(result).not.toHaveProperty('baselineEmissions')
+    expect(result).not.toHaveProperty('leverScopeEmissions')
   })
 
   it('laisse inactifs les leviers sans bloc : seul le bois donne sa réduction', () => {
@@ -1316,13 +1316,13 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
   it('enchaîne les trois leviers sur les données livrées, région 84', () => {
     const result = combine({ id: 'scenario_residentiel', territory: TERRITORY, parameters: PARAMETERS })._unsafeUnwrap()
     expect({
-      baselineEmissions: result.baselineEmissions,
+      leverScopeEmissions: result.leverScopeEmissions,
       reduction: result.reduction,
       steps: result.steps.map(({ reduction, cumulativeReduction }) => [reduction, cumulativeReduction]),
       datasets: result.datasets.map(({ dataset }) => dataset),
       status: result.status,
     }).toEqual({
-      baselineEmissions: '4686750.91',
+      leverScopeEmissions: '4686750.91',
       reduction: '2153746.15',
       steps: [
         ['754753.66', '754753.66'],
@@ -1485,7 +1485,7 @@ describe('createDefaultCombiner, scenario_residentiel', () => {
       territory: { level: 'departement', code: '69' },
       parameters: PARAMETERS,
     })._unsafeUnwrap()
-    expect([result.baselineEmissions, result.reduction]).toEqual(['1147014.9', '557522.41'])
+    expect([result.leverScopeEmissions, result.reduction]).toEqual(['1147014.9', '557522.41'])
   })
 })
 
@@ -1605,8 +1605,8 @@ describe('createDefaultCombiner, détail de la projection (documentation, figure
     })._unsafeUnwrap()
   }
 
-  function afterLevers(result: { baselineEmissions?: string; reduction: string }) {
-    return toBig(result.baselineEmissions ?? '').minus(result.reduction)
+  function afterLevers(result: { leverScopeEmissions?: string; reduction: string }) {
+    return toBig(result.leverScopeEmissions ?? '').minus(result.reduction)
   }
 
   it('détaille la projection des personnes dans l’ordre de la figure 8-4 : population et emplois, consommation, mix électrique, biocarburants', () => {

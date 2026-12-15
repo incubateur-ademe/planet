@@ -10,7 +10,7 @@ Contrairement à Déchets, Marchandises et Personnes, aucun état n'est enchaîn
 
 ## Particularités
 
-- Les émissions de départ (`baselineEmissions`) ne sont pas renvoyées : les leviers n'exposent pas leurs émissions de départ.
+- Les émissions de départ (`leverScopeEmissions`) ne sont pas renvoyées : les leviers n'exposent pas leurs émissions de départ.
 - Les niveaux ne sont vérifiés que pour les leviers demandés : un EPCI sans élevage durable est calculé.
 - Les hypothèses appliquées des leviers sont réunies ; si deux leviers annoncent la même clé, la valeur du dernier l'emporte.
 ## Valeurs par défaut de la SNBC3
