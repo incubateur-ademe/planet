@@ -19,6 +19,10 @@ Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/). 
   - `scenario_residentiel` et `scenario_agriculture` : `decarbonationGaz`.
   - `scenario_utcatf` : `chutePuitsForestierNationaleTonnesCo2eParAn`. Les nouvelles forêts (`tonnesCo2eNouvellesForetsParAn`) restent saisissables, faute de puits en tCO2e par an dans la SNBC3.
 
+### Sécurité
+
+- **zod `^4.6.6`** au lieu de `^4.6.5` : la 4.6.5 peut épuiser la mémoire en validant une collection trop grande dont la taille est contrainte (GHSA-mrhx-c7xc-m3w5, corrigée en 4.6.6). Aucun schéma de requête du paquet n'a de collection ; la plage empêche seulement d'installer la version vulnérable avec le paquet.
+
 ## 0.2.0 (2026-12-03)
 
 ### Ajouts
