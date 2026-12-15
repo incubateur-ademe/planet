@@ -1,0 +1,136 @@
+{
+  "datasets": [
+    {
+      "file": "transports.csv",
+      "source": "Bouquet d’indicateurs communs Énergie-Climat des observatoires régionaux de l’énergie et du climat (OREC), version 2.5, publié par le Réseau des agences régionales de l’énergie et de l’environnement (RARE) sur data.gouv.fr : émissions de GES en approche cadastrale (scope 1 et 2), par EPCI, secteur Transport : transport routier (0101.0105) et autres transports (0101.0106), additionnés la même année ; personnes et marchandises ensemble. Pour chaque EPCI, la dernière année de 2021 à 2024 où le secteur est publié, sans valeur confidentielle ni vide ; un EPCI sans telle année est absent. Converti de kteq CO2 en tCO2e. Licence non indiquée sur data.gouv.fr. Construit par pnpm build:data:orec-bouquet",
+      "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+      "vintage": "bouquet v2.5 (2026-10-22), années 2021 à 2024 selon l’observatoire",
+      "retrievedOn": "2026-12-14",
+      "checksum": "f80cfa295877a9bc7ae3dfc70fd240c2d5c78f6329ae3353fb06ed367475e2fc",
+      "level": "epci",
+      "keyColumn": "code_epci",
+      "columns": [
+        {
+          "name": "code_epci",
+          "unit": "code SIREN de l’EPCI"
+        },
+        {
+          "name": "emissions_tco2e",
+          "unit": "tCO2e par an"
+        },
+        {
+          "name": "annee",
+          "unit": "année de l’inventaire retenue"
+        },
+        {
+          "name": "statut",
+          "unit": "consolidée ou provisoire, selon l’observatoire"
+        },
+        {
+          "name": "observatoire",
+          "unit": "nom de l’observatoire producteur"
+        }
+      ],
+      "controlTotals": {
+        "emissions_tco2e": "121828284.0751106"
+      },
+      "sources": [
+        {
+          "file": "sources/orec-emissions-ges-secteur-epci-2021-2024.csv",
+          "source": "Extraction du fichier bouquet-indicateur-orec-epci-emissions-ges-secteur-v2.5.csv de data.gouv.fr (empreinte sha256 du fichier d’origine : 365a81771b996c372046720eaa5978d3c8c02fe3c3a7154b252e67c7ec945d90) : lignes des indicateurs 0101.0101, 0101.0105, 0101.0106 et 0101.0110 des années 2021 et suivantes, inchangées, avec l’en-tête",
+          "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+          "retrievedOn": "2026-12-14",
+          "checksum": "d1bb3c9eff98369a546d9165e6f54df92e8c57c6636bba2cdb5fcc671abd1554"
+        }
+      ]
+    },
+    {
+      "file": "residentiel.csv",
+      "source": "Bouquet d’indicateurs communs Énergie-Climat des observatoires régionaux de l’énergie et du climat (OREC), version 2.5, publié par le Réseau des agences régionales de l’énergie et de l’environnement (RARE) sur data.gouv.fr : émissions de GES en approche cadastrale (scope 1 et 2), par EPCI, secteur Résidentiel (0101.0101). Pour chaque EPCI, la dernière année de 2021 à 2024 où le secteur est publié, sans valeur confidentielle ni vide ; un EPCI sans telle année est absent. Converti de kteq CO2 en tCO2e. Licence non indiquée sur data.gouv.fr. Construit par pnpm build:data:orec-bouquet",
+      "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+      "vintage": "bouquet v2.5 (2026-10-22), années 2021 à 2024 selon l’observatoire",
+      "retrievedOn": "2026-12-14",
+      "checksum": "2d69c899e649a46082a2e7fb9e2e6605c6f495d280c873289da26c6888d62fe3",
+      "level": "epci",
+      "keyColumn": "code_epci",
+      "columns": [
+        {
+          "name": "code_epci",
+          "unit": "code SIREN de l’EPCI"
+        },
+        {
+          "name": "emissions_tco2e",
+          "unit": "tCO2e par an"
+        },
+        {
+          "name": "annee",
+          "unit": "année de l’inventaire retenue"
+        },
+        {
+          "name": "statut",
+          "unit": "consolidée ou provisoire, selon l’observatoire"
+        },
+        {
+          "name": "observatoire",
+          "unit": "nom de l’observatoire producteur"
+        }
+      ],
+      "controlTotals": {
+        "emissions_tco2e": "41886837.836815"
+      },
+      "sources": [
+        {
+          "file": "sources/orec-emissions-ges-secteur-epci-2021-2024.csv",
+          "source": "Extraction du fichier bouquet-indicateur-orec-epci-emissions-ges-secteur-v2.5.csv de data.gouv.fr (empreinte sha256 du fichier d’origine : 365a81771b996c372046720eaa5978d3c8c02fe3c3a7154b252e67c7ec945d90) : lignes des indicateurs 0101.0101, 0101.0105, 0101.0106 et 0101.0110 des années 2021 et suivantes, inchangées, avec l’en-tête",
+          "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+          "retrievedOn": "2026-12-14",
+          "checksum": "d1bb3c9eff98369a546d9165e6f54df92e8c57c6636bba2cdb5fcc671abd1554"
+        }
+      ]
+    },
+    {
+      "file": "dechets.csv",
+      "source": "Bouquet d’indicateurs communs Énergie-Climat des observatoires régionaux de l’énergie et du climat (OREC), version 2.5, publié par le Réseau des agences régionales de l’énergie et de l’environnement (RARE) sur data.gouv.fr : émissions de GES en approche cadastrale (scope 1 et 2), par EPCI, secteur Déchets (0101.0110). Pour chaque EPCI, la dernière année de 2021 à 2024 où le secteur est publié, sans valeur confidentielle ni vide ; un EPCI sans telle année est absent. Converti de kteq CO2 en tCO2e. Licence non indiquée sur data.gouv.fr. Construit par pnpm build:data:orec-bouquet",
+      "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+      "vintage": "bouquet v2.5 (2026-10-22), années 2021 à 2024 selon l’observatoire",
+      "retrievedOn": "2026-12-14",
+      "checksum": "35babd0cffcc06a0c7ebc02ab7ef1f378372b63e91a89f38eaa044c27ea21372",
+      "level": "epci",
+      "keyColumn": "code_epci",
+      "columns": [
+        {
+          "name": "code_epci",
+          "unit": "code SIREN de l’EPCI"
+        },
+        {
+          "name": "emissions_tco2e",
+          "unit": "tCO2e par an"
+        },
+        {
+          "name": "annee",
+          "unit": "année de l’inventaire retenue"
+        },
+        {
+          "name": "statut",
+          "unit": "consolidée ou provisoire, selon l’observatoire"
+        },
+        {
+          "name": "observatoire",
+          "unit": "nom de l’observatoire producteur"
+        }
+      ],
+      "controlTotals": {
+        "emissions_tco2e": "10487774.2624753"
+      },
+      "sources": [
+        {
+          "file": "sources/orec-emissions-ges-secteur-epci-2021-2024.csv",
+          "source": "Extraction du fichier bouquet-indicateur-orec-epci-emissions-ges-secteur-v2.5.csv de data.gouv.fr (empreinte sha256 du fichier d’origine : 365a81771b996c372046720eaa5978d3c8c02fe3c3a7154b252e67c7ec945d90) : lignes des indicateurs 0101.0101, 0101.0105, 0101.0106 et 0101.0110 des années 2021 et suivantes, inchangées, avec l’en-tête",
+          "link": "https://www.data.gouv.fr/datasets/bouquet-dindicateurs-communs-energie-climat-des-orec",
+          "retrievedOn": "2026-12-14",
+          "checksum": "d1bb3c9eff98369a546d9165e6f54df92e8c57c6636bba2cdb5fcc671abd1554"
+        }
+      ]
+    }
+  ]
+}
