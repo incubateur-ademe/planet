@@ -2,11 +2,11 @@
   "datasets": [
     {
       "file": "regions.csv",
-      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel et Déchets ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
+      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel, Déchets et Agriculture ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
       "link": "https://www.data.gouv.fr/datasets/emissions-de-gaz-a-effet-de-serre-annuelles-par-secteur",
       "vintage": "IGT édition 2023, année 2021",
       "retrievedOn": "2026-12-14",
-      "checksum": "994b237b44ee1025d2b3717dfaba7436b6a566a233cf36d777ece53cbb25ea9d",
+      "checksum": "8ae3a7d821a364bdcd45d4d234c186d521ecfbbec8bac4156b5e56b06e67d93f",
       "level": "region",
       "keyColumn": "code_region",
       "columns": [
@@ -25,12 +25,17 @@
         {
           "name": "dechets_tco2e",
           "unit": "tCO2e par an, secteur Déchets"
+        },
+        {
+          "name": "agriculture_tco2e",
+          "unit": "tCO2e par an, secteur Agriculture"
         }
       ],
       "controlTotals": {
         "transports_tco2e": "139478437.90131280997",
         "residentiel_tco2e": "56354105.7573930683",
-        "dechets_tco2e": "21880473.95545435138"
+        "dechets_tco2e": "21880473.95545435138",
+        "agriculture_tco2e": "76600849.5520038167"
       },
       "sources": [
         {
@@ -44,11 +49,11 @@
     },
     {
       "file": "departements.csv",
-      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel et Déchets ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
+      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel, Déchets et Agriculture ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
       "link": "https://www.data.gouv.fr/datasets/emissions-de-gaz-a-effet-de-serre-annuelles-par-secteur",
       "vintage": "IGT édition 2023, année 2021",
       "retrievedOn": "2026-12-14",
-      "checksum": "de5429094a64e7b45ce429ab7bf1a5e568a027416b3ed2f9a5eb00232432c8ff",
+      "checksum": "0493d93dedeb981cb596bbb5c235bfd38755d123d3aab72c176725574f937902",
       "level": "departement",
       "keyColumn": "code_departement",
       "columns": [
@@ -67,12 +72,17 @@
         {
           "name": "dechets_tco2e",
           "unit": "tCO2e par an, secteur Déchets"
+        },
+        {
+          "name": "agriculture_tco2e",
+          "unit": "tCO2e par an, secteur Agriculture"
         }
       ],
       "controlTotals": {
         "transports_tco2e": "139478437.90131284556",
         "residentiel_tco2e": "56354105.75739307637",
-        "dechets_tco2e": "21880473.955454321011"
+        "dechets_tco2e": "21880473.955454321011",
+        "agriculture_tco2e": "76600849.552003834033"
       },
       "sources": [
         {
@@ -86,11 +96,11 @@
     },
     {
       "file": "epcis.csv",
-      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel et Déchets ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
+      "source": "Inventaire de gaz à effet de serre territorialisé (IGT) du CITEPA, édition 2023, année 2021, au format PCAET : décomposition de l’inventaire national (SECTEN) à la commune par des clés de répartition, réagrégée par échelle. Publié par Ecolab (ministère de la Transition écologique) sur data.gouv.fr, « Émissions de gaz à effet de serre annuelles par secteur », Licence Ouverte. Secteurs Transports, Résidentiel, Déchets et Agriculture ; l’UTCATF n’est pas renseigné et le transport n’est pas séparé entre personnes et marchandises. Construit par pnpm build:data:citepa-inventaire",
       "link": "https://www.data.gouv.fr/datasets/emissions-de-gaz-a-effet-de-serre-annuelles-par-secteur",
       "vintage": "IGT édition 2023, année 2021",
       "retrievedOn": "2026-12-14",
-      "checksum": "07d1894cb8137639f05f2cd1f24e3ac53571fa432a3500570d0006fc287208b7",
+      "checksum": "3abb3f7efdacc7eb8f01810ec041a01f51ecb697d54c5cb479a861cf126b3db7",
       "level": "epci",
       "keyColumn": "code_epci",
       "columns": [
@@ -109,12 +119,17 @@
         {
           "name": "dechets_tco2e",
           "unit": "tCO2e par an, secteur Déchets"
+        },
+        {
+          "name": "agriculture_tco2e",
+          "unit": "tCO2e par an, secteur Agriculture"
         }
       ],
       "controlTotals": {
         "transports_tco2e": "139478437.901312851251",
         "residentiel_tco2e": "56354105.757393071465",
-        "dechets_tco2e": "21880473.955454323584"
+        "dechets_tco2e": "21880473.955454323584",
+        "agriculture_tco2e": "76600849.55200383009"
       },
       "sources": [
         {

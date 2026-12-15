@@ -29,6 +29,7 @@ const SECTOR_COLUMNS = [
   { sector: 'Transports', column: 'transports_tco2e' },
   { sector: 'Résidentiel', column: 'residentiel_tco2e' },
   { sector: 'Déchets', column: 'dechets_tco2e' },
+  { sector: 'Agriculture', column: 'agriculture_tco2e' },
 ] as const
 
 const trackedSectors: readonly string[] = SECTOR_COLUMNS.map(({ sector }) => sector)
