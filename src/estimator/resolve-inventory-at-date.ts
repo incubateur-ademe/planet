@@ -1,12 +1,12 @@
 import type BigNumber from 'bignumber.js'
 import { Result, ok } from 'neverthrow'
 import { readCitepaInventory, type CitepaSector } from '../application/data/citepa-inventaire/read-citepa-inventory.ts'
-import { readOrecInventory } from '../application/data/orec-bouquet/read-orec-inventory.ts'
+import { readOrecInventory, type OrecSector } from '../application/data/orec-bouquet/read-orec-inventory.ts'
 import { readTransportEmissions } from '../application/data/snbc3-emissions-transport/read-transport-emissions.ts'
 import { sum, toBig } from '../domain/big-number.ts'
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import type { Level, Territory } from '../domain/territory.ts'
-import type { InventaireADate, ResolvedInventory } from './inventory-at-date.ts'
+import type { AgricultureInventaireADate, InventaireADate, ResolvedInventory } from './inventory-at-date.ts'
 
 type TransportMode = 'passenger' | 'freight'
 
@@ -91,7 +91,7 @@ function readSectorInventory({
   dataSource: DataSource
   territory: Territory<Level>
   source: ReadSource
-  sector: CitepaSector
+  sector: OrecSector
 }): Result<ResolvedInventory, DataSourceError> {
   if (source === 'citepa') return readCitepaSector({ dataSource, territory, sector })
   return readOrecInventory({ dataSource, territory, sector }).andThen((found) =>
@@ -122,7 +122,7 @@ function resolveInventoryAtDate({
   dataSource: DataSource
   territory: Territory<Level>
   inventaireADate: InventaireADate | undefined
-  sector: Exclude<CitepaSector, 'transports'>
+  sector: Exclude<OrecSector, 'transports'>
 }): Result<ResolvedInventory | undefined, DataSourceError> {
   if (inventaireADate === undefined) return ok(undefined)
   if (inventaireADate.source === 'saisie') return ok(enteredInventory(inventaireADate.emissions))
@@ -177,4 +177,18 @@ function resolveTransportInventoryAtDate({
   })
 }
 
-export { resolveInventoryAtDate, resolveTransportInventoryAtDate }
+function resolveAgricultureInventoryAtDate({
+  dataSource,
+  territory,
+  inventaireADate,
+}: {
+  dataSource: DataSource
+  territory: Territory<Level>
+  inventaireADate: AgricultureInventaireADate | undefined
+}): Result<ResolvedInventory | undefined, DataSourceError> {
+  if (inventaireADate === undefined) return ok(undefined)
+  if (inventaireADate.source === 'saisie') return ok(enteredInventory(inventaireADate.emissions))
+  return readCitepaSector({ dataSource, territory, sector: 'agriculture' })
+}
+
+export { resolveAgricultureInventoryAtDate, resolveInventoryAtDate, resolveTransportInventoryAtDate }

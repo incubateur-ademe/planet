@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { fractionSchema, territorySchema } from '../application/estimate/shared-schemas.ts'
 import { toBig } from '../domain/big-number.ts'
 import { horizonYearSchema } from './horizon-year-schema.ts'
+import { agricultureInventaireADateSchema } from './inventory-at-date.ts'
 import { batimentsMachinesAgricolesRequestSchema } from '../levers/batiments-machines-agricoles/index.ts'
 import { elevageDurableRequestSchema } from '../levers/elevage-durable/index.ts'
 import { fertilisationAzoteeRequestSchema } from '../levers/fertilisation-azotee/index.ts'
@@ -31,6 +32,7 @@ const scenarioAgricultureRequestSchema = z.strictObject({
     elevageDurable: elevageDurableRequestSchema.shape.parameters.optional(),
     batimentsMachinesAgricoles: batimentsMachinesAgricolesRequestSchema.shape.parameters.optional(),
     projection: agricultureProjectionSchema.optional(),
+    inventaireADate: agricultureInventaireADateSchema.optional(),
   }),
 })
 

@@ -5,7 +5,7 @@ import type { DataSource, DataSourceError } from '../../../domain/data-source.ts
 import type { Level, Territory } from '../../../domain/territory.ts'
 import { requireColumn } from '../../require-column.ts'
 
-type CitepaSector = 'transports' | 'residentiel' | 'dechets'
+type CitepaSector = 'transports' | 'residentiel' | 'dechets' | 'agriculture'
 
 // Source : data/citepa-inventaire/manifest.json : un fichier par échelle de l'inventaire territorialisé du CITEPA
 const DATASET_BY_LEVEL: Readonly<Record<Level, string>> = {

@@ -102,7 +102,8 @@ type InventoryAtDate = {
   readonly fallback?: true
   readonly emissions: string
   readonly notInInventoryEmissions?: string
-  readonly outOfScopeEmissions: string
+  readonly outOfScopeEmissions?: string
+  readonly emissionsAfterLevers?: string
 }
 
 type LeverCombination = {

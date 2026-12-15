@@ -22,7 +22,14 @@ const transportInventaireADateSchema = z.discriminatedUnion('source', [
   z.strictObject({ source: z.literal('observatoires'), partTransportPersonnes: fractionSchema.optional() }),
 ])
 
+const agricultureInventaireADateSchema = z.discriminatedUnion('source', [
+  enteredInventorySchema,
+  z.strictObject({ source: z.literal('citepa') }),
+])
+
 type InventaireADate = z.output<typeof inventaireADateSchema> | z.output<typeof transportInventaireADateSchema>
+
+type AgricultureInventaireADate = z.output<typeof agricultureInventaireADateSchema>
 
 type ResolvedInventory = {
   readonly emissions: BigNumber
@@ -125,6 +132,43 @@ type InventoryScope = {
   readonly limit?: string | undefined
 }
 
+function toInventoryAfterLevers({
+  inventory,
+  reduction,
+}: {
+  inventory: ResolvedInventory | undefined
+  reduction: BigNumber
+}): { inventoryAtDate?: InventoryAtDate } {
+  if (inventory === undefined) return {}
+  return {
+    inventoryAtDate: {
+      source: inventory.source,
+      ...(inventory.year === undefined ? {} : { year: inventory.year }),
+      emissions: toOutput(inventory.emissions),
+      emissionsAfterLevers: toOutput(inventory.emissions.minus(reduction)),
+    },
+  }
+}
+
+// Source : choix de conception, non validé (décidé le 2026-12-15) : les leviers indépendants ne renvoient pas d'émissions de départ ; la dernière colonne est l'inventaire moins la somme de leurs réductions
+const AFTER_LEVERS_DEDUCTION =
+  'la dernière colonne est l’inventaire moins la somme des réductions des leviers (emissionsAfterLevers) ; les leviers, indépendants, ne renvoient pas d’émissions de départ : l’inventaire n’est pas partagé entre leur part et le hors périmètre'
+
+// Source : choix de conception, non validé (décidé le 2026-12-14) : les définitions du secteur Agriculture diffèrent d'un inventaire à l'autre, une limite plutôt qu'une correction
+const AGRICULTURE_INVENTORY_LIMIT =
+  'Le contenu du secteur Agriculture diffère d’un inventaire à l’autre (engins, sylviculture, consommations d’énergie) ; les réductions sont calculées sur les données des leviers, pas sur l’inventaire, et l’année de l’inventaire n’est pas celle des leviers'
+
+function toAgricultureInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+  if (inventory === undefined) return {}
+  return {
+    inventoryAtDate: {
+      value: toOutput(inventory.emissions),
+      source: `${inventory.description} ; ${AFTER_LEVERS_DEDUCTION}`,
+      limit: `${AGRICULTURE_INVENTORY_LIMIT}. ${inventory.limit}`,
+    },
+  }
+}
+
 function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scope: InventoryScope = {}): AppliedAssumptions {
   if (inventory === undefined) return {}
   const deduction = scope.note === undefined ? OUT_OF_SCOPE_DEDUCTION : `${OUT_OF_SCOPE_DEDUCTION} ; ${scope.note}`
@@ -139,14 +183,17 @@ function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scope:
 }
 
 export {
+  agricultureInventaireADateSchema,
   deduceOutOfScopeEmissions,
   hasNoEnteredOutOfScope,
   INVENTORY_OUT_OF_SCOPE_PAIR_RULE,
   inventaireADateSchema,
   isObservatoriesOnEpci,
   OBSERVATORIES_LEVEL_RULE,
+  toAgricultureInventoryAssumptions,
+  toInventoryAfterLevers,
   toInventoryAssumptions,
   toInventoryAtDate,
   transportInventaireADateSchema,
 }
-export type { InventaireADate, InventoryScope, ResolvedInventory }
+export type { AgricultureInventaireADate, InventaireADate, InventoryScope, ResolvedInventory }

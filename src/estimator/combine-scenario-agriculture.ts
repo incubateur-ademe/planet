@@ -8,6 +8,8 @@ import type { LeverLimit } from '../domain/lever-limits.ts'
 import { toBig } from '../domain/big-number.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import { combineAgricultureEvolution } from './combine-agriculture-evolution.ts'
+import { toAgricultureInventoryAssumptions, toInventoryAfterLevers } from './inventory-at-date.ts'
+import { resolveAgricultureInventoryAtDate } from './resolve-inventory-at-date.ts'
 import type { ScenarioAgricultureRequest } from './scenario-agriculture-request.ts'
 import { requestedLever, sumLevers } from './sum-levers.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -67,7 +69,22 @@ function combineScenarioAgriculture({
           context,
         ),
     }),
-  ]).andThen(({ combination, statuses, appliedAssumptions }) => {
+  ])
+    .andThen((summed) =>
+      resolveAgricultureInventoryAtDate({
+        dataSource: context.dataSource,
+        territory,
+        inventaireADate: parameters.inventaireADate,
+      }).map((inventory) => ({
+        ...summed,
+        combination: {
+          ...summed.combination,
+          ...toInventoryAfterLevers({ inventory, reduction: toBig(summed.combination.reduction) }),
+        },
+        appliedAssumptions: { ...summed.appliedAssumptions, ...toAgricultureInventoryAssumptions(inventory) },
+      })),
+    )
+    .andThen(({ combination, statuses, appliedAssumptions }) => {
     const { projection } = parameters
     if (projection === undefined) {
       return ok<ScenarioOutcome, EstimationError>({
