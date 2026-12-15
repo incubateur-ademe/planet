@@ -6,7 +6,7 @@ import { readTransportEmissions } from '../application/data/snbc3-emissions-tran
 import { sum, toBig } from '../domain/big-number.ts'
 import type { DataSource, DataSourceError } from '../domain/data-source.ts'
 import type { Level, Territory } from '../domain/territory.ts'
-import type { AgricultureInventaireADate, InventaireADate, ResolvedInventory } from './inventory-at-date.ts'
+import type { AgricultureInventaireADate, InventaireADate, ResolvedInventory, UtcatfInventaireADate } from './inventory-at-date.ts'
 
 type TransportMode = 'passenger' | 'freight'
 
@@ -191,4 +191,13 @@ function resolveAgricultureInventoryAtDate({
   return readCitepaSector({ dataSource, territory, sector: 'agriculture' })
 }
 
-export { resolveAgricultureInventoryAtDate, resolveInventoryAtDate, resolveTransportInventoryAtDate }
+function resolveUtcatfInventoryAtDate(inventaireADate: UtcatfInventaireADate | undefined): ResolvedInventory | undefined {
+  return inventaireADate === undefined ? undefined : enteredInventory(inventaireADate.emissions)
+}
+
+export {
+  resolveAgricultureInventoryAtDate,
+  resolveInventoryAtDate,
+  resolveTransportInventoryAtDate,
+  resolveUtcatfInventoryAtDate,
+}

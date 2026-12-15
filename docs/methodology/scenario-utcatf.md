@@ -37,6 +37,12 @@ Région 84, données livrées, horizon 2030 : la chute du puits forestier, 22,77
 
 `structuralEvolution.steps` détaille l'évolution comme les barres de la figure 8-7 de la documentation, dans cet ordre : `hedge_removal` (haies arrachées), `forest_sink_decline` (chute du puits forestier, toujours, la SNBC3 par défaut), `artificialisation`, `artificialisation_limitation`, `grassland_conversion` (prairies retournées), `grassland_preservation` (limitation du retournement), `wetland_destruction` (zones humides). Seules les tendances saisies apparaissent. Chaque étape donne `reduction`, l'opposé de l'émission (une émission est une réduction négative, une limitation une réduction positive), et `cumulativeReduction` ; la dernière vaut `− netEmissions`. Les tendances sont indépendantes : l'ordre ne change pas leurs montants. La barre « Limitation destruction ZH » de la figure n'a pas d'étape : la limitation n'est pas modélisée (décision du 2026-12-02).
 
+## Inventaire à date (en option)
+
+`inventaireADate` donne la première colonne du graphique en cascade : le solde net de l'UTCATF du territoire, saisi avec son signe (`{ source: 'saisie', emissions: -500000 }`, négatif quand le territoire stocke). Ni le CITEPA (son fichier n'a pas l'UTCATF) ni le bouquet des observatoires (aucun indicateur UTCATF) ne le publient : ces sources sont refusées.
+
+Comme pour l'agriculture, les leviers ne renvoient pas d'émissions de départ : la réponse ajoute `inventoryAtDate` (`source`, `emissions`, `emissionsAfterLevers`), où `emissionsAfterLevers` est l'inventaire moins la somme des réductions, plus bas que l'inventaire puisque les leviers augmentent le stockage (décidé le 2026-12-15). Cas de test : −500 000 tCO2e saisis, moins la réduction du levier haies.
+
 ## Particularités
 
 - `haies` et `pratiques_stockantes` ne dépendent pas du territoire : leurs paramètres sont des quantités absolues (kilomètres de haies, hectares). Le territoire du scénario ne sert qu'à `occupation_des_sols` et `produits_bois`.

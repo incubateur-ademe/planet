@@ -9,6 +9,8 @@ import { estimate as estimatePratiquesStockantes } from '../levers/pratiques-sto
 import { estimate as estimateProduitsBois } from '../levers/produits-bois/index.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import { combineUtcatfEvolution } from './combine-utcatf-evolution.ts'
+import { toInventoryAfterLevers, toUtcatfInventoryAssumptions } from './inventory-at-date.ts'
+import { resolveUtcatfInventoryAtDate } from './resolve-inventory-at-date.ts'
 import type { ScenarioUtcatfRequest } from './scenario-utcatf-request.ts'
 import { requestedLever, sumLevers } from './sum-levers.ts'
 import { WITHOUT_PROJECTION_LIMIT } from './without-projection-limit.ts'
@@ -68,7 +70,10 @@ function combineScenarioUtcatf({
           context,
         ),
     }),
-  ]).andThen(({ combination, statuses, appliedAssumptions }) => {
+  ]).andThen(({ combination: summed, statuses, appliedAssumptions: leverAssumptions }) => {
+    const inventory = resolveUtcatfInventoryAtDate(parameters.inventaireADate)
+    const combination = { ...summed, ...toInventoryAfterLevers({ inventory, reduction: toBig(summed.reduction) }) }
+    const appliedAssumptions = { ...leverAssumptions, ...toUtcatfInventoryAssumptions(inventory) }
     const { projection } = parameters
     if (projection === undefined) {
       return ok<ScenarioOutcome, EstimationError>({
