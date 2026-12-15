@@ -270,6 +270,7 @@ const result = estimate({
 | `residentiel_sobriete` | `fractionMenagesSobres` | fraction | ménages qui appliquent la sobriété |
 | | `fractionReductionConsommation` | fraction | baisse de leur consommation, facultative : 12 % par défaut (documentation fonctionnelle, 7.2.4.2), annoncée dans `appliedAssumptions.consumptionReduction` |
 | `residentiel_renovation` | `fractionParcRenove` | fraction | part du parc de logements rénovée (maisons et appartements d'avant 1971 ; la même pour tous) |
+| | `fractionParcRenoveParType` | fractions | au lieu de `fractionParcRenove`, une part par type : `individuel`, `collectifPrive`, `collectifSocial` (au moins un ; un type absent n'est pas rénové) |
 | `residentiel_changement_systeme_chauffage` | `fractionCibleElectricite`, `fractionCibleGazNaturel`, `fractionCibleFioul`, `fractionCibleBois`, `fractionCibleReseauChaleur` | fraction, facultatif | part cible de chaque vecteur dans l'énergie utile de chauffage et d'ECS ; une part non précisée garde sa proportion actuelle et partage ce que les autres laissent (sans aucune part, la cible est le mix actuel) ; les parts données ne dépassent pas 100 % ; les cinq données peuvent faire moins de 100 % pour modéliser l'autoconsommation (doc 8.2.5) ; le GPL n'est pas modifié |
 | `reseaux_chaleur` | `fractionReductionFacteurEmission` | fraction | baisse du facteur d'émission des réseaux ; au-delà de 1 la requête est refusée |
 

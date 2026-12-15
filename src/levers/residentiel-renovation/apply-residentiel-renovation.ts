@@ -1,13 +1,13 @@
 import type BigNumber from 'bignumber.js'
-import { toBig } from '../../domain/big-number.ts'
+import { sum, toBig } from '../../domain/big-number.ts'
 import {
   HEATING_AND_HOT_WATER_SHARE,
   type ResidentialEnergyVector,
 } from '../../domain/residential-heating-shares.ts'
 import { withConsumption, type ResidentialState, type ResidentialVector } from '../../domain/residential-energy.ts'
 import { quantity } from '../../domain/units.ts'
-import type { Fraction, KgCo2ePerKwh, MegawattHours } from '../../domain/units.ts'
-import type { HousingSurface } from '../../domain/housing-surface.ts'
+import type { Fraction, KgCo2ePerKwh, MegawattHours, SquareMetres } from '../../domain/units.ts'
+import { HOUSING_TYPES, type HousingSurface, type HousingType } from '../../domain/housing-surface.ts'
 
 // Source : documentation fonctionnelle PlanET (juin 2026), pp. 53-54 ; PlanET V1, Residentiel_Rénovation!B13 et A34 : une rénovation réduit de 35 % la consommation des maisons et des appartements construits avant 1971, exigence de l'ANAH
 const RENOVATION_REDUCTION: Fraction = quantity<'Fraction'>('0.35')
@@ -26,9 +26,6 @@ const OTHER_PRIMARY_ENERGY_FACTOR: BigNumber = toBig('1')
 
 // Source : élément neutre de l'addition : aucune énergie évitée
 const NO_AVOIDED_ENERGY: BigNumber = toBig('0')
-
-// Source : le parc entier d'un vecteur vaut 100 % de ses surfaces : la part d'après 1971 est le complément de la part éligible
-const WHOLE_SURFACE: BigNumber = toBig('1')
 
 // Source : BIPM, Le Système international d'unités (Brochure SI), préfixes SI : 1 MWh = 1 000 kWh
 const KILOWATT_HOURS_PER_MEGAWATT_HOUR: BigNumber = toBig('1000')
@@ -62,49 +59,77 @@ function bbcIntensityCap({
 function calculateBbcAvoidedEnergy({
   vector,
   heatingAndHotWater,
+  total,
+  bbcShare,
+  emissionFactor,
+}: {
+  vector: ResidentialEnergyVector
+  heatingAndHotWater: BigNumber
+  total: SquareMetres
+  bbcShare: Fraction
+  emissionFactor: KgCo2ePerKwh
+}): BigNumber {
+  if (total.isZero()) return NO_AVOIDED_ENERGY
+  const energyInKwh = heatingAndHotWater.times(KILOWATT_HOURS_PER_MEGAWATT_HOUR)
+  const intensity = energyInKwh.dividedBy(total)
+  const cap = bbcIntensityCap({ vector, emissionFactor })
+  if (intensity.isLessThanOrEqualTo(cap)) return NO_AVOIDED_ENERGY
+  const excessPerSquareMetre = intensity.minus(cap)
+  const bbcSurface = total.times(bbcShare)
+  const excessEnergyInKwh = excessPerSquareMetre.times(bbcSurface)
+  return excessEnergyInKwh.dividedBy(KILOWATT_HOURS_PER_MEGAWATT_HOUR)
+}
+
+function calculateAvoidedEnergyOfType({
+  vector,
+  heatingAndHotWater,
   surface,
+  type,
   emissionFactor,
 }: {
   vector: ResidentialEnergyVector
   heatingAndHotWater: BigNumber
   surface: HousingSurface
+  type: HousingType
   emissionFactor: KgCo2ePerKwh
 }): BigNumber {
-  if (surface.total.isZero()) return NO_AVOIDED_ENERGY
-  const energyInKwh = heatingAndHotWater.times(KILOWATT_HOURS_PER_MEGAWATT_HOUR)
-  const intensity = energyInKwh.dividedBy(surface.total)
-  const cap = bbcIntensityCap({ vector, emissionFactor })
-  if (intensity.isLessThanOrEqualTo(cap)) return NO_AVOIDED_ENERGY
-  const excessPerSquareMetre = intensity.minus(cap)
-  const bbcShare = WHOLE_SURFACE.minus(surface.eligibleShare)
-  const bbcSurface = surface.total.times(bbcShare)
-  const excessEnergyInKwh = excessPerSquareMetre.times(bbcSurface)
-  return excessEnergyInKwh.dividedBy(KILOWATT_HOURS_PER_MEGAWATT_HOUR)
+  const { standardShare, bbcShare } = surface.byType[type]
+  const standardEnergy = heatingAndHotWater.times(standardShare)
+  const standardAvoidedEnergy = standardEnergy.times(RENOVATION_REDUCTION)
+  const bbcAvoidedEnergy = calculateBbcAvoidedEnergy({
+    vector,
+    heatingAndHotWater,
+    total: surface.total,
+    bbcShare,
+    emissionFactor,
+  })
+  return standardAvoidedEnergy.plus(bbcAvoidedEnergy)
 }
 
 function applyResidentielRenovation({
   state,
-  renovatedParcFraction,
+  renovatedFractions,
   housingSurfaces,
 }: {
   state: ResidentialState
-  renovatedParcFraction: Fraction
+  renovatedFractions: Readonly<Record<HousingType, Fraction>>
   housingSurfaces: Readonly<Record<ResidentialEnergyVector, HousingSurface>>
 }): ResidentialState {
   const renovatedConsumption = Object.fromEntries(
     VECTORS.map((vector) => {
       const surface = housingSurfaces[vector]
       const heatingAndHotWater = state.consumption[vector].times(HEATING_AND_HOT_WATER_SHARE[vector])
-      const eligibleEnergy = heatingAndHotWater.times(surface.eligibleShare)
-      const standardAvoidedEnergy = eligibleEnergy.times(RENOVATION_REDUCTION)
-      const bbcAvoidedEnergy = calculateBbcAvoidedEnergy({
-        vector,
-        heatingAndHotWater,
-        surface,
-        emissionFactor: state.emissionFactors[vector],
+      const renovatedAvoidedEnergyByType = HOUSING_TYPES.map((type) => {
+        const avoidedEnergyOfType = calculateAvoidedEnergyOfType({
+          vector,
+          heatingAndHotWater,
+          surface,
+          type,
+          emissionFactor: state.emissionFactors[vector],
+        })
+        return avoidedEnergyOfType.times(renovatedFractions[type])
       })
-      const avoidedEnergyOfParc = standardAvoidedEnergy.plus(bbcAvoidedEnergy)
-      const renovatedAvoidedEnergy = avoidedEnergyOfParc.times(renovatedParcFraction)
+      const renovatedAvoidedEnergy = sum(renovatedAvoidedEnergyByType)
       const remainingEnergy = state.consumption[vector].minus(renovatedAvoidedEnergy)
       return [vector, quantity<'MegawattHours'>(remainingEnergy.toFixed())]
     }),

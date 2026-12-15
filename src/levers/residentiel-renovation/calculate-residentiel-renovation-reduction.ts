@@ -1,4 +1,4 @@
-import type { HousingSurface } from '../../domain/housing-surface.ts'
+import type { HousingSurface, HousingType } from '../../domain/housing-surface.ts'
 import type { ResidentialConsumption } from '../../domain/residential-consumption.ts'
 import {
   calculateResidentialEmissionsReduction,
@@ -9,18 +9,18 @@ import type { Fraction, KgCo2ePerKwh, TonnesCo2ePerYear } from '../../domain/uni
 import { applyResidentielRenovation } from './apply-residentiel-renovation.ts'
 
 function calculateResidentielRenovationReduction({
-  renovatedParcFraction,
+  renovatedFractions,
   consumption,
   housingSurfaces,
   heatEmissionFactor,
 }: {
-  renovatedParcFraction: Fraction
+  renovatedFractions: Readonly<Record<HousingType, Fraction>>
   consumption: ResidentialConsumption
   housingSurfaces: Readonly<Record<ResidentialEnergyVector, HousingSurface>>
   heatEmissionFactor: KgCo2ePerKwh
 }): TonnesCo2ePerYear {
   const before = createResidentialState({ consumption, heatEmissionFactor })
-  const after = applyResidentielRenovation({ state: before, renovatedParcFraction, housingSurfaces })
+  const after = applyResidentielRenovation({ state: before, renovatedFractions, housingSurfaces })
   return calculateResidentialEmissionsReduction({ before, after })
 }
 
