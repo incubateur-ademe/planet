@@ -97,8 +97,9 @@ type AgricultureEvolution = {
 }
 
 type InventoryAtDate = {
-  readonly source: 'saisie' | 'citepa'
+  readonly source: 'saisie' | 'citepa' | 'observatoires'
   readonly year?: string
+  readonly fallback?: true
   readonly emissions: string
   readonly inScopeEmissions: string
   readonly outOfScopeEmissions: string
