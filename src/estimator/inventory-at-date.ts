@@ -1,7 +1,12 @@
 import type BigNumber from 'bignumber.js'
 import { z } from 'zod'
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
-import { fractionSchema, nonNegativeTonnesCo2ePerYearSchema } from '../application/estimate/shared-schemas.ts'
+import {
+  decimalInputSchema,
+  fractionSchema,
+  nonNegativeTonnesCo2ePerYearSchema,
+} from '../application/estimate/shared-schemas.ts'
+import { quantity } from '../domain/units.ts'
 import { toOutput } from './chain-stages.ts'
 import type { InventoryAtDate } from './combination.ts'
 
@@ -30,6 +35,16 @@ const agricultureInventaireADateSchema = z.discriminatedUnion('source', [
 type InventaireADate = z.output<typeof inventaireADateSchema> | z.output<typeof transportInventaireADateSchema>
 
 type AgricultureInventaireADate = z.output<typeof agricultureInventaireADateSchema>
+
+const netBalanceSchema = decimalInputSchema
+  .transform((text) => quantity<'TonnesCo2ePerYear'>(text))
+  .meta({ description: 'Solde net de l’UTCATF en tCO2e par an, négatif quand le territoire stocke' })
+
+const utcatfInventaireADateSchema = z.discriminatedUnion('source', [
+  z.strictObject({ source: z.literal('saisie'), emissions: netBalanceSchema }),
+])
+
+type UtcatfInventaireADate = z.output<typeof utcatfInventaireADateSchema>
 
 type ResolvedInventory = {
   readonly emissions: BigNumber
@@ -158,15 +173,33 @@ const AFTER_LEVERS_DEDUCTION =
 const AGRICULTURE_INVENTORY_LIMIT =
   'Le contenu du secteur Agriculture diffère d’un inventaire à l’autre (engins, sylviculture, consommations d’énergie) ; les réductions sont calculées sur les données des leviers, pas sur l’inventaire, et l’année de l’inventaire n’est pas celle des leviers'
 
-function toAgricultureInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+// Source : choix de conception, non validé (décidé le 2026-12-15) : l'inventaire de l'UTCATF est un solde net, saisi avec son signe
+const UTCATF_INVENTORY_LIMIT =
+  'L’inventaire de l’UTCATF est un solde net, négatif quand le territoire stocke : les leviers augmentent le stockage, la dernière colonne est donc plus basse que l’inventaire ; les réductions sont calculées sur les données des leviers, pas sur l’inventaire'
+
+function toAfterLeversInventoryAssumptions({
+  inventory,
+  sectorLimit,
+}: {
+  inventory: ResolvedInventory | undefined
+  sectorLimit: string
+}): AppliedAssumptions {
   if (inventory === undefined) return {}
   return {
     inventoryAtDate: {
       value: toOutput(inventory.emissions),
       source: `${inventory.description} ; ${AFTER_LEVERS_DEDUCTION}`,
-      limit: `${AGRICULTURE_INVENTORY_LIMIT}. ${inventory.limit}`,
+      limit: `${sectorLimit}. ${inventory.limit}`,
     },
   }
+}
+
+function toAgricultureInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+  return toAfterLeversInventoryAssumptions({ inventory, sectorLimit: AGRICULTURE_INVENTORY_LIMIT })
+}
+
+function toUtcatfInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+  return toAfterLeversInventoryAssumptions({ inventory, sectorLimit: UTCATF_INVENTORY_LIMIT })
 }
 
 function toInventoryAssumptions(inventory: ResolvedInventory | undefined, scope: InventoryScope = {}): AppliedAssumptions {
@@ -194,6 +227,8 @@ export {
   toInventoryAfterLevers,
   toInventoryAssumptions,
   toInventoryAtDate,
+  toUtcatfInventoryAssumptions,
   transportInventaireADateSchema,
+  utcatfInventaireADateSchema,
 }
-export type { AgricultureInventaireADate, InventaireADate, InventoryScope, ResolvedInventory }
+export type { AgricultureInventaireADate, InventaireADate, InventoryScope, ResolvedInventory, UtcatfInventaireADate }

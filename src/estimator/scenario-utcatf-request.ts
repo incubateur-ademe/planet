@@ -12,6 +12,7 @@ import { haiesRequestSchema } from '../levers/haies/index.ts'
 import { occupationDesSolsRequestSchema } from '../levers/occupation-des-sols/index.ts'
 import { pratiquesStockantesRequestSchema } from '../levers/pratiques-stockantes/index.ts'
 import { produitsBoisRequestSchema } from '../levers/produits-bois/index.ts'
+import { utcatfInventaireADateSchema } from './inventory-at-date.ts'
 
 // Source : fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille UTCATF : le puits forestier est donné de 2024 à 2050
 const FIRST_EVOLUTION_YEAR = 2024
@@ -88,6 +89,7 @@ const utcatfParametersSchema = z
     produitsBois: produitsBoisRequestSchema.shape.parameters.optional(),
     pratiquesStockantes: pratiquesStockantesRequestSchema.shape.parameters.optional(),
     projection: utcatfProjectionSchema.optional(),
+    inventaireADate: utcatfInventaireADateSchema.optional(),
   })
   .transform((parameters, context) => {
     const { occupationDesSols, projection } = parameters
