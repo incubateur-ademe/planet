@@ -292,7 +292,7 @@ describe('JSON Schema exportés', () => {
     })
 
     it('refuse un paramètre obligatoire manquant', () => {
-      expect(validateEstimateRequest({ id: 'residentiel_renovation', territory, parameters: {} })).toBe(false)
+      expect(validateEstimateRequest({ id: 'residentiel_sobriete', territory, parameters: {} })).toBe(false)
     })
 
     it('refuse un territoire pour un levier qui n’en prend pas', () => {

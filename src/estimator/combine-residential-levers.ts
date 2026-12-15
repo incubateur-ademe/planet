@@ -17,7 +17,7 @@ import {
   calculateCurrentUsefulShares,
   resolveTargetShares,
 } from '../levers/residentiel-changement-systeme-chauffage/index.ts'
-import { applyResidentielRenovation } from '../levers/residentiel-renovation/index.ts'
+import { applyResidentielRenovation, resolveRenovatedFractions } from '../levers/residentiel-renovation/index.ts'
 import { applyResidentielSobriete, resolveConsumptionReduction } from '../levers/residentiel-sobriete/index.ts'
 import { chainStages, toOutput, type Stage } from './chain-stages.ts'
 import type { LeverCombination } from './combination.ts'
@@ -54,7 +54,7 @@ function renovationStages({
       apply: (state) =>
         applyResidentielRenovation({
           state,
-          renovatedParcFraction: renovation.fractionParcRenove,
+          renovatedFractions: resolveRenovatedFractions(renovation),
           housingSurfaces,
         }),
     },

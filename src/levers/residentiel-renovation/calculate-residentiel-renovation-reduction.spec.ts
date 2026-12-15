@@ -4,6 +4,7 @@ import type { ResidentialEnergyVector } from '../../domain/residential-heating-s
 import { quantity } from '../../domain/units.ts'
 import { calculateResidentielRenovationReduction } from './calculate-residentiel-renovation-reduction.ts'
 import type { HousingSurface } from '../../domain/housing-surface.ts'
+import { housingSurfaceOf } from '../../testing/housing-surface.ts'
 
 type VectorsInMwh = Partial<Record<keyof ResidentialConsumption, string>>
 
@@ -32,10 +33,8 @@ function surfacesOf({
   shares: Partial<Record<ResidentialEnergyVector, string>>
   total: Partial<Record<ResidentialEnergyVector, string>>
 }): Readonly<Record<ResidentialEnergyVector, HousingSurface>> {
-  const surfaceOf = (vector: ResidentialEnergyVector): HousingSurface => ({
-    eligibleShare: quantity<'Fraction'>(shares[vector] ?? '1'),
-    total: quantity<'SquareMetres'>(total[vector] ?? LARGE_SURFACE),
-  })
+  const surfaceOf = (vector: ResidentialEnergyVector): HousingSurface =>
+    housingSurfaceOf({ eligibleShare: shares[vector] ?? '1', total: total[vector] ?? LARGE_SURFACE })
   return {
     electricity: surfaceOf('electricity'),
     naturalGas: surfaceOf('naturalGas'),
@@ -59,7 +58,11 @@ function reduction({
   heatEmissionFactor?: string
 }): string {
   return calculateResidentielRenovationReduction({
-    renovatedParcFraction: quantity<'Fraction'>(renovated),
+    renovatedFractions: {
+      house: quantity<'Fraction'>(renovated),
+      privateApartment: quantity<'Fraction'>(renovated),
+      socialApartment: quantity<'Fraction'>(renovated),
+    },
     consumption: consumptionOf(vectors),
     housingSurfaces: surfacesOf({ shares: eligible, total: surface }),
     heatEmissionFactor: quantity<'KgCo2ePerKwh'>(heatEmissionFactor),
