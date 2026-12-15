@@ -107,8 +107,13 @@ const inventoryAtDateSchema = z.strictObject({
     description:
       'Émissions comptées par les leviers mais absentes du secteur de l’inventaire, tCO2e par an : l’électricité et la chaleur des réseaux du résidentiel avec le CITEPA, qui les range dans son secteur Energie',
   }),
-  outOfScopeEmissions: decimalTextSchema.meta({
-    description: 'Hors périmètre : emissions moins (leverScopeEmissions moins notInInventoryEmissions), négatif possible',
+  outOfScopeEmissions: decimalTextSchema.exactOptional().meta({
+    description:
+      'Hors périmètre : emissions moins (leverScopeEmissions moins notInInventoryEmissions), négatif possible ; absent pour l’agriculture et l’UTCATF, sans leverScopeEmissions',
+  }),
+  emissionsAfterLevers: decimalTextSchema.exactOptional().meta({
+    description:
+      'Agriculture et UTCATF : inventaire moins la somme des réductions des leviers, la dernière colonne du graphique à date',
   }),
 })
 

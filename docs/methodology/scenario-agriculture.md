@@ -13,6 +13,16 @@ Contrairement à Déchets, Marchandises et Personnes, aucun état n'est enchaîn
 - Les émissions de départ (`leverScopeEmissions`) ne sont pas renvoyées : les leviers n'exposent pas leurs émissions de départ.
 - Les niveaux ne sont vérifiés que pour les leviers demandés : un EPCI sans élevage durable est calculé.
 - Les hypothèses appliquées des leviers sont réunies ; si deux leviers annoncent la même clé, la valeur du dernier l'emporte.
+
+## Inventaire à date (en option)
+
+`inventaireADate` donne la première colonne du graphique en cascade : saisi (`{ source: 'saisie', emissions: 8000000 }`, positif ou nul) ou lu dans le secteur Agriculture de l'inventaire territorialisé du CITEPA de 2021 (`{ source: 'citepa' }`, région, département et EPCI). Le bouquet des observatoires est refusé tant que son indicateur de l'agriculture (0101.0103) n'est pas extrait.
+
+Comme les leviers ne renvoient pas d'émissions de départ, l'inventaire n'est pas partagé entre leur part et le hors périmètre. La réponse ajoute `inventoryAtDate` : `source`, `year`, `emissions` et `emissionsAfterLevers`, l'inventaire moins la somme des réductions, la dernière colonne à date (décidé le 2026-12-15). Avec `projection`, les étapes de `agricultureEvolution` continuent depuis cette colonne.
+
+Cas de test chiffré, région 84 : 7 890 637,74 tCO2e (CITEPA 2021), moins la réduction de `fertilisationAzotee` à 10 %.
+
+Limite : le contenu du secteur Agriculture diffère d'un inventaire à l'autre (engins, sylviculture, consommations d'énergie) ; les réductions viennent des données des leviers et l'année de l'inventaire n'est pas la leur. Elle est annoncée dans l'hypothèse `inventoryAtDate`.
 ## Valeurs par défaut de la SNBC3
 
 Depuis l'année d'horizon, `projection` n'a plus besoin d'aucune évolution saisie : `{ anneeHorizon: 2030 }` suffit. Deux valeurs viennent des hypothèses de la SNBC3 (run 3, jeu `snbc3-hypotheses-nationales`) :
