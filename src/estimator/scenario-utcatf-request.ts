@@ -65,7 +65,7 @@ const utcatfProjectionSchema = z
   })
   .refine(
     ({ anneeHorizon, anneeReference }) => anneeHorizon.isGreaterThanOrEqualTo(anneeReference ?? DEFAULT_REFERENCE_YEAR),
-    { path: ['anneeHorizon'], message: HORIZON_BEFORE_REFERENCE_MESSAGE, params: { code: 'invalid_combination' } },
+    { path: ['anneeHorizon'], error: HORIZON_BEFORE_REFERENCE_MESSAGE, params: { code: 'invalid_combination' } },
   )
 
 // Source : choix de conception, non validé : message d'erreur d'une durée de l'occupation des sols absente sans projection

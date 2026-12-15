@@ -69,7 +69,7 @@ const personnesProjectionSchema = z
       .refine(
         ({ residentsSurPlace, residentsHorsTerritoire, frontaliers }) =>
           sum([residentsSurPlace, residentsHorsTerritoire, frontaliers]).isEqualTo(1),
-        { message: FLOW_SHARES_SUM_MESSAGE, params: { code: 'invalid_combination' } },
+        { error: FLOW_SHARES_SUM_MESSAGE, params: { code: 'invalid_combination' } },
       )
       .optional(),
     anneeHorizon: horizonYearSchema,
@@ -82,14 +82,14 @@ const personnesProjectionSchema = z
       emissionsHorsPerimetre === undefined || emissionsHorsPerimetreParVehicule === undefined,
     {
       path: ['emissionsHorsPerimetreParVehicule'],
-      message: OUT_OF_SCOPE_PAIR_MESSAGE,
+      error: OUT_OF_SCOPE_PAIR_MESSAGE,
       params: { code: 'invalid_combination' },
     },
   )
   .refine(
     ({ evolutionEmplois, repartitionFluxDomicileTravail }) =>
       evolutionEmplois === undefined || repartitionFluxDomicileTravail !== undefined,
-    { path: ['evolutionEmplois'], message: EMPLOYMENT_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
+    { path: ['evolutionEmplois'], error: EMPLOYMENT_PAIR_MESSAGE, params: { code: 'invalid_combination' } },
   )
 
 const scenarioPersonnesRequestSchema = z.strictObject({

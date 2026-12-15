@@ -34,7 +34,7 @@ function passengerIncreaseSchema({
   const maximumIncrease = passengersRatio.minus(ONE)
   return relativeChangeSchema
     .refine((increase) => !increase.isNegative(), {
-      message: 'doit être positif ou nul, par exemple 0.25 pour 25 % de passagers en plus par véhicule',
+      error: 'doit être positif ou nul, par exemple 0.25 pour 25 % de passagers en plus par véhicule',
       params: { code: 'out_of_range' },
     })
     .refine(
@@ -43,7 +43,7 @@ function passengerIncreaseSchema({
         return passengersPerVehicle.times(factor).isLessThanOrEqualTo(capacity)
       },
       {
-        message: `doit être au plus ${maximumIncrease.decimalPlaces(MESSAGE_DECIMALS, BigNumber.ROUND_DOWN).toFixed()} (${capacity.toFixed()} places par ${vehicle} pour ${passengersPerVehicle.toFixed()} passagers en moyenne), par exemple 0.25 pour 25 % de passagers en plus par véhicule ; une fraction, pas un pourcentage`,
+        error: `doit être au plus ${maximumIncrease.decimalPlaces(MESSAGE_DECIMALS, BigNumber.ROUND_DOWN).toFixed()} (${capacity.toFixed()} places par ${vehicle} pour ${passengersPerVehicle.toFixed()} passagers en moyenne), par exemple 0.25 pour 25 % de passagers en plus par véhicule ; une fraction, pas un pourcentage`,
         params: { code: 'out_of_range' },
       },
     )

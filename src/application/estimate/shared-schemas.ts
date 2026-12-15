@@ -17,7 +17,7 @@ const MINIMUM_POPULATION_EVOLUTION = quantity<'RelativeChange'>('-1')
 
 const populationEvolutionSchema = relativeChangeSchema
   .refine((evolution) => evolution.isGreaterThanOrEqualTo(MINIMUM_POPULATION_EVOLUTION), {
-    message:
+    error:
       'doit être au moins égale à -1, par exemple 0.05 pour une hausse de 5 %, -0.05 pour une baisse de 5 %',
     params: { code: 'out_of_range' },
   })
@@ -31,7 +31,7 @@ const MINIMUM_DENSIFICATION = quantity<'RelativeChange'>('-1')
 
 const densificationSchema = relativeChangeSchema
   .refine((densification) => densification.isGreaterThan(MINIMUM_DENSIFICATION), {
-    message: 'doit être supérieure à -1, par exemple 0.1 pour 10 % de densification, -0.05 pour 5 % de décohabitation',
+    error: 'doit être supérieure à -1, par exemple 0.1 pour 10 % de densification, -0.05 pour 5 % de décohabitation',
     params: { code: 'out_of_range' },
   })
   .meta({

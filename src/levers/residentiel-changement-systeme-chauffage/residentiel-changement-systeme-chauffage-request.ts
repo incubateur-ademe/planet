@@ -40,7 +40,7 @@ const residentielChangementSystemeChauffageRequestSchema = z.strictObject({
       (parameters) => sum(givenShares(parameters)).isLessThanOrEqualTo(TARGET_SHARES_TOTAL),
       {
         path: [],
-        message: 'les parts cibles données doivent faire au plus 1 ensemble, par exemple 0.5, 0.2 et 0.1',
+        error: 'les parts cibles données doivent faire au plus 1 ensemble, par exemple 0.5, 0.2 et 0.1',
         when: ({ issues }) => issues.length === 0,
       },
     ),
