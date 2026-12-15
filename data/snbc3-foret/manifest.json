@@ -3,7 +3,7 @@
     {
       "file": "trajectories.csv",
       "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille UTCATF (périmètre Hexagone) : émissions des forêts hors sols, négatives quand la forêt stocke (ligne 119, MtCO2e par an, 2024 à 2050), prélèvements (ligne 30, MtCO2 par an, 2021, 2030, 2040 et 2050) et surface totale de forêt (ligne 41, kha, 2020, 2030 et 2050). Les années vides de la feuille sont absentes et s'interpolent à la lecture. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-foret",
-      "link": "https://www.ecologie.gouv.fr/",
+      "link": "https://www.ecologie.gouv.fr/sites/default/files/documents/SNBC3_Hypotheses_AMS_Run3.xlsx",
       "vintage": "SNBC3, scénario AMS, run 3",
       "retrievedOn": "2026-12-01",
       "checksum": "c51c9b0f630e2202b042bba7ae5960dbb848952d5b56fe1e3efda960ac16d8cb",
