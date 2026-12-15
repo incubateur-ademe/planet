@@ -164,7 +164,7 @@ function toResidentielAssumptions({
     sobriete === undefined ? {} : toConsumptionReductionAssumption(sobriete.fractionReductionConsommation)
   if (renovation === undefined) return { ...changementAssumptions, ...sobrieteAssumptions, ...projectionAssumptions }
   const renovationAssumptions = Object.fromEntries(
-    Object.entries(toRenovationAssumptions()).map(([name, assumption]) => [
+    Object.entries(toRenovationAssumptions(renovation)).map(([name, assumption]) => [
       name === 'nationalHeatingShares' && changementSystemeChauffage !== undefined
         ? RENOVATION_NATIONAL_HEATING_SHARES
         : name,

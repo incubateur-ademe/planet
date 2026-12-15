@@ -1,7 +1,24 @@
 import type { AppliedAssumptions } from '../../application/estimate/estimate-result.ts'
+import type { ResidentielRenovationParameters } from './residentiel-renovation-request.ts'
+import { resolveRenovatedFractions } from './resolve-renovated-fractions.ts'
 
-function toAppliedAssumptions(): AppliedAssumptions {
+function toRenovatedParcByTypeAssumptions(parameters: ResidentielRenovationParameters): AppliedAssumptions {
+  if (parameters.fractionParcRenoveParType === undefined) return {}
+  const { house, privateApartment, socialApartment } = resolveRenovatedFractions(parameters)
   return {
+    renovatedParcByType: {
+      value: `individuel ${house.toFixed()}, collectif privé ${privateApartment.toFixed()}, collectif social ${socialApartment.toFixed()}`,
+      source:
+        'Valeurs saisies : documentation fonctionnelle (7.2.2.2) : le pourcentage du parc rénové « peut également être défini spécifiquement pour chaque typologie de logement » ; types de l’Insee (maison, appartement privé, appartement social), comme la typologie de 7.2.1.1 ; un type absent n’est pas rénové. Le tableur n’a qu’un pourcentage',
+      limit:
+        'Faute de données CEREN, la consommation par m² ne dépend que de l’énergie : le type change les m² rénovés et la règle appliquée (−35 % pour les maisons et les appartements d’avant 1971, niveau BBC pour les appartements d’après 1971), pas la consommation d’un logement selon son type ou son âge',
+    },
+  }
+}
+
+function toAppliedAssumptions(parameters: ResidentielRenovationParameters): AppliedAssumptions {
+  return {
+    ...toRenovatedParcByTypeAssumptions(parameters),
     nationalHeatingShares: {
       value:
         'énergie du chauffage et de l’eau chaude = consommation du territoire × part nationale (électricité 46,7 %, gaz naturel 92,6 %, fioul 100 %, GPL 53,2 %, chaleur 100 %, 2024) ; la même consommation par mètre carré pour tous les logements utilisant une énergie donnée',
