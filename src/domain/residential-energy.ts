@@ -64,11 +64,19 @@ function toResidentialConsumption(state: ResidentialState): ResidentialConsumpti
   }
 }
 
-function calculateResidentialEmissions(state: ResidentialState): TonnesCo2ePerYear {
-  const emissionsByVector = RESIDENTIAL_VECTORS.map((vector) =>
-    state.consumption[vector].times(state.emissionFactors[vector]),
-  )
+function calculateResidentialVectorsEmissions({
+  state,
+  vectors,
+}: {
+  state: ResidentialState
+  vectors: readonly ResidentialVector[]
+}): TonnesCo2ePerYear {
+  const emissionsByVector = vectors.map((vector) => state.consumption[vector].times(state.emissionFactors[vector]))
   return quantity<'TonnesCo2ePerYear'>(sum(emissionsByVector).toFixed())
+}
+
+function calculateResidentialEmissions(state: ResidentialState): TonnesCo2ePerYear {
+  return calculateResidentialVectorsEmissions({ state, vectors: RESIDENTIAL_VECTORS })
 }
 
 function calculateResidentialEmissionsReduction({
@@ -154,6 +162,7 @@ function scaleResidentialConsumption({
 export {
   calculateResidentialEmissions,
   calculateResidentialEmissionsReduction,
+  calculateResidentialVectorsEmissions,
   createResidentialState,
   evolveResidentialState,
   NO_WOOD_CONSUMPTION,

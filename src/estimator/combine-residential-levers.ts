@@ -25,6 +25,7 @@ import { detailResidentialProjection } from './detail-residential-projection.ts'
 import { deduceOutOfScopeEmissions, toInventoryAtDate, type ResolvedInventory } from './inventory-at-date.ts'
 import { NO_DECARBONATION } from './no-decarbonation.ts'
 import { projectPopulation } from './project-population.ts'
+import { calculateResidentialNotInInventoryEmissions } from './residential-inventory-scope.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
 
 // Source : choix de conception, non validé : sans densification saisie, la surface par habitant reste constante
@@ -136,16 +137,17 @@ function combineResidentialLevers({
       calculateReduction: calculateResidentialEmissionsReduction,
     })
     const leverScopeEmissions = calculateResidentialEmissions(state)
+    const notInInventoryEmissions = calculateResidentialNotInInventoryEmissions({ inventory, state })
     const { projection } = parameters
     const combination: LeverCombination = {
       leverScopeEmissions: toOutput(leverScopeEmissions),
-      ...toInventoryAtDate({ inventory, leverScopeEmissions }),
+      ...toInventoryAtDate({ inventory, leverScopeEmissions, notInInventoryEmissions }),
       reduction: toOutput(calculateResidentialEmissionsReduction({ before: state, after: chain.final })),
       steps: chain.steps,
     }
     if (projection === undefined) return combination
     const outOfScopeEmissions =
-      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventory, leverScopeEmissions })
+      projection.emissionsHorsPerimetre ?? deduceOutOfScopeEmissions({ inventory, leverScopeEmissions, notInInventoryEmissions })
     const residentDensification = projection.densificationResidents ?? NO_DENSIFICATION
     const habitedSurfaceFactor = calculateHabitedSurfaceFactor({
       populationEvolution: projection.evolutionPopulation,
