@@ -18,6 +18,7 @@ import { toConsumptionReductionAssumption } from '../levers/residentiel-sobriete
 import { combineResidentialLevers } from './combine-residential-levers.ts'
 import { readDefaultGasDecarbonation, toDefaultGasAssumption } from './default-gas-decarbonation.ts'
 import { toInventoryAssumptions } from './inventory-at-date.ts'
+import { resolveInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { toOutOfScopeAssumptions } from './out-of-scope-assumption.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import type { ScenarioResidentielRequest } from './scenario-residentiel-request.ts'
@@ -211,21 +212,30 @@ function combineScenarioResidentiel({
         ),
       )
       .andThen(({ inputs, housingSurfaces }) =>
-        readDefaultGas({ dataSource, projection: parameters.projection }).andThen((defaultGasShare) =>
+        Result.combine([
+          readDefaultGas({ dataSource, projection: parameters.projection }),
+          resolveInventoryAtDate({
+            dataSource,
+            territory,
+            inventaireADate: parameters.inventaireADate,
+            sector: 'residentiel',
+          }),
+        ]).andThen(([defaultGasShare, inventory]) =>
           combineResidentialLevers({
             state: createResidentialState(inputs),
             parameters,
             housingSurfaces,
             defaultGasFactorReduction: defaultGasShare,
-          }).map((combination) => ({ combination, defaultGasShare })),
+            inventory,
+          }).map((combination) => ({ combination, defaultGasShare, inventory })),
         ),
       )
-      .map(({ combination, defaultGasShare }) => ({
+      .map(({ combination, defaultGasShare, inventory }) => ({
         combination,
         statuses,
         appliedAssumptions: {
           ...toResidentielAssumptions({ parameters, defaultGasShare }),
-          ...toInventoryAssumptions(parameters.inventaireADate),
+          ...toInventoryAssumptions(inventory),
         },
         scopeLimit: combination.projection === undefined ? WITHOUT_PROJECTION_LIMIT : POPULATION_PROJECTION_LIMIT,
         liftedLimits: [],

@@ -44,6 +44,7 @@ describe('createDefaultCombiner, inventaire à date saisi (documentation fonctio
     const result = withInventory(scenario)._unsafeUnwrap()
     const outOfScope = toBig('50000000').minus(result.baselineEmissions ?? '')
     expect(result.inventoryAtDate).toEqual({
+      source: 'saisie',
       emissions: '50000000',
       inScopeEmissions: result.baselineEmissions,
       outOfScopeEmissions: outOfScope.toFixed(),

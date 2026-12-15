@@ -1,0 +1,122 @@
+import type BigNumber from 'bignumber.js'
+import { Result, ok } from 'neverthrow'
+import { readCitepaInventory, type CitepaSector } from '../application/data/citepa-inventaire/read-citepa-inventory.ts'
+import { readTransportEmissions } from '../application/data/snbc3-emissions-transport/read-transport-emissions.ts'
+import { sum, toBig } from '../domain/big-number.ts'
+import type { DataSource, DataSourceError } from '../domain/data-source.ts'
+import type { Level, Territory } from '../domain/territory.ts'
+import type { InventaireADate, ResolvedInventory } from './inventory-at-date.ts'
+
+type TransportMode = 'passenger' | 'freight'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 6.3 : « L'inventaire à date est l'inventaire territorial réalisé par l'observatoire ou agence locale » ; tableur PlanET, feuille Synthèse, B8 : « peut être renseigné par la collectivité »
+const ENTERED_DESCRIPTION =
+  'Valeur saisie, tirée de l’inventaire territorial de l’observatoire ou de l’agence locale (documentation fonctionnelle PlanET, juin 2026, 6.3 ; feuille Synthèse du tableur, B8)'
+
+// Source : choix de conception, non validé : limite annoncée d'un inventaire saisi
+const ENTERED_LIMIT = 'Sa source et son année sont celles de la collectivité'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), fonctionnalités attendues : « charger son inventaire issu de l'IGT du CITEPA (réalisé en 2023 sur le millésime 2021) » ; jeu citepa-inventaire
+const CITEPA_DESCRIPTION =
+  'Inventaire territorialisé du CITEPA (IGT, édition 2023), année 2021, publié par Ecolab sur data.gouv.fr (documentation fonctionnelle PlanET, juin 2026, fonctionnalités attendues)'
+
+// Source : inventaire territorialisé du CITEPA, édition 2023 : année de l'inventaire (jeu citepa-inventaire)
+const CITEPA_INVENTORY_YEAR = '2021'
+
+// Source : documentation fonctionnelle PlanET (juin 2026), 5.1 et 6.3 : l'IGT décompose l'inventaire national par clés de répartition, et « n'a pas de vocation à être répété de façon pérenne »
+const CITEPA_LIMIT =
+  'Inventaire de 2021, sans édition plus récente prévue : il ne reflète pas les évolutions depuis. C’est l’inventaire national réparti entre communes, que le CITEPA présente comme des ordres de grandeur, moins précis qu’un inventaire régional'
+
+// Source : choix de conception, non validé : limite annoncée de la part du transport attribuée aux personnes ou aux marchandises
+const TRANSPORT_SPLIT_LIMIT =
+  'L’inventaire ne sépare pas les personnes des marchandises : une part s’applique au secteur Transports, qui comprend aussi le ferroviaire, le fluvial et l’aérien intérieur, absents des leviers et répartis dans le hors périmètre des deux scénarios'
+
+// Source : jeu snbc3-emissions-transport : sous-secteurs du transport de personnes de la SNBC3 (voitures domicile-travail et autres motifs, bus et cars, deux-roues)
+const PASSENGER_CATEGORIES = ['voitures_domicile_travail', 'voitures_autres_motifs', 'bus_cars', 'deux_roues'] as const
+
+// Source : jeu snbc3-emissions-transport : sous-secteurs du transport de marchandises de la SNBC3 (véhicules utilitaires légers, poids lourds, non routier)
+const FREIGHT_CATEGORIES = ['vul', 'poids_lourds', 'non_routier'] as const
+
+// Source : choix de conception, non validé : la part nationale annoncée en pourcentage à deux décimales
+const PERCENT_DECIMALS = 2
+
+// Source : élément neutre de la soustraction « 1 − part des personnes », la part des marchandises
+const ONE: BigNumber = toBig('1')
+
+// Source : conversion d'une part en pourcentage
+const HUNDRED: BigNumber = toBig('100')
+
+function enteredInventory(emissions: BigNumber): ResolvedInventory {
+  return { emissions, source: 'saisie', description: ENTERED_DESCRIPTION, limit: ENTERED_LIMIT }
+}
+
+function citepaInventory({ emissions, detail, limit }: { emissions: BigNumber; detail: string; limit: string }): ResolvedInventory {
+  return { emissions, source: 'citepa', year: CITEPA_INVENTORY_YEAR, description: `${CITEPA_DESCRIPTION}, ${detail}`, limit }
+}
+
+function resolveInventoryAtDate({
+  dataSource,
+  territory,
+  inventaireADate,
+  sector,
+}: {
+  dataSource: DataSource
+  territory: Territory<Level>
+  inventaireADate: InventaireADate | undefined
+  sector: Exclude<CitepaSector, 'transports'>
+}): Result<ResolvedInventory | undefined, DataSourceError> {
+  if (inventaireADate === undefined) return ok(undefined)
+  if (inventaireADate.source === 'saisie') return ok(enteredInventory(inventaireADate.emissions))
+  return readCitepaInventory({ dataSource, territory, sector }).map((emissions) =>
+    citepaInventory({ emissions, detail: `secteur ${sector}`, limit: CITEPA_LIMIT }),
+  )
+}
+
+function readPassengerShare({
+  dataSource,
+  enteredShare,
+}: {
+  dataSource: DataSource
+  enteredShare: BigNumber | undefined
+}): Result<{ share: BigNumber; detail: string }, DataSourceError> {
+  if (enteredShare !== undefined) return ok({ share: enteredShare, detail: `part des personnes saisie, ${enteredShare.toFixed()}` })
+  return readTransportEmissions({ dataSource, categories: [...PASSENGER_CATEGORIES, ...FREIGHT_CATEGORIES] }).map(
+    (national) => {
+      const passenger = sum(PASSENGER_CATEGORIES.map((category) => national[category]))
+      const total = sum([passenger, ...FREIGHT_CATEGORIES.map((category) => national[category])])
+      const share = passenger.dividedBy(total)
+      const percentage = share.times(HUNDRED)
+      const percent = percentage.toFixed(PERCENT_DECIMALS).replace('.', ',')
+      return { share, detail: `part nationale des personnes dans les émissions du transport de la SNBC3 en 2023, ${percent} %` }
+    },
+  )
+}
+
+function resolveTransportInventoryAtDate({
+  dataSource,
+  territory,
+  inventaireADate,
+  mode,
+}: {
+  dataSource: DataSource
+  territory: Territory<Level>
+  inventaireADate: InventaireADate | undefined
+  mode: TransportMode
+}): Result<ResolvedInventory | undefined, DataSourceError> {
+  if (inventaireADate === undefined) return ok(undefined)
+  if (inventaireADate.source === 'saisie') return ok(enteredInventory(inventaireADate.emissions))
+  const enteredShare = 'partTransportPersonnes' in inventaireADate ? inventaireADate.partTransportPersonnes : undefined
+  return Result.combine([
+    readCitepaInventory({ dataSource, territory, sector: 'transports' }),
+    readPassengerShare({ dataSource, enteredShare }),
+  ]).map(([transport, { share, detail }]) => {
+    const modeShare = mode === 'passenger' ? share : ONE.minus(share)
+    return citepaInventory({
+      emissions: transport.times(modeShare),
+      detail: `secteur Transports, ${mode === 'passenger' ? 'personnes' : 'marchandises'} : ${detail}`,
+      limit: `${CITEPA_LIMIT}. ${TRANSPORT_SPLIT_LIMIT}`,
+    })
+  })
+}
+
+export { resolveInventoryAtDate, resolveTransportInventoryAtDate }

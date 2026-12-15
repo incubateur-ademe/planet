@@ -94,6 +94,8 @@ const agricultureEvolutionSchema = z.strictObject({
 })
 
 const inventoryAtDateSchema = z.strictObject({
+  source: z.enum(['saisie', 'citepa']).meta({ description: 'Source de l’inventaire : saisie ou inventaire territorialisé du CITEPA' }),
+  year: decimalTextSchema.exactOptional().meta({ description: 'Année de l’inventaire lu, absente pour une valeur saisie' }),
   emissions: decimalTextSchema.meta({ description: 'Inventaire à date saisi, tCO2e par an : la première colonne du graphique' }),
   inScopeEmissions: decimalTextSchema.meta({ description: 'Part calculée par les leviers, égale à baselineEmissions' }),
   outOfScopeEmissions: decimalTextSchema.meta({ description: 'Hors périmètre : inventaire moins la part des leviers, négatif possible' }),

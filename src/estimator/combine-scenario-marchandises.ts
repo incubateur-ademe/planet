@@ -15,7 +15,8 @@ import { calculateElectrifiedShare, toElectrificationAssumptions } from '../leve
 import { toReportModalAssumptions } from '../levers/transport-marchandises-report-modal/index.ts'
 import { toOutput } from './chain-stages.ts'
 import { combineFreightLevers, type FreightProjectionStage } from './combine-freight-levers.ts'
-import { deduceOutOfScopeEmissions, toInventoryAssumptions } from './inventory-at-date.ts'
+import { deduceOutOfScopeEmissions, toInventoryAssumptions, type ResolvedInventory } from './inventory-at-date.ts'
+import { resolveTransportInventoryAtDate } from './resolve-inventory-at-date.ts'
 import { projectFreightOutOfScope, resolveFreightOutOfScope } from './resolve-freight-out-of-scope.ts'
 import type { ScenarioOutcome } from './combination.ts'
 import {
@@ -124,11 +125,13 @@ function toMarchandisesAssumptions({
   parameters,
   horizonProjection,
   deducedOutOfScope,
+  inventory,
 }: {
   goodsTransport: GoodsTransport
   parameters: ScenarioMarchandisesRequest['parameters']
   horizonProjection: HorizonProjection | undefined
   deducedOutOfScope: BigNumber | undefined
+  inventory: ResolvedInventory | undefined
 }): AppliedAssumptions {
   const { reportModal, electrification } = parameters
   const reportModalAssumptions =
@@ -155,7 +158,7 @@ function toMarchandisesAssumptions({
     ...electrificationAssumptions,
     ...toPopulationAssumption(parameters.projection),
     ...toHorizonAssumptions({ year: parameters.projection?.anneeHorizon, horizonProjection }),
-    ...toInventoryAssumptions(parameters.inventaireADate),
+    ...toInventoryAssumptions(inventory),
     ...toDeducedOutOfScopeAssumptions({ projection: parameters.projection, deducedOutOfScope }),
   }
 }
@@ -202,11 +205,19 @@ function combineScenarioMarchandises({
   ).andThen((statuses) =>
     ensureLevelComputed({ lever: 'transport_marchandises_sobriete_logistique', level: territory.level })
       .andThen((level) =>
-        getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
+        Result.combine([
+          getGoodsTransport({ dataSource: context.dataSource, territory: { ...territory, level } }),
+          resolveTransportInventoryAtDate({
+            dataSource: context.dataSource,
+            territory: { ...territory, level },
+            inventaireADate: parameters.inventaireADate,
+            mode: 'freight',
+          }),
+        ]),
       )
-      .andThen((goodsTransport) => {
+      .andThen(([goodsTransport, inventory]) => {
         const deducedOutOfScope = deduceOutOfScopeEmissions({
-          inventaireADate: parameters.inventaireADate,
+          inventory,
           inScopeEmissions: calculateFreightEmissions(toFreightState(goodsTransport)),
         })
         return Result.combine([
@@ -231,11 +242,12 @@ function combineScenarioMarchandises({
                       consumptionRatio: horizonProjection.consumption.thermal,
                       biofuelRatio: horizonProjection.biofuel.ratio,
                     }),
+              inventory,
             })
             return {
               combination,
               statuses,
-              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, horizonProjection, deducedOutOfScope }),
+              appliedAssumptions: toMarchandisesAssumptions({ goodsTransport, parameters, horizonProjection, deducedOutOfScope, inventory }),
               scopeLimit: scopeLimitOf({ hasProjection: combination.projection !== undefined, horizonProjection }),
               liftedLimits: [DATA_LIMITS_REFERENCE],
               sharedLimits: LEVER_LIMITS.transport_marchandises_sobriete_logistique,

@@ -1,15 +1,34 @@
 import type BigNumber from 'bignumber.js'
 import { z } from 'zod'
 import type { AppliedAssumptions } from '../application/estimate/estimate-result.ts'
-import { nonNegativeTonnesCo2ePerYearSchema } from '../application/estimate/shared-schemas.ts'
+import { fractionSchema, nonNegativeTonnesCo2ePerYearSchema } from '../application/estimate/shared-schemas.ts'
 import { toOutput } from './chain-stages.ts'
 import type { InventoryAtDate } from './combination.ts'
 
+const enteredInventorySchema = z.strictObject({
+  source: z.literal('saisie'),
+  emissions: nonNegativeTonnesCo2ePerYearSchema,
+})
+
 const inventaireADateSchema = z.discriminatedUnion('source', [
-  z.strictObject({ source: z.literal('saisie'), emissions: nonNegativeTonnesCo2ePerYearSchema }),
+  enteredInventorySchema,
+  z.strictObject({ source: z.literal('citepa') }),
 ])
 
-type InventaireADate = z.output<typeof inventaireADateSchema>
+const transportInventaireADateSchema = z.discriminatedUnion('source', [
+  enteredInventorySchema,
+  z.strictObject({ source: z.literal('citepa'), partTransportPersonnes: fractionSchema.optional() }),
+])
+
+type InventaireADate = z.output<typeof inventaireADateSchema> | z.output<typeof transportInventaireADateSchema>
+
+type ResolvedInventory = {
+  readonly emissions: BigNumber
+  readonly source: InventaireADate['source']
+  readonly year?: string
+  readonly description: string
+  readonly limit: string
+}
 
 type OutOfScopeEntries = {
   readonly emissionsHorsPerimetre?: unknown
@@ -39,47 +58,48 @@ const INVENTORY_OUT_OF_SCOPE_PAIR_RULE = {
 }
 
 function deduceOutOfScopeEmissions({
-  inventaireADate,
+  inventory,
   inScopeEmissions,
 }: {
-  inventaireADate: InventaireADate | undefined
+  inventory: ResolvedInventory | undefined
   inScopeEmissions: BigNumber
 }): BigNumber | undefined {
-  return inventaireADate?.emissions.minus(inScopeEmissions)
+  return inventory?.emissions.minus(inScopeEmissions)
 }
 
 function toInventoryAtDate({
-  inventaireADate,
+  inventory,
   inScopeEmissions,
 }: {
-  inventaireADate: InventaireADate | undefined
+  inventory: ResolvedInventory | undefined
   inScopeEmissions: BigNumber
 }): { inventoryAtDate?: InventoryAtDate } {
-  if (inventaireADate === undefined) return {}
+  if (inventory === undefined) return {}
   return {
     inventoryAtDate: {
-      emissions: toOutput(inventaireADate.emissions),
+      source: inventory.source,
+      ...(inventory.year === undefined ? {} : { year: inventory.year }),
+      emissions: toOutput(inventory.emissions),
       inScopeEmissions: toOutput(inScopeEmissions),
-      outOfScopeEmissions: toOutput(inventaireADate.emissions.minus(inScopeEmissions)),
+      outOfScopeEmissions: toOutput(inventory.emissions.minus(inScopeEmissions)),
     },
   }
 }
 
-// Source : documentation fonctionnelle PlanET (juin 2026), 6.3 : « L'inventaire à date est l'inventaire territorial réalisé par l'observatoire ou agence locale » ; tableur PlanET, feuille Synthèse, B8 : « peut être renseigné par la collectivité »
-const INVENTORY_SOURCE =
-  'Valeur saisie, tirée de l’inventaire territorial de l’observatoire ou de l’agence locale (documentation fonctionnelle PlanET, juin 2026, 6.3 ; feuille Synthèse du tableur, B8) ; le hors périmètre est l’inventaire moins la part calculée par les leviers (baselineEmissions)'
-
-// Source : choix de conception, non validé : limite annoncée de l'inventaire saisi
+// Source : choix de conception, non validé : limite annoncée de tout inventaire à date
 const INVENTORY_LIMIT =
   'La part calculée par les leviers ne retombe pas exactement sur l’inventaire : ses années et ses conventions diffèrent (les trajets domicile-travail des actifs du territoire, les déchets au lieu de traitement, les tonnes.km rapportées à la région). Le hors périmètre déduit peut donc être négatif ; il est renvoyé tel quel'
 
-function toInventoryAssumptions(inventaireADate: InventaireADate | undefined): AppliedAssumptions {
-  if (inventaireADate === undefined) return {}
+// Source : choix de conception, non validé : le hors périmètre est l'inventaire moins la part calculée par les leviers, annoncé à la suite de la source
+const OUT_OF_SCOPE_DEDUCTION = 'le hors périmètre est l’inventaire moins la part calculée par les leviers (baselineEmissions)'
+
+function toInventoryAssumptions(inventory: ResolvedInventory | undefined): AppliedAssumptions {
+  if (inventory === undefined) return {}
   return {
     inventoryAtDate: {
-      value: inventaireADate.emissions.toFixed(),
-      source: INVENTORY_SOURCE,
-      limit: INVENTORY_LIMIT,
+      value: toOutput(inventory.emissions),
+      source: `${inventory.description} ; ${OUT_OF_SCOPE_DEDUCTION}`,
+      limit: `${INVENTORY_LIMIT}. ${inventory.limit}`,
     },
   }
 }
@@ -91,5 +111,6 @@ export {
   inventaireADateSchema,
   toInventoryAssumptions,
   toInventoryAtDate,
+  transportInventaireADateSchema,
 }
-export type { InventaireADate }
+export type { InventaireADate, ResolvedInventory }
