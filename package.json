@@ -54,7 +54,7 @@
     "es-toolkit": "^1.52.0",
     "neverthrow": "^8.2.0",
     "ts-pattern": "^5.9.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
