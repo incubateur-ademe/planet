@@ -1145,11 +1145,6 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect([Object.isFrozen(structuralEvolution), Object.isFrozen(structuralEvolution?.emissions)]).toEqual([true, true])
   })
 
-  it('déduit les nouvelles forêts saisies de la chute du puits : 1 MtCO2e par an de nouvelles forêts sur 6 ans donnent 905 585,19 tCO2e de moins en région 84', () => {
-    const result = projected({ ...PROJECTION, tonnesCo2eNouvellesForetsParAn: 1000000 })._unsafeUnwrap()
-    expect(result.structuralEvolution?.emissions.forestSinkDecline).toBe('21868009.48')
-  })
-
   it('calcule aussi un département : Rhône', () => {
     const result = combine({
       id: 'scenario_utcatf',
@@ -1177,11 +1172,7 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
     expect(issue?.message).toContain('anneeReference')
   })
 
-  it.each([
-    ['kilometresHaiesArrachesParAn'],
-    ['hectaresArtificialisesParAn'],
-    ['tonnesCo2eNouvellesForetsParAn'],
-  ])(
+  it.each([['kilometresHaiesArrachesParAn'], ['hectaresArtificialisesParAn']])(
     'refuse un rythme négatif pour %s, avec un exemple',
     (parameter) => {
       const [issue] = issuesOf({ anneeHorizon: 2030, [parameter]: -1 })
@@ -1193,6 +1184,12 @@ describe('createDefaultCombiner, scenario_utcatf', () => {
   it('refuse chutePuitsForestierNationaleTonnesCo2eParAn, paramètre d’évolution nationale fixé par la méthode', () => {
     expect(issuesOf({ anneeHorizon: 2030, chutePuitsForestierNationaleTonnesCo2eParAn: 1000 })).toMatchObject([
       { code: 'unknown_parameter', parameter: 'parameters.projection.chutePuitsForestierNationaleTonnesCo2eParAn' },
+    ])
+  })
+
+  it('refuse tonnesCo2eNouvellesForetsParAn, paramètre d’évolution nationale de la SNBC3 que le territoire ne modifie pas', () => {
+    expect(issuesOf({ anneeHorizon: 2030, tonnesCo2eNouvellesForetsParAn: 1000000 })).toMatchObject([
+      { code: 'unknown_parameter', parameter: 'parameters.projection.tonnesCo2eNouvellesForetsParAn' },
     ])
   })
 

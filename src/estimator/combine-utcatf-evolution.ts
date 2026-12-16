@@ -27,7 +27,7 @@ type UtcatfProjection = NonNullable<ScenarioUtcatfRequest['parameters']['project
 // Source : choix de conception, non validé : un rythme non saisi vaut 0
 const NO_RATE: BigNumber = toBig('0')
 
-// Source : choix de conception, non validé : sans saisie, les nouvelles forêts valent 0 tCO2e par an, la SNBC3 ne donnant que leurs surfaces
+// Source : feuille SG UTCATF, ligne 127 : les nouvelles forêts sont un paramètre d’évolution nationale de la SNBC3, que le territoire ne saisit pas ; la SNBC3 n’en donne que les surfaces, pas un puits en tCO2e par an : 0, sans conversion inventée
 const NO_NEW_FORESTS: BigNumber = toBig('0')
 
 // Source : choix de conception, non validé : hypothèse annoncée de la chute du puits forestier, avec sa source SNBC3 et sa limite
@@ -36,7 +36,7 @@ const FOREST_SINK_ASSUMPTION = {
   source:
     'Hypothèses de la SNBC3 (run 3), feuille UTCATF : émissions des forêts hors sols et prélèvements, interpolés linéairement entre deux années données ; documentation fonctionnelle PlanET (juin 2026), 8.2.7 et feuille SG UTCATF : la chute du puits forestier est prise hors nouvelles forêts, et la hausse des prélèvements, déjà comptée par le levier produits_bois, est déduite ; feuille Scénario global structure, A54 : paramètre d’évolution nationale fixé par la méthode, qui ne se saisit pas',
   limit:
-    'Les nouvelles forêts valent 0 sauf saisie : la SNBC3 en donne les surfaces, pas un puits en tCO2e par an. La forêt nationale est la somme des forêts de ALDO des 13 régions métropolitaines, et la chute est répartie au prorata de la surface de forêt, sans tenir compte de l’âge ni de l’essence des peuplements. Comme la feuille SG UTCATF, la chute du puits, nouvelles forêts déduites, est multipliée par les années entre la référence et l’horizon ; la documentation (8.2.7) l’exprime « directement en CO2/an », et l’écart de la SNBC3 entre ces deux années est déjà une évolution cumulée : le résultat est un cumul, pas le flux de l’année d’horizon, et peut compter deux fois l’évolution',
+    'Les nouvelles forêts valent 0 et ne se saisissent pas : paramètre d’évolution nationale, la SNBC3 en donne les surfaces, pas un puits en tCO2e par an ; la chute du puits n’en est donc pas diminuée. La forêt nationale est la somme des forêts de ALDO des 13 régions métropolitaines, et la chute est répartie au prorata de la surface de forêt, sans tenir compte de l’âge ni de l’essence des peuplements. Comme la feuille SG UTCATF, la chute du puits, nouvelles forêts déduites, est multipliée par les années entre la référence et l’horizon ; la documentation (8.2.7) l’exprime « directement en CO2/an », et l’écart de la SNBC3 entre ces deux années est déjà une évolution cumulée : le résultat est un cumul, pas le flux de l’année d’horizon, et peut compter deux fois l’évolution',
 } as const
 
 // Source : choix de conception, non validé : hypothèse annoncée du type de sol artificialisé
@@ -125,7 +125,7 @@ function combineUtcatfEvolution({
     }).negated()
     const forestSinkDecline = calculateForestSinkDecline({
       nationalDecline,
-      newForests: projection.tonnesCo2eNouvellesForetsParAn ?? NO_NEW_FORESTS,
+      newForests: NO_NEW_FORESTS,
       territoryForestHectares: occupation.forestHectares,
       nationalForestHectares,
       years,
