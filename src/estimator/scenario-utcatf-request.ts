@@ -2,7 +2,6 @@ import { z } from 'zod'
 import {
   nonNegativeHectaresPerYearSchema,
   nonNegativeKilometresPerYearSchema,
-  nonNegativeTonnesCo2ePerYearSchema,
   positiveYearsSchema,
   territorySchema,
 } from '../application/estimate/shared-schemas.ts'
@@ -62,7 +61,6 @@ const utcatfProjectionSchema = z
     hectaresZonesHumidesDetruitesParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresPrairiesRetourneesParAn: nonNegativeHectaresPerYearSchema.optional(),
     hectaresPrairiesPreserveesParAn: nonNegativeHectaresPerYearSchema.optional(),
-    tonnesCo2eNouvellesForetsParAn: nonNegativeTonnesCo2ePerYearSchema.optional(),
   })
   .refine(
     ({ anneeHorizon, anneeReference }) => anneeHorizon.isGreaterThanOrEqualTo(anneeReference ?? DEFAULT_REFERENCE_YEAR),

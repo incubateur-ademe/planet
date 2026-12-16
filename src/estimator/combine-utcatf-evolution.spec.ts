@@ -66,7 +66,6 @@ const ALL_RATES = {
   hectaresZonesHumidesDetruitesParAn: quantity<'HectaresPerYear'>('3'),
   hectaresPrairiesRetourneesParAn: quantity<'HectaresPerYear'>('4'),
   hectaresPrairiesPreserveesParAn: quantity<'HectaresPerYear'>('1'),
-  tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('1000000'),
 }
 
 function evolutionOf(projection: Parameters<typeof combineUtcatfEvolution>[0]['projection'], reduction = '1000') {
@@ -74,7 +73,7 @@ function evolutionOf(projection: Parameters<typeof combineUtcatfEvolution>[0]['p
 }
 
 describe('combineUtcatfEvolution', () => {
-  it('calcule chaque composante sur 6 ans : arrachage d’une année 183,33, artificialisation 3 375, évitée −1 350, zones humides 38,57, prairies 4 200, préservées −1 050, puits 230 × 6 = 1 380', () => {
+  it('calcule chaque composante sur 6 ans : arrachage d’une année 183,33, artificialisation 3 375, évitée −1 350, zones humides 38,57, prairies 4 200, préservées −1 050, puits 240 × 6 = 1 440', () => {
     expect(evolutionOf(ALL_RATES).evolution.emissions).toEqual({
       hedgeRemoval: '183.33',
       artificialisation: '3375',
@@ -82,41 +81,32 @@ describe('combineUtcatfEvolution', () => {
       wetlandDestruction: '38.57',
       grasslandConversion: '4200',
       grasslandPreservation: '-1050',
-      forestSinkDecline: '1380',
+      forestSinkDecline: '1440',
     })
   })
 
-  it('additionne les émissions nettes et les retranche de la réduction des leviers : 6 776,9 et 1 000 − 6 776,9 = −5 776,9', () => {
+  it('additionne les émissions nettes et les retranche de la réduction des leviers : 6 836,9 et 1 000 − 6 836,9 = −5 836,9', () => {
     const { evolution } = evolutionOf(ALL_RATES)
     expect([evolution.referenceYear, evolution.horizonYear, evolution.netEmissions, evolution.netBalance]).toEqual([
       '2024',
       '2030',
-      '6776.9',
-      '-5776.9',
+      '6836.9',
+      '-5836.9',
     ])
   })
 
-  it('ne garde que le puits forestier sans rythme saisi : 230 × 6 = 1 380 tCO2e avec la déduction des nouvelles forêts', () => {
-    const { evolution } = evolutionOf({
-      anneeHorizon: toBig('2030'),
-      tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('1000000'),
-    })
+  it('ne garde que le puits forestier sans rythme saisi : (29 − 5) Mt ramenés au territoire, sur 6 ans, 240 × 6 = 1 440 tCO2e', () => {
+    const { evolution } = evolutionOf({ anneeHorizon: toBig('2030') })
     expect([evolution.emissions.artificialisation, evolution.emissions.forestSinkDecline, evolution.netEmissions]).toEqual([
       '0',
-      '1380',
-      '1380',
+      '1440',
+      '1440',
     ])
-  })
-
-  it('sans nouvelles forêts, la chute nette du puits est (29 − 5) Mt ramenée au territoire, sur 6 ans : 240 × 6 = 1 440 tCO2e', () => {
-    const { evolution } = evolutionOf({ anneeHorizon: toBig('2030') })
-    expect(evolution.emissions.forestSinkDecline).toBe('1440')
   })
 
   it('prend l’année de référence saisie : référence et horizon identiques ne laissent que l’arrachage d’une année, 183,33 tCO2e', () => {
     const { evolution } = evolutionOf({
       ...ALL_RATES,
-      tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('0'),
       anneeReference: toBig('2030'),
     })
     expect(evolution.emissions).toEqual({
@@ -128,15 +118,6 @@ describe('combineUtcatfEvolution', () => {
       grasslandPreservation: '0',
       forestSinkDecline: '0',
     })
-  })
-
-  it('déduit les nouvelles forêts de la chute de la SNBC3 : 1 000 000 t × 60 ÷ 6 000 000 × 6 = 60 tCO2e de moins', () => {
-    const without = evolutionOf({ anneeHorizon: toBig('2030') }).evolution.emissions.forestSinkDecline
-    const withNewForests = evolutionOf({
-      anneeHorizon: toBig('2030'),
-      tonnesCo2eNouvellesForetsParAn: quantity<'TonnesCo2ePerYear'>('1000000'),
-    }).evolution.emissions.forestSinkDecline
-    expect(toBig(without).minus(withNewForests).toFixed()).toBe('60')
   })
 
   it('annonce les hypothèses de la projection, dont la source SNBC du puits et l’année de référence', () => {
