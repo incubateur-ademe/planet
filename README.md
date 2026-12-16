@@ -340,4 +340,4 @@ Première publication : un Trusted Publisher se déclare sur npmjs.com, dans les
 
 ## Licence
 
-Le code est sous licence MIT (voir `LICENSE`). Les jeux de `data/` sont des extraits de sources tierces et gardent la licence de leur producteur : voir `data/LICENSES.md` (vérifié sur les pages des producteurs le 2026-11-24, repris le 2026-12-16 ; deux jeux restent bloquants (France Chaleur Urbaine, UNIFA) et plusieurs sont à clarifier avant toute publication). Le détail par scénario est dans `docs/sources-par-scenario.md`.
+Le code est sous licence MIT (voir `LICENSE`). Les jeux de `data/` sont des extraits de sources tierces et gardent la licence de leur producteur : voir `data/LICENSES.md` (vérifié sur les pages des producteurs le 2026-11-24, repris le 2026-12-16 ; deux jeux restent bloquants (France Chaleur Urbaine, UNIFA) et plusieurs sont à clarifier avant toute publication). Le détail par scénario, par étape et par levier, avec ce que prévoyaient la documentation et le tableur, est dans `docs/sources-par-scenario.md` (et `docs/sources-par-scenario.csv` pour un tableur), généré par `pnpm build:sources`.
