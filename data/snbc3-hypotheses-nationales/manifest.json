@@ -3,7 +3,7 @@
     {
       "file": "trajectories.csv",
       "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx (périmètre Hexagone) : consommation moyenne du parc roulant des voitures particulières, thermiques (moyenne des voitures thermiques) et électriques, en kWh par 100 km (feuille Transports, lignes 132 et 131), taux d'incorporation de biocarburants dans l'essence (feuille Transports, ligne 233), taux d'incorporation de biométhane dans le réseau de gaz (feuille Energie, ligne 100), baisse des émissions de la fermentation entérique par la sélection génétique, négative (feuille Agriculture, ligne 63). Les années vides de la feuille sont absentes et s'interpolent à la lecture. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-hypotheses-nationales",
-      "link": "https://www.ecologie.gouv.fr/",
+      "link": "https://www.ecologie.gouv.fr/sites/default/files/documents/SNBC3_Hypotheses_AMS_Run3.xlsx",
       "vintage": "SNBC3, scénario AMS, run 3",
       "retrievedOn": "2026-12-01",
       "checksum": "d3593fb8915ddf29152f3ca023dfe95cf04ecc20b0a02362779c85ba4d0306f4",

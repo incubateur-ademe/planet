@@ -3,7 +3,7 @@
     {
       "file": "trajectories.csv",
       "source": "Ministère de la Transition écologique, hypothèses de la SNBC3, fichier SNBC3_Hypotheses_AMS_Run3.xlsx, feuille Transports (périmètre Hexagone) : parts du parc roulant des poids lourds par motorisation (lignes 94 à 97), consommation moyenne réelle du parc roulant (lignes 163 à 166) et taux d'incorporation de biocarburants dans le diesel (ligne 234), aux années 2023, 2030, 2035, 2040, 2045 et 2050. Licence non indiquée par le fichier. Construit par pnpm build:data:snbc3-poids-lourds",
-      "link": "https://www.ecologie.gouv.fr/",
+      "link": "https://www.ecologie.gouv.fr/sites/default/files/documents/SNBC3_Hypotheses_AMS_Run3.xlsx",
       "vintage": "SNBC3, scénario AMS, run 3",
       "retrievedOn": "2026-11-30",
       "checksum": "6fe24fe6079816b2f854cb4ff58065091c6b322f0d4b7d0251bb62e83f429310",
