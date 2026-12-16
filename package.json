@@ -25,6 +25,7 @@
     "prepack": "tsc -p tsconfig.build.json",
     "build": "tsc -p tsconfig.build.json",
     "build:limits": "node src/dataset-builders/lever-limits/cli.ts",
+    "build:sources": "node src/dataset-builders/sources-par-scenario/cli.ts",
     "build:data:batiments-machines-agricoles": "node src/dataset-builders/batiments-machines-agricoles/cli.ts",
     "build:data:citepa-inventaire": "node src/dataset-builders/citepa-inventaire/cli.ts",
     "build:data:dechets": "node src/dataset-builders/dechets/cli.ts",

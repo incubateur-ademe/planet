@@ -13,6 +13,7 @@ Node ≥ 24, pnpm, TypeScript strict, `bignumber.js` pour tout calcul, aucune ba
 | `pnpm test:coverage` | vitest, seuil de 100 % sur `src/` |
 | `pnpm build` | `dist/` (sans les constructeurs de données) |
 | `pnpm build:limits` | régénère `src/domain/lever-limits.ts` depuis les tableaux « Limites » des `methodology.md` (un test échoue si le fichier est périmé) |
+| `pnpm build:sources` | régénère `docs/sources-par-scenario.md` et `.csv` depuis le registre `src/dataset-builders/sources-par-scenario/` (un test échoue si les fichiers sont périmés, si un jeu de `data/` ou une constante qui cite un document n'y figure pas) |
 | `pnpm build:data:reseaux-chaleur` | reconstruit `data/reseaux-chaleur/networks.csv` depuis ses sources |
 | `pnpm build:data:dechets` | reconstruit `data/dechets/` (flux de traitement et facteurs d'émission) depuis ses sources |
 | `pnpm build:data:fertilisation-azotee` | reconstruit `data/fertilisation-azotee/` (azote livré par région et par département) depuis ses sources |
